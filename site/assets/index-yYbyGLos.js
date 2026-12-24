@@ -13342,7 +13342,7 @@ const WEATHER_LABELS = {
   snow: "SNOW",
   sandstorm: "SANDSTORM"
 };
-function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onStages, onPurchaseUpgrade, onResetProgress, onSettingsChange, initialView = "main" }) {
+function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onStages, onPurchaseUpgrade, onResetProgress, onSettingsChange, initialView = "main" }) {
   const [view, setView] = reactExports.useState(initialView);
   const world = getWorld(stage);
   const canContinue = Boolean(savedRun) || profile.unlockedStage > 1;
@@ -13371,6 +13371,13 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
             " ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "D" }),
             " or the arrow keys."
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+            "RING RUSH only: ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" }),
+            " jumps, ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W" }),
+            " or the up arrow boosts. On a touch screen, use the two buttons."
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(MusicCredit, { className: "setup-credit" }),
@@ -13426,7 +13433,10 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         weather !== "clear" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "slab-weather", children: WEATHER_LABELS[weather] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { className: "title-plates", children: [
-        canContinue && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "plate-row", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: requestStart, children: "NEW GAME" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "plate-row", children: [
+          canContinue && /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: requestStart, children: "NEW GAME" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => navigate(onTrial), children: "RING RUSH" })
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "plate-row", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => navigate(onStages), children: "STAGES" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => open("shop"), children: "GARAGE" }),
@@ -13545,6 +13555,169 @@ function StageSelect({ profile, navigate, onSelect, onMenu, initialStage }) {
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Slab, { "data-first": true, label: "GO", className: "stage-go", onClick: () => navigate(() => onSelect(stage)) })
   ] });
+}
+const ROUTE_SPAWN_AHEAD = 160;
+const ROUTE_LINE_BONUS = 5;
+const ROUTE_BIG_RING_VALUE = 5;
+const ROUTE_RING_SCORE = 20;
+const ROUTE_STAR_SCORE = 56e3;
+const BOOST_STOCK_MAX = 3;
+const BOOST_USE_SECONDS = 3;
+const BOOST_RINGS_PER_SLOT = 150;
+const HOP = { velocity: 8, gravity: 20 };
+const HOP_SECONDS = 2 * HOP.velocity / HOP.gravity;
+const RING_STEP = 6;
+const FIRST_RING_AT = 96;
+const FIRST_ROW_AT = 210;
+const SLIDE_LENGTH = 20;
+const ROW_LEAD = 18;
+const ROW_HOLD = 14;
+const LINE_MIN = 14;
+const LINE_VARIATION = 12;
+const LINE_BREAK = 8;
+const FULL_PRESSURE_AT = 4e3;
+const FEAST_LENGTH = 90;
+const FEAST_EVERY = 1250;
+const BOOST_EVERY = 1300;
+const EXTRA_EVERY = 1300;
+const LOW_VARIANTS = [0, 2, 3];
+const LANES = [-1, 0, 1];
+class RouteCourse {
+  constructor(cruiseSpeed, random = Math.random) {
+    __publicField(this, "queue", []);
+    __publicField(this, "rowAt", FIRST_ROW_AT);
+    __publicField(this, "rowCount", 0);
+    __publicField(this, "previousRow", "dodge");
+    // Everything up to here has been laid.
+    __publicField(this, "builtTo", FIRST_RING_AT);
+    __publicField(this, "lane", 0);
+    __publicField(this, "lineLane", 0);
+    __publicField(this, "nextRingAt", FIRST_RING_AT);
+    __publicField(this, "line", 1);
+    __publicField(this, "lineLeft", 22);
+    __publicField(this, "breakLeft", 0);
+    __publicField(this, "nextFeastAt", 1050);
+    __publicField(this, "nextBoostAt", FIRST_ROW_AT);
+    __publicField(this, "nextExtraAt", 800);
+    __publicField(this, "nextGateAt", 1900);
+    __publicField(this, "lineSizes", /* @__PURE__ */ new Map());
+    __publicField(this, "random");
+    __publicField(this, "hopLength");
+    this.random = random;
+    this.hopLength = cruiseSpeed * HOP_SECONDS;
+  }
+  // Everything between the last call and this distance, nearest first.
+  takeUntil(distance) {
+    while (this.builtTo <= distance) this.append();
+    this.queue.sort((a, b) => a.at - b.at);
+    const count = this.queue.findIndex((item) => item.at > distance);
+    return this.queue.splice(0, count === -1 ? this.queue.length : count);
+  }
+  // How many RINGs a line has, once all of it has been laid.
+  getLineSize(line) {
+    return line < this.line ? this.lineSizes.get(line) : void 0;
+  }
+  // One row of obstacles and the stretch of line that leads up to and past it.
+  append() {
+    const { rowAt } = this;
+    const row = this.pickRow(rowAt);
+    const start = this.builtTo;
+    const progress = Math.min(1, rowAt / FULL_PRESSURE_AT);
+    const moves = [];
+    const room = rowAt - ROW_LEAD - start;
+    if (room > SLIDE_LENGTH * 3.4 && this.random() < 0.6) {
+      this.lane = this.pick(LANES.filter((lane) => Math.abs(lane - this.lane) === 1));
+      moves.push({ at: start + 4, lane: this.lane });
+    }
+    if (row === "dodge") {
+      const far = room > SLIDE_LENGTH * (moves.length > 0 ? 4.4 : 2.6);
+      const from = this.lane;
+      const open = this.pick(LANES.filter((lane) => lane !== from && (far || Math.abs(lane - from) === 1)));
+      moves.push({ at: rowAt - ROW_LEAD - Math.abs(open - from) * SLIDE_LENGTH, lane: open });
+      this.lane = open;
+      const other = LANES.find((lane) => lane !== open && lane !== from);
+      this.addBlock(from, rowAt);
+      if (this.random() < 0.15 + progress * 0.6) this.addBlock(other, rowAt);
+    } else {
+      this.addBlock(this.lane, rowAt);
+      for (const lane of LANES) {
+        if (lane !== this.lane && row === "gate") this.addBlock(lane, rowAt);
+      }
+      if (row === "hop") {
+        const beside = this.pick(LANES.filter((lane) => lane !== this.lane));
+        if (this.random() < 0.45) this.addBlock(beside, rowAt);
+      }
+    }
+    const end = rowAt + Math.max(ROW_HOLD, row === "dodge" ? 0 : this.hopLength / 2 + 4);
+    const feast = rowAt >= this.nextFeastAt;
+    const stretchEnd = feast ? end + FEAST_LENGTH : end;
+    this.layLine(stretchEnd, moves, row === "dodge" ? null : rowAt, feast ? end : Infinity, row === "hop" && this.random() < 0.4);
+    if (feast) this.nextFeastAt += FEAST_EVERY;
+    else this.layItem(rowAt, end + 6);
+    this.builtTo = stretchEnd;
+    this.previousRow = row;
+    this.rowCount++;
+    this.rowAt = stretchEnd + ROW_LEAD + SLIDE_LENGTH * (2.7 - progress * 0.9 + this.random() * 1.3);
+  }
+  pickRow(at) {
+    if (this.rowCount < 2) return "dodge";
+    if (this.rowCount === 2) return "hop";
+    if (at >= this.nextGateAt) {
+      this.nextGateAt = at + 900;
+      return "gate";
+    }
+    return this.random() < (this.previousRow === "dodge" ? 0.45 : 0.2) ? "hop" : "dodge";
+  }
+  layLine(end, moves, hopOver, feastFrom, crowned) {
+    let target = this.lineLane;
+    let next = 0;
+    for (; this.nextRingAt < end; this.nextRingAt += RING_STEP) {
+      const at = this.nextRingAt;
+      while (next < moves.length && at >= moves[next].at) target = moves[next++].lane;
+      const step = RING_STEP / SLIDE_LENGTH;
+      this.lineLane += Math.max(-step, Math.min(step, target - this.lineLane));
+      const feasting = at >= feastFrom;
+      const flown = hopOver === null ? 0 : (at - hopOver + this.hopLength / 2) / this.hopLength * HOP_SECONDS;
+      const lift = Math.max(0, HOP.velocity * flown - HOP.gravity * flown * flown * 0.5);
+      if (feasting) {
+        for (const lane of LANES) {
+          if (Math.abs(lane - this.lineLane) > 0.5) this.queue.push({ kind: "ring", lane, at });
+        }
+      }
+      if (this.breakLeft > 0 && !feasting && lift === 0) {
+        this.breakLeft--;
+        continue;
+      }
+      if (crowned && hopOver !== null && Math.abs(at - hopOver) < RING_STEP / 2) {
+        this.queue.push({ kind: "bigRing", lane: this.lineLane, at, lift });
+        continue;
+      }
+      this.queue.push({ kind: "ring", lane: this.lineLane, at, line: this.line, ...lift > 0 && { lift } });
+      this.lineSizes.set(this.line, (this.lineSizes.get(this.line) ?? 0) + 1);
+      if (--this.lineLeft <= 0 && lift === 0 && !feasting) {
+        this.line++;
+        this.lineLeft = LINE_MIN + Math.floor(this.random() * LINE_VARIATION);
+        this.breakLeft = LINE_BREAK;
+      }
+    }
+  }
+  // Items stand beside the line, so fetching one costs a few RINGs. The first boost is put
+  // straight in the way.
+  layItem(rowAt, at) {
+    if (rowAt < Math.min(this.nextBoostAt, this.nextExtraAt)) return;
+    const kind = rowAt >= this.nextBoostAt ? "boost" : "extra";
+    const first = this.rowCount === 0;
+    const beside = LANES.filter((lane) => Math.abs(lane - this.lane) === 1);
+    this.queue.push({ kind, lane: first ? this.lane : this.pick(beside), at });
+    if (kind === "boost") this.nextBoostAt = rowAt + BOOST_EVERY;
+    else this.nextExtraAt = rowAt + EXTRA_EVERY;
+  }
+  addBlock(lane, at) {
+    this.queue.push({ kind: "block", lane, at, variant: this.pick(LOW_VARIANTS) });
+  }
+  pick(options) {
+    return options[Math.floor(this.random() * options.length)];
+  }
 }
 const FALLBACK_SAVE_KEY = "aftertrace-save-v4";
 const pauseListeners = /* @__PURE__ */ new Set();
@@ -13736,7 +13909,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
   const isCleared = snapshot.status === "cleared";
   const isTrial = snapshot.course === "route";
   const world = getWorld(snapshot.stage);
-  const courseName = isTrial ? "ROUTE TRIAL" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}`;
+  const courseName = isTrial ? "RING RUSH" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}`;
   const [tallyProgress, setTallyProgress] = reactExports.useState(() => !isCleared || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
   const [skipped, setSkipped] = reactExports.useState(false);
   const [clearMessage] = reactExports.useState(() => getRandomClearMessage(snapshot.earnedStars));
@@ -13809,7 +13982,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
             /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { children: "RINGS" }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("dd", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
-              "+",
+              isTrial ? "" : "+",
               snapshot.ringsCollected
             ] })
           ] })
@@ -13828,7 +14001,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
   const scoreRows = [
     { label: "DRIVE", value: snapshot.scoreBreakdown.drive },
     { label: "WRECK", value: snapshot.scoreBreakdown.wreck },
-    { label: "AIRTIME", value: snapshot.scoreBreakdown.airborne },
+    { label: isTrial ? "JUMP" : "AIRTIME", value: snapshot.scoreBreakdown.airborne },
     { label: "PICKUP", value: snapshot.scoreBreakdown.pickup },
     { label: "×2 BONUS", value: snapshot.scoreBreakdown.multiplier },
     { label: snapshot.impacts === 0 ? "CLEAN RUN" : "IMPACT", value: snapshot.scoreBreakdown.integrityAdjustment }
@@ -13836,7 +14009,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
   const stats = [
     { label: "HULL", value: snapshot.hp === snapshot.maxHp ? "FULL" : `${snapshot.hp}/${snapshot.maxHp}` },
     { label: "HITS", value: animatedValue(snapshot.impacts, 0).toString() },
-    { label: "AIR", value: `${(animatedValue(snapshot.airtime * 100, 1) / 100).toFixed(1)}S` },
+    isTrial ? { label: "JUMPS", value: animatedValue(snapshot.airborneCount, 1).toString() } : { label: "AIR", value: `${(animatedValue(snapshot.airtime * 100, 1) / 100).toFixed(1)}S` },
     { label: "WRECKS", value: animatedValue(snapshot.wreckedCount, 2).toString() },
     isTrial ? { label: "LINES", value: animatedValue(snapshot.linesCompleted, 3).toString() } : { label: "KM", value: (animatedValue(snapshot.distance, 3) / 1e3).toFixed(2) }
   ];
@@ -13906,7 +14079,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
               /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "result-rings", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "RINGS" }),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
-                  "+",
+                  isTrial ? "" : "+",
                   animatedValue(snapshot.ringsCollected, 3)
                 ] })
               ] })
@@ -13949,6 +14122,7 @@ function readCue(message) {
   if (message === "GO!") return { text: message, tone: "flood", size: "banner" };
   if (message === "AIRTIME") return { text: message, tone: "energy", size: "tag" };
   if (message.startsWith("AIRTIME ")) return { text: message.replace("AIRTIME ", "AIR "), tone: "energy", size: "tag" };
+  if (message === "BOOST +1" || message === "BOOST FULL") return { text: message, tone: "boost", size: "tag" };
   if (message.startsWith("RING +") || message.startsWith("LINE +")) return { text: message, tone: "gold", size: "tag" };
   return { text: message, tone: "danger", size: "banner" };
 }
@@ -13987,9 +14161,27 @@ function TickingNumber({ target, oneByOne = false, snapToTarget = false, fastDro
   const value = useTickingNumber(target, oneByOne, snapToTarget, fastDropToZero);
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: grouped ? value.toLocaleString("en-US") : value.toString() });
 }
+function ActionButton({ className, label, onAct, children }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "button",
+    {
+      type: "button",
+      className: cx("hud-action", className),
+      "aria-label": label,
+      tabIndex: -1,
+      "data-sfx": "none",
+      onPointerDown: (event) => {
+        event.preventDefault();
+        onAct();
+      },
+      onMouseDown: (event) => event.preventDefault(),
+      children
+    }
+  );
+}
 const SPEED_BAR_FULL = 72;
 const LAST_SECONDS = 10;
-function UIOverlay({ snapshot, previousBestStars, previousBestScore, onExit, onRetry, onNextStage }) {
+function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onBoost, onExit, onRetry, onNextStage }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
   const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
@@ -14016,7 +14208,7 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onExit, onR
       snapshot.status
     );
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", isTrial && "hud--trial", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hit", "aria-hidden": "true" }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-progress", "aria-hidden": "true", style: { "--progress": progress }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
@@ -14039,9 +14231,9 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onExit, onR
     snapshot.status === "countdown" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-count", children: snapshot.message }, snapshot.message),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-intro", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: isTrial ? "ROUTE TRIAL" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}` }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: isTrial ? "RING RUSH" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}` }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          isTrial ? "FOLLOW THE RINGS" : world.name,
+          isTrial ? "GRAB EVERY RING" : world.name,
           !isTrial && isSecondLap(snapshot.stage) && /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "LAP 2" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { "aria-label": `Background music: ${snapshot.bgmTitle}`, children: [
@@ -14081,6 +14273,28 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onExit, onR
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(TickingNumber, { target: snapshot.speed * 3.6, oneByOne: true, snapToTarget: snapshot.status === "countdown" }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "KM/H" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--left": Math.min(1, snapshot.speed / SPEED_BAR_FULL) } })
+      ] }),
+      isTrial && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          ActionButton,
+          {
+            className: cx("hud-action--boost", snapshot.boostStock > 0 && "is-ready", snapshot.boostStock >= BOOST_STOCK_MAX && "is-full"),
+            label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
+            onAct: onBoost,
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hud-stock", "aria-hidden": "true", children: Array.from({ length: BOOST_STOCK_MAX }, (_, index) => {
+                const fill = index < snapshot.boostStock ? 1 : index === snapshot.boostStock ? snapshot.boostCharge : 0;
+                return /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: fill === 1 ? "is-filled" : void 0, style: { "--fill": fill } }, `${index}-${fill === 1}`);
+              }) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "BOOST" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { className: "hud-action--jump", label: "Jump", onAct: onJump, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "JUMP" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
+        ] })
       ] })
     ] })
   ] });
@@ -29170,206 +29384,6 @@ class ImpactSparks {
     this.mesh.dispose();
   }
 }
-const ROUTE_CELL = 6;
-const ROUTE_SPAWN_AHEAD = 160;
-const ROUTE_LINE_BONUS = 5;
-const ROUTE_BIG_RING_VALUE = 5;
-const ROUTE_STAR_SCORE = 65e3;
-const RING_STEP = 7;
-const FIRST_SECTION_AT = 120;
-const SECTION_GAP = 3;
-const SECTIONS = {
-  // Breathers: nothing to hit, one long sweep to collect.
-  sweep: {
-    id: "sweep",
-    length: 36,
-    lines: [[[-1, 4, 11], [0, 14, 21], [1, 24, 32]]]
-  },
-  // Opening act: one lane blocked at a time, so any way off a wall is a right one.
-  // A rich lane and an empty one, walled apart.
-  split: {
-    id: "split",
-    length: 44,
-    walls: [[0, 11, 18], [-1, 33, 36]],
-    lines: [[[-1, 12, 24]], [[0, 32, 41]]]
-  },
-  // Rings or an item: the wall means taking one gives up the other.
-  choice: {
-    id: "choice",
-    length: 44,
-    walls: [[0, 11, 18], [-1, 34, 37]],
-    lines: [[[-1, 12, 24]]],
-    pickups: [[1, 16, "adaptive"]],
-    bigRings: [[0, 37]]
-  },
-  firstWeave: {
-    id: "firstWeave",
-    length: 52,
-    walls: [[1, 10, 13], [0, 22, 25], [1, 34, 37]],
-    lines: [[[0, 9, 14], [1, 18, 26], [0, 30, 38]]],
-    bigRings: [[1, 45]]
-  },
-  // Boost in front of a wall with rings packed inside. Miss the boost and both sides are open.
-  vault: {
-    id: "vault",
-    length: 62,
-    vaults: [[0, 18, 27], [0, 37, 48]],
-    pickups: [[0, 7, "overdrive"]],
-    bigRings: [[0, 52]]
-  },
-  // Middle act: two lanes close together, but never for longer than half a second.
-  // The left lane is the easy way past. The rings are not in it.
-  weave: {
-    id: "weave",
-    length: 62,
-    walls: [[1, 9, 12], [0, 19, 21], [1, 28, 30], [0, 37, 39], [1, 46, 48], [0, 55, 57]],
-    lines: [[[0, 9, 13], [1, 16, 22], [0, 25, 31], [1, 34, 40], [0, 43, 49], [1, 52, 58]]],
-    bigRings: [[1, 60]]
-  },
-  rampOver: {
-    id: "rampOver",
-    length: 60,
-    walls: [[0, 14, 24], [-1, 42, 45]],
-    ramps: [[0, 10]],
-    airLine: { from: 10, spans: [[0, 13, 33]] },
-    lines: [[[1, 14, 26]]],
-    bigRings: [[0, 49]]
-  },
-  fire: {
-    id: "fire",
-    length: 60,
-    vaults: [[1, 20, 22], [1, 31, 33], [1, 42, 44]],
-    walls: [[-1, 25, 28], [0, 37, 39]],
-    pickups: [[1, 7, "weapon"]],
-    lines: [[[1, 24, 29], [1, 35, 40], [1, 46, 52]]]
-  },
-  // A line that runs into a dead end. Stay for all of it, then get out.
-  deadEnd: {
-    id: "deadEnd",
-    length: 58,
-    walls: [[-1, 11, 19], [1, 17, 21], [0, 40, 46]],
-    lines: [[[0, 11, 32]], [[-1, 40, 48]]],
-    pickups: [[1, 40, "adaptive"]],
-    bigRings: [[-1, 54]]
-  },
-  twinVault: {
-    id: "twinVault",
-    length: 62,
-    walls: [[-1, 14, 22], [0, 46, 49]],
-    vaults: [[1, 20, 36]],
-    lines: [[[0, 14, 34]]],
-    pickups: [[1, 8, "overdrive"]]
-  },
-  // Last act. Boost on one side, vault on the other: grab it and cross.
-  vaultCross: {
-    id: "vaultCross",
-    length: 62,
-    vaults: [[1, 24, 42]],
-    walls: [[0, 11, 15], [-1, 34, 37], [0, 49, 52]],
-    pickups: [[-1, 9, "overdrive"]],
-    bigRings: [[1, 48]]
-  },
-  // One open lane at a time; the rings mark it.
-  corridor: {
-    id: "corridor",
-    length: 64,
-    walls: [[0, 11, 14], [1, 11, 14], [-1, 24, 27], [1, 24, 27], [-1, 37, 40], [0, 37, 40], [0, 50, 53], [1, 50, 53]],
-    lines: [[[-1, 10, 16], [0, 21, 29], [1, 34, 42], [-1, 48, 55]]],
-    pickups: [[-1, 60, "adaptive"]]
-  },
-  gap: {
-    id: "gap",
-    length: 62,
-    gapAt: 6,
-    airLine: { from: 6, spans: [[0, 9, 14], [-1, 17, 22], [0, 25, 30], [1, 33, 38]] },
-    lines: [[[1, 46, 56]]]
-  }
-};
-const ACTS = [
-  { untilCell: 270, pool: ["split", "firstWeave", "choice"] },
-  { untilCell: 540, pool: ["rampOver", "fire", "weave", "choice", "deadEnd", "twinVault"] },
-  { untilCell: Infinity, pool: ["corridor", "vaultCross", "weave", "twinVault", "rampOver", "deadEnd"] }
-];
-const mirrorLane = (lane, mirror) => lane * mirror + 0;
-class RouteCourse {
-  constructor(random = Math.random) {
-    __publicField(this, "queue", []);
-    __publicField(this, "cell", 0);
-    __publicField(this, "sectionCount", 0);
-    __publicField(this, "recent", []);
-    __publicField(this, "lineCount", 0);
-    __publicField(this, "gapUsed", false);
-    __publicField(this, "lineSizes", /* @__PURE__ */ new Map());
-    __publicField(this, "random");
-    this.random = random;
-  }
-  // Everything between the last call and this distance, nearest first.
-  takeUntil(distance) {
-    while (FIRST_SECTION_AT + this.cell * ROUTE_CELL <= distance) this.append(this.pickSection());
-    const count = this.queue.findIndex((item) => item.at > distance);
-    return this.queue.splice(0, count === -1 ? this.queue.length : count);
-  }
-  // Opens on a sweep and the first vault so every run shows the pay-off early, then
-  // draws from the act's pool with a breather after every third section.
-  pickSection() {
-    const index = this.sectionCount++;
-    if (index === 0) return SECTIONS.sweep;
-    if (index === 2) return SECTIONS.vault;
-    if (!this.gapUsed && this.cell > 330) {
-      this.gapUsed = true;
-      return SECTIONS.gap;
-    }
-    if (index % 4 === 0) return this.random() < 0.5 ? SECTIONS.sweep : SECTIONS.vault;
-    const act = ACTS.find((candidate) => this.cell < candidate.untilCell) ?? ACTS[ACTS.length - 1];
-    const pool = act.pool.filter((id2) => !this.recent.includes(id2));
-    const id = pool[Math.floor(this.random() * pool.length)];
-    this.recent.push(id);
-    if (this.recent.length > 2) this.recent.shift();
-    return SECTIONS[id];
-  }
-  append(section) {
-    const items = layOutSection(section, this.random() < 0.5 ? 1 : -1, FIRST_SECTION_AT + this.cell * ROUTE_CELL, () => ++this.lineCount);
-    for (const item of items) {
-      if (item.line !== void 0) this.lineSizes.set(item.line, (this.lineSizes.get(item.line) ?? 0) + 1);
-    }
-    this.queue.push(...items);
-    this.cell += section.length + SECTION_GAP;
-  }
-}
-function layOutSection(section, mirror, start, nextLine) {
-  const items = [];
-  const cellCentre = (cell) => start + (cell + 0.5) * ROUTE_CELL;
-  const ringsAlong = ([lane, from, to], extra) => {
-    for (let at = Math.ceil((start + from * ROUTE_CELL) / RING_STEP) * RING_STEP; at < start + (to + 1) * ROUTE_CELL; at += RING_STEP) {
-      items.push({ kind: "ring", lane: mirrorLane(lane, mirror), at, ...extra(at) });
-    }
-  };
-  for (const [lane, from, to] of section.walls ?? []) {
-    for (let cell = from; cell <= to; cell++) items.push({ kind: "wall", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
-  }
-  for (const [lane, from, to] of section.vaults ?? []) {
-    for (let cell = from; cell <= to; cell++) {
-      items.push({ kind: "vault", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
-      if ((cell - from) % 2 === 0) items.push({ kind: "ring", lane: mirrorLane(lane, mirror), at: cellCentre(cell), locked: true });
-    }
-  }
-  for (const spans of section.lines ?? []) {
-    const line = nextLine();
-    for (const span of spans) ringsAlong(span, () => ({ line }));
-  }
-  if (section.airLine) {
-    const line = nextLine();
-    const launch = cellCentre(section.airLine.from);
-    for (const span of section.airLine.spans) ringsAlong(span, (at) => ({ line, flown: at - launch, overGap: section.gapAt !== void 0 }));
-  }
-  for (const [lane, cell] of section.bigRings ?? []) items.push({ kind: "bigRing", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
-  for (const [lane, cell, kind] of section.pickups ?? []) items.push({ kind, lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
-  for (const [lane, cell] of section.ramps ?? []) items.push({ kind: "ramp", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
-  if (section.gapAt !== void 0) {
-    for (const lane of [-1, 0, 1]) items.push({ kind: "gapRamp", lane, at: cellCentre(section.gapAt) });
-  }
-  return items.sort((a, b) => a.at - b.at);
-}
 const PROJECTILE_OBSTACLE_HIT_RADIUS = 1.05;
 const JUMP_GAP_LENGTH = 112;
 const MODEL_OBSTACLE_SCALE = 1.5;
@@ -29381,19 +29395,18 @@ const SHARD_FADE_SECONDS = 0.35;
 const RING_CLUSTER_MIN_SIZE = 3;
 const RING_CLUSTER_SIZE_VARIATION = 3;
 const RING_SPACING = 4.2;
+const RING_HEIGHT = 1.02;
+const BIG_RING_HEIGHT = 1.3;
 const RING_PHASE_STEP = 0.38;
 const RING_SPAWN_INTERVAL_MIN = 1.55;
 const RING_SPAWN_INTERVAL_VARIATION = 0.9;
 const RING_PATTERN_GUARD_SECONDS = 0.52;
 const RING_ROW_CLEARANCE = 30;
 const SPAWN_FADE_DISTANCE = 23;
-const WALL_LENGTH_SCALE = 2.1;
-const WALL_HALF_DEPTH = 2.6;
-const WALL_HP = 2;
-const LOCKED_RING_HEIGHT = 1.5;
-const AIR_RING_CLEARANCE = 1.7;
-const JUMP_ARC = { velocity: 7.2, gravity: 8.8 };
-const GAP_ARC = { velocity: 8.15, gravity: 8 };
+const ROUTE_RING_RADIUS = 1;
+const ROUTE_RING_REACH = 0.95;
+const HOP_CLEAR_SCORE = 200;
+const ROUTE_RING_POOL = "routeRing";
 const UNIT_SIZE = new THREE.Vector3(1, 1, 1);
 function getShardColour(mesh) {
   const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
@@ -29415,7 +29428,6 @@ class ObstacleManager {
     __publicField(this, "warmedLooks", /* @__PURE__ */ new Set());
     __publicField(this, "warmupMaterials", []);
     __publicField(this, "itemTemplates", /* @__PURE__ */ new Map());
-    __publicField(this, "wallTemplates", /* @__PURE__ */ new Map());
     __publicField(this, "rampTemplate", null);
     __publicField(this, "projectileTemplate", null);
     __publicField(this, "projectilePool", []);
@@ -29445,7 +29457,9 @@ class ObstacleManager {
     __publicField(this, "course", null);
     __publicField(this, "courseDistance", 0);
     __publicField(this, "lineProgress", /* @__PURE__ */ new Map());
-    __publicField(this, "lastRouteBlock", null);
+    // Height of the car above the road, and whether its boost gauge has room.
+    __publicField(this, "playerHeight", 0);
+    __publicField(this, "boostFull", false);
     __publicField(this, "sparks");
     __publicField(this, "flashes");
     __publicField(this, "chips");
@@ -29518,9 +29532,8 @@ class ObstacleManager {
       }
       if (this.courseMode !== "route") continue;
       entries.push({ key: "bigRing", object: this.instantiateTemplate(this.getItemTemplate("bigRing")) });
-      for (let index = 0; index < 14; index++) {
-        for (const kind of ["wall", "vault"]) entries.push({ key: kind, object: this.instantiateTemplate(this.getWallTemplate(kind)) });
-        entries.push({ key: "ring", object: this.instantiateTemplate(this.getItemTemplate("ring")) });
+      for (let index = 0; index < 40; index++) {
+        entries.push({ key: ROUTE_RING_POOL, object: this.acquireEntity("ring", 0, ROUTE_RING_POOL) });
       }
     }
     entries.forEach((entry, index) => {
@@ -29573,7 +29586,6 @@ class ObstacleManager {
     this.spawnedGapRamp = false;
   }
   update(delta, speed, playerX, canSmash, allowRepair, allowDoubleScore, allowWeapon, previousPlayerX = playerX, scoreMultiplier = 1, playerAirborne = false, playerZ = 0, previousPlayerZ = playerZ, showScorePopups = true) {
-    var _a;
     const events = [];
     this.speed = speed;
     this.clock += delta;
@@ -29584,7 +29596,9 @@ class ObstacleManager {
     }
     const fullWidthGapRampRow = gapRampCount === 3;
     let fullWidthGapRampCrossed = false;
-    const farZ = this.courseMode === "route" ? -ROUTE_SPAWN_AHEAD : this.spawnZ;
+    const onRoute = this.courseMode === "route";
+    const pullsRings = onRoute && canSmash;
+    const farZ = onRoute ? -ROUTE_SPAWN_AHEAD : this.spawnZ;
     for (let index = this.entities.length - 1; index >= 0; index--) {
       const entity = this.entities[index];
       const previousZ = entity.object.position.z;
@@ -29592,18 +29606,10 @@ class ObstacleManager {
       entity.previousZ = previousZ;
       entity.object.position.z += speed * delta;
       const currentZ = entity.object.position.z;
+      if (pullsRings && entity.kind === "ring" && currentZ > -30) this.pullRing(entity, playerX, delta);
       entity.object.position.x = entity.lane * this.laneWidth + this.roadOffset(currentZ);
-      if (entity.guard) entity.object.visible = entity.guard.smashed;
-      if ((_a = entity.guard) == null ? void 0 : _a.smashed) entity.baseY = THREE.MathUtils.damp(entity.baseY, 1.02, 9, delta);
-      const groundY = entity.absoluteY ?? entity.baseY + this.roadElevation(currentZ);
+      const groundY = entity.baseY + this.roadElevation(currentZ);
       entity.object.position.y = groundY;
-      if (entity.launchOffset !== null && !playerAirborne && currentZ + entity.launchOffset > playerZ + 1.2 && groundY - this.roadElevation(currentZ) > AIR_RING_CLEARANCE) {
-        entity.baseScale = THREE.MathUtils.damp(entity.baseScale, 0, 16, delta);
-        if (entity.baseScale < 0.04) {
-          this.removeEntity(index);
-          continue;
-        }
-      }
       entity.spin += delta;
       entity.object.rotation.y = -this.roadHeading(entity.object.position.z);
       entity.spawnFade = Math.min(1, entity.spawnFade + delta * 1.7);
@@ -29639,16 +29645,21 @@ class ObstacleManager {
         entity.rampArrowGlow.scale.setScalar(1 + pulse * 0.055);
       }
       if (entity.rotor) entity.rotor.rotation.y += delta * 1.7;
-      const collisionRadius = entity.kind === "obstacle" ? 0.6 : entity.kind === "ramp" || entity.kind === "gapRamp" ? 0.72 : entity.kind === "ring" || entity.kind === "bigRing" ? 0.68 : 0.82;
+      const collisionRadius = entity.kind === "obstacle" ? 0.6 : entity.kind === "ramp" || entity.kind === "gapRamp" ? 0.72 : entity.kind === "ring" || entity.kind === "bigRing" ? onRoute ? ROUTE_RING_RADIUS : 0.68 : 0.82;
       if (fullWidthGapRampRow && entity.kind === "gapRamp" && this.crossesPlayerDepth(previousZ, currentZ, previousPlayerZ, playerZ)) {
         fullWidthGapRampCrossed = true;
       }
-      if (!entity.collided && this.intersectsPlayer(entity.lane, previousZ, currentZ, previousPlayerX, playerX, collisionRadius, previousPlayerZ, playerZ, entity.halfDepth)) {
-        if (entity.kind === "obstacle" && playerAirborne) continue;
-        if (entity.guard && !entity.guard.smashed) continue;
+      if (!entity.collided && this.intersectsPlayer(entity.lane, previousZ, currentZ, previousPlayerX, playerX, collisionRadius, previousPlayerZ, playerZ)) {
+        if (entity.kind === "obstacle" && playerAirborne) {
+          if (onRoute && previousZ < playerZ && currentZ >= playerZ) {
+            events.push("cleared");
+            if (showScorePopups) this.createScorePopup(entity.object.position, HOP_CLEAR_SCORE * scoreMultiplier);
+          }
+          continue;
+        }
+        if (onRoute && !pullsRings && this.isOutOfReach(entity)) continue;
         entity.collided = true;
         if (entity.kind === "obstacle") {
-          entity.smashed = canSmash;
           const offset = entity.object.position.x - playerX;
           this.impactSide = Math.abs(offset) < 0.3 ? 0 : Math.sign(offset);
           events.push(canSmash ? "smash" : "hit");
@@ -29679,9 +29690,9 @@ class ObstacleManager {
     this.flashes.update(delta, speed, this.roadOffset);
     this.chips.update(delta, speed, this.roadOffset, this.roadElevation);
     this.updateScorePopups(delta, speed);
-    if (this.courseMode === "route") {
+    if (onRoute) {
       this.courseDistance += speed * delta;
-      if (this.spawning) this.spawnCourse(allowRepair, allowDoubleScore, allowWeapon);
+      if (this.spawning) this.spawnCourse(allowRepair, allowWeapon);
     } else if (this.spawning) {
       this.patternTimer -= delta;
       this.ringSpawnTimer -= delta;
@@ -29722,59 +29733,63 @@ class ObstacleManager {
     const endDistance = lateralDistance(end);
     return Math.min(Math.abs(startDistance), Math.abs(middleDistance), Math.abs(endDistance)) <= radius || startDistance * middleDistance <= 0 || middleDistance * endDistance <= 0;
   }
-  spawnCourse(allowRepair, allowDoubleScore, allowWeapon) {
+  // Called every frame of a trial run. Once the gauge is full the road offers no more boosts:
+  // the ones already standing on it turn into big RINGs.
+  setRouteState(playerHeight, boostFull) {
+    this.playerHeight = playerHeight;
+    this.boostFull = boostFull;
+    if (!boostFull) return;
+    for (let index = this.entities.length - 1; index >= 0; index--) {
+      const { kind, lane, object } = this.entities[index];
+      if (kind !== "overdrive") continue;
+      const z = object.position.z;
+      this.flashes.contact(object.position, object.position.x - this.roadOffset(z), 16758062, 0.7);
+      this.removeEntity(index);
+      this.addEntity("bigRing", lane, z - this.spawnZ).spawnFade = 1;
+    }
+  }
+  isOutOfReach(entity) {
+    const lift = entity.kind === "ring" ? entity.baseY - RING_HEIGHT : entity.kind === "bigRing" ? entity.baseY - BIG_RING_HEIGHT : null;
+    return lift !== null && Math.abs(lift - this.playerHeight) > ROUTE_RING_REACH;
+  }
+  pullRing(entity, playerX, delta) {
+    const playerLane = (playerX - this.roadOffset(0)) / this.laneWidth;
+    entity.lane = THREE.MathUtils.damp(entity.lane, playerLane, 14, delta);
+    entity.baseY = THREE.MathUtils.damp(entity.baseY, RING_HEIGHT + this.playerHeight, 14, delta);
+  }
+  spawnCourse(allowRepair, allowWeapon) {
     if (!this.course) {
-      this.course = new RouteCourse();
+      this.course = new RouteCourse(this.stageDefinition.cruiseSpeed);
       this.courseDistance = 0;
     }
     for (const item of this.course.takeUntil(this.courseDistance + ROUTE_SPAWN_AHEAD)) {
-      this.addCourseItem(item, allowRepair, allowDoubleScore, allowWeapon);
+      this.addCourseItem(item, allowRepair, allowWeapon);
     }
   }
-  addCourseItem(item, allowRepair, allowDoubleScore, allowWeapon) {
-    var _a;
-    const z = this.courseDistance - item.at;
-    const zOffset = z - this.spawnZ;
-    if (item.kind === "wall" || item.kind === "vault") {
-      const entity = this.addEntity("obstacle", item.lane, zOffset, void 0, item.kind);
-      entity.halfDepth = WALL_HALF_DEPTH;
-      entity.hp = entity.maxHp = WALL_HP;
-      this.lastRouteBlock = entity;
+  addCourseItem(item, allowRepair, allowWeapon) {
+    const zOffset = this.courseDistance - item.at - this.spawnZ;
+    if (item.kind === "block") {
+      this.addEntity("obstacle", item.lane, zOffset, void 0, item.variant);
       return;
     }
-    if (item.kind === "gapRamp") {
-      this.addEntity("gapRamp", item.lane, zOffset);
-      if (item.lane === 0) this.scheduleJumpGap(-z + 1.5, JUMP_GAP_LENGTH);
+    if (item.kind === "boost") {
+      this.addEntity(this.boostFull ? "bigRing" : "overdrive", item.lane, zOffset);
       return;
     }
-    if (item.kind !== "ring") {
-      const kind = item.kind === "bigRing" || item.kind === "ramp" ? item.kind : this.selectPickup(item.kind === "adaptive" && allowRepair ? "repair" : item.kind, allowRepair, allowDoubleScore, allowWeapon);
-      this.addEntity(kind, item.lane, zOffset);
+    if (item.kind === "extra") {
+      this.addEntity(allowRepair ? "repair" : allowWeapon ? "weapon" : "doubleScore", item.lane, zOffset);
       return;
     }
-    const ring = this.addEntity("ring", item.lane, zOffset, { phase: -item.at * 0.12, rate: 1 });
+    const ring = this.addEntity(item.kind, item.lane, zOffset, { phase: -item.at * 0.12, rate: 1 }, void 0, item.kind === "ring" ? ROUTE_RING_POOL : void 0);
+    ring.baseY += item.lift ?? 0;
     ring.line = item.line ?? null;
-    if (ring.line !== null && !this.lineProgress.has(ring.line)) {
-      this.lineProgress.set(ring.line, ((_a = this.course) == null ? void 0 : _a.lineSizes.get(ring.line)) ?? 0);
-    }
-    if (item.locked) {
-      ring.guard = this.lastRouteBlock;
-      ring.baseY = LOCKED_RING_HEIGHT;
-      ring.object.visible = false;
-    }
-    if (item.flown !== void 0) {
-      if (!item.overGap) ring.launchOffset = item.flown;
-      const arc = item.overGap ? GAP_ARC : JUMP_ARC;
-      const time = item.flown / (this.stageDefinition.cruiseSpeed * 1.5);
-      const launchElevation = this.roadElevation(z + item.flown);
-      ring.absoluteY = launchElevation + 1.02 + Math.max(0, arc.velocity * time - arc.gravity * time * time * 0.5);
-    }
   }
   // True when this was the last ring of a line with none missed.
   collectLineRing(line) {
-    const left = (this.lineProgress.get(line) ?? 0) - 1;
-    this.lineProgress.set(line, left);
-    return left === 0;
+    var _a;
+    const collected = (this.lineProgress.get(line) ?? 0) + 1;
+    this.lineProgress.set(line, collected);
+    return collected === ((_a = this.course) == null ? void 0 : _a.getLineSize(line));
   }
   spawnNextPatternRow(allowRepair, allowDoubleScore, allowWeapon) {
     if (this.pendingRows.length === 0) this.queuePattern();
@@ -29905,12 +29920,10 @@ class ObstacleManager {
     this.lastRingLane = lane;
     this.ringSpawnTimer = RING_SPAWN_INTERVAL_MIN + Math.random() * RING_SPAWN_INTERVAL_VARIATION;
   }
-  addEntity(kind, lane, zOffset = 0, ringAnimation, wall) {
-    const variant = this.rowCount % 5;
-    const poolKey = wall ?? (kind === "obstacle" ? `obstacle:${this.stageDefinition.biome}:${variant}` : kind);
+  addEntity(kind, lane, zOffset = 0, ringAnimation, variant = this.rowCount % 5, poolKey = kind === "obstacle" ? `obstacle:${this.stageDefinition.biome}:${variant}` : kind) {
     const object = this.acquireEntity(kind, variant, poolKey);
     const z = this.spawnZ + zOffset;
-    const baseY = kind === "obstacle" ? 0.76 : kind === "ramp" || kind === "gapRamp" ? 0.02 : kind === "ring" ? 1.02 : kind === "bigRing" ? 1.3 : 1.48;
+    const baseY = kind === "obstacle" ? 0.76 : kind === "ramp" || kind === "gapRamp" ? 0.02 : kind === "ring" ? RING_HEIGHT : kind === "bigRing" ? BIG_RING_HEIGHT : 1.48;
     object.position.set(lane * this.laneWidth + this.roadOffset(z), baseY + this.roadElevation(z), z);
     object.rotation.y = -this.roadHeading(z);
     this.scene.add(object);
@@ -29940,12 +29953,7 @@ class ObstacleManager {
       ringRotationRate: (ringAnimation == null ? void 0 : ringAnimation.rate) ?? 1,
       rampArrowGlow: rampArrowGlow instanceof THREE.Mesh ? rampArrowGlow : null,
       rotor: object.getObjectByName("obstacle_rotor") ?? null,
-      halfDepth: 1.08,
-      absoluteY: null,
-      guard: null,
-      launchOffset: null,
-      line: null,
-      smashed: false
+      line: null
     };
     this.entities.push(entity);
     return entity;
@@ -29993,7 +30001,7 @@ class ObstacleManager {
         if (entity.kind !== "obstacle" || entity.collided) continue;
         const previousDepth = previousZ - entity.previousZ;
         const currentDepth = projectile.object.position.z - entity.object.position.z;
-        const hitDepth = entity.halfDepth > 1.08 ? entity.halfDepth : 0.78;
+        const hitDepth = 0.78;
         if (Math.min(previousDepth, currentDepth) > hitDepth || Math.max(previousDepth, currentDepth) < -hitDepth) continue;
         const travel = previousDepth - currentDepth;
         const progress = travel === 0 ? 0 : THREE.MathUtils.clamp(previousDepth / travel, 0, 1);
@@ -30004,7 +30012,6 @@ class ObstacleManager {
         const impactPosition = new THREE.Vector3(obstacleX, entity.object.position.y, THREE.MathUtils.lerp(entity.previousZ, entity.object.position.z, progress));
         if (entity.hp <= 0) {
           entity.collided = true;
-          entity.smashed = true;
           this.createScorePopup(impactPosition, 300 * scoreMultiplier);
           this.shatter(entity.object, BEAM_COLOR, true, true);
           this.removeEntity(entityIndex);
@@ -30084,7 +30091,13 @@ class ObstacleManager {
       pooled.scale.copy(pooled.userData.poolScale);
       return pooled;
     }
-    if (poolKey === "wall" || poolKey === "vault") return this.instantiateTemplate(this.getWallTemplate(poolKey));
+    if (poolKey === ROUTE_RING_POOL) {
+      const ring = this.instantiateTemplate(this.getItemTemplate("ring"));
+      ring.traverse((child) => {
+        child.castShadow = false;
+      });
+      return ring;
+    }
     if (kind === "obstacle") return this.instantiateTemplate(this.getObstacleTemplate(variant));
     if (kind === "ramp" || kind === "gapRamp") return this.instantiateTemplate(this.getRampTemplate());
     return this.instantiateTemplate(this.getItemTemplate(kind));
@@ -30108,23 +30121,6 @@ class ObstacleManager {
       template = this.buildObstacle(variant, biome);
       this.obstacleTemplates.set(key, template);
     }
-    return template;
-  }
-  getWallTemplate(kind) {
-    let template = this.wallTemplates.get(kind);
-    if (template) return template;
-    template = this.instantiateTemplate(this.getObstacleTemplate(0));
-    template.scale.z *= WALL_LENGTH_SCALE;
-    if (kind === "vault") {
-      template.traverse((child) => {
-        if (!(child instanceof THREE.Mesh) || !(child.material instanceof THREE.MeshStandardMaterial)) return;
-        child.material.color.setRGB(1.5, 1.15, 0.45);
-        child.material.emissive.setHex(16753178);
-        child.material.emissiveIntensity = 0.34;
-        child.material.userData.shardColor = 16099604;
-      });
-    }
-    this.wallTemplates.set(kind, template);
     return template;
   }
   getRampTemplate() {
@@ -31330,7 +31326,8 @@ class ObstacleManager {
     this.course = null;
     this.courseDistance = 0;
     this.lineProgress.clear();
-    this.lastRouteBlock = null;
+    this.playerHeight = 0;
+    this.boostFull = false;
     this.spawning = startSpawning;
   }
   dispose() {
@@ -31347,8 +31344,6 @@ class ObstacleManager {
     }
     this.entityPools.clear();
     this.projectilePool.length = 0;
-    for (const template of this.wallTemplates.values()) this.disposeObject(template);
-    this.wallTemplates.clear();
     for (const template of this.obstacleTemplates.values()) this.disposeTemplate(template);
     for (const template of this.itemTemplates.values()) this.disposeTemplate(template);
     if (this.rampTemplate) this.disposeTemplate(this.rampTemplate);
@@ -32043,7 +32038,7 @@ const createJetMaterial = (baseColor, tipColor, alpha, intensity) => new THREE.S
                 * rootFade
                 * tipFade
                 * clamp(breakup, 0.18, 1.0);
-            vec3 color = mix(uBaseColor, uTipColor, pow(progress, 0.52));
+            vec3 color = mix(uBaseColor, uTipColor, pow(max(progress, 0.0), 0.52));
             float heat = uIntensity * (0.96 + uPower * 0.12) * (1.04 - progress * 0.16);
             gl_FragColor = vec4(color * heat, alpha);
         }
@@ -32411,6 +32406,7 @@ const CLEAR_EXIT_FADE_START = 0.72;
 const CLEAR_EXIT_EFFECTS_END = 0.985;
 const CLEAR_EXIT_VISIBLE_END = 0.992;
 const LANDING_REBOUND_TIME_SCALE = 0.9;
+const HOP_CLEARANCE = 0.8;
 class Player {
   constructor(scene) {
     __publicField(this, "mesh");
@@ -32488,6 +32484,9 @@ class Player {
     __publicField(this, "jumpInitialVelocity", 0);
     __publicField(this, "jumpLaunchPitch", 0);
     __publicField(this, "boostedJump", false);
+    // A short jump on the player's own key, not a flight off a ramp.
+    __publicField(this, "hopping", false);
+    __publicField(this, "landedFromHop", false);
     __publicField(this, "landedFromBoost", false);
     __publicField(this, "landingImpactStrength", 0);
     __publicField(this, "landingSecondImpactDelay", 0);
@@ -32803,7 +32802,7 @@ class Player {
         this.landingReboundAngularFrequency = Math.PI * 2 / reboundPeriod;
         this.landingReboundDamping = THREE.MathUtils.lerp(2.7, 2.3, this.landingImpactStrength) / LANDING_REBOUND_TIME_SCALE;
         this.landingReboundDuration = reboundPeriod * 2;
-        this.landingReboundAmplitude = THREE.MathUtils.lerp(0.26, 0.62, this.landingImpactStrength);
+        this.landingReboundAmplitude = this.hopping ? 0.12 : THREE.MathUtils.lerp(0.26, 0.62, this.landingImpactStrength);
         this.landingSecondImpactDelay = reboundPeriod;
         this.jumpActive = false;
         this.jumpHeight = 0;
@@ -32812,7 +32811,9 @@ class Player {
         this.jumpPeakHeight = 0;
         this.jumpAirTime = 0;
         this.landedFromBoost = this.boostedJump;
+        this.landedFromHop = this.hopping;
         this.boostedJump = false;
+        this.hopping = false;
         this.landedThisFrame = true;
         this.landingReboundTime = this.landingReboundDuration;
         this.dynamics.land(this.landingImpactStrength);
@@ -32825,7 +32826,7 @@ class Player {
       const fallDistance = this.gapFallElapsed * 0.9 + this.gapFallElapsed * this.gapFallElapsed * 10.5;
       this.mesh.position.y = this.gapFallStartY - fallDistance;
     } else {
-      this.mesh.position.y = THREE.MathUtils.damp(this.mesh.position.y, targetHeight, 10, delta);
+      this.mesh.position.y = THREE.MathUtils.damp(this.mesh.position.y, targetHeight, this.hopping ? 30 : 10, delta);
     }
     this.roll = THREE.MathUtils.damp(this.roll, this.gapFallActive ? 0.58 : 0, 6, delta);
     this.yaw = THREE.MathUtils.damp(this.yaw, -roadHeading - (this.gapFallActive ? 0.28 : 0), 9, delta);
@@ -33167,8 +33168,19 @@ class Player {
     this.jumpLaunchPitch = THREE.MathUtils.lerp(0.2, 0.36, speedPitch) + (extended ? 0.035 : 0);
     return true;
   }
+  hop(launchRoadElevation = 0) {
+    if (!this.jump(false, 0.75, false, launchRoadElevation)) return false;
+    this.hopping = true;
+    this.jumpVelocity = HOP.velocity;
+    this.jumpInitialVelocity = HOP.velocity;
+    this.jumpGravity = HOP.gravity;
+    return true;
+  }
+  isHopping() {
+    return this.hopping;
+  }
   isAirborne() {
-    return this.jumpClearance > 0.32;
+    return this.jumpClearance > (this.hopping ? HOP_CLEARANCE : 0.32);
   }
   isJumpActive() {
     return this.jumpActive;
@@ -33202,6 +33214,7 @@ class Player {
     this.landedThisFrame = false;
     return {
       boosted: this.landedFromBoost,
+      hop: this.landedFromHop,
       strength: this.landingImpactStrength,
       secondImpactDelay: this.landingSecondImpactDelay
     };
@@ -33261,6 +33274,8 @@ class Player {
     this.jumpInitialVelocity = 0;
     this.jumpLaunchPitch = 0;
     this.boostedJump = false;
+    this.hopping = false;
+    this.landedFromHop = false;
     this.landedFromBoost = false;
     this.landingImpactStrength = 0;
     this.landingSecondImpactDelay = 0;
@@ -33358,6 +33373,7 @@ const EPHEMERA_NIGHT_SCALE = 1.4;
 const getEphemeraWeight = ({ weather, biome, theme }) => EPHEMERA_WEIGHTS[biome] * (weather === "rain" ? EPHEMERA_RAIN_SCALE : 1) * (theme === "night" ? EPHEMERA_NIGHT_SCALE : 1);
 const RING_VOLUME = 1.6;
 const RING_SCALE = [0, 3, 7, 10, 12, 15, 17, 19, 22];
+const RING_FIGURE = [4, 5, 7, 5, 6, 4, 5, 3];
 class GameAudio {
   constructor(volume = 0.7, musicVolume = 0.7, muted = true) {
     __publicField(this, "lastSmashAt", Number.NEGATIVE_INFINITY);
@@ -33737,7 +33753,7 @@ class GameAudio {
       }
     });
   }
-  playRingPickup() {
+  playRingPickup(longLine = false) {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const now = context.currentTime;
@@ -33745,13 +33761,13 @@ class GameAudio {
       this.ringPitchStep = 0;
       this.nextRingToneAt = now;
     } else {
-      this.ringPitchStep = this.ringPitchStep >= RING_SCALE.length - 1 ? RING_SCALE.length - 2 : this.ringPitchStep + 1;
+      this.ringPitchStep = !longLine && this.ringPitchStep >= RING_SCALE.length - 1 ? RING_SCALE.length - 2 : this.ringPitchStep + 1;
     }
     this.lastRingPickupAt = now;
     if (this.nextRingToneAt > now + 0.08) return;
     const start = Math.max(now, this.nextRingToneAt);
     this.nextRingToneAt = start + 0.038;
-    const semitone = RING_SCALE[this.ringPitchStep];
+    const semitone = RING_SCALE[this.ringPitchStep < RING_SCALE.length ? this.ringPitchStep : RING_FIGURE[this.ringPitchStep % RING_FIGURE.length]];
     const frequency = 720 * 2 ** (semitone / 12);
     const mixVolume = this.volume * this.sfxMixBoost * RING_VOLUME;
     const chime = context.createOscillator();
@@ -33883,6 +33899,29 @@ class GameAudio {
   playHit() {
     this.playImpact(true, 0.9);
     this.playThump(92, 31, 0.3, 0.28);
+  }
+  // The jump key: a short breath of the thrusters and a light knock coming down.
+  playHop() {
+    this.playHopTone(210, 620, 0.13, 0.17);
+  }
+  playHopLanding() {
+    this.playHopTone(120, 46, 0.2, 0.12);
+  }
+  playHopTone(from, to, level, length) {
+    const context = this.context;
+    if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    const now = context.currentTime;
+    const tone = context.createOscillator();
+    const gain = context.createGain();
+    tone.type = "triangle";
+    tone.frequency.setValueAtTime(from, now);
+    tone.frequency.exponentialRampToValueAtTime(to, now + length);
+    gain.gain.setValueAtTime(1e-3, now);
+    gain.gain.exponentialRampToValueAtTime(level * this.volume * this.sfxMixBoost, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(1e-3, now + length);
+    tone.connect(gain).connect(context.destination);
+    tone.start(now);
+    tone.stop(now + length + 0.01);
   }
   playRampLaunch(boosted) {
     const context = this.context;
@@ -34183,6 +34222,8 @@ const INITIAL_GAME_SNAPSHOT = {
   damageFlash: false,
   ringsCollected: 0,
   linesCompleted: 0,
+  boostStock: 0,
+  boostCharge: 0,
   course: "classic"
 };
 const AIRTIME_SCORE_PER_SECOND = 1500;
@@ -34204,6 +34245,8 @@ const BEAM_FIRE_INTERVAL = 0.085;
 const WRECK_STOP_SECONDS = 0.05;
 const WRECK_STOP_COOLDOWN = 0.4;
 const HELD_LANE_REPEAT_DELAY = 0.16;
+const JUMP_BUFFER_SECONDS = 0.16;
+const BOOST_KICK_SPEED = 9;
 const SPEED_DISTORTION_SHADER = {
   name: "AFTERTRACESpeedDistortion",
   uniforms: {
@@ -34350,6 +34393,10 @@ class Game {
     __publicField(this, "status", "ready");
     __publicField(this, "invulnerableTime", 0);
     __publicField(this, "overdriveTime", 0);
+    // Boosts in hand, and how far the RINGs have filled the next slot. Trial only.
+    __publicField(this, "boostStock", 0);
+    __publicField(this, "boostCharge", 0);
+    __publicField(this, "jumpBufferTime", 0);
     __publicField(this, "weaponTime", 0);
     __publicField(this, "weaponFireTimer", 0);
     __publicField(this, "scoreMultiplierTime", 0);
@@ -34433,6 +34480,17 @@ class Game {
       if (!this.isRunning) return;
       const moveLeft = event.key === "ArrowLeft" || event.key === "a" || event.key === "A";
       const moveRight = event.key === "ArrowRight" || event.key === "d" || event.key === "D";
+      if (this.course === "route" && this.status !== "ready") {
+        const jumps = event.key === " ";
+        if (jumps || event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
+          if (this.status === "cleared" || this.status === "gameover") return;
+          event.preventDefault();
+          if (event.repeat) return;
+          if (jumps) this.jump();
+          else this.useBoost();
+          return;
+        }
+      }
       if (!moveLeft && !moveRight) return;
       event.preventDefault();
       if (this.status !== "running") return;
@@ -34517,7 +34575,8 @@ class Game {
         const overdriveWarningPulse = this.overdriveTime > 0 && this.overdriveTime < 1.6 ? 0.35 + (0.5 + Math.sin(this.elapsed * 18) * 0.5) * 0.65 : 1;
         this.player.setBoosted(this.overdriveTime > 0, overdriveBlend * overdriveWarningPulse);
         this.updateHeldInput(delta);
-        const jumpWasActive = this.player.isJumpActive();
+        this.updateHop(delta);
+        const jumpWasActive = this.player.isJumpActive() && !this.player.isHopping();
         const propulsionPower = THREE.MathUtils.smoothstep(
           this.currentSpeed,
           20,
@@ -34533,7 +34592,9 @@ class Game {
         playerUpdated = true;
         if (jumpWasActive) this.addAirtimeScore(delta);
         const landing = this.player.consumeLanding();
-        if (landing) {
+        if (landing == null ? void 0 : landing.hop) {
+          this.audio.playHopLanding();
+        } else if (landing) {
           this.rampLaunchSpeed = 0;
           this.message = `AIRTIME ${this.currentAirtime.toFixed(2)}s +${Math.floor(this.currentAirtimeScore)}`;
           this.messageTime = 1.1;
@@ -34567,6 +34628,7 @@ class Game {
           }
         }
         const scoreMultiplier = this.scoreMultiplierTime > 0 ? 2 : 1;
+        if (this.course === "route") this.obstacleManager.setRouteState(this.player.getJumpHeight(), this.boostStock >= BOOST_STOCK_MAX);
         for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), this.overdriveTime > 0, this.hp < this.maxHp, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
           this.handleEvent(event);
         }
@@ -34592,7 +34654,7 @@ class Game {
         this.player.setInvulnerable(false);
         this.player.setBoosted(exitBoosted, accelerating ? 1 : retainedBoostStrength);
         this.player.setClearExit(progress, this.environment.getRoadOffset);
-        const clearJumpWasActive = this.player.isJumpActive();
+        const clearJumpWasActive = this.player.isJumpActive() && !this.player.isHopping();
         this.player.update(
           delta,
           this.environment.getRoadHeading(this.player.getZ()),
@@ -34603,7 +34665,7 @@ class Game {
         playerUpdated = true;
         if (clearJumpWasActive) this.addAirtimeScore(delta);
         const clearLanding = this.player.consumeLanding();
-        if (clearLanding) {
+        if (clearLanding && !clearLanding.hop) {
           this.rampLaunchSpeed = 0;
           this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.06 + clearLanding.strength * 0.07);
           this.audio.playLanding(clearLanding.boosted, clearLanding.strength, clearLanding.secondImpactDelay);
@@ -34783,6 +34845,45 @@ class Game {
     );
     this.speedDistortionPass.uniforms.aspect.value = width / height;
   }
+  // Trial controls, from the keys or the buttons on screen.
+  jump() {
+    void this.audio.unlock();
+    if (this.course !== "route" || this.status !== "running") return;
+    this.jumpBufferTime = JUMP_BUFFER_SECONDS;
+  }
+  useBoost() {
+    void this.audio.unlock();
+    if (this.course !== "route" || this.status !== "running" || this.boostStock === 0) return;
+    this.boostStock--;
+    this.overdriveTime += BOOST_USE_SECONDS;
+    this.speedRecoveryTime = 0;
+    this.crashTime = 0;
+    this.currentSpeed += BOOST_KICK_SPEED;
+    this.boostLaunchTime = 0.44;
+    this.player.setBoosted(true);
+    this.audio.playRampLaunch(true);
+    this.message = "BOOST ON";
+    this.messageTime = 0.9;
+    this.publishSnapshot();
+  }
+  gainBoostCharge(slots) {
+    if (this.boostStock >= BOOST_STOCK_MAX) return;
+    this.boostCharge += slots;
+    if (this.boostCharge < 0.999) return;
+    this.boostStock++;
+    const full = this.boostStock >= BOOST_STOCK_MAX;
+    this.boostCharge = full ? 0 : Math.max(0, this.boostCharge - 1);
+    this.audio.playPickup("overdrive");
+    this.message = full ? "BOOST FULL" : "BOOST +1";
+    this.messageTime = 0.9;
+  }
+  updateHop(delta) {
+    if (this.jumpBufferTime <= 0) return;
+    this.jumpBufferTime = Math.max(0, this.jumpBufferTime - delta);
+    if (!this.player.hop(this.environment.getRoadElevation(0))) return;
+    this.jumpBufferTime = 0;
+    this.audio.playHop();
+  }
   updateHeldInput(delta) {
     if (this.heldDirection !== 0) {
       this.heldMoveTimer -= delta;
@@ -34802,11 +34903,6 @@ class Game {
   }
   handleEvent(event) {
     if (event === "hit") {
-      if (this.course === "route" && this.invulnerableTime > 0) {
-        this.invulnerableTime = Math.max(this.invulnerableTime, 0.9);
-        this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.1);
-        return;
-      }
       this.impacts++;
       if (this.invulnerableTime > 0) {
         this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.1);
@@ -34874,6 +34970,11 @@ class Game {
       return;
     }
     if (event === "overdrive") {
+      if (this.course === "route") {
+        this.addScore(200, "pickup");
+        this.gainBoostCharge(1);
+        return;
+      }
       this.overdriveTime = OVERDRIVE_DURATION;
       this.speedRecoveryTime = 0;
       this.addScore(200, "pickup");
@@ -34894,7 +34995,11 @@ class Game {
     }
     if (event === "ring") {
       this.ringsCollected++;
-      this.audio.playRingPickup();
+      this.audio.playRingPickup(this.course === "route");
+      if (this.course === "route") {
+        this.addScore(ROUTE_RING_SCORE, "pickup");
+        this.gainBoostCharge(1 / BOOST_RINGS_PER_SLOT);
+      }
       return;
     }
     if (event === "bigRing") {
@@ -34902,6 +35007,8 @@ class Game {
       this.audio.playRingReward(false);
       this.message = `RING +${ROUTE_BIG_RING_VALUE}`;
       this.messageTime = 0.7;
+      this.addScore(ROUTE_RING_SCORE * ROUTE_BIG_RING_VALUE, "pickup");
+      this.gainBoostCharge(ROUTE_BIG_RING_VALUE / BOOST_RINGS_PER_SLOT);
       return;
     }
     if (event === "lineBonus") {
@@ -34910,6 +35017,11 @@ class Game {
       this.audio.playRingReward(true);
       this.message = `LINE +${ROUTE_LINE_BONUS}`;
       this.messageTime = 0.9;
+      return;
+    }
+    if (event === "cleared") {
+      this.airborneCount++;
+      this.addScore(HOP_CLEAR_SCORE, "airborne");
       return;
     }
     if (event === "ramp" || event === "gapRamp") {
@@ -35148,6 +35260,9 @@ class Game {
       status: "countdown",
       invulnerableTime: 0,
       overdriveTime: 0,
+      boostStock: 0,
+      boostCharge: 0,
+      jumpBufferTime: 0,
       weaponTime: 0,
       weaponFireTimer: 0,
       scoreMultiplierTime: 0,
@@ -35200,6 +35315,9 @@ class Game {
       status: "ready",
       invulnerableTime: 0,
       overdriveTime: 0,
+      boostStock: 0,
+      boostCharge: 0,
+      jumpBufferTime: 0,
       weaponTime: 0,
       weaponFireTimer: 0,
       scoreMultiplierTime: 0,
@@ -35380,7 +35498,7 @@ class Game {
       airtime: this.airtime,
       currentAirtime: this.currentAirtime,
       currentAirtimeScore: Math.floor(this.currentAirtimeScore),
-      airtimeActive: this.player.isJumpActive(),
+      airtimeActive: this.player.isJumpActive() && !this.player.isHopping(),
       wreckedCount: this.wreckedCount,
       distance: this.distance,
       scoreBreakdown: this.getRoundedScoreBreakdown(),
@@ -35392,7 +35510,7 @@ class Game {
       status: this.status,
       effect,
       effectTime: {
-        boost: Math.min(1, this.overdriveTime / OVERDRIVE_DURATION),
+        boost: Math.min(1, this.overdriveTime / (this.course === "route" ? BOOST_USE_SECONDS : OVERDRIVE_DURATION)),
         fire: Math.min(1, this.weaponTime / WEAPON_DURATION),
         double: Math.min(1, this.scoreMultiplierTime / SCORE_MULTIPLIER_DURATION)
       },
@@ -35402,6 +35520,8 @@ class Game {
       damageFlash: this.damageFlashTime > 0,
       ringsCollected: this.ringsCollected,
       linesCompleted: this.linesCompleted,
+      boostStock: this.boostStock,
+      boostCharge: this.boostCharge,
       course: this.course
     });
   }
@@ -35457,6 +35577,14 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     playUi: (kind) => {
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.playUi(kind);
+    },
+    jump: () => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.jump();
+    },
+    useBoost: () => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.useBoost();
     },
     setUpgrades: (nextUpgrades) => {
       var _a;
@@ -35963,7 +36091,7 @@ function App() {
     if (shouldSettleRings) settledRingRun.current = true;
     if (shouldSettleRings || shouldRecordClear) {
       setProfile((current) => {
-        const withRings = shouldSettleRings ? recordRingResult(current, next.ringsCollected) : current;
+        const withRings = shouldSettleRings && !isTrial ? recordRingResult(current, next.ringsCollected) : current;
         const updated = shouldRecordClear ? recordStageResult(withRings, next.stage, next.earnedStars, next.score) : withRings;
         saveProfile(updated);
         return updated;
@@ -36071,7 +36199,7 @@ function App() {
   const playClick = (event) => {
     var _a;
     const button = event.target instanceof Element ? event.target.closest(".ui button") : null;
-    if (!button) return;
+    if (!button || button.dataset.sfx === "none") return;
     const kind = button.dataset.sfx;
     (_a = gameRef.current) == null ? void 0 : _a.playUi(kind === "move" || kind === "back" ? kind : "confirm");
   };
@@ -36101,6 +36229,7 @@ function App() {
         navigate,
         onContinue: continueRun,
         onStart: beginFreshRun,
+        onTrial: beginTrial,
         onStages: openStageSelect,
         onPurchaseUpgrade: purchaseUpgrade,
         onResetProgress: resetAllProgress,
@@ -36112,6 +36241,14 @@ function App() {
         snapshot,
         previousBestStars,
         previousBestScore,
+        onJump: () => {
+          var _a;
+          return (_a = gameRef.current) == null ? void 0 : _a.jump();
+        },
+        onBoost: () => {
+          var _a;
+          return (_a = gameRef.current) == null ? void 0 : _a.useBoost();
+        },
         onExit: () => navigate(returnToMenu),
         onRetry: () => navigate(retryStage),
         onNextStage: () => navigate(playNextStage)
