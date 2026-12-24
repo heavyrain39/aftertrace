@@ -13767,7 +13767,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
   reactExports.useEffect(() => {
     if (!isCleared) return;
     const handleKeyDown = (event) => {
-      if (event.key !== "Escape") completeReveal();
+      if (event.key !== "Escape" && !event.repeat) completeReveal();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -13879,7 +13879,13 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
             }
           ),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column result-figures", "aria-hidden": "true", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "result-praise", children: isNewRecord ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "result-new-record", children: "NEW RECORD" }) : clearMessage }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "result-praise", children: isNewRecord ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "result-wave", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "result-new-record", children: "NEW RECORD" })
+            ] }) : clearMessage }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-total", children: /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: formatScore(animatedValue(snapshot.score, 2)) }) }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-rows", children: scoreRows.map((row, index) => {
               const value = animatedValue(row.value, index);
@@ -33681,7 +33687,7 @@ class GameAudio {
     snapFilter.type = "bandpass";
     snapFilter.frequency.value = 920;
     snapFilter.Q.value = 0.7;
-    snapGain.gain.setValueAtTime(0.16 * mixVolume, now);
+    snapGain.gain.setValueAtTime(0.24 * mixVolume, now);
     snapGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.12);
     snap.connect(snapFilter).connect(snapGain).connect(context.destination);
     snap.start(now);
