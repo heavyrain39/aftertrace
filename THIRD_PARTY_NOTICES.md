@@ -4,10 +4,16 @@ AFTERTRACE includes the following third-party components under their own license
 
 - Three.js — MIT License
 - React and React DOM — MIT License
-- Motion for React / Framer Motion — MIT License
 - Lucide React — ISC License
-- DM Mono — SIL Open Font License 1.1
+- Kanit — SIL Open Font License 1.1
+- “Ephemera (In-Silico Remix)” by Soularflair — Creative Commons Attribution 4.0 International (CC BY 4.0)
 
-The dependency license texts are included in the `licenses` directory. The DM Mono license is included at `fonts/DMMono-OFL.txt`.
+The dependency license texts are included in the `licenses` directory. The font license is included at `fonts/Kanit-OFL.txt`.
 
-These licenses apply only to their respective third-party components. AFTERTRACE's original code, game design, 3D models, visual assets, music, sound and documentation remain subject to `LICENSE.txt`.
+Music by Soularflair (Ephemera (In-Silico Remix))
+
+- Source: https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/ephemera-in-silico-remix-electronica-glitchy-mechanical/
+- License: https://creativecommons.org/licenses/by/4.0/
+- Changes: converted to AAC and adjusted in volume.
+
+These licenses apply only to their respective third-party components. AFTERTRACE's original code, game design, 3D models, visual assets, other music, sound and documentation remain subject to `LICENSE.txt`.

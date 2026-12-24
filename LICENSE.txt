@@ -15,9 +15,14 @@ copyright holder.
 Public availability of a repository or published build does not place any
 part of AFTERTRACE in the public domain and does not make it open source.
 
-Third-party software and font components remain subject to their respective
-licenses. Those licenses apply only to the corresponding third-party
+Third-party software, font and music components remain subject to their
+respective licenses. Those licenses apply only to the corresponding third-party
 components and do not grant rights to AFTERTRACE's original materials.
+
+The music track "Ephemera (In-Silico Remix)" by Soularflair is not part of
+AFTERTRACE's original materials. It is used under the Creative Commons
+Attribution 4.0 International License and remains available under that license:
+https://creativecommons.org/licenses/by/4.0/
 
 THE SOFTWARE AND GAME ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF

@@ -511,9 +511,9 @@ function requireReact_production() {
   react_production.useState = function(initialState) {
     return ReactSharedInternals.H.useState(initialState);
   };
-  react_production.useSyncExternalStore = function(subscribe, getSnapshot, getServerSnapshot) {
+  react_production.useSyncExternalStore = function(subscribe2, getSnapshot, getServerSnapshot) {
     return ReactSharedInternals.H.useSyncExternalStore(
-      subscribe,
+      subscribe2,
       getSnapshot,
       getServerSnapshot
     );
@@ -3193,10 +3193,10 @@ function requireReactDomClient_production() {
       refCount: 0
     };
   }
-  function releaseCache(cache) {
-    cache.refCount--;
-    0 === cache.refCount && scheduleCallback$2(NormalPriority, function() {
-      cache.controller.abort();
+  function releaseCache(cache2) {
+    cache2.refCount--;
+    0 === cache2.refCount && scheduleCallback$2(NormalPriority, function() {
+      cache2.controller.abort();
     });
   }
   var currentEntangledListeners = null, currentEntangledPendingCount = 0, currentEntangledLane = 0, currentEntangledActionThenable = null;
@@ -4313,7 +4313,7 @@ function requireReactDomClient_production() {
     }
     return [newState, dispatch];
   }
-  function updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot) {
+  function updateSyncExternalStore(subscribe2, getSnapshot, getServerSnapshot) {
     var fiber = currentlyRenderingFiber, hook = updateWorkInProgressHook(), isHydrating$jscomp$0 = isHydrating;
     if (isHydrating$jscomp$0) {
       if (void 0 === getServerSnapshot) throw Error(formatProdErrorMessage(407));
@@ -4325,8 +4325,8 @@ function requireReactDomClient_production() {
     );
     snapshotChanged && (hook.memoizedState = getServerSnapshot, didReceiveUpdate = true);
     hook = hook.queue;
-    updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe), [
-      subscribe
+    updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe2), [
+      subscribe2
     ]);
     if (hook.getSnapshot !== getSnapshot || snapshotChanged || null !== workInProgressHook && workInProgressHook.memoizedState.tag & 1) {
       fiber.flags |= 2048;
@@ -4358,8 +4358,8 @@ function requireReactDomClient_production() {
     inst.getSnapshot = getSnapshot;
     checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
   }
-  function subscribeToStore(fiber, inst, subscribe) {
-    return subscribe(function() {
+  function subscribeToStore(fiber, inst, subscribe2) {
+    return subscribe2(function() {
       checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
     });
   }
@@ -5078,7 +5078,7 @@ function requireReactDomClient_production() {
       mountWorkInProgressHook().memoizedState = stateHook;
       return [false, stateHook];
     },
-    useSyncExternalStore: function(subscribe, getSnapshot, getServerSnapshot) {
+    useSyncExternalStore: function(subscribe2, getSnapshot, getServerSnapshot) {
       var fiber = currentlyRenderingFiber, hook = mountWorkInProgressHook();
       if (isHydrating) {
         if (void 0 === getServerSnapshot)
@@ -5093,8 +5093,8 @@ function requireReactDomClient_production() {
       hook.memoizedState = getServerSnapshot;
       var inst = { value: getServerSnapshot, getSnapshot };
       hook.queue = inst;
-      mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [
-        subscribe
+      mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe2), [
+        subscribe2
       ]);
       fiber.flags |= 2048;
       pushSimpleEffect(
@@ -8528,21 +8528,21 @@ function requireReactDomClient_production() {
         case 23:
         case 22:
           if (null !== fiber.memoizedState && null !== fiber.memoizedState.cachePool) {
-            var cache = fiber.memoizedState.cachePool.pool;
-            null != cache && cache.refCount++;
+            var cache2 = fiber.memoizedState.cachePool.pool;
+            null != cache2 && cache2.refCount++;
           }
           break;
         case 24:
           releaseCache(fiber.memoizedState.cache);
       }
-      cache = fiber.child;
-      if (null !== cache) cache.return = fiber, nextEffect = cache;
+      cache2 = fiber.child;
+      if (null !== cache2) cache2.return = fiber, nextEffect = cache2;
       else
         a: for (fiber = deletedSubtreeRoot; null !== nextEffect; ) {
-          cache = nextEffect;
-          var sibling = cache.sibling, returnFiber = cache.return;
-          detachFiberAfterEffects(cache);
-          if (cache === fiber) {
+          cache2 = nextEffect;
+          var sibling = cache2.sibling, returnFiber = cache2.return;
+          detachFiberAfterEffects(cache2);
+          if (cache2 === fiber) {
             nextEffect = null;
             break a;
           }
@@ -8557,8 +8557,8 @@ function requireReactDomClient_production() {
   }
   var DefaultAsyncDispatcher = {
     getCacheForType: function(resourceType) {
-      var cache = readContext(CacheContext), cacheForType = cache.data.get(resourceType);
-      void 0 === cacheForType && (cacheForType = resourceType(), cache.data.set(resourceType, cacheForType));
+      var cache2 = readContext(CacheContext), cacheForType = cache2.data.get(resourceType);
+      void 0 === cacheForType && (cacheForType = resourceType(), cache2.data.set(resourceType, cacheForType));
       return cacheForType;
     },
     cacheSignal: function() {
@@ -11646,24 +11646,24 @@ function requireReactDomClient_production() {
   var tagCaches = null;
   function getHydratableHoistableCache(type, keyAttribute, ownerDocument) {
     if (null === tagCaches) {
-      var cache = /* @__PURE__ */ new Map();
+      var cache2 = /* @__PURE__ */ new Map();
       var caches = tagCaches = /* @__PURE__ */ new Map();
-      caches.set(ownerDocument, cache);
+      caches.set(ownerDocument, cache2);
     } else
-      caches = tagCaches, cache = caches.get(ownerDocument), cache || (cache = /* @__PURE__ */ new Map(), caches.set(ownerDocument, cache));
-    if (cache.has(type)) return cache;
-    cache.set(type, null);
+      caches = tagCaches, cache2 = caches.get(ownerDocument), cache2 || (cache2 = /* @__PURE__ */ new Map(), caches.set(ownerDocument, cache2));
+    if (cache2.has(type)) return cache2;
+    cache2.set(type, null);
     ownerDocument = ownerDocument.getElementsByTagName(type);
     for (caches = 0; caches < ownerDocument.length; caches++) {
       var node = ownerDocument[caches];
       if (!(node[internalHoistableMarker] || node[internalInstanceKey] || "link" === type && "stylesheet" === node.getAttribute("rel")) && "http://www.w3.org/2000/svg" !== node.namespaceURI) {
         var nodeKey = node.getAttribute(keyAttribute) || "";
         nodeKey = type + nodeKey;
-        var existing = cache.get(nodeKey);
-        existing ? existing.push(node) : cache.set(nodeKey, [node]);
+        var existing = cache2.get(nodeKey);
+        existing ? existing.push(node) : cache2.set(nodeKey, [node]);
       }
     }
-    return cache;
+    return cache2;
   }
   function mountHoistable(hoistableRoot, type, instance) {
     hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
@@ -12536,463 +12536,9 @@ function requireClient() {
   return client.exports;
 }
 var clientExports = requireClient();
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const mergeClasses = (...classes) => classes.filter((className, index, array) => {
-  return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
-}).join(" ").trim();
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const toKebabCase = (string) => string.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const toCamelCase = (string) => string.replace(
-  /^([A-Z])|[\s-_]+(\w)/g,
-  (match, p1, p2) => p2 ? p2.toUpperCase() : p1.toLowerCase()
-);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const toPascalCase = (string) => {
-  const camelCase = toCamelCase(string);
-  return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
-};
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-var defaultAttributes = {
-  xmlns: "http://www.w3.org/2000/svg",
-  width: 24,
-  height: 24,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round",
-  strokeLinejoin: "round"
-};
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const hasA11yProp = (props) => {
-  for (const prop in props) {
-    if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
-      return true;
-    }
-  }
-  return false;
-};
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const Icon = reactExports.forwardRef(
-  ({
-    color = "currentColor",
-    size = 24,
-    strokeWidth = 2,
-    absoluteStrokeWidth,
-    className = "",
-    children,
-    iconNode,
-    ...rest
-  }, ref) => reactExports.createElement(
-    "svg",
-    {
-      ref,
-      ...defaultAttributes,
-      width: size,
-      height: size,
-      stroke: color,
-      strokeWidth: absoluteStrokeWidth ? Number(strokeWidth) * 24 / Number(size) : strokeWidth,
-      className: mergeClasses("lucide", className),
-      ...!children && !hasA11yProp(rest) && { "aria-hidden": "true" },
-      ...rest
-    },
-    [
-      ...iconNode.map(([tag, attrs]) => reactExports.createElement(tag, attrs)),
-      ...Array.isArray(children) ? children : [children]
-    ]
-  )
-);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const createLucideIcon = (iconName, iconNode) => {
-  const Component = reactExports.forwardRef(
-    ({ className, ...props }, ref) => reactExports.createElement(Icon, {
-      ref,
-      iconNode,
-      className: mergeClasses(
-        `lucide-${toKebabCase(toPascalCase(iconName))}`,
-        `lucide-${iconName}`,
-        className
-      ),
-      ...props
-    })
-  );
-  Component.displayName = toPascalCase(iconName);
-  return Component;
-};
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$l = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
-];
-const ArrowRight = createLucideIcon("arrow-right", __iconNode$l);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$k = [
-  ["circle", { cx: "11", cy: "13", r: "9", key: "hd149" }],
-  [
-    "path",
-    {
-      d: "M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95",
-      key: "jp4j1b"
-    }
-  ],
-  ["path", { d: "m22 2-1.5 1.5", key: "ay92ug" }]
-];
-const Bomb = createLucideIcon("bomb", __iconNode$k);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$j = [
-  ["path", { d: "M10 12h4", key: "a56b0p" }],
-  ["path", { d: "M10 8h4", key: "1sr2af" }],
-  ["path", { d: "M14 21v-3a2 2 0 0 0-4 0v3", key: "1rgiei" }],
-  [
-    "path",
-    {
-      d: "M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2",
-      key: "secmi2"
-    }
-  ],
-  ["path", { d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", key: "16ra0t" }]
-];
-const Building2 = createLucideIcon("building-2", __iconNode$j);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$i = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$i);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$h = [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]];
-const Circle = createLucideIcon("circle", __iconNode$h);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$g = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "22", x2: "18", y1: "12", y2: "12", key: "l9bcsi" }],
-  ["line", { x1: "6", x2: "2", y1: "12", y2: "12", key: "13hhkx" }],
-  ["line", { x1: "12", x2: "12", y1: "6", y2: "2", key: "10w3f3" }],
-  ["line", { x1: "12", x2: "12", y1: "22", y2: "18", key: "15g9kq" }]
-];
-const Crosshair = createLucideIcon("crosshair", __iconNode$g);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$f = [
-  ["path", { d: "M12 16h.01", key: "1drbdi" }],
-  ["path", { d: "M16 16h.01", key: "1f9h7w" }],
-  [
-    "path",
-    {
-      d: "M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z",
-      key: "1iv0i2"
-    }
-  ],
-  ["path", { d: "M8 16h.01", key: "18s6g9" }]
-];
-const Factory = createLucideIcon("factory", __iconNode$f);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$e = [
-  ["path", { d: "m12 14 4-4", key: "9kzdfg" }],
-  ["path", { d: "M3.34 19a10 10 0 1 1 17.32 0", key: "19p75a" }]
-];
-const Gauge = createLucideIcon("gauge", __iconNode$e);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$d = [
-  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
-];
-const Lock = createLucideIcon("lock", __iconNode$d);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$c = [
-  ["path", { d: "M9 18V5l12-2v13", key: "1jmyc2" }],
-  ["circle", { cx: "6", cy: "18", r: "3", key: "fqmcym" }],
-  ["circle", { cx: "18", cy: "16", r: "3", key: "1hluhg" }]
-];
-const Music = createLucideIcon("music", __iconNode$c);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$b = [
-  ["path", { d: "M2 22h20", key: "272qi7" }],
-  [
-    "path",
-    {
-      d: "M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z",
-      key: "fkigj9"
-    }
-  ]
-];
-const PlaneTakeoff = createLucideIcon("plane-takeoff", __iconNode$b);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$a = [
-  ["path", { d: "M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5", key: "qeys4" }],
-  [
-    "path",
-    {
-      d: "M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09",
-      key: "u4xsad"
-    }
-  ],
-  [
-    "path",
-    {
-      d: "M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z",
-      key: "676m9"
-    }
-  ],
-  ["path", { d: "M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05", key: "92ym6u" }]
-];
-const Rocket = createLucideIcon("rocket", __iconNode$a);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$9 = [
-  ["circle", { cx: "6", cy: "19", r: "3", key: "1kj8tv" }],
-  ["path", { d: "M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15", key: "1d8sl" }],
-  ["circle", { cx: "18", cy: "5", r: "3", key: "gq8acd" }]
-];
-const Route = createLucideIcon("route", __iconNode$9);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$8 = [
-  ["path", { d: "M3 7V5a2 2 0 0 1 2-2h2", key: "aa7l1z" }],
-  ["path", { d: "M17 3h2a2 2 0 0 1 2 2v2", key: "4qcy5o" }],
-  ["path", { d: "M21 17v2a2 2 0 0 1-2 2h-2", key: "6vwrx8" }],
-  ["path", { d: "M7 21H5a2 2 0 0 1-2-2v-2", key: "ioqczr" }],
-  ["path", { d: "M7 12h10", key: "b7w52i" }]
-];
-const ScanLine = createLucideIcon("scan-line", __iconNode$8);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$7 = [
-  [
-    "path",
-    {
-      d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
-      key: "oel41y"
-    }
-  ],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
-];
-const ShieldCheck = createLucideIcon("shield-check", __iconNode$7);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$6 = [
-  [
-    "path",
-    {
-      d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
-      key: "1s2grr"
-    }
-  ],
-  ["path", { d: "M20 2v4", key: "1rf3ol" }],
-  ["path", { d: "M22 4h-4", key: "gwowj6" }],
-  ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
-];
-const Sparkles = createLucideIcon("sparkles", __iconNode$6);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$5 = [
-  [
-    "path",
-    {
-      d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
-      key: "r04s7s"
-    }
-  ]
-];
-const Star = createLucideIcon("star", __iconNode$5);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$4 = [
-  ["path", { d: "M10 11v6", key: "nco0om" }],
-  ["path", { d: "M14 11v6", key: "outv1u" }],
-  ["path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", key: "miytrc" }],
-  ["path", { d: "M3 6h18", key: "d0wm0j" }],
-  ["path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2", key: "e791ji" }]
-];
-const Trash2 = createLucideIcon("trash-2", __iconNode$4);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$3 = [
-  ["path", { d: "M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978", key: "1n3hpd" }],
-  ["path", { d: "M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978", key: "rfe1zi" }],
-  ["path", { d: "M18 9h1.5a1 1 0 0 0 0-5H18", key: "7xy6bh" }],
-  ["path", { d: "M4 22h16", key: "57wxv0" }],
-  ["path", { d: "M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z", key: "1mhfuq" }],
-  ["path", { d: "M6 9H4.5a1 1 0 0 1 0-5H6", key: "tex48p" }]
-];
-const Trophy = createLucideIcon("trophy", __iconNode$3);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$2 = [
-  [
-    "path",
-    {
-      d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
-      key: "uqj9uw"
-    }
-  ],
-  ["path", { d: "M16 9a5 5 0 0 1 0 6", key: "1q6k2b" }],
-  ["path", { d: "M19.364 18.364a9 9 0 0 0 0-12.728", key: "ijwkga" }]
-];
-const Volume2 = createLucideIcon("volume-2", __iconNode$2);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1 = [
-  [
-    "path",
-    {
-      d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
-      key: "uqj9uw"
-    }
-  ],
-  ["line", { x1: "22", x2: "16", y1: "9", y2: "15", key: "1ewh16" }],
-  ["line", { x1: "16", x2: "22", y1: "9", y2: "15", key: "5ykzw1" }]
-];
-const VolumeX = createLucideIcon("volume-x", __iconNode$1);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode = [
-  [
-    "path",
-    {
-      d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
-      key: "1xq2db"
-    }
-  ]
-];
-const Zap = createLucideIcon("zap", __iconNode);
+function cx(...names) {
+  return names.filter(Boolean).join(" ");
+}
 const PATTERNS = [
   {
     id: "single-check",
@@ -13232,31 +12778,347 @@ function calculateStageStars(score, hp, maxHp, target) {
   if (score >= Math.round(target * 0.45)) return 2;
   return 1;
 }
-const BADGES = [
-  { id: "first-trace", title: "FIRST TRACE", detail: "CLEAR 1 STAGE", icon: Trophy, achieved: ({ clearedStages }) => clearedStages >= 1 },
-  { id: "city-escape", title: "CITY ESCAPE", detail: "CLEAR STAGE 10", icon: Building2, achieved: ({ cityCleared }) => cityCleared },
-  { id: "factory-breach", title: "FACTORY BREACH", detail: "CLEAR STAGE 20", icon: Factory, achieved: ({ factoryCleared }) => factoryCleared },
-  { id: "perfect-run", title: "PERFECT RUN", detail: "EARN 3 STARS", icon: ShieldCheck, achieved: ({ hasThreeStarClear }) => hasThreeStarClear },
-  { id: "star-cache-1", title: "STAR CACHE I", detail: "EARN 10 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 10 },
-  { id: "star-cache-2", title: "STAR CACHE II", detail: "EARN 30 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 30 },
-  { id: "star-cache-3", title: "STAR CACHE III", detail: "EARN 60 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 60 },
-  { id: "full-constellation", title: "FULL CONSTELLATION", detail: "EARN 300 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 300 },
-  { id: "ring-cache-1", title: "RING CACHE I", detail: "COLLECT 1,000 RING", icon: Circle, achieved: ({ lifetimeRings }) => lifetimeRings >= 1e3 },
-  { id: "ring-cache-2", title: "RING CACHE II", detail: "COLLECT 5,000 RING", icon: Circle, achieved: ({ lifetimeRings }) => lifetimeRings >= 5e3 },
-  { id: "no-impact", title: "NO IMPACT", detail: "TRACKING PLANNED", icon: ShieldCheck, achieved: () => false },
-  { id: "wrecker", title: "WRECKER", detail: "TRACKING PLANNED", icon: Crosshair, achieved: () => false }
+const WORLDS = [
+  { id: 1, name: "DAY CITY", flood: "#ff5230", accent: "#ffe14d" },
+  { id: 2, name: "NIGHT CITY", flood: "#16c6da", accent: "#f0a0ff" },
+  { id: 3, name: "SUNSET FACTORY", flood: "#ffb800", accent: "#ff7d5a" },
+  { id: 4, name: "NIGHT FACTORY", flood: "#ff8420", accent: "#ffe9a8" },
+  { id: 5, name: "DAY RED DESERT", flood: "#ff4a5c", accent: "#9ff0d8" },
+  { id: 6, name: "NIGHT RED DESERT", flood: "#a483ff", accent: "#ffb48a" },
+  { id: 7, name: "DAY RUINED CITY", flood: "#a8dd2b", accent: "#a9c8ff" },
+  { id: 8, name: "NIGHT RUINED CITY", flood: "#1fc98b", accent: "#d6ff6b" },
+  { id: 9, name: "DAY COAST", flood: "#4a98ff", accent: "#ff9e80" },
+  { id: 10, name: "SUNSET COAST", flood: "#ff8494", accent: "#c0b0ff" }
 ];
-const PANEL_BUTTON_CLASS = "menu-button group relative w-full px-4 py-3 text-center font-mono text-[11px] font-black tracking-[0.18em] transition duration-100 hover:text-[#f7f3ec]";
-function VehicleGlyph({ locked = false }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `relative h-14 w-20 ${locked ? "opacity-28" : ""}`, "aria-hidden": "true", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute left-1 top-1 h-12 w-4 skew-y-[-5deg] border border-current bg-current/10" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-1 top-1 h-12 w-4 skew-y-[5deg] border border-current bg-current/10" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute left-1/2 top-4 h-7 w-7 -translate-x-1/2 border border-current bg-current/8 [clip-path:polygon(50%_0,100%_35%,82%_100%,18%_100%,0_35%)]" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute left-5 right-5 top-5 h-px bg-current" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute left-5 right-5 bottom-3 h-px bg-current" })
+const STAGES_PER_WORLD$1 = 5;
+function getWorld(stage) {
+  const start = getStageBackground(stage).startStage;
+  return WORLDS[Math.floor((start - 1) / STAGES_PER_WORLD$1) % WORLDS.length];
+}
+function isSecondLap(stage) {
+  return stage > WORLDS.length * STAGES_PER_WORLD$1;
+}
+function worldPicture(world) {
+  return `./ui/world-${world.id}.webp`;
+}
+function worldStyle(stage) {
+  const world = getWorld(stage);
+  return { "--flood": world.flood, "--accent": world.accent };
+}
+function Twin({ className }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: cx("twin", className), "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
   ] });
 }
-function CollectionPanel({ profile, onBack }) {
+function RingMark({ className }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: cx("ring-mark", className), "aria-hidden": "true" });
+}
+const STAR_PATH = "M12 1.6l3.1 6.9 7.5.8-5.6 5 1.6 7.4L12 17.9l-6.6 3.8L7 14.3 1.4 9.3l7.5-.8z";
+function StarMark({ filled = true, className, style }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { viewBox: "0 0 24 24", className: cx("star-mark", !filled && "star-mark--empty", className), style, "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: STAR_PATH, strokeLinejoin: "round" }) });
+}
+function Digits({ value }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "digits", children: [...value].map((character, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /\d/.test(character) ? "digit" : void 0, children: character }, index)) });
+}
+function Plate({ className, children, sfx, ...props }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", "data-sfx": sfx, className: cx("plate", className), ...props, children });
+}
+function Slab({ label, className, children, sfx, ...props }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", "data-sfx": sfx, className: cx("slab", className), ...props, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "slab-label", children: label }),
+    children && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "slab-side", children }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "slab-twin" })
+  ] });
+}
+function Giant({ children, className, as: Tag = "div", id }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Tag, { id, className: cx("giant", className), children });
+}
+const SHIP_FILES = { front: "f", rear: "r", back: "b", top: "t", side: "s" };
+function Ship({ view, className }) {
+  const src = `./ui/ship-${SHIP_FILES[view]}.webp`;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ship", `ship--${view}`, className), "aria-hidden": "true", children: [
+    [3, 2, 1].map((step) => /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-echo", style: { "--step": step } }, step)),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-body" })
+  ] });
+}
+function RoadBand({ world, className, children }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("road-band", className), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "road-band-cut", children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: worldPicture(world), alt: "", draggable: false, className: "road-band-picture" }, world.id) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "road-band-dashes", "aria-hidden": "true" }),
+    children
+  ] });
+}
+function Wallet({ stars, rings }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wallet", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { "aria-label": `${stars} stars`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, {}),
+      stars
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { "aria-label": `${rings} rings`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+      rings.toLocaleString("en-US")
+    ] })
+  ] });
+}
+function TopBar({ onBack, stars, rings, backLabel = "BACK" }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "top-bar", children: [
+    onBack ? /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: "plate--back", sfx: "back", onClick: onBack, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }),
+      backLabel
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Wallet, { stars, rings })
+  ] });
+}
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const mergeClasses = (...classes) => classes.filter((className, index, array) => {
+  return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
+}).join(" ").trim();
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const toKebabCase = (string) => string.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const toCamelCase = (string) => string.replace(
+  /^([A-Z])|[\s-_]+(\w)/g,
+  (match, p1, p2) => p2 ? p2.toUpperCase() : p1.toLowerCase()
+);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const toPascalCase = (string) => {
+  const camelCase = toCamelCase(string);
+  return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
+};
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+var defaultAttributes = {
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 24,
+  height: 24,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round"
+};
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const hasA11yProp = (props) => {
+  for (const prop in props) {
+    if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
+      return true;
+    }
+  }
+  return false;
+};
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const Icon = reactExports.forwardRef(
+  ({
+    color = "currentColor",
+    size = 24,
+    strokeWidth = 2,
+    absoluteStrokeWidth,
+    className = "",
+    children,
+    iconNode,
+    ...rest
+  }, ref) => reactExports.createElement(
+    "svg",
+    {
+      ref,
+      ...defaultAttributes,
+      width: size,
+      height: size,
+      stroke: color,
+      strokeWidth: absoluteStrokeWidth ? Number(strokeWidth) * 24 / Number(size) : strokeWidth,
+      className: mergeClasses("lucide", className),
+      ...!children && !hasA11yProp(rest) && { "aria-hidden": "true" },
+      ...rest
+    },
+    [
+      ...iconNode.map(([tag, attrs]) => reactExports.createElement(tag, attrs)),
+      ...Array.isArray(children) ? children : [children]
+    ]
+  )
+);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const createLucideIcon = (iconName, iconNode) => {
+  const Component = reactExports.forwardRef(
+    ({ className, ...props }, ref) => reactExports.createElement(Icon, {
+      ref,
+      iconNode,
+      className: mergeClasses(
+        `lucide-${toKebabCase(toPascalCase(iconName))}`,
+        `lucide-${iconName}`,
+        className
+      ),
+      ...props
+    })
+  );
+  Component.displayName = toPascalCase(iconName);
+  return Component;
+};
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$6 = [
+  ["path", { d: "M10 12h4", key: "a56b0p" }],
+  ["path", { d: "M10 8h4", key: "1sr2af" }],
+  ["path", { d: "M14 21v-3a2 2 0 0 0-4 0v3", key: "1rgiei" }],
+  [
+    "path",
+    {
+      d: "M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2",
+      key: "secmi2"
+    }
+  ],
+  ["path", { d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", key: "16ra0t" }]
+];
+const Building2 = createLucideIcon("building-2", __iconNode$6);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$5 = [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]];
+const Circle = createLucideIcon("circle", __iconNode$5);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$4 = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "22", x2: "18", y1: "12", y2: "12", key: "l9bcsi" }],
+  ["line", { x1: "6", x2: "2", y1: "12", y2: "12", key: "13hhkx" }],
+  ["line", { x1: "12", x2: "12", y1: "6", y2: "2", key: "10w3f3" }],
+  ["line", { x1: "12", x2: "12", y1: "22", y2: "18", key: "15g9kq" }]
+];
+const Crosshair = createLucideIcon("crosshair", __iconNode$4);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$3 = [
+  ["path", { d: "M12 16h.01", key: "1drbdi" }],
+  ["path", { d: "M16 16h.01", key: "1f9h7w" }],
+  [
+    "path",
+    {
+      d: "M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z",
+      key: "1iv0i2"
+    }
+  ],
+  ["path", { d: "M8 16h.01", key: "18s6g9" }]
+];
+const Factory = createLucideIcon("factory", __iconNode$3);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$2 = [
+  [
+    "path",
+    {
+      d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+      key: "1jaruq"
+    }
+  ]
+];
+const Flag = createLucideIcon("flag", __iconNode$2);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1 = [
+  [
+    "path",
+    {
+      d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+      key: "oel41y"
+    }
+  ],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+];
+const ShieldCheck = createLucideIcon("shield-check", __iconNode$1);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode = [
+  [
+    "path",
+    {
+      d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+      key: "r04s7s"
+    }
+  ]
+];
+const Star = createLucideIcon("star", __iconNode);
+const BADGES = [
+  { id: "first-trace", title: "FIRST TRACE", detail: "CLEAR 1 STAGE", icon: Flag, achieved: ({ clearedStages }) => clearedStages >= 1 },
+  { id: "city-escape", title: "CITY ESCAPE", detail: "CLEAR STAGE 10", icon: Building2, achieved: ({ cityCleared }) => cityCleared },
+  { id: "factory-breach", title: "FACTORY BREACH", detail: "CLEAR STAGE 20", icon: Factory, achieved: ({ factoryCleared }) => factoryCleared },
+  { id: "perfect-run", title: "PERFECT RUN", detail: "3 STARS IN 1 RUN", icon: ShieldCheck, achieved: ({ hasThreeStarClear }) => hasThreeStarClear },
+  { id: "star-cache-1", title: "STAR CACHE I", detail: "10 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 10 },
+  { id: "star-cache-2", title: "STAR CACHE II", detail: "30 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 30 },
+  { id: "star-cache-3", title: "STAR CACHE III", detail: "60 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 60 },
+  { id: "full-constellation", title: "FULL CONSTELLATION", detail: "300 STARS", icon: Star, achieved: ({ totalStars }) => totalStars >= 300 },
+  { id: "ring-cache-1", title: "RING CACHE I", detail: "1,000 RINGS", icon: Circle, achieved: ({ lifetimeRings }) => lifetimeRings >= 1e3 },
+  { id: "ring-cache-2", title: "RING CACHE II", detail: "5,000 RINGS", icon: Circle, achieved: ({ lifetimeRings }) => lifetimeRings >= 5e3 },
+  { id: "no-impact", title: "NO IMPACT", detail: "COMING LATER", icon: ShieldCheck, achieved: () => false },
+  { id: "wrecker", title: "WRECKER", detail: "COMING LATER", icon: Crosshair, achieved: () => false }
+];
+function CollectionPanel({ profile, stage, onBack }) {
   const totalStars = profile.stars.reduce((total, stars) => total + stars, 0);
   const stats = {
     totalStars,
@@ -13267,102 +13129,71 @@ function CollectionPanel({ profile, onBack }) {
     lifetimeRings: profile.lifetimeRings
   };
   const earnedBadges = BADGES.filter((badge) => badge.achieved(stats)).length;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "menu-panel max-h-[min(78dvh,700px)] w-full overflow-y-auto border border-[#25282d] bg-[#f7f3ed]/97 p-4 shadow-[6px_6px_0_#25282d] animate-fade-in sm:p-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-4 flex items-end justify-between gap-4 border-b border-[#25282d]/25 pb-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[8px] font-black tracking-[0.22em] text-[#0a9db1]", children: "PLAYER ARCHIVE" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "mt-1 text-[18px] font-black italic tracking-[0.12em]", children: "COLLECTION" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-3 gap-3 text-right font-mono text-[7px] font-black tracking-[0.12em] text-[#25282d]/58", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          "STAGES",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { className: "text-[12px] text-[#25282d]", children: [
-            stats.clearedStages,
-            "/",
-            STAGE_COUNT
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          "STARS",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { className: "text-[12px] text-[#25282d]", children: [
-            totalStars,
-            "/",
-            STAGE_COUNT * 3
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          "BADGES",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { className: "text-[12px] text-[#25282d]", children: [
+  const vehicles = [
+    { id: "AT-01", note: "TWINBURN", active: true },
+    { id: "AT-02", note: totalStars >= 30 ? "IN THE WORKS" : "30 STARS", active: false },
+    { id: "AT-03", note: totalStars >= 100 ? "IN THE WORKS" : "100 STARS", active: false }
+  ];
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen badges", style: worldStyle(stage), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars: totalStars, rings: profile.walletRings }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "badges-head", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: "badges-title enter-left", children: "BADGES" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("dl", { className: "badges-totals", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { children: "BADGES" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("dd", { children: [
             earnedBadges,
-            "/",
-            BADGES.length
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              "/",
+              BADGES.length
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { children: "STAGES" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("dd", { children: [
+            stats.clearedStages,
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              "/",
+              STAGE_COUNT
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { children: "STARS" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("dd", { children: [
+            totalStars,
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              "/",
+              STAGE_COUNT * 3
+            ] })
           ] })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { "aria-labelledby": "collection-vehicles-title", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-2 flex items-center justify-between", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { id: "collection-vehicles-title", className: "font-mono text-[9px] font-black tracking-[0.2em]", children: "VEHICLES" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[7px] font-bold tracking-[0.12em] text-[#25282d]/45", children: "SELECTED FRAME" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-3 gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "relative flex min-h-32 flex-col items-center justify-between border-2 border-[#0a9db1] bg-[#20cfe1]/10 p-2 text-center", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center bg-[#20cfe1] text-[#25282d]", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 11, strokeWidth: 3 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(VehicleGlyph, {}),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11px] font-black leading-tight", children: "AT-01" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[6.5px] font-black tracking-[0.08em] text-[#25282d]/58", children: "TWINBURN" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-2 w-full bg-[#20cfe1] px-1 py-1 font-mono text-[7px] font-black tracking-[0.14em]", children: "ACTIVE" })
-        ] }),
-        [{ id: "AT-02", stars: 30 }, { id: "AT-03", stars: 100 }].map((vehicle) => {
-          const accessEarned = totalStars >= vehicle.stars;
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "flex min-h-32 flex-col items-center justify-between border border-dashed border-[#25282d]/38 bg-[#25282d]/4 p-2 text-center text-[#25282d]/62", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(VehicleGlyph, { locked: true }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11px] font-black leading-tight", children: vehicle.id }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[6.5px] font-black tracking-[0.08em]", children: "FRAME PENDING" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 flex w-full items-center justify-center gap-1 border border-[#25282d]/22 px-1 py-1 font-mono text-[7px] font-black tracking-[0.1em]", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 8, strokeWidth: 2.5 }),
-              " ",
-              accessEarned ? "ACCESS EARNED" : `${vehicle.stars} STARS`
-            ] })
-          ] }, vehicle.id);
-        })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "mt-5", "aria-labelledby": "collection-badges-title", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-2 flex items-center justify-between", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { id: "collection-badges-title", className: "font-mono text-[9px] font-black tracking-[0.2em]", children: "BADGE GRID" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-mono text-[7px] font-bold tracking-[0.12em] text-[#25282d]/45", children: [
-          "PROTOTYPE ",
-          BADGES.length,
-          " SLOTS"
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-4 gap-1.5 sm:grid-cols-6 sm:gap-2", children: BADGES.map((badge) => {
-        const achieved = badge.achieved(stats);
-        const Icon2 = badge.icon;
-        return /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "article",
-          {
-            className: `aspect-[0.82] min-w-0 border p-1.5 text-center ${achieved ? "border-[#25282d] bg-[#25282d] text-[#f7f3ed]" : "border-dashed border-[#25282d]/28 bg-[#25282d]/3 text-[#25282d]/32"}`,
-            "aria-label": `${badge.title}: ${achieved ? "earned" : "locked"}, ${badge.detail}`,
-            children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex h-full flex-col items-center justify-center gap-1", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 18, strokeWidth: achieved ? 2.4 : 1.5 }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full truncate font-mono text-[5.5px] font-black tracking-[0.06em] sm:text-[6px]", children: badge.title }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `hidden font-mono text-[5px] font-bold leading-tight sm:block ${achieved ? "text-[#f7f3ed]/55" : "text-[#25282d]/32"}`, children: badge.detail })
-            ] })
-          },
-          badge.id
-        );
-      }) })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `${PANEL_BUTTON_CLASS} mt-4`, onClick: onBack, children: "BACK TO MENU" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "badge-grid", children: BADGES.map((badge) => {
+      const achieved = badge.achieved(stats);
+      const Icon2 = badge.icon;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("badge", achieved && "badge--earned"), "aria-label": `${badge.title}: ${achieved ? "earned" : "locked"}, ${badge.detail}`, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { className: "badge-icon", strokeWidth: 2.8 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: badge.title }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: badge.detail })
+      ] }, badge.id);
+    }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "hangar", children: vehicles.map((vehicle) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("hangar-bay", vehicle.active && "hangar-bay--active"), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: vehicle.id }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: vehicle.note })
+    ] }, vehicle.id)) })
+  ] });
+}
+function MusicCredit({ className = "" }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className, children: [
+    "Music by Soularflair (Ephemera (In-Silico Remix)).",
+    " ",
+    "CC BY 4.0, creativecommons.org/licenses/by/4.0.",
+    " ",
+    "Converted to AAC, volume adjusted."
   ] });
 }
 const STORE_UPGRADES = [
@@ -13390,7 +13221,7 @@ const STORE_UPGRADES = [
     category: "TWIN FIRE",
     metric: "MAX RANGE",
     summary: "Lets each beam travel farther before it dissipates.",
-    levels: ["32 M", "50 M", "72 M", "104 M"],
+    levels: ["62 M", "80 M", "98 M", "116 M"],
     prices: [200, 500, 900]
   },
   {
@@ -13399,7 +13230,7 @@ const STORE_UPGRADES = [
     category: "TWIN FIRE",
     metric: "STANDARD BREAK",
     summary: "Cuts the hits needed to destroy a standard obstacle.",
-    levels: ["6 HITS", "4 HITS", "3 HITS", "1 HIT"],
+    levels: ["4 HITS", "3 HITS", "2 HITS", "1 HIT"],
     prices: [300, 750, 1400]
   },
   {
@@ -13408,7 +13239,7 @@ const STORE_UPGRADES = [
     category: "TWIN FIRE",
     metric: "PROJECTILE SPEED",
     summary: "Gets shots to approaching obstacles sooner for a more responsive beam.",
-    levels: ["72 M/S", "90 M/S", "108 M/S", "124 M/S"],
+    levels: ["96 M/S", "112 M/S", "128 M/S", "144 M/S"],
     prices: [200, 500, 900]
   }
 ];
@@ -13428,517 +13259,448 @@ function purchaseStoreUpgrade(profile, id) {
     }
   };
 }
-const STORE_BUTTON_CLASS = "menu-button relative min-h-12 w-full px-3 py-3 font-mono text-[10px] font-black tracking-[0.11em] disabled:cursor-default";
-const UPGRADE_ICONS = {
-  drive: Gauge,
-  boost: Rocket,
-  weaponRange: ScanLine,
-  weaponPower: Zap,
-  weaponVelocity: Sparkles
+const TABS = {
+  drive: "DRIVE",
+  boost: "BOOST",
+  weaponRange: "RANGE",
+  weaponPower: "POWER",
+  weaponVelocity: "SPEED"
 };
-const CATEGORIES = [
-  { id: "PROPULSION", label: "PROPULSION", note: "STARTS, RECOVERY & BOOST" },
-  { id: "TWIN FIRE", label: "TWIN FIRE", note: "RANGE, DAMAGE & RESPONSE" }
-];
-function StorePanel({ profile, onPurchase, onBack }) {
-  const [feedback, setFeedback] = reactExports.useState("RINGS COLLECTED ON THE ROAD ARE SAVED HERE");
-  const installedLevels = STORE_UPGRADES.reduce((sum, upgrade) => sum + profile.upgrades[upgrade.id], 0);
-  const maximumLevels = STORE_UPGRADES.reduce((sum, upgrade) => sum + upgrade.prices.length, 0);
-  const completion = Math.round(installedLevels / maximumLevels * 100);
-  const purchase = (id, title) => {
-    const status = onPurchase(id);
-    const nextLevel = profile.upgrades[id] + 1;
-    setFeedback(status === "purchased" ? `${title} // LV${nextLevel} INSTALLED` : status === "insufficient" ? "KEEP DRIVING // MORE RING REQUIRED" : "SYSTEM ALREADY MAXED");
+function Figure({ value }) {
+  const [amount, unit] = value.split(" ");
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "figure", children: [
+    amount,
+    unit && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unit })
+  ] });
+}
+function StorePanel({ profile, stage, onPurchase, onBack, initialUpgrade = "drive" }) {
+  const [selected, setSelected] = reactExports.useState(initialUpgrade);
+  const [installed, setInstalled] = reactExports.useState(0);
+  const upgrade = STORE_UPGRADES.find(({ id }) => id === selected) ?? STORE_UPGRADES[0];
+  const level = profile.upgrades[upgrade.id];
+  const price = upgrade.prices[level];
+  const maxed = price === void 0;
+  const affordable = !maxed && profile.walletRings >= price;
+  const shortfall = maxed ? 0 : Math.max(0, price - profile.walletRings);
+  const totalStars = profile.stars.reduce((total, stars) => total + stars, 0);
+  const [first, second] = upgrade.title.split(" ");
+  const purchase = () => {
+    if (onPurchase(upgrade.id) === "purchased") setInstalled((count) => count + 1);
   };
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "menu-panel max-h-[min(80dvh,720px)] w-full overflow-y-auto border border-[#25282d] bg-[#f7f3ed]/98 shadow-[6px_6px_0_#25282d] animate-fade-in", "aria-labelledby": "shop-title", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "sticky top-0 z-20 border-b border-[#25282d] bg-[#f7f3ed]/98 p-4 pb-3 backdrop-blur-sm sm:p-5 sm:pb-4", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-end justify-between gap-4", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[9px] font-black tracking-[0.18em] text-[#25282d]/65", children: "AT-01 UPGRADE BAY" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { id: "shop-title", className: "mt-1 text-2xl font-black italic leading-none tracking-[-0.035em]", children: "SYSTEM SHOP" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "border border-[#25282d] bg-[#25282d] px-3 py-2 text-right font-mono text-[#f7f3ed] shadow-[3px_3px_0_#20cfe1]", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[9px] font-black tracking-[0.14em] text-[#f7f3ed]/62", children: "AVAILABLE RING" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-0.5 flex items-center justify-end gap-2 text-xl font-black tabular-nums", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "inline-block h-4 w-4 rounded-full border-[3px] border-[#f4a61f] shadow-[inset_0_0_0_1px_#fff2a6]", "aria-hidden": "true" }),
-            profile.walletRings.toLocaleString("en-US")
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen garage", style: worldStyle(stage), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars: totalStars, rings: profile.walletRings }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Giant, { as: "h1", className: "garage-title enter-left", children: [
+      first,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: second })
+    ] }, upgrade.id),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world: getWorld(stage), className: "garage-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", className: cx("garage-ship", installed > 0 && "garage-ship--fitted") }, installed) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column garage-spec", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "garage-metric", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: upgrade.metric }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "garage-figures", "aria-live": "polite", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: maxed ? "Full spec: " : "Now " }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Figure, { value: upgrade.levels[level] }, `now-${level}`),
+          !maxed && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: ", next " }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Figure, { value: upgrade.levels[level + 1] }, `next-${level}`)
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 grid grid-cols-[1fr_auto] items-end gap-3", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-1.5 flex justify-between font-mono text-[9px] font-black tracking-[0.11em] text-[#25282d]/65", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "AT-01 DEVELOPMENT" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-              installedLevels,
-              " / ",
-              maximumLevels,
-              " LEVELS"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-1.5 overflow-hidden bg-[#25282d]/14", "aria-label": `${completion}% of AT-01 upgrades installed`, children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-full bg-[#20cfe1] transition-[width] duration-200", style: { width: `${completion}%` } }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-mono text-[9px] font-black tabular-nums text-[#25282d]/65", children: [
-          completion,
-          "%"
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { "aria-live": "polite", className: "mt-2.5 border-l-2 border-[#f4a61f] pl-2 font-mono text-[9.5px] font-black leading-relaxed tracking-[0.05em] text-[#b36a00]", children: feedback })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "level-marks", "aria-label": `Level ${level} of ${upgrade.prices.length}`, children: upgrade.prices.map((_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < level ? "on" : index === level ? "next" : void 0 }, index)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "garage-summary", children: upgrade.summary }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "garage-tabs", children: STORE_UPGRADES.map(({ id, title }) => /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { sfx: "move", className: cx("garage-tab", id === upgrade.id && "is-selected"), "aria-pressed": id === upgrade.id, "aria-label": title, onClick: () => setSelected(id), children: TABS[id] }, id)) })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-5 p-4 sm:p-5", children: [
-      CATEGORIES.map((category) => /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { "aria-labelledby": `shop-${category.id.toLowerCase()}`, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-2.5 flex items-end justify-between gap-3 border-b border-[#25282d]/25 pb-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { id: `shop-${category.id.toLowerCase()}`, className: "font-mono text-[11px] font-black tracking-[0.16em]", children: category.label }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-right font-mono text-[9px] font-black tracking-[0.08em] text-[#25282d]/62", children: category.note })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid gap-3 sm:grid-cols-2", children: STORE_UPGRADES.filter((upgrade) => upgrade.category === category.id).map((upgrade) => {
-          const level = profile.upgrades[upgrade.id];
-          const price = upgrade.prices[level];
-          const maxed = price === void 0;
-          const affordable = !maxed && profile.walletRings >= price;
-          const shortfall = maxed ? 0 : Math.max(0, price - profile.walletRings);
-          const Icon2 = UPGRADE_ICONS[upgrade.id];
-          const currentValue = upgrade.levels[level];
-          const nextValue = upgrade.levels[Math.min(level + 1, upgrade.levels.length - 1)];
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: `border bg-[#25282d]/[0.035] p-3.5 ${affordable ? "border-[#20cfe1] shadow-[3px_3px_0_#20cfe1]" : "border-[#25282d]/28"}`, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `grid h-9 w-9 shrink-0 place-items-center border ${maxed ? "border-[#20cfe1] bg-[#20cfe1]" : "border-[#25282d] bg-[#25282d] text-[#f7f3ed]"}`, children: maxed ? /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 19, strokeWidth: 3, "aria-hidden": true }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 19, strokeWidth: 2.4, "aria-hidden": true }) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "text-[14px] font-black leading-tight tracking-[0.025em]", children: upgrade.title }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "shrink-0 font-mono text-[9px] font-black", children: [
-                    "LV",
-                    level,
-                    " / ",
-                    upgrade.prices.length
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-2 flex gap-1", "aria-label": `${level} of ${upgrade.prices.length} levels installed`, children: upgrade.prices.map((_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `h-1.5 flex-1 ${index < level ? "bg-[#20cfe1]" : "bg-[#25282d]/14"}` }, index)) })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 border border-[#25282d]/16 bg-white/55 p-2.5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[9px] font-black tracking-[0.12em] text-[#25282d]/62", children: upgrade.metric }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2 font-mono font-black tabular-nums", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[8.5px] tracking-[0.1em] text-[#25282d]/58", children: "CURRENT" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-0.5 text-[12px]", children: currentValue })
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 15, strokeWidth: 2.5, className: "text-[#25282d]/58", "aria-hidden": true }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[8.5px] tracking-[0.1em] text-[#25282d]/58", children: maxed ? "FULL SPEC" : `NEXT LV${level + 1}` }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `mt-0.5 text-[12px] ${maxed || affordable ? "text-[#008ea0]" : ""}`, children: nextValue })
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "my-3 min-h-[3.5em] font-mono text-[10px] leading-relaxed text-[#25282d]/68", children: upgrade.summary }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                className: `${STORE_BUTTON_CLASS} ${affordable ? "menu-button--cyan" : maxed ? "border-[#20cfe1] text-[#008ea0] disabled:opacity-100" : "text-[#d07b00]"}`,
-                disabled: maxed,
-                onClick: () => purchase(upgrade.id, upgrade.title),
-                "aria-label": maxed ? `${upgrade.title} maximum level installed` : affordable ? `Upgrade ${upgrade.title} to level ${level + 1} for ${price} ring` : `${shortfall} more ring needed for ${upgrade.title}`,
-                children: maxed ? "INSTALLED // MAX LEVEL" : affordable ? `UPGRADE LV${level + 1} // ${price.toLocaleString("en-US")} RING` : `NEED ${shortfall.toLocaleString("en-US")} MORE RING`
-              }
-            )
-          ] }, upgrade.id);
-        }) })
-      ] }, category.id)),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "border border-dashed border-[#25282d]/30 bg-[#25282d]/[0.025] px-3 py-3 font-mono text-[9.5px] leading-relaxed text-[#25282d]/58", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-black text-[#25282d]/72", children: "AIRFRAME BAY // COMING NEXT" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
-        "AT-02 BREAKWALL AND AT-03 RAZORWING WILL OPEN AFTER THEIR VEHICLE MODELS ARE READY."
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-end font-mono text-[9px] font-black tracking-[0.08em] text-[#25282d]/58", children: [
-        "LIFETIME COLLECTED ",
-        profile.lifetimeRings.toLocaleString("en-US"),
-        " RING"
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("footer", { className: "sticky bottom-0 z-20 border-t border-[#25282d]/20 bg-[#f7f3ed]/98 p-4 pt-3 backdrop-blur-sm sm:px-5", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: STORE_BUTTON_CLASS, onClick: onBack, children: "BACK TO MENU" }) })
-  ] });
-}
-const BUTTON_CLASS = "menu-button group relative min-h-11 w-full px-3 py-3 text-center font-mono text-[13px] font-black tracking-[0.14em] transition duration-100 hover:text-[#f7f3ec]";
-function MainMenu({ savedRun, profile, preview, settings, onContinue, onStart, onRouteMap, onPurchaseUpgrade, onResetProgress, onSettingsChange }) {
-  const [view, setView] = reactExports.useState("main");
-  const canContinue = Boolean(savedRun) || profile.unlockedStage > 1;
-  const weatherLabel = preview.weather === "overcast" ? "CLOUDY" : preview.weather.toUpperCase();
-  const backgroundName = getStageBackground(preview.stage).name;
-  const expandedPanel = view === "collection" || view === "shop";
-  const requestStart = () => {
-    if (savedRun) setView("confirm");
-    else onStart();
-  };
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "main-menu pointer-events-none absolute inset-0 z-10 flex h-full w-full flex-col overflow-hidden p-5 text-[#25282d]", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute inset-x-0 top-0 h-[430px] bg-gradient-to-b from-[#f1eee8]/95 via-[#f1eee8]/55 to-transparent" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "absolute inset-x-4 top-5 text-right font-mono text-[10px] font-black tracking-[0.1em] text-[#25282d]/60", children: [
-      backgroundName,
-      " // ",
-      weatherLabel,
-      " // STAGE ",
-      preview.stage.toString().padStart(2, "0")
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "main-menu-header relative translate-y-[40px] pt-2 text-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "w-full whitespace-nowrap text-center text-[clamp(38px,10.5vw,80px)] font-black italic leading-[0.9] tracking-[-0.04em]", children: "AFTERTRACE" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-4 font-mono text-[10px] font-bold tracking-[0.14em] text-[#25282d]/65", children: "A / D · TAP OR HOLD LEFT / RIGHT" })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: `main-menu-actions pointer-events-auto relative mt-auto mb-8 w-full self-center ${expandedPanel ? "main-menu-actions--panel max-w-[680px]" : "max-w-[540px]"}`, children: [
-      view === "main" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            type: "button",
-            "aria-label": settings.muted ? "Unmute audio" : "Mute audio",
-            title: settings.muted ? "Unmute audio" : "Mute audio",
-            className: "absolute -top-14 right-0 border border-transparent bg-transparent p-1 text-[#25282d] transition-colors hover:border-[#25282d] hover:bg-[#25282d] hover:text-[#f7f3ec] focus-visible:border-[#25282d] focus-visible:bg-[#25282d] focus-visible:text-[#f7f3ec] focus-visible:outline-none",
-            onClick: () => onSettingsChange({ ...settings, muted: !settings.muted }),
-            children: settings.muted ? /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeX, { size: 36, strokeWidth: 2.4 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Volume2, { size: 36, strokeWidth: 2.4 })
-          }
-        ),
-        canContinue && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `${BUTTON_CLASS} menu-button--cyan`, onClick: onContinue, children: [
-          "CONTINUE",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-3 top-1/2 -translate-y-1/2 text-[10px] tracking-[0.05em] text-[#25282d]/60 group-hover:text-[#f7f3ec]/70", children: savedRun ? `STAGE ${savedRun.stage.toString().padStart(2, "0")}` : `STAGE ${profile.unlockedStage.toString().padStart(2, "0")}` })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: requestStart, children: "NEW GAME" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: onRouteMap, children: "ROUTE MAP" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: () => setView("shop"), children: "SHOP" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: () => setView("settings"), children: "SETTINGS" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: () => setView("collection"), children: "COLLECTION" })
-        ] })
-      ] }),
-      view === "settings" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "menu-panel border border-[#25282d] bg-[#f7f3ed]/95 p-5 shadow-[6px_6px_0_#25282d] max-w-[360px] mx-auto w-full animate-fade-in", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mb-4 border-b border-[#25282d]/25 pb-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-[14px] font-black tracking-[0.18em]", children: "SETTINGS" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 border border-[#25282d]/15 bg-[#25282d]/5 p-4 mb-4", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeControl, { icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Music, { size: 14 }), label: "BGM VOLUME", value: settings.bgmVolume, onChange: (value) => onSettingsChange({ ...settings, bgmVolume: value }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeControl, { icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Volume2, { size: 14 }), label: "SFX VOLUME", value: settings.sfxVolume, onChange: (value) => onSettingsChange({ ...settings, sfxVolume: value }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: () => setView("main"), children: "BACK TO MENU" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pt-3 border-t border-[#25282d]/15 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "font-mono text-[9.5px] font-black tracking-[0.14em] text-[#ff3f78] hover:text-[#d91e5c] transition-colors duration-100 flex items-center justify-center gap-1.5 mx-auto hover:underline cursor-pointer", onClick: () => setView("reset"), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 11, strokeWidth: 2.5 }),
-            " RESET PROGRESS"
-          ] }) })
-        ] })
-      ] }),
-      view === "collection" && /* @__PURE__ */ jsxRuntimeExports.jsx(CollectionPanel, { profile, onBack: () => setView("main") }),
-      view === "shop" && /* @__PURE__ */ jsxRuntimeExports.jsx(StorePanel, { profile, onPurchase: onPurchaseUpgrade, onBack: () => setView("main") }),
-      view === "confirm" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { role: "dialog", "aria-modal": "true", "aria-labelledby": "overwrite-title", className: "menu-panel border-2 border-[#25282d] bg-[#f7f3ed] p-5 shadow-[7px_7px_0_#ff3f78] max-w-[360px] mx-auto w-full animate-fade-in", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[10px] font-black tracking-[0.16em] text-[#ff3f78]", children: "SAVE DATA WARNING" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { id: "overwrite-title", className: "mt-3 text-2xl font-black italic leading-none", children: "OVERWRITE RUN?" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "my-5 font-mono text-[11px] leading-relaxed text-[#25282d]/72", children: [
-          "STARTING A NEW GAME FROM STAGE 01 WILL ERASE THE CURRENT STAGE ",
-          savedRun == null ? void 0 : savedRun.stage.toString().padStart(2, "0"),
-          " RUN."
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: () => setView("main"), children: "CANCEL" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `${BUTTON_CLASS} menu-button--danger text-[#d91e5c]`, onClick: onStart, children: "ERASE / START" })
-        ] })
-      ] }),
-      view === "reset" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { role: "dialog", "aria-modal": "true", "aria-labelledby": "reset-title", className: "menu-panel border-2 border-[#25282d] bg-[#f7f3ed] p-5 shadow-[7px_7px_0_#ff3f78] max-w-[360px] mx-auto w-full animate-fade-in", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[10px] font-black tracking-[0.16em] text-[#ff3f78]", children: "PERMANENT RESET" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { id: "reset-title", className: "mt-3 text-2xl font-black italic leading-none", children: "RESET ALL PROGRESS?" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "my-5 font-mono text-[11px] leading-relaxed text-[#25282d]/72", children: "ALL STARS, BEST SCORES, UNLOCKED STAGES, AND THE CURRENT RUN WILL BE REMOVED. AUDIO SETTINGS WILL REMAIN." }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: BUTTON_CLASS, onClick: () => setView("settings"), children: "CANCEL" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `${BUTTON_CLASS} menu-button--danger text-[#d91e5c]`, onClick: () => {
-            onResetProgress();
-            setView("main");
-          }, children: "RESET" })
-        ] })
-      ] })
-    ] })
-  ] });
-}
-function VolumeControl({ icon, label, value, onChange }) {
-  const percent = Math.round(value * 100);
-  const style = { "--progress": `${percent}%` };
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "mb-2 flex justify-between items-center font-mono text-[10px] font-black tracking-[0.18em]", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex items-center gap-1.5 opacity-75", children: [
-        icon,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: label })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "opacity-90", children: percent.toString().padStart(3, "0") })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "input",
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      Slab,
       {
-        className: "menu-fader w-full",
-        type: "range",
-        min: "0",
-        max: "100",
-        step: "5",
-        value: percent,
-        style,
-        onChange: (event) => onChange(Number(event.target.value) / 100)
+        "data-first": true,
+        label: maxed ? "FULL SPEC" : affordable ? "UPGRADE" : "LOCKED",
+        className: cx("garage-buy", !affordable && "slab--idle"),
+        disabled: !affordable,
+        onClick: purchase,
+        "aria-label": maxed ? `${upgrade.title} is at its maximum level` : affordable ? `Upgrade ${upgrade.title} to level ${level + 1} for ${price} rings` : `${shortfall} more rings needed for ${upgrade.title}`,
+        children: [
+          !maxed && /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { className: "price", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+            price.toLocaleString("en-US")
+          ] }),
+          !maxed && !affordable && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+            shortfall.toLocaleString("en-US"),
+            " MORE RINGS"
+          ] })
+        ]
       }
     )
   ] });
 }
-const ROUTE_NODES = [
-  [34, 1860],
-  [120, 1860],
-  [208, 1860],
-  [294, 1860],
-  [294, 1784],
-  [208, 1784],
-  [120, 1784],
-  [34, 1784],
-  [34, 1708],
-  [120, 1708],
-  [208, 1708],
-  [294, 1708],
-  [294, 1632],
-  [208, 1632],
-  [120, 1632],
-  [34, 1632],
-  [34, 1556],
-  [120, 1556],
-  [208, 1556],
-  [294, 1556],
-  [294, 1480],
-  [208, 1480],
-  [120, 1480],
-  [34, 1480],
-  [34, 1404],
-  [120, 1404],
-  [208, 1404],
-  [294, 1404],
-  [294, 1328],
-  [208, 1328],
-  [120, 1328],
-  [34, 1328],
-  [34, 1252],
-  [120, 1252],
-  [208, 1252],
-  [294, 1252],
-  [294, 1176],
-  [208, 1176],
-  [120, 1176],
-  [34, 1176],
-  [34, 1100],
-  [120, 1100],
-  [208, 1100],
-  [294, 1100],
-  [294, 1024],
-  [208, 1024],
-  [120, 1024],
-  [34, 1024],
-  [34, 948],
-  [120, 948],
-  [208, 948],
-  [294, 948],
-  [294, 872],
-  [208, 872],
-  [120, 872],
-  [34, 872],
-  [34, 796],
-  [120, 796],
-  [208, 796],
-  [294, 796],
-  [294, 720],
-  [208, 720],
-  [120, 720],
-  [34, 720],
-  [34, 644],
-  [120, 644],
-  [208, 644],
-  [294, 644],
-  [294, 568],
-  [208, 568],
-  [120, 568],
-  [34, 568],
-  [34, 492],
-  [120, 492],
-  [208, 492],
-  [294, 492],
-  [294, 416],
-  [208, 416],
-  [120, 416],
-  [34, 416],
-  [34, 340],
-  [120, 340],
-  [208, 340],
-  [294, 340],
-  [294, 264],
-  [208, 264],
-  [120, 264],
-  [34, 264],
-  [34, 188],
-  [120, 188],
-  [208, 188],
-  [294, 188],
-  [294, 112],
-  [208, 112],
-  [120, 112],
-  [34, 112],
-  [34, 36],
-  [120, 36],
-  [208, 36],
-  [294, 36]
-];
-const ROUTE_VIEWBOX_WIDTH = 360;
-const ROUTE_VIEWBOX_HEIGHT = 1896;
-function buildRoutePath(nodes) {
-  if (nodes.length === 0) return "";
-  const parts = [`M${nodes[0][0]} ${nodes[0][1]}`];
-  for (let index = 1; index < nodes.length; index++) {
-    const [startX, startY] = nodes[index - 1];
-    const [endX, endY] = nodes[index];
-    const [beforeX, beforeY] = nodes[Math.max(0, index - 2)];
-    const [afterX, afterY] = nodes[Math.min(nodes.length - 1, index + 1)];
-    const controlOneX = startX + (endX - beforeX) / 6;
-    const controlOneY = startY + (endY - beforeY) / 6;
-    const controlTwoX = endX - (afterX - startX) / 6;
-    const controlTwoY = endY - (afterY - startY) / 6;
-    parts.push(`C${controlOneX} ${controlOneY} ${controlTwoX} ${controlTwoY} ${endX} ${endY}`);
-  }
-  return parts.join(" ");
-}
-const ROUTE_PATH = buildRoutePath(ROUTE_NODES);
-function StageRoute({ profile, clearedStage, earnedStars = 0, onSelect, onMenu }) {
-  const selectionMode = clearedStage === void 0;
-  const totalStars = profile.stars.reduce((total, value) => total + value, 0);
-  const nextStage = Math.min(STAGE_COUNT, (clearedStage ?? 0) + 1);
-  const chapterComplete = !selectionMode && (clearedStage ?? 0) >= STAGE_COUNT;
-  const [selectedStage, setSelectedStage] = reactExports.useState(selectionMode ? profile.unlockedStage : chapterComplete ? STAGE_COUNT : nextStage);
-  const routeScrollRef = reactExports.useRef(null);
-  const routePositionedRef = reactExports.useRef(false);
-  const highlightedStage = selectedStage;
-  const selectedBackground = getStageBackground(selectedStage);
-  const selectStage = (stage, locked) => {
-    if (locked) return;
-    setSelectedStage(stage);
+const WEATHER_LABELS = {
+  clear: "CLEAR",
+  overcast: "CLOUDY",
+  rain: "RAIN",
+  snow: "SNOW",
+  sandstorm: "SANDSTORM"
+};
+function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onStages, onPurchaseUpgrade, onResetProgress, onSettingsChange, initialView = "main" }) {
+  const [view, setView] = reactExports.useState(initialView);
+  const world = getWorld(stage);
+  const canContinue = Boolean(savedRun) || profile.unlockedStage > 1;
+  const totalStars = profile.stars.reduce((total, stars) => total + stars, 0);
+  const open = (next) => navigate(() => setView(next));
+  const purse = { stars: totalStars, rings: profile.walletRings };
+  const requestStart = () => {
+    if (savedRun) open("confirm");
+    else navigate(onStart);
   };
-  reactExports.useEffect(() => {
-    const viewport = routeScrollRef.current;
-    const node = ROUTE_NODES[selectedStage - 1];
-    const svg = viewport == null ? void 0 : viewport.querySelector("svg");
-    if (!viewport || !node || !svg) return;
-    const frame = window.requestAnimationFrame(() => {
-      const scale = svg.clientWidth / ROUTE_VIEWBOX_WIDTH;
-      const targetTop = node[1] * scale - viewport.clientHeight / 2;
-      viewport.scrollTo({
-        top: Math.max(0, targetTop),
-        behavior: routePositionedRef.current ? "smooth" : "auto"
-      });
-      routePositionedRef.current = true;
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [selectedStage]);
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "route-screen pointer-events-auto absolute inset-0 z-40 flex flex-col overflow-hidden bg-[#f1eee8]/96 p-5 text-[#25282d]", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "flex items-start justify-between border-b border-[#25282d] pb-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-[10px] font-black tracking-[0.16em] text-[#25282d]/60", children: [
-          "AREA // ",
-          selectedBackground.name
+  if (view === "shop") return /* @__PURE__ */ jsxRuntimeExports.jsx(StorePanel, { profile, stage, onPurchase: onPurchaseUpgrade, onBack: () => open("main") });
+  if (view === "collection") return /* @__PURE__ */ jsxRuntimeExports.jsx(CollectionPanel, { profile, stage, onBack: () => open("main") });
+  if (view === "settings") {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen", style: worldStyle(stage), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack: () => open("main"), ...purse }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column setup", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: "setup-title enter-left", children: "SETUP" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeControl, { label: "MUSIC", value: settings.bgmVolume, onChange: (value) => onSettingsChange({ ...settings, bgmVolume: value }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeControl, { label: "SOUND", value: settings.sfxVolume, onChange: (value) => onSettingsChange({ ...settings, sfxVolume: value }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "setup-steer", "aria-label": "Controls", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "STEER" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Tap or hold the left or right side." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+            "On a keyboard: ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "A" }),
+            " ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "D" }),
+            " or the arrow keys."
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "mt-1 text-3xl font-black italic tracking-[-0.055em]", children: "ROUTE MAP" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right font-mono", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10px] font-black tracking-[0.14em] text-[#25282d]/60", children: "TOTAL STARS" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-xl font-black tabular-nums", children: [
-          totalStars.toString().padStart(2, "0"),
-          " / ",
-          STAGE_COUNT * 3
-        ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(MusicCredit, { className: "setup-credit" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "plate--ghost setup-reset", onClick: () => open("reset"), children: "RESET PROGRESS" })
       ] })
+    ] });
+  }
+  if (view === "confirm") {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Alert,
+      {
+        stage,
+        titleId: "overwrite-title",
+        lines: ["START", "OVER?"],
+        body: `A new game begins at stage 1 and erases your run on stage ${(savedRun == null ? void 0 : savedRun.stage) ?? stage}. Stars, scores and upgrades stay.`,
+        confirmLabel: "NEW GAME",
+        onCancel: () => open("main"),
+        onConfirm: () => navigate(onStart)
+      }
+    );
+  }
+  if (view === "reset") {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Alert,
+      {
+        stage,
+        titleId: "reset-title",
+        lines: ["ERASE", "ALL?"],
+        body: "Every star, best score, unlocked stage, ring and upgrade goes, and so does the current run. This cannot be undone. Sound settings stay.",
+        confirmLabel: "ERASE ALL",
+        onCancel: () => open("settings"),
+        onConfirm: () => navigate(() => {
+          onResetProgress();
+          setView("main");
+        })
+      }
+    );
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen title-screen", style: worldStyle(stage), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { ...purse }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "title-logo", "aria-label": "AFTERTRACE", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { className: "title-after enter-left", children: "AFTER" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { className: "title-trace enter-right", children: "TRACE" })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { ref: routeScrollRef, className: "route-map-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1", "aria-label": `Stage route from 1 to ${STAGE_COUNT}`, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "mx-auto block h-auto w-full max-w-[420px]", viewBox: `0 0 ${ROUTE_VIEWBOX_WIDTH} ${ROUTE_VIEWBOX_HEIGHT}`, role: "img", "aria-label": selectionMode ? `Select an unlocked stage from 1 to ${profile.unlockedStage}.` : `Stage ${clearedStage} cleared with ${earnedStars} stars. Stage ${nextStage} is next.`, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: ROUTE_PATH, fill: "none", stroke: "rgba(37,40,45,0.18)", strokeWidth: "8" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: ROUTE_PATH, fill: "none", stroke: "#25282d", strokeWidth: "1.5", strokeDasharray: "4 6" }),
-      ROUTE_NODES.map(([x, y], index) => {
-        const stage = index + 1;
-        const completed = profile.stars[index] > 0;
-        const current = !chapterComplete && stage === highlightedStage;
-        const locked = stage > profile.unlockedStage;
-        const fill = completed || current ? "#25282d" : "#f1eee8";
-        const strokeColor = locked ? "#9da0a2" : "#25282d";
-        const textColor = completed || current ? "#f1eee8" : locked ? "#85898c" : "#25282d";
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          "g",
-          {
-            className: "route-node",
-            role: "button",
-            tabIndex: !locked ? 0 : void 0,
-            "aria-disabled": locked,
-            "aria-label": `Stage ${stage}, ${profile.stars[index]} stars${locked ? ", locked" : ""}`,
-            style: { cursor: !locked ? "pointer" : "default" },
-            onClick: () => selectStage(stage, locked),
-            onKeyDown: (event) => {
-              if (event.key === "Enter" || event.key === " ") selectStage(stage, locked);
-            },
-            children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: x, cy: y, r: "28", fill: "transparent" }),
-              current && /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "route-selection-ring", cx: x, cy: y, r: "22.5", fill: "none", stroke: "#20cfe1", strokeWidth: "1.4", strokeDasharray: "3 4" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: x, cy: y, r: "15", fill, stroke: strokeColor, strokeWidth: "1.5" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("text", { x, y: y + 3.8, textAnchor: "middle", fill: textColor, fontFamily: "DM Mono, monospace", fontSize: "9.2", fontWeight: "900", children: stage.toString().padStart(2, "0") }),
-              completed && /* @__PURE__ */ jsxRuntimeExports.jsxs("text", { x, y: y + 28, textAnchor: "middle", fill: "#25282d", fontSize: "8.2", letterSpacing: "0.55", children: [
-                "★".repeat(profile.stars[index]),
-                "☆".repeat(3 - profile.stars[index])
-              ] })
-            ]
-          },
-          stage
-        );
-      })
-    ] }) }),
-    selectionMode ? /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "route-decision w-full max-w-[560px] self-center border-t border-[#25282d] pt-4", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-4 flex items-end justify-between gap-4", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-[10px] font-black tracking-[0.14em] text-[#25282d]/60", children: [
-            "STAGE ",
-            selectedStage.toString().padStart(2, "0")
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "mt-1 text-2xl font-black italic leading-none tracking-[-0.04em]", children: selectedBackground.name })
+    /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "title-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", className: "title-ship" }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "title-actions", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Slab, { "data-first": true, label: canContinue ? "CONTINUE" : "RACE", className: canContinue ? "slab--long" : void 0, onClick: () => navigate(canContinue ? onContinue : requestStart), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+          "STAGE ",
+          stage.toString().padStart(2, "0")
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right font-mono", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-2xl font-black leading-none tracking-[0.06em]", "aria-label": `${profile.stars[selectedStage - 1]} of 3 stars`, children: [
-            "★".repeat(profile.stars[selectedStage - 1]),
-            "☆".repeat(3 - profile.stars[selectedStage - 1])
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 text-[9px] font-black tracking-[0.1em] text-[#25282d]/60", children: [
-            "BEST ",
-            profile.bestScores[selectedStage - 1].toString().padStart(6, "0")
-          ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: world.name }),
+        weather !== "clear" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "slab-weather", children: WEATHER_LABELS[weather] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { className: "title-plates", children: [
+        canContinue && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "plate-row", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: requestStart, children: "NEW GAME" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "plate-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => navigate(onStages), children: "STAGES" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => open("shop"), children: "GARAGE" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => open("collection"), children: "BADGES" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => open("settings"), children: "SETUP" })
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "menu-button relative px-3 py-3.5 font-mono text-[12px] font-black tracking-[0.14em]", onClick: onMenu, children: "MENU" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "menu-button menu-button--cyan relative px-3 py-3.5 font-mono text-[12px] font-black tracking-[0.1em]", onClick: () => onSelect == null ? void 0 : onSelect(selectedStage), children: [
-          "PLAY STAGE ",
-          selectedStage.toString().padStart(2, "0")
-        ] })
-      ] })
-    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "route-decision w-full max-w-[560px] self-center border-t border-[#25282d] pt-4", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-4 flex items-end justify-between gap-4", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[10px] font-black tracking-[0.14em] text-[#25282d]/60", children: chapterComplete ? "ROUTE COMPLETE" : `STAGE ${selectedStage.toString().padStart(2, "0")}` }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "mt-1 text-2xl font-black italic leading-none tracking-[-0.04em]", children: chapterComplete ? selectedBackground.name : "KEEP MOVING?" }),
-          !chapterComplete && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 font-mono text-[9px] font-black tracking-[0.1em] text-[#25282d]/55", children: [
-            "AREA // ",
-            selectedBackground.name
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-[11px] font-black tracking-[0.08em] text-[#ff3f78]", children: [
-          "+",
-          earnedStars,
-          " ★"
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "menu-button relative px-3 py-3.5 font-mono text-[12px] font-black tracking-[0.14em]", onClick: onMenu, children: "MENU" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "menu-button menu-button--cyan relative px-3 py-3.5 font-mono text-[12px] font-black tracking-[0.1em]", onClick: () => onSelect == null ? void 0 : onSelect(selectedStage), children: [
-          "PLAY STAGE ",
-          selectedStage.toString().padStart(2, "0")
-        ] })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "now-playing", "aria-label": `Background music: ${bgmTitle}`, children: [
+        "BGM ",
+        bgmTitle
       ] })
     ] })
   ] });
+}
+function Alert({ stage, titleId, lines, body, confirmLabel, onCancel, onConfirm }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "ui screen alert", style: worldStyle(stage), children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { role: "alertdialog", "aria-modal": "true", "aria-labelledby": titleId, "aria-describedby": `${titleId}-body`, className: "alert-body", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Giant, { as: "h1", id: titleId, className: "alert-title enter-left", children: [
+      lines[0],
+      /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
+      lines[1]
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { id: `${titleId}-body`, children: body }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "alert-actions", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Slab, { "data-first": true, label: "KEEP IT", sfx: "back", className: "slab--paper", onClick: onCancel }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "plate--danger", onClick: onConfirm, children: confirmLabel })
+    ] })
+  ] }) });
+}
+const FADER_STEPS = 20;
+function VolumeControl({ label, value, onChange }) {
+  const percent = Math.round(value * 100);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "fader", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "fader-head", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: label }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: percent })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "fader-track", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fader-bars", "aria-hidden": "true", children: Array.from({ length: FADER_STEPS }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < Math.round(value * FADER_STEPS) ? "on" : void 0, style: { "--bar": index / (FADER_STEPS - 1) } }, index)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "range", min: "0", max: "100", step: "5", value: percent, onChange: (event) => onChange(Number(event.target.value) / 100) })
+    ] })
+  ] });
+}
+const STAGES_PER_WORLD = 5;
+const WORLD_SLOTS = Array.from({ length: STAGE_COUNT / STAGES_PER_WORLD }, (_, index) => index * STAGES_PER_WORLD + 1);
+function StageSelect({ profile, navigate, onSelect, onMenu, initialStage }) {
+  const [stage, setStage] = reactExports.useState(initialStage ?? profile.unlockedStage);
+  const world = getWorld(stage);
+  const worldStart = getStageBackground(stage).startStage;
+  const stars = profile.stars[stage - 1] ?? 0;
+  const best = profile.bestScores[stage - 1] ?? 0;
+  const totalStars = profile.stars.reduce((total, value) => total + value, 0);
+  const label = stage.toString().padStart(2, "0");
+  const openWorld = (start) => setStage(Math.max(start, Math.min(start + STAGES_PER_WORLD - 1, profile.unlockedStage)));
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen stage-select", style: worldStyle(stage), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack: () => navigate(onMenu), stars: totalStars, rings: profile.walletRings }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stage-hero", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Giant, { as: "h1", className: cx("stage-number", stage > 99 && "stage-number--three"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: "Stage " }),
+        label
+      ] }, stage),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "stage-window" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "stage-step stage-step--prev", sfx: "move", "aria-label": "Previous stage", disabled: stage <= 1, onClick: () => setStage(stage - 1), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "stage-step stage-step--next", sfx: "move", "aria-label": "Next stage", disabled: stage >= profile.unlockedStage, onClick: () => setStage(stage + 1), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {}) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column stage-info", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "stage-world enter-left", children: [
+        world.name,
+        isSecondLap(stage) && /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "LAP 2" })
+      ] }, worldStart),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stage-record", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "star-row", "aria-label": `${stars} of 3 stars`, children: [0, 1, 2].map((index) => /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { filled: index < stars }, index)) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "stage-best", children: best > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "BEST" }),
+          best.toLocaleString("en-US")
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "NO RECORD YET" }) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stage-row", children: Array.from({ length: STAGES_PER_WORLD }, (_, index) => {
+        const value = worldStart + index;
+        const locked = value > profile.unlockedStage;
+        const cleared = profile.stars[value - 1] ?? 0;
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Plate,
+          {
+            sfx: "move",
+            className: cx("stage-chip", value === stage && "is-selected"),
+            disabled: locked,
+            "aria-pressed": value === stage,
+            "aria-label": `Stage ${value}${locked ? ", locked" : `, ${cleared} of 3 stars`}`,
+            onClick: () => setStage(value),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: value.toString().padStart(2, "0") }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "stage-chip-stars", "data-stars": cleared, "aria-hidden": "true" })
+            ]
+          },
+          value
+        );
+      }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "world-row", children: WORLD_SLOTS.map((start) => {
+        const target = WORLDS[(start - 1) / STAGES_PER_WORLD % WORLDS.length];
+        const locked = start > profile.unlockedStage;
+        return /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            "data-sfx": "move",
+            className: cx("world-chip", start === worldStart && "is-selected"),
+            style: { "--chip": target.flood },
+            disabled: locked,
+            "aria-pressed": start === worldStart,
+            "aria-label": `${target.name}, stages ${start} to ${start + STAGES_PER_WORLD - 1}${locked ? ", locked" : ""}`,
+            onClick: () => openWorld(start)
+          },
+          start
+        );
+      }) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Slab, { "data-first": true, label: "GO", className: "stage-go", onClick: () => navigate(() => onSelect(stage)) })
+  ] });
+}
+const FALLBACK_SAVE_KEY = "aftertrace-save-v4";
+const pauseListeners = /* @__PURE__ */ new Set();
+const resumeListeners = /* @__PURE__ */ new Set();
+const audioListeners = /* @__PURE__ */ new Set();
+let initialized = false;
+let paused = false;
+let audioEnabled = true;
+let firstFrameSent = false;
+let gameReadySent = false;
+function sdk() {
+  const candidate = typeof window !== "undefined" ? window.ytgame : void 0;
+  return candidate && candidate.IN_PLAYABLES_ENV ? candidate : null;
+}
+function setPaused(next) {
+  if (paused === next) return;
+  paused = next;
+  document.documentElement.classList.toggle("platform-paused", next);
+  const listeners = next ? pauseListeners : resumeListeners;
+  for (const listener of [...listeners]) {
+    try {
+      listener();
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+function setAudioEnabled(next) {
+  if (audioEnabled === next) return;
+  audioEnabled = next;
+  for (const listener of [...audioListeners]) {
+    try {
+      listener(next);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+function initPlatform() {
+  if (initialized) return;
+  initialized = true;
+  const yt = sdk();
+  if (!yt) return;
+  try {
+    audioEnabled = yt.system.isAudioEnabled();
+  } catch {
+    audioEnabled = true;
+  }
+  yt.system.onAudioEnabledChange((enabled) => setAudioEnabled(enabled));
+  yt.system.onPause(() => setPaused(true));
+  yt.system.onResume(() => setPaused(false));
+}
+const platform = {
+  get inPlayables() {
+    return sdk() !== null;
+  },
+  firstFrameReady() {
+    var _a;
+    if (firstFrameSent) return;
+    firstFrameSent = true;
+    (_a = sdk()) == null ? void 0 : _a.game.firstFrameReady();
+  },
+  // gameReady must follow firstFrameReady and must only be sent once the loading
+  // screen is gone and the menu accepts input.
+  gameReady() {
+    var _a;
+    if (gameReadySent) return;
+    if (!firstFrameSent) this.firstFrameReady();
+    gameReadySent = true;
+    (_a = sdk()) == null ? void 0 : _a.game.gameReady();
+  },
+  async loadData() {
+    const yt = sdk();
+    if (yt) {
+      const data = await yt.game.loadData();
+      return data ? data : null;
+    }
+    try {
+      return window.localStorage.getItem(FALLBACK_SAVE_KEY);
+    } catch {
+      return null;
+    }
+  },
+  async saveData(data) {
+    const yt = sdk();
+    if (yt) {
+      await yt.game.saveData(data);
+      return;
+    }
+    try {
+      window.localStorage.setItem(FALLBACK_SAVE_KEY, data);
+    } catch {
+    }
+  },
+  // Only the non-Playables fallback may read the pre-v4 localStorage keys, so a web
+  // player keeps their progress. Inside Playables every byte comes from loadData.
+  readLegacyLocalValue(key) {
+    if (sdk()) return null;
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  removeLegacyLocalValue(key) {
+    if (sdk()) return;
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+    }
+  },
+  isAudioEnabled() {
+    return audioEnabled;
+  },
+  onAudioEnabledChange(listener) {
+    audioListeners.add(listener);
+    return () => audioListeners.delete(listener);
+  },
+  isPaused() {
+    return paused;
+  },
+  onPause(listener) {
+    pauseListeners.add(listener);
+    return () => pauseListeners.delete(listener);
+  },
+  onResume(listener) {
+    resumeListeners.add(listener);
+    return () => resumeListeners.delete(listener);
+  },
+  async sendScore(value) {
+    const yt = sdk();
+    if (!(yt == null ? void 0 : yt.engagement)) return;
+    const score = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(value)));
+    try {
+      await yt.engagement.sendScore({ value: score });
+    } catch {
+    }
+  },
+  logError() {
+    var _a, _b;
+    try {
+      (_b = (_a = sdk()) == null ? void 0 : _a.health) == null ? void 0 : _b.logError();
+    } catch {
+    }
+  }
+};
+function subscribe(onChange) {
+  const offPause = platform.onPause(onChange);
+  const offResume = platform.onResume(onChange);
+  return () => {
+    offPause();
+    offResume();
+  };
+}
+function usePlatformPaused() {
+  return reactExports.useSyncExternalStore(subscribe, () => platform.isPaused(), () => false);
 }
 const RESULT_STAR_REVEAL_DELAY_MS = 220;
 const RESULT_STAR_INTERVAL_MS = 280;
@@ -13968,12 +13730,13 @@ function getRandomClearMessage(stars) {
   return messages[Math.floor(Math.random() * messages.length)];
 }
 function formatScore(value) {
-  const absValue = Math.abs(value);
-  const pad = absValue < 1e5 ? 5 : 6;
-  return absValue.toString().padStart(pad, "0");
+  return Math.abs(value).toLocaleString("en-US");
 }
 function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, onRetry, onNextStage }) {
   const isCleared = snapshot.status === "cleared";
+  const isTrial = snapshot.course === "route";
+  const world = getWorld(snapshot.stage);
+  const courseName = isTrial ? "ROUTE TRIAL" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}`;
   const [tallyProgress, setTallyProgress] = reactExports.useState(() => !isCleared || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
   const [skipped, setSkipped] = reactExports.useState(false);
   const [clearMessage] = reactExports.useState(() => getRandomClearMessage(snapshot.earnedStars));
@@ -13981,7 +13744,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
   const isNewRecord = isCleared && snapshot.score > previousBestScore;
   const newStarCount = Math.max(0, snapshot.earnedStars - previousBestStars);
   const recordStampDelay = getResultRecordStampDelayMs(newStarCount);
-  const resultStyle = isNewRecord ? { "--record-stamp-delay": `${recordStampDelay}ms` } : void 0;
+  const resultStyle = { ...worldStyle(snapshot.stage), "--record-stamp-delay": `${recordStampDelay}ms` };
   reactExports.useEffect(() => {
     if (!isCleared || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const startedAt = performance.now();
@@ -14010,18 +13773,51 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [completeReveal, isCleared]);
   if (!isCleared) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "result-panel gameover-result-panel pointer-events-auto absolute inset-x-5 top-1/2 z-20 -translate-y-1/2 border-2 border-[#24272c] bg-[#fdfaf6]/96 p-5 text-center text-[#24272c] shadow-[7px_7px_0_#090a0d]", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-[11px] font-black tracking-[0.2em]", children: [
-        "STAGE ",
-        snapshot.stage.toString().padStart(2, "0"),
-        " RESULT"
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-3 text-3xl font-black italic tracking-[-0.05em]", children: "RUN TERMINATED" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-5 font-mono text-[10px] font-black tracking-[0.18em] text-[#24272c]/55", children: "SCORE" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-1 text-4xl font-black italic leading-none tabular-nums", children: formatScore(snapshot.score) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-5 grid grid-cols-2 gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "menu-button relative px-2 py-3.5 font-mono text-[12px] font-black tracking-[0.12em]", onClick: onExit, children: "MENU" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "menu-button menu-button--cyan relative px-2 py-3.5 font-mono text-[12px] font-black tracking-[0.1em]", onClick: onRetry, children: "RETRY" })
+    const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
+    const short = Math.max(1, Math.ceil(snapshot.duration - snapshot.elapsed));
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "ui gameover", style: worldStyle(snapshot.stage), "aria-label": `${courseName}, game over, score ${snapshot.score}`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "gameover-cover", "aria-hidden": "true" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gameover-body", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "gameover-course", children: [
+          courseName,
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: isTrial ? "RING RUN" : world.name })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(Giant, { as: "h1", className: "gameover-title", children: [
+          "GAME",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
+          "OVER"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gameover-reach", style: { "--progress": progress }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gameover-line", "aria-hidden": "true", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+            short,
+            " ",
+            short === 1 ? "SECOND" : "SECONDS",
+            " FROM THE FINISH"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("dl", { className: "gameover-stats", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { children: "SCORE" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("dd", { children: formatScore(snapshot.score) })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { children: "RINGS" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("dd", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+              "+",
+              snapshot.ringsCollected
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gameover-actions", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Slab, { "data-first": true, label: "RETRY", className: "slab--flood", onClick: onRetry }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "plate--ghost", sfx: "back", onClick: onExit, children: "MENU" })
+        ] })
       ] })
     ] });
   }
@@ -14030,122 +13826,89 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
     return Math.round(target * rowProgress);
   };
   const scoreRows = [
-    { label: "DRIVE SCORE", value: snapshot.scoreBreakdown.drive },
-    { label: "WRECK BONUS", value: snapshot.scoreBreakdown.wreck },
-    { label: "AIRTIME BONUS", value: snapshot.scoreBreakdown.airborne },
-    { label: "PICKUP BONUS", value: snapshot.scoreBreakdown.pickup },
-    { label: "x2 BONUS", value: snapshot.scoreBreakdown.multiplier },
-    {
-      label: snapshot.impacts === 0 ? "CLEAN RUN BONUS" : "IMPACT PENALTY",
-      value: snapshot.scoreBreakdown.integrityAdjustment
-    }
+    { label: "DRIVE", value: snapshot.scoreBreakdown.drive },
+    { label: "WRECK", value: snapshot.scoreBreakdown.wreck },
+    { label: "AIRTIME", value: snapshot.scoreBreakdown.airborne },
+    { label: "PICKUP", value: snapshot.scoreBreakdown.pickup },
+    { label: "×2 BONUS", value: snapshot.scoreBreakdown.multiplier },
+    { label: snapshot.impacts === 0 ? "CLEAN RUN" : "IMPACT", value: snapshot.scoreBreakdown.integrityAdjustment }
   ];
-  const integrityValue = snapshot.hp === snapshot.maxHp ? "FULL" : `${snapshot.hp}/${snapshot.maxHp}`;
-  const nextLabel = snapshot.stage >= STAGE_COUNT ? "REPLAY STAGE" : "NEXT STAGE";
+  const stats = [
+    { label: "HULL", value: snapshot.hp === snapshot.maxHp ? "FULL" : `${snapshot.hp}/${snapshot.maxHp}` },
+    { label: "HITS", value: animatedValue(snapshot.impacts, 0).toString() },
+    { label: "AIR", value: `${(animatedValue(snapshot.airtime * 100, 1) / 100).toFixed(1)}S` },
+    { label: "WRECKS", value: animatedValue(snapshot.wreckedCount, 2).toString() },
+    isTrial ? { label: "LINES", value: animatedValue(snapshot.linesCompleted, 3).toString() } : { label: "KM", value: (animatedValue(snapshot.distance, 3) / 1e3).toFixed(2) }
+  ];
+  const nextLabel = isTrial ? "AGAIN" : snapshot.stage >= STAGE_COUNT ? "REPLAY" : "NEXT";
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "section",
     {
-      className: `result-panel result-panel--victory clear-result-panel pointer-events-auto absolute inset-x-4 top-1/2 z-20 border-2 border-[#24272c] bg-[#fdfaf6]/97 text-[#24272c] shadow-[7px_7px_0_#24272c] ${isNewRecord ? "result-panel--record-impact" : ""} ${skipped ? "result-panel--skipped" : ""}`,
+      className: cx("ui result", isNewRecord && "result--record", skipped && "result--skipped", tallyProgress >= 1 && "result--settled"),
       style: resultStyle,
       onPointerDown: completeReveal,
       "aria-label": `Stage ${snapshot.stage} result, ${snapshot.earnedStars} stars, score ${snapshot.score}`,
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-main-grid", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-celebration", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-[10px] font-black tracking-[0.2em]", children: [
-              "STAGE ",
-              snapshot.stage.toString().padStart(2, "0"),
-              " COMPLETE"
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-stars", "aria-label": `${snapshot.earnedStars} of 3 stars earned`, children: Array.from({ length: 3 }, (_, index) => {
-              const earned = index < snapshot.earnedStars;
-              const isNew = index >= previousBestStars && earned;
-              return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "result-star-slot", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Star, { className: "result-star-outline", strokeWidth: 1.65, strokeLinecap: "square", strokeLinejoin: "miter", "aria-hidden": "true" }),
-                earned && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  Star,
-                  {
-                    className: `result-star-fill ${isNew ? "result-star-fill--new" : ""}`,
-                    fill: "currentColor",
-                    strokeWidth: 1.15,
-                    strokeLinecap: "square",
-                    strokeLinejoin: "miter",
-                    style: { animationDelay: `${getResultStarRevealDelayMs(index - previousBestStars)}ms` },
-                    "aria-hidden": "true"
-                  }
-                )
-              ] }, index);
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-sweep", "aria-hidden": "true", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-body", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "result-course", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: courseName }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: isTrial ? "RING RUN" : world.name })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: "result-title", children: "CLEAR" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "result-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", className: "result-ship" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "div",
+            {
+              className: cx("result-stars", newStarCount > 0 && snapshot.earnedStars === 3 && "result-stars--complete"),
+              style: { "--knock": `${getResultStarImpactDelayMs(newStarCount - 1)}ms` },
+              "aria-label": `${snapshot.earnedStars} of 3 stars earned`,
+              children: Array.from({ length: 3 }, (_, index) => {
+                const earned = index < snapshot.earnedStars;
+                const isNew = index >= previousBestStars && earned;
+                const landing = { "--land": `${getResultStarRevealDelayMs(index - previousBestStars)}ms` };
+                return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "result-star", style: landing, children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { className: "result-star-slot" }),
+                  isNew && /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { filled: false, className: "result-star-ring" }),
+                  earned && /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { className: cx("result-star-fill", isNew && "result-star-fill--new") })
+                ] }, index);
+              })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column result-figures", "aria-hidden": "true", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "result-praise", children: isNewRecord ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "result-new-record", children: "NEW RECORD" }) : clearMessage }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-total", children: /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: formatScore(animatedValue(snapshot.score, 2)) }) }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-rows", children: scoreRows.map((row, index) => {
+              const value = animatedValue(row.value, index);
+              const sign = row.value < 0 ? "−" : index > 0 && value > 0 ? "+" : "";
+              return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("result-row", row.value < 0 && "result-row--loss"), style: { animationDelay: `${index * 45 + 80}ms` }, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: row.label }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+                  sign,
+                  formatScore(value)
+                ] })
+              ] }, row.label);
             }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-praise", children: clearMessage })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-total-wrap", "aria-hidden": "true", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "result-total-label", children: "TOTAL SCORE" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "result-total-score", children: formatScore(animatedValue(snapshot.score, 2)) }),
-            isNewRecord && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "result-new-record", children: "NEW RECORD!" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-stat-strip", "aria-hidden": "true", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-stat", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, {}),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "INTEGRITY" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
-                  integrityValue,
-                  " ",
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("em", { children: [
-                    "// HIT ",
-                    animatedValue(snapshot.impacts, 0).toString().padStart(2, "0")
-                  ] })
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-stat", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(PlaneTakeoff, {}),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "AIRTIME" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
-                  (animatedValue(snapshot.airtime * 100, 1) / 100).toFixed(2),
-                  " ",
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "S" })
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-stat", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Bomb, {}),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "WRECKED" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: animatedValue(snapshot.wreckedCount, 2).toString().padStart(2, "0") })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-stat", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Route, {}),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "DISTANCE" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
-                  (animatedValue(snapshot.distance, 3) / 1e3).toFixed(2),
-                  " ",
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "KM" })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-stats", children: [
+              stats.map((stat) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: stat.label }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: stat.value })
+              ] }, stat.label)),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "result-rings", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "RINGS" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+                  "+",
+                  animatedValue(snapshot.ringsCollected, 3)
                 ] })
               ] })
             ] })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-score-list", "aria-hidden": "true", children: scoreRows.map((row, index) => {
-            const value = animatedValue(row.value, index);
-            const sign = value > 0 && index > 0 ? "+" : value < 0 ? "−" : "";
-            return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-score-row", style: { animationDelay: `${index * 45 + 80}ms` }, children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: row.label }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { className: value < 0 ? "text-[#ff3f78]" : "", children: [
-                sign,
-                " ",
-                formatScore(value)
-              ] })
-            ] }, row.label);
-          }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-actions", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "menu-button result-menu-button relative font-mono font-black tracking-[0.16em]", onClick: onExit, children: "MENU" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "menu-button menu-button--cyan result-next-button relative flex items-center justify-center gap-3 font-mono font-black tracking-[0.15em]", onClick: onNextStage, children: [
-              nextLabel,
-              /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 18, strokeWidth: 2.8, "aria-hidden": "true" })
-            ] })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { sfx: "back", onClick: onExit, children: "MENU" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Slab, { "data-first": true, label: nextLabel, className: nextLabel.length > 4 ? "slab--word" : void 0, onClick: isTrial ? onRetry : onNextStage })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sr-only", children: [
@@ -14169,6 +13932,20 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
     }
   );
 }
+function readCue(message) {
+  if (!message) return null;
+  if (message === "BOOST ON") return { text: "BOOST!", tone: "boost", size: "banner" };
+  if (message === "BOOST LAUNCH") return { text: message, tone: "boost", size: "banner" };
+  if (message === "TWIN FIRE") return { text: message, tone: "energy", size: "banner" };
+  if (message === "SCORE x2") return { text: "SCORE ×2", tone: "gold", size: "banner" };
+  if (message === "REPAIRED") return { text: message, tone: "repair", size: "banner" };
+  if (message === "STAGE CLEAR") return { text: message, tone: "flood", size: "banner" };
+  if (message === "GO!") return { text: message, tone: "flood", size: "banner" };
+  if (message === "AIRTIME") return { text: message, tone: "energy", size: "tag" };
+  if (message.startsWith("AIRTIME ")) return { text: message.replace("AIRTIME ", "AIR "), tone: "energy", size: "tag" };
+  if (message.startsWith("RING +") || message.startsWith("LINE +")) return { text: message, tone: "gold", size: "tag" };
+  return { text: message, tone: "danger", size: "banner" };
+}
 function useTickingNumber(targetValue, oneByOne = false, snapToTarget = false, fastDropToZero = false) {
   const roundedTarget = Math.max(0, Math.round(targetValue));
   const targetRef = reactExports.useRef(roundedTarget);
@@ -14181,8 +13958,9 @@ function useTickingNumber(targetValue, oneByOne = false, snapToTarget = false, f
     snapRef.current = snapToTarget;
     fastDropRef.current = fastDropToZero;
   }, [fastDropToZero, roundedTarget, snapToTarget]);
+  const platformPaused = usePlatformPaused();
   reactExports.useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || platformPaused) return;
     let frame = 0;
     const tick = () => {
       setDisplayValue((current) => {
@@ -14196,126 +13974,107 @@ function useTickingNumber(targetValue, oneByOne = false, snapToTarget = false, f
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [oneByOne, reducedMotion]);
+  }, [oneByOne, platformPaused, reducedMotion]);
   return reducedMotion ? roundedTarget : displayValue;
 }
-function TickingNumber({ target, className, oneByOne = false, snapToTarget = false, fastDropToZero = false, padStart = 0 }) {
+function TickingNumber({ target, oneByOne = false, snapToTarget = false, fastDropToZero = false, grouped = false }) {
   const value = useTickingNumber(target, oneByOne, snapToTarget, fastDropToZero);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className, children: value.toString().padStart(padStart, "0") }, value);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: grouped ? value.toLocaleString("en-US") : value.toString() });
 }
+const SPEED_BAR_FULL = 72;
+const LAST_SECONDS = 10;
 function UIOverlay({ snapshot, previousBestStars, previousBestScore, onExit, onRetry, onNextStage }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
-  const progress = snapshot.elapsed / snapshot.duration * 100;
+  const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
-  const isCleared = snapshot.status === "cleared";
-  const isGameOver = snapshot.status === "gameover";
-  const isBoosted = snapshot.effect === "BOOST ON" || snapshot.effect === "BOOST + FIRE";
-  const isTwinFire = snapshot.effect === "TWIN FIRE" || snapshot.effect === "BOOST + FIRE";
-  const isBoostFire = snapshot.effect === "BOOST + FIRE";
-  const isDoubleScore = snapshot.effect === "DOUBLE SCORE";
-  const isGoCue = snapshot.message === "GO!";
-  const isClearing = snapshot.status === "clearing";
-  const isNight = snapshot.theme !== "day";
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `hud pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-4 ${isNight ? "hud--night text-[#eef7f5]" : "text-[#24272c]"}`, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `absolute inset-0 bg-[#ff2f72] transition-opacity duration-100 ${snapshot.damageFlash ? "opacity-20" : "opacity-0"}` }),
-    isGameOver && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "gameover-blackout absolute inset-0" }),
-    !isGameOver && /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "button",
+  const isTrial = snapshot.course === "route";
+  const isBoosted = snapshot.effectTime.boost > 0;
+  const world = getWorld(snapshot.stage);
+  const cue = snapshot.status === "running" || snapshot.status === "clearing" ? readCue(snapshot.message) : null;
+  const effects = [
+    { id: "boost", label: "BOOST", left: snapshot.effectTime.boost },
+    { id: "energy", label: "TWIN FIRE", left: snapshot.effectTime.fire },
+    { id: "gold", label: "SCORE ×2", left: snapshot.effectTime.double }
+  ].filter(({ left }) => left > 0);
+  if (isTerminal) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(
+      ResultPanel,
       {
-        className: "hud-menu-button pointer-events-auto absolute left-1/2 top-[10px] z-20 -translate-x-1/2 border border-transparent bg-transparent px-3 py-1.5 font-mono text-[10px] font-black tracking-[0.14em] transition-colors hover:border-[#24272c] hover:bg-[#24272c] hover:text-[#f1eee8] focus-visible:border-[#24272c] focus-visible:bg-[#24272c] focus-visible:text-[#f1eee8] focus-visible:outline-none",
-        onClick: onExit,
-        children: "MENU"
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "relative flex items-start justify-between pt-1", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1", children: Array.from({ length: snapshot.maxHp }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "div",
-          {
-            className: `hud-frame-block h-2 w-8 ${index < snapshot.hp ? "bg-[#ff3f78]" : "hud-frame-empty bg-[#24272c]/10"}`
-          },
-          index
-        )) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 flex items-center gap-1.5 font-mono text-[9px] font-black tracking-[0.12em] text-[#d78300]", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "inline-block h-2.5 w-2.5 rounded-full border-2 border-current", "aria-hidden": "true" }),
-          "RING ",
-          snapshot.ringsCollected.toString().padStart(3, "0")
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "-mt-0.5 text-right font-mono", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[10px] font-bold leading-none tracking-[0.1em]", children: [
-          "STAGE ",
-          snapshot.stage.toString().padStart(2, "0")
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-1 text-3xl font-black leading-none tabular-nums", children: remaining.toString().padStart(2, "0") })
-      ] })
-    ] }),
-    snapshot.status === "countdown" && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `font-display absolute inset-x-3 top-[18%] text-center text-[96px] font-black italic leading-none tracking-[-0.08em] ${isNight ? "text-[#eef7f5]" : "text-[#24272c]"}`, children: snapshot.message }),
-    snapshot.message && (snapshot.status === "running" || snapshot.status === "clearing") && /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        className: `font-display event-message absolute inset-x-3 text-center font-black italic leading-[0.82] tracking-[-0.06em] ${isClearing ? "event-message--clear" : ""} ${isGoCue ? "top-[18%] text-[86px] text-[#ff3f78]" : isClearing ? "top-[18%] text-[56px] text-[#ff3f78]" : isBoosted ? "top-[18%] text-[40px] text-[#0bbfd5]" : `top-[18%] text-[34px] ${isNight ? "text-[#eef7f5]" : "text-[#24272c]"}`}`,
-        "data-text": snapshot.message,
-        children: snapshot.message
+        snapshot,
+        previousBestStars,
+        previousBestScore,
+        onExit,
+        onRetry,
+        onNextStage
       },
-      `${snapshot.status}-${snapshot.message}`
-    ),
-    snapshot.airtimeActive && !isTerminal && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "airtime-counter absolute bottom-[104px] right-4 text-right font-mono text-[#20cfe1]", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[10px] font-black tracking-[0.14em]", children: [
-        "AIRTIME ",
-        snapshot.currentAirtime.toFixed(2),
-        "s",
-        isDoubleScore ? " // x2" : ""
+      snapshot.status
+    );
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hit", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-progress", "aria-hidden": "true", style: { "--progress": progress }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "hud-top", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-score", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-plate hud-plate--left", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TickingNumber, { target: snapshot.score, grouped: true }) }, `x${snapshot.effectTime.double > 0}`),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hull", role: "img", "aria-label": `Hull ${snapshot.hp} of ${snapshot.maxHp}`, children: Array.from({ length: snapshot.maxHp }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: index < snapshot.hp ? void 0 : "is-lost" }, index)) })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-2xl font-black italic leading-none tabular-nums", children: [
-        "+",
-        snapshot.currentAirtimeScore.toString().padStart(4, "0")
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "hud-menu", sfx: "back", onClick: onExit, children: "MENU" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-clock", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cx("hud-plate hud-plate--right", remaining <= LAST_SECONDS && snapshot.status === "running" && "is-closing"), "aria-label": `${remaining} seconds left`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: remaining.toString() }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("hud-rings", isTrial && "hud-rings--trial"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+          snapshot.ringsCollected
+        ] }, isTrial ? snapshot.ringsCollected : void 0)
       ] })
     ] }),
-    isTerminal && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      isCleared && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "clear-impact-flash absolute inset-0" }),
-      isCleared && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "clear-impact-ring absolute left-1/2 top-1/2" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        ResultPanel,
-        {
-          snapshot,
-          previousBestStars,
-          previousBestScore,
-          onExit,
-          onRetry,
-          onNextStage
-        }
-      )
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        className: `bgm-title pointer-events-none absolute bottom-[11px] left-1/2 z-30 max-w-[calc(100%-96px)] -translate-x-1/2 truncate whitespace-nowrap ${isNight ? "bgm-title--night" : ""}`,
-        "aria-label": `Background music: ${snapshot.bgmTitle}`,
-        children: [
-          "BGM: ",
-          snapshot.bgmTitle
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "relative", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-progress-track mb-2 h-[3px] w-full bg-[#24272c]/15", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-full bg-[#20cfe1] transition-[width] duration-100", style: { width: `${progress}%` } }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-end justify-between pb-1", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-mono text-[10px] font-bold tracking-[0.14em]", children: "SPEED" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-2xl font-black italic leading-none", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(TickingNumber, { target: isTerminal ? 0 : snapshot.speed * 3.6, oneByOne: true, snapToTarget: snapshot.status === "countdown", fastDropToZero: isTerminal, className: "hud-number-tick hud-number-tick--speed" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ml-1 text-[10px] not-italic", children: "KM/H" })
-          ] })
+    snapshot.status === "countdown" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-count", children: snapshot.message }, snapshot.message),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-intro", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: isTrial ? "ROUTE TRIAL" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}` }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          isTrial ? "FOLLOW THE RINGS" : world.name,
+          !isTrial && isSecondLap(snapshot.stage) && /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "LAP 2" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `hud-effect mb-1 inline-block px-2 py-0.5 font-mono text-[10px] font-black tracking-[0.1em] ${isBoostFire ? "bg-[#76e4eb] text-[#24272c]" : isBoosted ? "bg-[#20cfe1] text-[#24272c]" : isTwinFire ? "bg-[#b8f5ff] text-[#24272c]" : snapshot.effect === "REPAIR" ? "bg-[#39d98a] text-[#24272c]" : isDoubleScore ? "bg-[#f4b942] text-[#24272c]" : "hud-effect--idle bg-[#24272c] text-[#fdfaf6]"}`, children: snapshot.effect }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-3xl font-black italic leading-none tabular-nums", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TickingNumber, { target: snapshot.score, padStart: snapshot.score < 1e5 ? 5 : 6, className: "hud-number-tick hud-number-tick--score" }) })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { "aria-label": `Background music: ${snapshot.bgmTitle}`, children: [
+          "BGM ",
+          snapshot.bgmTitle
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-dim mt-2 flex justify-between px-1 font-mono text-[12px] font-black tracking-[0.18em] text-[#24272c]/60", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "A" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "D" })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-steer", "aria-hidden": "true", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "A" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "D" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
+        ] })
+      ] })
+    ] }),
+    cue && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cx("cue", `cue--${cue.size}`, `tone-${cue.tone}`), style: { "--letters": cue.text.length }, role: "status", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: cue.text }) }, `${snapshot.status}-${snapshot.message}`),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "hud-bottom", children: [
+      snapshot.airtimeActive && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-air", "aria-hidden": "true", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          "AIR ",
+          snapshot.currentAirtime.toFixed(2),
+          snapshot.effectTime.double > 0 ? " ×2" : ""
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+          "+",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: snapshot.currentAirtimeScore.toString() })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-effects", children: effects.map((effect) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: `hud-effect tone-${effect.id}`, style: { "--left": effect.left }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: effect.label }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+      ] }, effect.id)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-speed", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(TickingNumber, { target: snapshot.speed * 3.6, oneByOne: true, snapToTarget: snapshot.status === "countdown" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "KM/H" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--left": Math.min(1, snapshot.speed / SPEED_BAR_FULL) } })
       ] })
     ] })
   ] });
@@ -15377,6 +15136,117 @@ class UnrealBloomPass extends Pass {
 }
 UnrealBloomPass.BlurDirectionX = new Vector2(1, 0);
 UnrealBloomPass.BlurDirectionY = new Vector2(0, 1);
+function usesRealisticLook(biome, theme) {
+  return biome === "city" && theme === "day";
+}
+const SUN_AZIMUTH = THREE.MathUtils.degToRad(146);
+const SUN_ELEVATION = THREE.MathUtils.degToRad(50);
+const REALISTIC_RECYCLE_Z = 27;
+const SUN_DIRECTION = new THREE.Vector3(
+  -Math.sin(SUN_AZIMUTH) * Math.cos(SUN_ELEVATION),
+  Math.sin(SUN_ELEVATION),
+  -Math.cos(SUN_AZIMUTH) * Math.cos(SUN_ELEVATION)
+);
+const REALISTIC_WEATHER = {
+  clear: { sun: 4.6, sunColor: 16770758, ambient: 1.7, wetness: 0, exposure: 0.82 },
+  overcast: { sun: 0.9, sunColor: 15265522, ambient: 2, wetness: 0.12, exposure: 1.12 },
+  rain: { sun: 0.45, sunColor: 14543086, ambient: 1.9, wetness: 1, exposure: 1.12 },
+  snow: { sun: 0.8, sunColor: 15660022, ambient: 1.4, wetness: 0.35, exposure: 1.1 },
+  sandstorm: { sun: 0.9, sunColor: 15784120, ambient: 1.3, wetness: 0, exposure: 0.96 }
+};
+const HALF_WIDTH = 34;
+const NEAR_Z = 30;
+const FAR_Z = -78;
+class SunShadow {
+  constructor(light, scene, size) {
+    __publicField(this, "texelStep");
+    __publicField(this, "light");
+    this.light = light;
+    const half = (NEAR_Z - FAR_Z) / 2;
+    light.shadow.mapSize.set(size, size);
+    light.shadow.bias = -6e-4;
+    light.shadow.normalBias = 0.05;
+    light.shadow.radius = 2.2;
+    const camera = light.shadow.camera;
+    camera.up.set(0, 0, 1);
+    const along = Math.sqrt(1 - SUN_DIRECTION.z ** 2);
+    camera.top = half * along + 6;
+    camera.bottom = -camera.top;
+    camera.right = HALF_WIDTH;
+    camera.left = -HALF_WIDTH;
+    camera.near = 1;
+    camera.far = 190;
+    camera.updateProjectionMatrix();
+    this.texelStep = (camera.top - camera.bottom) / size / along;
+    scene.add(light.target);
+  }
+  setEnabled(enabled) {
+    this.light.castShadow = enabled;
+  }
+  update(distance, roadY) {
+    if (!this.light.castShadow) return;
+    const z = (NEAR_Z + FAR_Z) / 2 + distance % this.texelStep;
+    this.light.target.position.set(0, roadY, z);
+    this.light.position.copy(this.light.target.position).addScaledVector(SUN_DIRECTION, 95);
+    this.light.target.updateMatrixWorld();
+  }
+}
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const settle = (work, limit) => Promise.race([work.then(() => void 0, () => void 0), wait(limit)]);
+const nextPaint = () => settle(new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))), 400);
+function collectTextures(scene) {
+  const textures = /* @__PURE__ */ new Set();
+  const collect = (value) => {
+    if (value instanceof THREE.Texture && value.image && !value.isRenderTargetTexture) textures.add(value);
+  };
+  scene.traverse((object) => {
+    const { material } = object;
+    if (!material) return;
+    for (const entry of Array.isArray(material) ? material : [material]) {
+      Object.values(entry).forEach(collect);
+      if (entry instanceof THREE.ShaderMaterial) Object.values(entry.uniforms).forEach((uniform) => collect(uniform.value));
+      for (const texture of entry.userData.textures ?? []) collect(texture);
+    }
+  });
+  return textures;
+}
+async function uploadTextures(renderer, scene, isCurrent) {
+  let sliceStart = performance.now();
+  for (const texture of collectTextures(scene)) {
+    if (texture.image instanceof HTMLImageElement) await texture.image.decode().catch(() => void 0);
+    if (!isCurrent()) return;
+    renderer.initTexture(texture);
+    if (performance.now() - sliceStart > 8) {
+      await wait(0);
+      sliceStart = performance.now();
+    }
+  }
+}
+function compileScene(renderer, scene, camera, target) {
+  const previousTarget = renderer.getRenderTarget();
+  renderer.setRenderTarget(target);
+  const compiled = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(previousTarget);
+  return settle(compiled, 9e3);
+}
+function withEverythingVisible(scene, draw) {
+  const litLights = /* @__PURE__ */ new Set();
+  scene.traverseVisible((object) => {
+    if (object instanceof THREE.Light) litLights.add(object);
+  });
+  const restore = [];
+  scene.traverse((object) => {
+    const { visible, frustumCulled } = object;
+    restore.push(() => {
+      object.visible = visible;
+      object.frustumCulled = frustumCulled;
+    });
+    object.visible = !(object instanceof THREE.Light) || litLights.has(object);
+    object.frustumCulled = false;
+  });
+  draw();
+  for (const undo of restore) undo();
+}
 const KEY_LIGHT_POSITION = new THREE.Vector3(-3, 8, 5);
 const SKY_BODY_ANGLES = {
   city: { day: [18, 24], sunset: [18, 8], night: [16, 12] },
@@ -15399,6 +15269,18 @@ function applyBiomeLighting(rig, biome, theme, weather) {
   const night = theme === "night";
   const sunset = theme === "sunset";
   const sandstorm = weather === "sandstorm";
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  if (usesRealisticLook(biome, theme)) {
+    const settings = REALISTIC_WEATHER[weather];
+    hemisphere.color.setHex(13623538);
+    hemisphere.groundColor.setHex(7038300);
+    hemisphere.intensity = 0.28;
+    key.color.setHex(settings.sunColor);
+    key.intensity = settings.sun;
+    key.position.copy(SUN_DIRECTION).multiplyScalar(95);
+    renderer.toneMappingExposure = settings.exposure;
+    return;
+  }
   key.position.copy(KEY_LIGHT_POSITION);
   if (biome === "desert") {
     hemisphere.color.setHex(night ? 10135741 : 16765089);
@@ -16009,7 +15891,7 @@ const SERVICE_LANE_TOP_Y = 0.02;
 const DEBRIS_INNER_LIMIT = ROAD_EDGE$1 + 0.36;
 const BACKDROP_INNER = ROAD_EDGE$1 + 18;
 const BACKDROP_MAX_HEIGHT = 13;
-const hash = (a, b) => {
+const hash$1 = (a, b) => {
   const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return value - Math.floor(value);
 };
@@ -16196,8 +16078,8 @@ class AbandonedCityEnvironmentKit {
     );
     const litterSeed = row * 3.7 + layoutVariant * 11.3 + (side > 0 ? 5.1 : 0);
     const damageBias = occupied ? 0.2 : 0;
-    if (hash(litterSeed, 71.6) < 0.16 + damageBias) {
-      const apronSlot = hash(litterSeed, 72.4);
+    if (hash$1(litterSeed, 71.6) < 0.16 + damageBias) {
+      const apronSlot = hash$1(litterSeed, 72.4);
       this.addBox(
         group,
         3.4,
@@ -16210,14 +16092,14 @@ class AbandonedCityEnvironmentKit {
       );
     }
     const heaves = [];
-    if (hash(litterSeed, 0.1) < 0.2 + damageBias) {
-      const heaveCount = hash(litterSeed, 1.1) > 0.72 ? 2 : 1;
+    if (hash$1(litterSeed, 0.1) < 0.2 + damageBias) {
+      const heaveCount = hash$1(litterSeed, 1.1) > 0.72 ? 2 : 1;
       for (let index = 0; index < heaveCount; index++) {
-        const slot = hash(litterSeed, index * 1.7 + 0.3);
+        const slot = hash$1(litterSeed, index * 1.7 + 0.3);
         heaves.push({
           x: side * (SIDEWALK_CENTER - 0.3 + slot * 0.5),
           y: SIDEWALK_TOP_Y + 0.05,
-          z: -3.3 + (index + hash(litterSeed, index + 4.2)) * (5.8 / heaveCount),
+          z: -3.3 + (index + hash$1(litterSeed, index + 4.2)) * (5.8 / heaveCount),
           sx: 1.5 + slot * 0.5,
           sy: 0.11,
           sz: 1.7 + slot * 0.7,
@@ -16228,10 +16110,10 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, heaves, this.sidewalk);
     const cracks = [];
-    if (hash(litterSeed, 8.3) < 0.3 + damageBias) {
-      const crackCount = 2 + (hash(litterSeed, 8.7) > 0.66 ? 1 : 0);
+    if (hash$1(litterSeed, 8.3) < 0.3 + damageBias) {
+      const crackCount = 2 + (hash$1(litterSeed, 8.7) > 0.66 ? 1 : 0);
       for (let index = 0; index < crackCount; index++) {
-        const slot = hash(litterSeed, index * 2.3 + 9.1);
+        const slot = hash$1(litterSeed, index * 2.3 + 9.1);
         const onLane = index % 2 === 1;
         cracks.push({
           x: side * ((onLane ? SERVICE_LANE_CENTER : SIDEWALK_CENTER) + (slot - 0.5) * 1.4),
@@ -16246,11 +16128,11 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, cracks, this.concreteDark);
     const grit = [];
-    const gritDrifts = hash(litterSeed, 20.6) < 0.08 + damageBias ? occupied && hash(litterSeed, 20.9) > 0.72 ? 2 : 1 : 0;
+    const gritDrifts = hash$1(litterSeed, 20.6) < 0.08 + damageBias ? occupied && hash$1(litterSeed, 20.9) > 0.72 ? 2 : 1 : 0;
     for (let drift = 0; drift < gritDrifts; drift++) {
-      const driftZ = -4.1 + (drift + hash(litterSeed, drift * 3.1 + 21.7)) * 2.9;
+      const driftZ = -4.1 + (drift + hash$1(litterSeed, drift * 3.1 + 21.7)) * 2.9;
       for (let index = 0; index < 3; index++) {
-        const slot = hash(litterSeed, drift * 5.3 + index * 1.9 + 33.4);
+        const slot = hash$1(litterSeed, drift * 5.3 + index * 1.9 + 33.4);
         grit.push({
           x: side * (DEBRIS_INNER_LIMIT + 0.18 + slot * 0.8),
           y: SIDEWALK_TOP_Y + 0.05,
@@ -16264,14 +16146,14 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, grit, this.rubble);
     const weeds = [];
-    const weedClumps = hash(litterSeed, 46.2) < 0.22 + damageBias ? occupied && hash(litterSeed, 46.8) > 0.58 ? 2 : 1 : 0;
+    const weedClumps = hash$1(litterSeed, 46.2) < 0.22 + damageBias ? occupied && hash$1(litterSeed, 46.8) > 0.58 ? 2 : 1 : 0;
     for (let clump = 0; clump < weedClumps; clump++) {
-      const slot = hash(litterSeed, clump * 4.1 + 47.9);
+      const slot = hash$1(litterSeed, clump * 4.1 + 47.9);
       const onLane = (clump + variant) % 2 === 1;
       const seam = onLane ? SERVICE_LANE_CENTER + SERVICE_LANE_WIDTH / 2 + 0.08 : SIDEWALK_CENTER + SIDEWALK_WIDTH / 2 + 0.06;
       const clumpZ = -4.2 + (clump + slot) * 2.9;
       for (let index = 0; index < 3; index++) {
-        const blade = hash(litterSeed, clump * 7.7 + index * 2.1 + 61.3);
+        const blade = hash$1(litterSeed, clump * 7.7 + index * 2.1 + 61.3);
         const height = 0.3 + blade * 0.26;
         weeds.push({
           x: side * (seam + (blade - 0.5) * 0.3),
@@ -16295,7 +16177,7 @@ class AbandonedCityEnvironmentKit {
   addBackdropSkyline(group, side, row, layoutVariant) {
     const parity = row + layoutVariant + (side > 0 ? 1 : 0);
     const rowSeed = row + layoutVariant * 19.7;
-    if (hash(rowSeed, 90.1) < 0.28 || hash(rowSeed, side > 0 ? 91.3 : 92.7) < 0.2) return;
+    if (hash$1(rowSeed, 90.1) < 0.28 || hash$1(rowSeed, side > 0 ? 91.3 : 92.7) < 0.2) return;
     const specs = [
       { lateral: 0, depth: 6.6, height: 11.4, z: -1.2 },
       { lateral: 3.4, depth: 7.2, height: 12.8, z: 0 },
@@ -22077,10 +21959,10 @@ class SilhouetteBuilder {
   }
   // Local-space triangle. Normals are made to point away from the feature centre
   // (local (0, cy, 0)), so authoring winding never matters.
-  tri(ax, ay, az, bx, by, bz, cx, cy, cz, centerY) {
+  tri(ax, ay, az, bx, by, bz, cx2, cy, cz, centerY) {
     this.toWorld(this.a, ax, ay, az);
     this.toWorld(this.b, bx, by, bz);
-    this.toWorld(this.c, cx, cy, cz);
+    this.toWorld(this.c, cx2, cy, cz);
     this.edgeA.subVectors(this.b, this.a);
     this.edgeB.subVectors(this.c, this.a);
     this.normal.crossVectors(this.edgeA, this.edgeB);
@@ -22644,6 +22526,52 @@ function resolveZenith(look2, weather, background, target) {
 }
 const SKY_RADIUS = 150;
 const CLOUD_BAND_TOP = 27;
+function createCumulusNoise() {
+  const size = 256;
+  const field = new Float32Array(size * size);
+  let seed = 49734321;
+  const random = () => {
+    seed = Math.imul(seed ^ seed >>> 15, 739982445) + 2654435769 | 0;
+    return ((seed ^ seed >>> 13) >>> 0) / 4294967295;
+  };
+  let amplitude = 1;
+  for (let cells = 5; cells <= 80; cells *= 2) {
+    const lattice = Float32Array.from({ length: cells * cells }, random);
+    for (let y = 0; y < size; y++) {
+      const gy = y * cells / size;
+      const y0 = Math.floor(gy);
+      const fy = THREE.MathUtils.smoothstep(gy - y0, 0, 1);
+      const row0 = y0 % cells * cells;
+      const row1 = (y0 + 1) % cells * cells;
+      for (let x = 0; x < size; x++) {
+        const gx = x * cells / size;
+        const x0 = Math.floor(gx);
+        const fx = THREE.MathUtils.smoothstep(gx - x0, 0, 1);
+        const a = x0 % cells;
+        const b = (x0 + 1) % cells;
+        const top = lattice[row0 + a] * (1 - fx) + lattice[row0 + b] * fx;
+        const bottom = lattice[row1 + a] * (1 - fx) + lattice[row1 + b] * fx;
+        field[y * size + x] += (top * (1 - fy) + bottom * fy) * amplitude;
+      }
+    }
+    amplitude *= 0.52;
+  }
+  let low = Infinity;
+  let high = -Infinity;
+  for (const value of field) {
+    low = Math.min(low, value);
+    high = Math.max(high, value);
+  }
+  const data = new Uint8Array(size * size * 4);
+  field.forEach((value, index) => data.fill(Math.round((value - low) / (high - low) * 255), index * 4, index * 4 + 4));
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
 class SkyDome {
   constructor() {
     __publicField(this, "mesh");
@@ -22654,6 +22582,8 @@ class SkyDome {
     __publicField(this, "moonRight", new THREE.Vector3());
     __publicField(this, "moonUp", new THREE.Vector3());
     __publicField(this, "cloudDrift", 0);
+    __publicField(this, "cumulusTexture");
+    __publicField(this, "realistic", false);
     this.cloudTexture = this.createCloudTexture();
     const uniforms = THREE.UniformsUtils.merge([
       THREE.UniformsLib.fog,
@@ -22676,10 +22606,15 @@ class SkyDome {
         uCloud: { value: new THREE.Vector3() },
         uCloudShadow: { value: new THREE.Color() },
         uCloudLit: { value: new THREE.Color() },
-        uCloudMap: { value: null }
+        uCloudMap: { value: null },
+        // coverage threshold, opacity (0 = off), wind offset
+        uCumulus: { value: new THREE.Vector4() },
+        uCumulusMap: { value: null }
       }
     ]);
     uniforms.uCloudMap.value = this.cloudTexture;
+    this.cumulusTexture = createCumulusNoise();
+    uniforms.uCumulusMap.value = this.cumulusTexture;
     this.material = new THREE.ShaderMaterial({
       name: "aftertrace_sky_dome",
       uniforms,
@@ -22713,6 +22648,8 @@ class SkyDome {
                 uniform vec3 uCloudShadow;
                 uniform vec3 uCloudLit;
                 uniform sampler2D uCloudMap;
+                uniform vec4 uCumulus;
+                uniform sampler2D uCumulusMap;
                 varying vec3 vSkyDirection;
 
                 void main() {
@@ -22769,6 +22706,21 @@ class SkyDome {
                         sky = mix( sky, cloudColor, cloud.a * uCloud.x * step( 0.0, elevation ) );
                     }
 
+                    // Broken cumulus on a flat layer overhead. A second read stepped towards
+                    // the sun gives each cloud a bright rim and a grey, dense underside.
+                    if ( uCumulus.y > 0.0 && elevation > 0.0 ) {
+                        vec2 plane = direction.xz / ( elevation + 0.09 ) * 0.085 + uCumulus.zw;
+                        float broad = texture2D( uCumulusMap, plane ).r;
+                        float fine = texture2D( uCumulusMap, plane * 3.7 + 0.31 ).r;
+                        float density = broad * 0.74 + fine * 0.26;
+                        float towardSun = texture2D( uCumulusMap, plane + uBodyDirection.xz * 0.022 ).r * 0.74 + fine * 0.26;
+                        float cover = smoothstep( uCumulus.x, uCumulus.x + 0.13, density );
+                        float thick = smoothstep( uCumulus.x + 0.04, uCumulus.x + 0.34, density );
+                        float rim = clamp( ( density - towardSun ) * 5.0 + 0.62 - thick * 0.34, 0.0, 1.0 );
+                        vec3 cumulus = mix( vec3( 0.42, 0.47, 0.55 ), vec3( 1.18, 1.14, 1.08 ), rim );
+                        sky = mix( sky, cumulus, cover * uCumulus.y * smoothstep( 0.02, 0.16, elevation ) );
+                    }
+
                     gl_FragColor = vec4( sky, 1.0 );
                     #include <tonemapping_fragment>
                     #include <colorspace_fragment>
@@ -22792,6 +22744,16 @@ class SkyDome {
   // Direction is dome-local. The dome's yaw (setYaw) turns the body with it.
   setLook(biome, theme, weather, background, bodyDirection) {
     const lookValues = resolveSkyLook(biome, theme, weather, this.look);
+    if (this.realistic) {
+      lookValues.clouds = 0;
+      if (weather === "clear") {
+        lookValues.zenith = 2187436;
+        lookValues.mid = 10337240;
+        lookValues.midHeight = 9;
+        lookValues.power = 0.55;
+        lookValues.hazeTop = 3;
+      }
+    }
     const uniforms = this.material.uniforms;
     resolveZenith(lookValues, weather, background, uniforms.uZenith.value);
     uniforms.uPower.value = lookValues.power;
@@ -22834,6 +22796,13 @@ class SkyDome {
     uniforms.uCloudShadow.value.setHex(background).lerp(uniforms.uZenith.value, 0.5).multiplyScalar(0.78);
     uniforms.uCloudLit.value.setHex(lookValues.body).multiplyScalar(0.98);
   }
+  // Volumetric-looking cloud cover for the realistic biomes. Call before setLook.
+  setRealistic(realistic, weather) {
+    this.realistic = realistic;
+    const cumulus = this.material.uniforms.uCumulus.value;
+    cumulus.x = weather === "clear" ? 0.47 : 0.3;
+    cumulus.y = !realistic || weather === "sandstorm" ? 0 : weather === "clear" ? 0.94 : 0.35;
+  }
   setClouds(amount) {
     this.material.uniforms.uCloud.value.x = amount;
   }
@@ -22841,6 +22810,8 @@ class SkyDome {
     this.mesh.rotation.y = yaw;
   }
   update(delta) {
+    const cumulus = this.material.uniforms.uCumulus.value;
+    cumulus.z = (cumulus.z + delta * 16e-4) % 1;
     const cloud = this.material.uniforms.uCloud.value;
     if (cloud.x <= 0) return;
     this.cloudDrift = (this.cloudDrift + delta * 11e-4) % 1;
@@ -22851,6 +22822,7 @@ class SkyDome {
     this.mesh.geometry.dispose();
     this.material.dispose();
     this.cloudTexture.dispose();
+    this.cumulusTexture.dispose();
   }
   // Flat-based cumulus in two tones (red = lit fraction, alpha = coverage), drawn
   // once. Soft edges come from a small blur so the band magnifies without stair steps.
@@ -22909,6 +22881,505 @@ class SkyDome {
     texture.magFilter = THREE.LinearFilter;
     texture.generateMipmaps = false;
     return texture;
+  }
+}
+class MeshBuilder {
+  constructor() {
+    __publicField(this, "buffers", /* @__PURE__ */ new Map());
+  }
+  get(material) {
+    let buffer = this.buffers.get(material);
+    if (!buffer) {
+      buffer = { position: [], normal: [], uv: [], index: [] };
+      this.buffers.set(material, buffer);
+    }
+    return buffer;
+  }
+  quad(material, corners, normal, uvs) {
+    const buffer = this.get(material);
+    const base = buffer.position.length / 3;
+    for (let index = 0; index < 4; index++) {
+      buffer.position.push(...corners[index]);
+      buffer.normal.push(...normal);
+      buffer.uv.push(...uvs[index]);
+    }
+    buffer.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  // Axis-aligned box given by its centre-bottom. Side faces map u along the wall and v
+  // up from `y + vOffset`; `skip` drops faces nobody can see (any of "xXyYzZ").
+  box(material, x, y, z, sx, sy, sz, options = {}) {
+    const { tile = 4, skip = "y", u = 0, v = 0 } = options;
+    const vTile = tile * (options.vScale ?? 1);
+    const [x0, x1, y0, y1, z0, z1] = [x - sx / 2, x + sx / 2, y, y + sy, z - sz / 2, z + sz / 2];
+    const v0 = v;
+    const v1 = v + sy / vTile;
+    const uz = sz / tile;
+    const ux = sx / tile;
+    if (!skip.includes("X")) this.quad(material, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], [[u, v0], [u + uz, v0], [u + uz, v1], [u, v1]]);
+    if (!skip.includes("x")) this.quad(material, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], [[u, v0], [u + uz, v0], [u + uz, v1], [u, v1]]);
+    if (!skip.includes("Z")) this.quad(material, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], [[u, v0], [u + ux, v0], [u + ux, v1], [u, v1]]);
+    if (!skip.includes("z")) this.quad(material, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1], [[u, v0], [u + ux, v0], [u + ux, v1], [u, v1]]);
+    if (!skip.includes("Y")) this.quad(material, [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], [[0, 0], [ux, 0], [ux, uz], [0, uz]]);
+    if (!skip.includes("y")) this.quad(material, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[0, 0], [ux, 0], [ux, uz], [0, uz]]);
+  }
+  geometry(material, source, matrix) {
+    const geometry = source.clone().applyMatrix4(matrix);
+    const buffer = this.get(material);
+    const base = buffer.position.length / 3;
+    const push = (target, name) => {
+      const array = geometry.getAttribute(name).array;
+      for (let index = 0; index < array.length; index++) target.push(array[index]);
+    };
+    push(buffer.position, "position");
+    push(buffer.normal, "normal");
+    push(buffer.uv, "uv");
+    if (geometry.index) for (let index = 0; index < geometry.index.count; index++) buffer.index.push(base + geometry.index.getX(index));
+    else for (let index = 0; index < geometry.getAttribute("position").count; index++) buffer.index.push(base + index);
+    geometry.dispose();
+  }
+  build(target, shadow) {
+    for (const [material, buffer] of this.buffers) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(buffer.position, 3));
+      geometry.setAttribute("normal", new THREE.Float32BufferAttribute(buffer.normal, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(buffer.uv, 2));
+      geometry.setIndex(buffer.index);
+      const mesh = new THREE.Mesh(geometry, material);
+      const flags = shadow(material);
+      mesh.castShadow = flags.cast;
+      mesh.receiveShadow = flags.receive;
+      target.add(mesh);
+    }
+    this.buffers.clear();
+  }
+}
+const manager = new THREE.LoadingManager();
+const loader = new THREE.TextureLoader(manager);
+const cityTexturesReady = new Promise((resolve) => {
+  manager.onLoad = resolve;
+});
+const cache = /* @__PURE__ */ new Map();
+function loadTexture(name, srgb) {
+  const texture = loader.load(`${"./"}textures/city/${name}.webp`);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+function loadTextureSet(name) {
+  let set = cache.get(name);
+  if (!set) {
+    set = { map: loadTexture(`${name}_c`, true), normal: loadTexture(`${name}_n`, false), surface: loadTexture(`${name}_s`, false) };
+    cache.set(name, set);
+  }
+  return set;
+}
+const loadFoliageTexture = () => {
+  const texture = loadTexture("foliage_c", true);
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+  return texture;
+};
+const wetness = { value: 0 };
+const MARKINGS_GLSL = (
+  /* glsl */
+  `
+// Thermoplastic lane paint: 3 m dashes every 8 m between lanes, solid edge lines.
+float atMarkings( vec2 p, vec2 aa ) {
+    float divider = abs( abs( p.x ) - ${ROAD_DIVIDER_OFFSET.toFixed(3)} );
+    float along = abs( mod( p.y, 8.0 ) - 4.0 );
+    float dash = ( 1.0 - smoothstep( 0.065 - aa.x, 0.065 + aa.x, divider ) )
+        * ( 1.0 - smoothstep( 1.5 - aa.y, 1.5 + aa.y, along ) );
+    float edge = 1.0 - smoothstep( 0.06 - aa.x, 0.06 + aa.x, abs( abs( p.x ) - ${(ROAD_WIDTH / 2 - 0.2).toFixed(3)} ) );
+    return max( dash, edge );
+}
+`
+);
+function createGroundMaterial(set, options) {
+  const material = new THREE.MeshStandardMaterial({ color: options.tint ?? 16777215, roughness: options.roughness ?? 1, metalness: 0 });
+  material.color.multiplyScalar(options.gain ?? 1);
+  material.userData.textures = [set.map, set.normal, set.surface];
+  const params = { value: new THREE.Vector4(0.1, 0.13, 0.42, 58) };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      uAtRouteDistance: routeUniforms.uAtRouteDistance,
+      uAtRoad: routeUniforms.uAtRoad,
+      uAtRoadParams: params,
+      uAtWet: wetness,
+      uAtMap: { value: set.map },
+      uAtNormal: { value: set.normal },
+      uAtSurface: { value: set.surface }
+    });
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>
+${ROUTE_VERTEX_GLSL}
+varying vec3 vAtRoute;
+varying float vAtDepth;`).replace(
+      "#include <project_vertex>",
+      /* glsl */
+      `#include <project_vertex>
+                vec4 atWorld = modelMatrix * vec4( transformed, 1.0 );
+                vec2 atRoad = atRoadAt( atWorld.z );
+                vAtRoute = vec3( atWorld.x - atRoad.x, uAtRouteDistance - atWorld.z, atWorld.y - atRoad.y );
+                vAtDepth = - mvPosition.z;`
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <common>",
+      /* glsl */
+      `#include <common>
+                varying vec3 vAtRoute;
+                varying float vAtDepth;
+                uniform vec4 uAtRoadParams;
+                uniform float uAtWet;
+                uniform sampler2D uAtMap;
+                uniform sampler2D uAtNormal;
+                uniform sampler2D uAtSurface;
+                vec3 atSurface;
+                vec3 atNormalTexel;
+                float atPuddle;
+                ${ROUTE_NOISE_GLSL}
+                ${options.road ? ROAD_DETAIL_GLSL + MARKINGS_GLSL : ""}`
+    ).replace(
+      "#include <map_fragment>",
+      /* glsl */
+      `
+                vec2 atUv = vAtRoute.xy / ${options.tile.toFixed(1)};
+                // A second, rotated and coarser read hides the tile without a second texture.
+                vec2 atUvB = vec2( vAtRoute.y, - vAtRoute.x ) / ${(options.tile * 2).toFixed(1)} + 0.37;
+                float atBlend = ${options.road ? "smoothstep( 0.35, 0.65, atNoise( vAtRoute.xy * 0.25, 512.0 ) )" : "0.0"};
+                vec3 atColor = mix( texture2D( uAtMap, atUv ).rgb, texture2D( uAtMap, atUvB ).rgb, atBlend );
+                atSurface = mix( texture2D( uAtSurface, atUv ).rgb, texture2D( uAtSurface, atUvB ).rgb, atBlend );
+                atNormalTexel = texture2D( uAtNormal, atUv ).xyz * 2.0 - 1.0;
+                float atBroad = atNoise( vAtRoute.xy * 0.125, 256.0 );
+                atColor *= 0.84 + 0.32 * atBroad;
+                ${options.road ? (
+        /* glsl */
+        `
+                    float atShade = atRoadDetail( vAtRoute, vAtDepth, uAtRoadParams );
+                    atColor *= atShade;
+                    // Tyres polish the lane, so worn asphalt is smoother as well as darker.
+                    float atLane = vAtRoute.x - floor( ( vAtRoute.x + 1.18 ) / 2.36 ) * 2.36;
+                    float atTrack = ( abs( atLane ) - 0.68 ) / 0.3;
+                    atTrack = exp( - atTrack * atTrack );
+                    atSurface.g -= 0.13 * atTrack;
+                    vec2 atAa = max( fwidth( vAtRoute.xy ), vec2( 0.004 ) );
+                    float atPaint = atMarkings( vAtRoute.xy, atAa ) * step( abs( vAtRoute.x ), ${(ROAD_WIDTH / 2).toFixed(2)} );
+                    float atWorn = smoothstep( 0.2, 0.62, atNoise( vAtRoute.xy * 8.0, 16384.0 ) * 0.55 + atNoise( vAtRoute.xy * 1.0 + 9.0, 2048.0 ) * 0.5 + ( atSurface.r - 0.8 ) );
+                    atPaint *= mix( 1.0, atWorn, 0.55 );
+                    atColor = mix( atColor, vec3( 0.66, 0.65, 0.61 ) * ( 0.75 + 0.25 * atSurface.r ) / diffuse, atPaint * 0.92 );
+                    atSurface.g = mix( atSurface.g, 0.5, atPaint );
+                    atNormalTexel.xy *= 1.0 - 0.6 * atPaint;
+                `
+      ) : ""}
+                // Rain: water darkens porous ground, fills the low spots and mirrors the sky.
+                atPuddle = uAtWet * ${options.road ? "0.92" : "0.12"} * smoothstep( 0.44, 0.8, atNoise( vAtRoute.xy * vec2( 0.5, 0.25 ) + 5.0, 512.0 ) * 0.6 + atBroad * 0.3 + atNoise( vAtRoute.xy * 2.0, 4096.0 ) * 0.16 );
+                atColor *= 1.0 - 0.42 * uAtWet - 0.12 * atPuddle;
+                atSurface.g = mix( atSurface.g, mix( ${options.road ? "0.36" : "0.5"}, 0.05, atPuddle ), uAtWet );
+                atNormalTexel.xy *= mix( 1.0, 0.08, atPuddle );
+                diffuseColor.rgb *= atColor;`
+    ).replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp( roughness * atSurface.g, 0.03, 1.0 );").replace(
+      "#include <normal_fragment_maps>",
+      /* glsl */
+      `
+                // Flat ground in route space: tangent is +x, bitangent is forward (-z).
+                vec3 atFlat = vec3( atNormalTexel.xy * ${(options.normalScale ?? 1).toFixed(2)}, atNormalTexel.z );
+                vec3 atWorldNormal = inverseTransformDirection( normal, viewMatrix );
+                if ( atWorldNormal.y > 0.7 ) {
+                    vec3 atBent = normalize( vec3( atFlat.x, atFlat.z, - atFlat.y ) + ( atWorldNormal - vec3( 0.0, 1.0, 0.0 ) ) );
+                    normal = normalize( ( viewMatrix * vec4( atBent, 0.0 ) ).xyz );
+                }`
+    ).replace(
+      "#include <aomap_fragment>",
+      /* glsl */
+      `
+                reflectedLight.indirectDiffuse *= atSurface.r;
+                reflectedLight.indirectSpecular *= atSurface.r * ( 0.55 + 0.45 * uAtWet );`
+    );
+  };
+  material.customProgramCacheKey = () => `aftertrace-real-ground-${options.road ? "road" : "flat"}-${options.tile}-${options.normalScale ?? 1}`;
+  return material;
+}
+function createFacadeMaterial(name, tint = 16777215, normalScale = 1) {
+  const set = loadTextureSet(name);
+  return new THREE.MeshStandardMaterial({
+    color: tint,
+    map: set.map,
+    normalMap: set.normal,
+    normalScale: new THREE.Vector2(normalScale, normalScale),
+    roughnessMap: set.surface,
+    metalnessMap: set.surface,
+    aoMap: set.surface,
+    roughness: 1,
+    metalness: 1,
+    aoMapIntensity: 0.9
+  });
+}
+const hash = (seed) => {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+};
+const STOREY = 3.2;
+const SHOP_HEIGHT = 4.27;
+const FACADE_TILE = 12.8;
+const KERB = ROAD_WIDTH / 2 + 0.18;
+const PAVEMENT_TOP = 0.09;
+const FRONT = 9.4;
+const LEFT = [
+  { facade: "brick", storeys: 3, width: 9.2 },
+  { facade: "precast", storeys: 4, width: 8.9 },
+  null,
+  { facade: "ribbon", storeys: 3, width: 9.3 },
+  { facade: "brick", storeys: 4, width: 8.4 },
+  { facade: "glass", storeys: 4, width: 9.2, setback: 2.4 },
+  null,
+  { facade: "precast", storeys: 3, width: 9.2 },
+  { facade: "brick", storeys: 4, width: 9 },
+  { facade: "ribbon", storeys: 4, width: 7.4 },
+  null,
+  { facade: "precast", storeys: 4, width: 9.2, setback: 1.6 }
+];
+const RIGHT = [
+  { facade: "precast", storeys: 6, width: 9.2 },
+  { facade: "glass", storeys: 9, width: 9.3, setback: 1.8 },
+  { facade: "brick", storeys: 5, width: 9.2 },
+  { facade: "brick", storeys: 6, width: 8.2 },
+  null,
+  { facade: "ribbon", storeys: 8, width: 9.2 },
+  { facade: "precast", storeys: 5, width: 9.2 },
+  { facade: "glass", storeys: 7, width: 8.6 },
+  null,
+  { facade: "brick", storeys: 6, width: 9.2 },
+  { facade: "ribbon", storeys: 6, width: 9.2, setback: 1.2 },
+  { facade: "precast", storeys: 8, width: 8.8 }
+];
+class RealCityKit {
+  constructor() {
+    __publicField(this, "road", createGroundMaterial(loadTextureSet("asphalt"), { tile: 4, road: true, normalScale: 0.9, gain: 2.5 }));
+    __publicField(this, "pavement", createGroundMaterial(loadTextureSet("pavers"), { tile: 4, normalScale: 0.8, tint: 15920870 }));
+    __publicField(this, "kerb", new THREE.MeshStandardMaterial({ color: 10131602, roughness: 0.82 }));
+    __publicField(this, "facades", {
+      precast: createFacadeMaterial("facade_precast"),
+      glass: createFacadeMaterial("facade_glass"),
+      brick: createFacadeMaterial("facade_brick"),
+      ribbon: createFacadeMaterial("facade_ribbon")
+    });
+    __publicField(this, "shop", createFacadeMaterial("storefront"));
+    __publicField(this, "concrete", createFacadeMaterial("concrete", 16052198));
+    __publicField(this, "darkMetal", new THREE.MeshStandardMaterial({ color: 2369579, roughness: 0.45, metalness: 0.7 }));
+    __publicField(this, "paleMetal", new THREE.MeshStandardMaterial({ color: 10331045, roughness: 0.42, metalness: 0.75 }));
+    __publicField(this, "bark", new THREE.MeshStandardMaterial({ color: 5063224, roughness: 0.95 }));
+    __publicField(this, "soil", new THREE.MeshStandardMaterial({ color: 5917242, roughness: 1 }));
+    __publicField(this, "wood", new THREE.MeshStandardMaterial({ color: 8017463, roughness: 0.7 }));
+    __publicField(this, "glazing", new THREE.MeshStandardMaterial({ color: 10467003, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false }));
+    __publicField(this, "leaves", new THREE.MeshStandardMaterial({
+      map: loadFoliageTexture(),
+      alphaTest: 0.42,
+      side: THREE.DoubleSide,
+      roughness: 1,
+      metalness: 0,
+      // Leaves pass light, so their shaded side is never black.
+      emissive: 3097104,
+      emissiveIntensity: 0.5
+    }));
+    __publicField(this, "treeCrowns", [1, 2, 3].map((seed) => this.createCrown(seed)));
+    __publicField(this, "pole", new THREE.CylinderGeometry(0.5, 0.5, 1, 10, 1, true));
+    __publicField(this, "taper", new THREE.CylinderGeometry(0.32, 0.5, 1, 9, 1, true));
+    this.shop.emissive.setHex(16765600);
+    this.shop.emissiveMap = this.shop.map;
+    this.shop.emissiveIntensity = 0.55;
+  }
+  setWetness(amount) {
+    wetness.value = amount;
+    this.kerb.roughness = THREE.MathUtils.lerp(0.82, 0.3, amount);
+    this.kerb.color.setHex(amount > 0.5 ? 6973797 : 10131602);
+  }
+  dispose() {
+    const materials = [
+      this.road,
+      this.pavement,
+      this.kerb,
+      ...Object.values(this.facades),
+      this.shop,
+      this.concrete,
+      this.darkMetal,
+      this.paleMetal,
+      this.bark,
+      this.soil,
+      this.wood,
+      this.glazing,
+      this.leaves
+    ];
+    for (const material of materials) material.dispose();
+    for (const geometry of [...this.treeCrowns, this.pole, this.taper]) geometry.dispose();
+  }
+  // Crossed leaf cards spread over an irregular crown. Normals point out from the crown
+  // centre rather than along each card, which is what makes the mass light as a volume.
+  createCrown(seed) {
+    const builder = new MeshBuilder();
+    const normal = new THREE.Vector3();
+    for (let card = 0; card < 46; card++) {
+      const a = hash(seed * 31 + card) * Math.PI * 2;
+      const up = hash(seed * 57 + card * 1.7) * 2 - 0.85;
+      const radius = 0.55 + 0.45 * hash(seed * 13 + card * 2.3);
+      const flat = Math.sqrt(Math.max(0, 1 - Math.min(1, up * up)));
+      const center = new THREE.Vector3(Math.cos(a) * flat * 1.55, up * 1.35, Math.sin(a) * flat * 1.55).multiplyScalar(radius);
+      const size = 0.75 + hash(seed * 7 + card * 3.1) * 0.45;
+      const turn = new THREE.Euler((hash(card * 5.1 + seed) - 0.5) * 1.6, hash(card * 9.7 + seed) * Math.PI, hash(card * 3.3) * Math.PI);
+      const right = new THREE.Vector3(size, 0, 0).applyEuler(turn);
+      const top = new THREE.Vector3(0, size, 0).applyEuler(turn);
+      normal.copy(center).multiply(new THREE.Vector3(1, 1.2, 1)).add(new THREE.Vector3(0, 0.35, 0)).normalize();
+      const at = (r, t) => [center.x + right.x * r + top.x * t, center.y + right.y * r + top.y * t, center.z + right.z * r + top.z * t];
+      builder.quad(this.leaves, [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], [normal.x, normal.y, normal.z], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    }
+    const holder = new THREE.Group();
+    builder.build(holder, () => ({ cast: true, receive: true }));
+    return holder.children[0].geometry;
+  }
+  cylinder(builder, material, from, to, width, taper = false) {
+    const axis = new THREE.Vector3().subVectors(to, from);
+    const length = axis.length();
+    builder.geometry(material, taper ? this.taper : this.pole, new THREE.Matrix4().compose(
+      new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5),
+      new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize()),
+      new THREE.Vector3(width, length, width)
+    ));
+  }
+  addBuilding(builder, side, lot, seed) {
+    const facade = this.facades[lot.facade];
+    const depth = 9 + hash(seed * 3.1) * 2.5;
+    const front = FRONT + (lot.setback ?? 0);
+    const height = lot.storeys * STOREY;
+    const x = side * (front + depth / 2);
+    const back = side === 1 ? "X" : "x";
+    const inward = -side;
+    const width = lot.width;
+    const u = Math.floor(hash(seed * 7.7) * 4) / 4;
+    const variant = Math.floor(hash(seed * 5.3) * 3);
+    builder.box(this.shop, x, 0, 0, depth, SHOP_HEIGHT, width, { tile: FACADE_TILE, skip: `yY${back}`, u, v: variant / 3 });
+    builder.box(this.concrete, x + inward * 0.12, SHOP_HEIGHT - 0.1, 0, depth + 0.24, 0.32, width + 0.1, { skip: back });
+    if (hash(seed * 9.1) > 0.4) {
+      builder.box(this.darkMetal, side * (front - 0.75), 3.18, 0, 1.5, 0.1, width * 0.82, { skip: "" });
+      for (const z of [-0.36, 0.36]) this.cylinder(builder, this.darkMetal, new THREE.Vector3(side * front, 3.95, z * width), new THREE.Vector3(side * (front - 1.35), 3.26, z * width), 0.035);
+    }
+    const bodyY = SHOP_HEIGHT + 0.22;
+    builder.box(facade, x, bodyY, 0, depth, height, width, { tile: FACADE_TILE, skip: `yY${back}`, u, v: 0 });
+    const top = bodyY + height;
+    if (lot.facade === "precast" || lot.facade === "brick") {
+      const stone = lot.facade === "brick" ? facade : this.concrete;
+      for (const z of [-width / 2 + 0.18, width / 2 - 0.18]) builder.box(stone, side * (front - 0.07), bodyY, z, 0.24, height, 0.36, { tile: lot.facade === "brick" ? FACADE_TILE : 4, skip: `yY${back}`, u: 0 });
+      const bay = Math.floor(hash(seed * 2.9) * 2);
+      for (let floor = 1; floor < lot.storeys; floor++) {
+        if (hash(seed + floor * 4.7) < 0.35) continue;
+        const y = bodyY + floor * STOREY + 0.1;
+        const z = (bay - 0.5) * 3.2;
+        builder.box(this.concrete, side * (front - 0.62), y, z, 1.24, 0.16, 2.9, { skip: back });
+        builder.box(this.darkMetal, side * (front - 1.2), y + 1.02, z, 0.05, 0.05, 2.9, { skip: "" });
+        for (let bar = 0; bar <= 9; bar++) builder.box(this.darkMetal, side * (front - 1.2), y + 0.16, z - 1.42 + bar * 0.315, 0.025, 0.86, 0.025, { skip: "yY" });
+        for (const end of [-1.43, 1.43]) builder.box(this.darkMetal, side * (front - 0.62), y + 1.02, z + end, 1.2, 0.05, 0.05, { skip: "" });
+      }
+    } else if (lot.facade === "glass") {
+      for (let fin = 0; fin <= 6; fin++) builder.box(this.paleMetal, side * (front - 0.13), bodyY, -width / 2 + fin * width / 6, 0.3, height, 0.06, { skip: `yY${back}` });
+    } else {
+      for (let floor = 0; floor < lot.storeys; floor++) builder.box(this.paleMetal, side * (front - 0.22), bodyY + floor * STOREY + 1.22, 0, 0.46, 0.05, width, { skip: back });
+    }
+    builder.box(this.concrete, x + inward * 0.16, top, 0, depth + 0.32, 0.38, width + 0.24, { skip: back });
+    builder.box(this.concrete, side * (front + 0.12), top + 0.38, 0, 0.24, 0.72, width, { skip: "" });
+    for (const z of [-1, 1]) builder.box(this.concrete, x, top + 0.38, z * (width / 2 - 0.12), depth, 0.72, 0.24, { skip: "" });
+    for (let unit = 0; unit < 2; unit++) {
+      const ux = side * (front + 2 + hash(seed * 1.3 + unit) * 3);
+      const uz = (hash(seed * 2.1 + unit * 5) - 0.5) * (width - 3);
+      const h = 1.2 + hash(seed + unit) * 0.9;
+      builder.box(this.paleMetal, ux, top + 0.38, uz, 1.9, h, 1.5);
+      builder.box(this.darkMetal, ux, top + 0.38 + h, uz, 1.5, 0.12, 1.1);
+    }
+    if (hash(seed * 6.6) > 0.55) this.cylinder(builder, this.paleMetal, new THREE.Vector3(side * (front + 3), top, 1), new THREE.Vector3(side * (front + 3), top + 5.5, 1), 0.1);
+  }
+  addTower(builder, side, row, seed) {
+    const kind = ["glass", "ribbon", "precast", "glass"][Math.floor(hash(seed * 4.3) * 4)];
+    const x = side * (side === -1 ? 34 + hash(seed) * 5 : 27 + hash(seed) * 5);
+    const storeys = Math.round(side === -1 ? 8 + hash(seed * 1.9) * 6 : 11 + hash(seed * 1.9) * 9);
+    const width = 11 + hash(seed * 2.7) * 3;
+    const height = storeys * STOREY;
+    const z = (hash(seed * 8.1) - 0.5) * 3;
+    const back = side === 1 ? "X" : "x";
+    builder.box(this.facades[kind], x, 0, z, 11, height, width, { tile: FACADE_TILE, skip: `yY${back}`, u: row % 4 / 4 });
+    builder.box(this.concrete, x, height, z, 11.4, 0.9, width + 0.4, { skip: `y${back}` });
+    builder.box(this.paleMetal, x, height + 0.9, z, 5, 2.6, 6, { skip: `y${back}` });
+  }
+  addTree(builder, group, side, z, seed, offset = 1.25) {
+    const x = side * (KERB + offset + hash(seed) * 0.2);
+    const scale = 0.95 + hash(seed * 3) * 0.35;
+    const fork = new THREE.Vector3(x + (hash(seed * 5) - 0.5) * 0.3, 2.7 * scale, z);
+    builder.box(this.soil, x, PAVEMENT_TOP - 0.05, z, 0.96, 0.07, 0.96);
+    for (const [dx, dz, sx, sz] of [[0.5, 0, 0.05, 1.05], [-0.5, 0, 0.05, 1.05], [0, 0.5, 1.05, 0.05], [0, -0.5, 1.05, 0.05]]) builder.box(this.darkMetal, x + dx, PAVEMENT_TOP - 0.04, z + dz, sx, 0.09, sz);
+    this.cylinder(builder, this.bark, new THREE.Vector3(x, 0, z), fork, 0.24 * scale, true);
+    for (let limb = 0; limb < 4; limb++) {
+      const a = hash(seed + limb * 7) * 6.28;
+      this.cylinder(builder, this.bark, fork, new THREE.Vector3(fork.x + Math.cos(a) * 0.9 * scale, fork.y + (1.1 + hash(limb + seed) * 0.8) * scale, fork.z + Math.sin(a) * 0.9 * scale), 0.12 * scale, true);
+    }
+    const crown = new THREE.Mesh(this.treeCrowns[Math.floor(hash(seed * 11) * 3)], this.leaves);
+    crown.position.set(fork.x, fork.y + 1.45 * scale, fork.z);
+    crown.scale.setScalar(scale);
+    crown.rotation.y = hash(seed * 17) * 6.28;
+    crown.castShadow = crown.receiveShadow = true;
+    group.add(crown);
+  }
+  addLamp(builder, side, z) {
+    const x = side * (KERB + 0.55);
+    const tip = x - side * 2.1;
+    builder.box(this.darkMetal, x, PAVEMENT_TOP - 0.02, z, 0.42, 0.12, 0.42);
+    this.cylinder(builder, this.darkMetal, new THREE.Vector3(x, 0.1, z), new THREE.Vector3(x, 1.1, z), 0.22);
+    this.cylinder(builder, this.darkMetal, new THREE.Vector3(x, 1.1, z), new THREE.Vector3(x, 7.1, z), 0.15, true);
+    this.cylinder(builder, this.darkMetal, new THREE.Vector3(x, 7, z), new THREE.Vector3(tip, 7.42, z), 0.085);
+    builder.box(this.darkMetal, tip - side * 0.25, 7.36, z, 0.95, 0.1, 0.3, { skip: "" });
+    builder.box(this.paleMetal, tip - side * 0.25, 7.33, z, 0.7, 0.03, 0.22, { skip: "" });
+  }
+  addFurniture(builder, side, z, kind) {
+    const x = side * (KERB + 2.6);
+    if (kind === 0) {
+      for (let slat = 0; slat < 4; slat++) builder.box(this.wood, x + side * (slat * 0.125 - 0.19), 0.5, z, 0.1, 0.05, 1.9, { skip: "" });
+      for (let slat = 0; slat < 2; slat++) builder.box(this.wood, x + side * 0.27, 0.68 + slat * 0.16, z, 0.05, 0.11, 1.9, { skip: "" });
+      for (const end of [-0.75, 0.75]) builder.box(this.darkMetal, x, PAVEMENT_TOP, z + end, 0.5, 0.41, 0.07);
+    } else if (kind === 1) {
+      const back = x + side * 0.8;
+      for (const end of [-1.9, 1.9]) for (const px of [back, x - side * 0.5]) builder.box(this.darkMetal, px, PAVEMENT_TOP, z + end, 0.09, 2.45, 0.09);
+      builder.box(this.darkMetal, x + side * 0.15, 2.52, z, 1.75, 0.12, 4.1, { skip: "" });
+      builder.box(this.glazing, back, 0.35, z, 0.03, 2.05, 3.7, { skip: "yY" });
+      builder.box(this.glazing, x + side * 0.15, 0.35, z - 1.9, 1.2, 2.05, 0.03, { skip: "yY" });
+      builder.box(this.wood, x + side * 0.45, 0.5, z, 0.4, 0.06, 2.6, { skip: "" });
+    } else if (kind === 2) {
+      builder.box(this.concrete, x, PAVEMENT_TOP, z, 0.9, 0.55, 2.8);
+      builder.box(this.soil, x, 0.6, z, 0.76, 0.05, 2.66);
+    } else {
+      this.cylinder(builder, this.darkMetal, new THREE.Vector3(x, PAVEMENT_TOP, z), new THREE.Vector3(x, 1.05, z), 0.5);
+      builder.box(this.paleMetal, x, 1.05, z, 0.46, 0.06, 0.46);
+    }
+    if (kind === 3) for (let post = 0; post < 3; post++) this.cylinder(builder, this.paleMetal, new THREE.Vector3(side * (KERB + 0.4), 0, z + 1.6 + post * 1.1), new THREE.Vector3(side * (KERB + 0.4), 0.95, z + 1.6 + post * 1.1), 0.13);
+  }
+  createBlock(row, side, layoutOffset) {
+    const group = new THREE.Group();
+    group.name = `real_city_block_${row}_${side}`;
+    const builder = new MeshBuilder();
+    const index = row + layoutOffset;
+    const seed = row * 2 + (side === 1 ? 1 : 0) + layoutOffset * 17 + 3;
+    const inner = KERB - ROADSIDE_GROUND_UNDERCUT + 0.3;
+    builder.box(this.pavement, side * (inner + 20), PAVEMENT_TOP - 0.3, 0, 40, 0.3, ROADSIDE_GROUND_LENGTH, { skip: "yzZ" });
+    const lots = side === -1 ? LEFT : RIGHT;
+    const lot = lots[index % lots.length];
+    if (lot) this.addBuilding(builder, side, lot, seed);
+    else {
+      for (const [dx, dz] of [[6.4, -2.6], [6.8, 2.4], [11, 0.2]]) {
+        this.addTree(builder, group, side, dz, seed + dx, dx);
+      }
+      this.addFurniture(builder, side, -1.2, 2);
+    }
+    this.addTower(builder, side, row, seed);
+    if (row % 2 === (side === 1 ? 0 : 1)) this.addLamp(builder, side, 3.9);
+    if (row % 2 === (side === 1 ? 1 : 0) || hash(seed * 2.2) > 0.7) this.addTree(builder, group, side, -1.6 + (hash(seed * 1.7) - 0.5), seed);
+    this.addFurniture(builder, side, 0.4, Math.floor(hash(seed * 3.7) * 5));
+    builder.build(group, (material) => ({
+      cast: material !== this.pavement && material !== this.glazing && material !== this.soil,
+      receive: true
+    }));
+    return group;
   }
 }
 const RAIN_STREAK_COUNT = 220;
@@ -22976,6 +23447,13 @@ const createRoadPatternRecipe = (template, direction) => ({
 });
 const easeRoadPoint = (value) => value * value * (3 - 2 * value);
 const LANDMARK_LAP_PERIOD = 3;
+const REALISTIC_FOG = {
+  clear: { background: 13030108, fogNear: 38, fogFar: 172 },
+  overcast: { background: 11187386, fogNear: 26, fogFar: 96 },
+  rain: { background: 9148318, fogNear: 18, fogFar: 78 },
+  snow: { background: 13226196, fogNear: 20, fogFar: 80 },
+  sandstorm: { background: 12169378, fogNear: 22, fogFar: 84 }
+};
 const ROAD_DECK_SURFACE_Y = -0.018;
 const ROAD_DECK_CURB_INNER = ROAD_WIDTH / 2 + 0.11;
 const ROAD_DECK_CURB_OUTER = ROAD_WIDTH / 2 + 0.25;
@@ -23101,6 +23579,11 @@ const CITY_LAYOUTS = [
 const getCityLayoutIndex = (stage) => Math.abs(Math.floor(stage) - 1) % CITY_LAYOUTS.length;
 class Environment {
   constructor(scene) {
+    __publicField(this, "realCity", new RealCityKit());
+    // The lamps that actually shine. Lamp posts only mark where; a fixed set keeps the light
+    // count, and with it every compiled shader, constant while posts scroll and hide.
+    __publicField(this, "lampLights", Array.from({ length: 6 }, () => new THREE.PointLight(16777215, 0, 18, 2)));
+    __publicField(this, "realistic", false);
     __publicField(this, "scene");
     // The deck used to be 72 rigid 2m units, each carrying its own yaw and pitch.
     // Neighbouring units therefore never shared an edge, so every curve turned the
@@ -23354,6 +23837,7 @@ class Environment {
     this.coastSea = this.coastKit.createSeaSurface();
     this.coastSea.visible = false;
     scene.add(this.coastSea);
+    scene.add(...this.lampLights);
     this.jumpGapVisual = this.createJumpGapVisual();
     scene.add(this.jumpGapVisual.root);
     this.resetRoadRoute();
@@ -24001,7 +24485,8 @@ class Environment {
       const barVisible = hash01(seed + 9.4) > 0.35;
       dummy.position.set(side * (lateral + (hash01(seed + 10.2) - 0.5) * width * 0.6), -0.1, chasmSide * (0.3 + depth * 0.7));
       dummy.rotation.set(chasmSide * (0.9 + hash01(seed + 11.8) * 0.5), 0, (hash01(seed + 12.6) - 0.5) * 0.6);
-      dummy.scale.set(1, barVisible ? 0.7 + hash01(seed + 13.1) * 0.8 : 0, 1);
+      if (barVisible) dummy.scale.set(1, 0.7 + hash01(seed + 13.1) * 0.8, 1);
+      else dummy.scale.setScalar(0);
       dummy.updateMatrix();
       rebar.setMatrixAt(index, dummy.matrix);
     }
@@ -24083,6 +24568,9 @@ class Environment {
       z
     );
     face.group.rotation.y = -this.getRoadHeading(z);
+  }
+  // Chosen with the stage, not when a gap opens, so the preparation pass sees them.
+  styleJumpGapFace(face) {
     face.cityLayer.visible = this.biome === "city" || this.biome === "abandonedCity" || this.biome === "coast";
     face.factoryLayer.visible = this.biome === "factory";
     face.desertLayer.visible = this.biome === "desert";
@@ -24154,7 +24642,22 @@ class Environment {
       this.createCoastRoadsideField();
       return;
     }
+    if (this.realistic) {
+      this.createRealCityRoadsideField();
+      return;
+    }
     this.createCityRoadsideField();
+  }
+  createRealCityRoadsideField() {
+    const offset = getCityLayoutIndex(this.stage) * 5;
+    for (let row = 0; row < this.roadsideRowCount; row++) {
+      for (const side of [-1, 1]) {
+        const group = this.realCity.createBlock(row, side, offset);
+        group.position.z = REALISTIC_RECYCLE_Z - 2 - row * this.roadsideSpacing;
+        this.roadsideProps.push({ group, side, shoulder: 0 });
+        this.scene.add(group);
+      }
+    }
   }
   createCityRoadsideField() {
     const layout = CITY_LAYOUTS[getCityLayoutIndex(this.stage)];
@@ -24438,16 +24941,22 @@ class Environment {
     if (index % 2 !== 0) return;
     const light = new THREE.PointLight(factory ? 16760178 : 11138559, 0, factory ? 20 : 18, 2);
     light.position.set(-side * lampLateral, lampY, 0);
+    light.visible = false;
     group.add(light);
     this.streetLights.push(light);
   }
-  setStageEnvironment(biome, stage) {
+  get texturesReady() {
+    return this.realistic ? cityTexturesReady : Promise.resolve();
+  }
+  setStageEnvironment(biome, stage, theme) {
     const nextFactoryLayout = biome === "factory" ? getFactoryLayoutIndex(stage) : -1;
     const nextDesertLayout = biome === "desert" ? getDesertLayoutIndex(stage) : -1;
     const nextAbandonedCityLayout = biome === "abandonedCity" ? getAbandonedCityLayoutIndex(stage) : -1;
     const nextCoastLayout = biome === "coast" ? getCoastLayoutIndex(stage) : -1;
     const nextCityLayout = biome === "city" ? getCityLayoutIndex(stage) : -1;
-    const rebuild = biome !== this.biome || nextFactoryLayout !== this.factoryLayoutIndex || nextDesertLayout !== this.desertLayoutIndex || nextAbandonedCityLayout !== this.abandonedCityLayoutIndex || nextCoastLayout !== this.coastLayoutIndex || nextCityLayout !== this.cityLayoutIndex;
+    const realistic = usesRealisticLook(biome, theme);
+    const rebuild = biome !== this.biome || realistic !== this.realistic || nextFactoryLayout !== this.factoryLayoutIndex || nextDesertLayout !== this.desertLayoutIndex || nextAbandonedCityLayout !== this.abandonedCityLayoutIndex || nextCoastLayout !== this.coastLayoutIndex || nextCityLayout !== this.cityLayoutIndex;
+    this.realistic = realistic;
     this.biome = biome;
     this.stage = stage;
     this.factoryLayoutIndex = nextFactoryLayout;
@@ -24456,6 +24965,8 @@ class Environment {
     this.coastLayoutIndex = nextCoastLayout;
     this.cityLayoutIndex = nextCityLayout;
     this.coastSea.visible = biome === "coast";
+    this.styleJumpGapFace(this.jumpGapVisual.nearFace);
+    this.styleJumpGapFace(this.jumpGapVisual.farFace);
     this.farSilhouettes.build(biome, stage, this.getCoastSeaSide());
     if (!rebuild) return;
     this.clearRoadsideField();
@@ -25360,8 +25871,19 @@ class Environment {
     const [roadWear, roadPatch, roadCrack] = ROAD_DETAIL[this.biome][theme];
     this.roadDetail.setRoad(roadWear, roadPatch, roadCrack, ROAD_DETAIL_FADE);
     for (const [biome, bands] of this.shoulderBands) {
-      for (const band of bands) band.mesh.visible = biome === this.biome;
+      for (const band of bands) {
+        band.mesh.visible = biome === this.biome;
+        if (biome === "city") {
+          band.mesh.material = this.realistic ? this.realCity.kerb : this.darkMaterial;
+          band.mesh.castShadow = band.mesh.receiveShadow = this.realistic;
+        }
+      }
     }
+    const [deck, trim] = this.roadDeckBands;
+    deck.mesh.material = this.realistic ? this.realCity.road : this.roadSurfaceMaterial;
+    deck.mesh.receiveShadow = this.realistic;
+    trim.mesh.visible = !this.realistic;
+    this.roadDashes.visible = !this.realistic;
     this.gapApronMaterial.color.setHex(JUMP_GAP_APRON_COLOR[this.biome][theme]);
     const [shoulderA, shoulderB] = SHOULDER_COLORS[this.biome][theme];
     this.shoulderMaterialA.color.setHex(shoulderA);
@@ -25454,7 +25976,8 @@ class Environment {
       snow: { background: 14081246, fogNear: 24, fogFar: 84 },
       sandstorm: { background: 12174280, fogNear: 27, fogFar: 88 }
     };
-    const profile = profiles[weather];
+    const profile = this.realistic ? REALISTIC_FOG[weather] : profiles[weather];
+    this.realCity.setWetness(this.realistic ? REALISTIC_WEATHER[weather].wetness : 0);
     this.scene.background = new THREE.Color(profile.background);
     this.scene.fog = new THREE.Fog(
       profile.background,
@@ -25469,6 +25992,8 @@ class Environment {
     this.sandstorm.visible = weather === "sandstorm";
     if (this.biome === "coast") this.coastKit.getSunDirection(this.skyBodyDirection);
     else getSkyBodyDirection(this.biome, this.theme, this.skyBodyDirection);
+    if (this.realistic) this.skyBodyDirection.copy(SUN_DIRECTION);
+    this.skyDome.setRealistic(this.realistic, weather);
     this.skyDome.setLook(this.biome, this.theme, weather, profile.background, this.skyBodyDirection);
     this.farSilhouettes.setLook(this.biome, this.theme, weather, this.skyBodyDirection);
     this.farTerrain.setLook(this.biome, this.theme, weather);
@@ -25517,13 +26042,14 @@ class Environment {
       this.jumpGap = null;
     }
     this.updateJumpGapVisual();
+    const recycleZ = this.realistic ? REALISTIC_RECYCLE_Z : 10;
     const propWrap = this.roadsideRowCount * this.roadsideSpacing;
     const fogFar = this.scene.fog instanceof THREE.Fog ? this.scene.fog.far : 120;
     const roadsideCullZ = -fogFar - this.roadsideSpacing;
     const detailCullZ = -Math.min(120, fogFar * 0.88);
     for (const prop of this.roadsideProps) {
       prop.group.position.z += speed * delta;
-      if (prop.group.position.z > 10) {
+      if (prop.group.position.z > recycleZ) {
         prop.group.position.z -= propWrap;
         if (prop.lapRole) {
           prop.lap = (prop.lap ?? 0) + 1;
@@ -25542,7 +26068,7 @@ class Environment {
       this.updateRoadsideGapPresentation(prop.group);
       const available = !prop.group.userData.hiddenByJumpGap && !prop.group.userData.destroyed && !prop.lapHidden;
       if (prop.lapHidden) prop.group.visible = false;
-      const withinFog = prop.group.position.z >= roadsideCullZ && prop.group.position.z <= 12;
+      const withinFog = prop.group.position.z >= roadsideCullZ && prop.group.position.z <= recycleZ + 2;
       if (available) prop.group.visible = withinFog;
       if (prop.nearDetails) prop.nearDetails.visible = withinFog && prop.group.position.z >= detailCullZ;
       if (prop.rotor) prop.rotor.rotation.z += delta * (boosted ? 8 : 3.2);
@@ -25622,10 +26148,7 @@ class Environment {
     const factory = this.biome === "factory";
     const lit = this.theme === "night" || factory && this.theme === "sunset";
     if (!lit) {
-      for (const light of this.streetLights) {
-        light.visible = false;
-        light.intensity = 0;
-      }
+      for (const light of this.lampLights) light.visible = false;
       return;
     }
     let firstPair = -1;
@@ -25655,12 +26178,20 @@ class Environment {
         thirdPair = pair;
       }
     }
-    for (let index = 0; index < this.streetLights.length; index++) {
-      const pair = Math.floor(index / 2);
-      const active = pair === firstPair || pair === secondPair || pair === thirdPair;
-      this.streetLights[index].visible = active;
-      this.streetLights[index].intensity = active ? factory ? this.theme === "night" ? 36 : 18 : 42 : 0;
-    }
+    const intensity = factory ? this.theme === "night" ? 36 : 18 : 42;
+    [firstPair, secondPair, thirdPair].forEach((pair, order) => {
+      var _a2;
+      for (let side = 0; side < 2; side++) {
+        const lamp = this.lampLights[order * 2 + side];
+        const post = this.streetLights[pair * 2 + side];
+        lamp.visible = true;
+        lamp.intensity = ((_a2 = post == null ? void 0 : post.parent) == null ? void 0 : _a2.visible) ? intensity : 0;
+        if (!post) continue;
+        lamp.color.copy(post.color);
+        lamp.distance = post.distance;
+        post.getWorldPosition(lamp.position);
+      }
+    });
   }
   anchorSky(position) {
     this.skyDome.mesh.position.copy(position);
@@ -25681,6 +26212,7 @@ class Environment {
     this.disposeObject(this.roadDashes);
     this.disposeObject(this.jumpGapVisual.root);
     this.clearRoadsideField();
+    this.realCity.dispose();
     this.disposeObject(this.stars);
     this.stars.material.dispose();
     this.starTexture.dispose();
@@ -25733,11 +26265,3113 @@ class Environment {
     this.coastKit.dispose();
   }
 }
+function clone(source) {
+  const sourceLookup = /* @__PURE__ */ new Map();
+  const cloneLookup = /* @__PURE__ */ new Map();
+  const clone2 = source.clone();
+  parallelTraverse(source, clone2, function(sourceNode, clonedNode) {
+    sourceLookup.set(clonedNode, sourceNode);
+    cloneLookup.set(sourceNode, clonedNode);
+  });
+  clone2.traverse(function(node) {
+    if (!node.isSkinnedMesh) return;
+    const clonedMesh = node;
+    const sourceMesh = sourceLookup.get(node);
+    const sourceBones = sourceMesh.skeleton.bones;
+    clonedMesh.skeleton = sourceMesh.skeleton.clone();
+    clonedMesh.bindMatrix.copy(sourceMesh.bindMatrix);
+    clonedMesh.skeleton.bones = sourceBones.map(function(bone) {
+      return cloneLookup.get(bone);
+    });
+    clonedMesh.bind(clonedMesh.skeleton, clonedMesh.bindMatrix);
+  });
+  return clone2;
+}
+function parallelTraverse(a, b, callback) {
+  callback(a, b);
+  for (let i = 0; i < a.children.length; i++) {
+    parallelTraverse(a.children[i], b.children[i], callback);
+  }
+}
+class GLTFLoader extends Loader {
+  /**
+   * Constructs a new glTF loader.
+   *
+   * @param {LoadingManager} [manager] - The loading manager.
+   */
+  constructor(manager2) {
+    super(manager2);
+    this.dracoLoader = null;
+    this.ktx2Loader = null;
+    this.meshoptDecoder = null;
+    this.pluginCallbacks = [];
+    this.register(function(parser) {
+      return new GLTFMaterialsClearcoatExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsDispersionExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureBasisUExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureWebPExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureAVIFExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsSheenExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsTransmissionExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsVolumeExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsIorExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsEmissiveStrengthExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsSpecularExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsIridescenceExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsAnisotropyExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsBumpExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFLightsExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshoptCompression(parser, EXTENSIONS.EXT_MESHOPT_COMPRESSION);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshoptCompression(parser, EXTENSIONS.KHR_MESHOPT_COMPRESSION);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshGpuInstancing(parser);
+    });
+  }
+  /**
+   * Starts loading from the given URL and passes the loaded glTF asset
+   * to the `onLoad()` callback.
+   *
+   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
+   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
+   * @param {onProgressCallback} onProgress - Executed while the loading is in progress.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   */
+  load(url, onLoad, onProgress, onError) {
+    const scope = this;
+    let resourcePath;
+    if (this.resourcePath !== "") {
+      resourcePath = this.resourcePath;
+    } else if (this.path !== "") {
+      const relativeUrl = LoaderUtils.extractUrlBase(url);
+      resourcePath = LoaderUtils.resolveURL(relativeUrl, this.path);
+    } else {
+      resourcePath = LoaderUtils.extractUrlBase(url);
+    }
+    this.manager.itemStart(url);
+    const _onError = function(e) {
+      if (onError) {
+        onError(e);
+      } else {
+        console.error(e);
+      }
+      scope.manager.itemError(url);
+      scope.manager.itemEnd(url);
+    };
+    const loader2 = new FileLoader(this.manager);
+    loader2.setPath(this.path);
+    loader2.setResponseType("arraybuffer");
+    loader2.setRequestHeader(this.requestHeader);
+    loader2.setWithCredentials(this.withCredentials);
+    loader2.load(url, function(data) {
+      try {
+        scope.parse(data, resourcePath, function(gltf) {
+          onLoad(gltf);
+          scope.manager.itemEnd(url);
+        }, _onError);
+      } catch (e) {
+        _onError(e);
+      }
+    }, onProgress, _onError);
+  }
+  /**
+   * Sets the given Draco loader to this loader. Required for decoding assets
+   * compressed with the `KHR_draco_mesh_compression` extension.
+   *
+   * @param {DRACOLoader} dracoLoader - The Draco loader to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setDRACOLoader(dracoLoader) {
+    this.dracoLoader = dracoLoader;
+    return this;
+  }
+  /**
+   * Sets the given KTX2 loader to this loader. Required for loading KTX2
+   * compressed textures.
+   *
+   * @param {KTX2Loader} ktx2Loader - The KTX2 loader to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setKTX2Loader(ktx2Loader) {
+    this.ktx2Loader = ktx2Loader;
+    return this;
+  }
+  /**
+   * Sets the given meshopt decoder. Required for decoding assets
+   * compressed with the `EXT_meshopt_compression` extension.
+   *
+   * @param {Object} meshoptDecoder - The meshopt decoder to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setMeshoptDecoder(meshoptDecoder) {
+    this.meshoptDecoder = meshoptDecoder;
+    return this;
+  }
+  /**
+   * Registers a plugin callback. This API is internally used to implement the various
+   * glTF extensions but can also used by third-party code to add additional logic
+   * to the loader.
+   *
+   * @param {function(parser:GLTFParser)} callback - The callback function to register.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  register(callback) {
+    if (this.pluginCallbacks.indexOf(callback) === -1) {
+      this.pluginCallbacks.push(callback);
+    }
+    return this;
+  }
+  /**
+   * Unregisters a plugin callback.
+   *
+   * @param {Function} callback - The callback function to unregister.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  unregister(callback) {
+    if (this.pluginCallbacks.indexOf(callback) !== -1) {
+      this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(callback), 1);
+    }
+    return this;
+  }
+  /**
+   * Parses the given glTF data and returns the resulting group.
+   *
+   * @param {string|ArrayBuffer} data - The raw glTF data.
+   * @param {string} path - The URL base path.
+   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   */
+  parse(data, path, onLoad, onError) {
+    let json;
+    const extensions = {};
+    const plugins = {};
+    const textDecoder = new TextDecoder();
+    if (typeof data === "string") {
+      json = JSON.parse(data);
+    } else if (data instanceof ArrayBuffer) {
+      const magic = textDecoder.decode(new Uint8Array(data, 0, 4));
+      if (magic === BINARY_EXTENSION_HEADER_MAGIC) {
+        try {
+          extensions[EXTENSIONS.KHR_BINARY_GLTF] = new GLTFBinaryExtension(data);
+        } catch (error) {
+          if (onError) onError(error);
+          return;
+        }
+        json = JSON.parse(extensions[EXTENSIONS.KHR_BINARY_GLTF].content);
+      } else {
+        json = JSON.parse(textDecoder.decode(data));
+      }
+    } else {
+      json = data;
+    }
+    if (json.asset === void 0 || json.asset.version[0] < 2) {
+      if (onError) onError(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported."));
+      return;
+    }
+    const parser = new GLTFParser(json, {
+      path: path || this.resourcePath || "",
+      crossOrigin: this.crossOrigin,
+      requestHeader: this.requestHeader,
+      manager: this.manager,
+      ktx2Loader: this.ktx2Loader,
+      meshoptDecoder: this.meshoptDecoder
+    });
+    parser.fileLoader.setRequestHeader(this.requestHeader);
+    for (let i = 0; i < this.pluginCallbacks.length; i++) {
+      const plugin = this.pluginCallbacks[i](parser);
+      if (!plugin.name) console.error("THREE.GLTFLoader: Invalid plugin found: missing name");
+      plugins[plugin.name] = plugin;
+      extensions[plugin.name] = true;
+    }
+    if (json.extensionsUsed) {
+      for (let i = 0; i < json.extensionsUsed.length; ++i) {
+        const extensionName = json.extensionsUsed[i];
+        const extensionsRequired = json.extensionsRequired || [];
+        switch (extensionName) {
+          case EXTENSIONS.KHR_MATERIALS_UNLIT:
+            extensions[extensionName] = new GLTFMaterialsUnlitExtension();
+            break;
+          case EXTENSIONS.KHR_DRACO_MESH_COMPRESSION:
+            extensions[extensionName] = new GLTFDracoMeshCompressionExtension(json, this.dracoLoader);
+            break;
+          case EXTENSIONS.KHR_TEXTURE_TRANSFORM:
+            extensions[extensionName] = new GLTFTextureTransformExtension();
+            break;
+          case EXTENSIONS.KHR_MESH_QUANTIZATION:
+            extensions[extensionName] = new GLTFMeshQuantizationExtension();
+            break;
+          default:
+            if (extensionsRequired.indexOf(extensionName) >= 0 && plugins[extensionName] === void 0) {
+              console.warn('THREE.GLTFLoader: Unknown extension "' + extensionName + '".');
+            }
+        }
+      }
+    }
+    parser.setExtensions(extensions);
+    parser.setPlugins(plugins);
+    parser.parse(onLoad, onError);
+  }
+  /**
+   * Async version of {@link GLTFLoader#parse}.
+   *
+   * @async
+   * @param {string|ArrayBuffer} data - The raw glTF data.
+   * @param {string} path - The URL base path.
+   * @return {Promise<GLTFLoader~LoadObject>} A Promise that resolves with the loaded glTF when the parsing has been finished.
+   */
+  parseAsync(data, path) {
+    const scope = this;
+    return new Promise(function(resolve, reject) {
+      scope.parse(data, path, resolve, reject);
+    });
+  }
+}
+function GLTFRegistry() {
+  let objects = {};
+  return {
+    get: function(key) {
+      return objects[key];
+    },
+    add: function(key, object) {
+      objects[key] = object;
+    },
+    remove: function(key) {
+      delete objects[key];
+    },
+    removeAll: function() {
+      objects = {};
+    }
+  };
+}
+function getMaterialExtension(parser, materialIndex, extensionName) {
+  const materialDef = parser.json.materials[materialIndex];
+  if (materialDef.extensions && materialDef.extensions[extensionName]) {
+    return materialDef.extensions[extensionName];
+  }
+  return null;
+}
+const EXTENSIONS = {
+  KHR_BINARY_GLTF: "KHR_binary_glTF",
+  KHR_DRACO_MESH_COMPRESSION: "KHR_draco_mesh_compression",
+  KHR_LIGHTS_PUNCTUAL: "KHR_lights_punctual",
+  KHR_MATERIALS_CLEARCOAT: "KHR_materials_clearcoat",
+  KHR_MATERIALS_DISPERSION: "KHR_materials_dispersion",
+  KHR_MATERIALS_IOR: "KHR_materials_ior",
+  KHR_MATERIALS_SHEEN: "KHR_materials_sheen",
+  KHR_MATERIALS_SPECULAR: "KHR_materials_specular",
+  KHR_MATERIALS_TRANSMISSION: "KHR_materials_transmission",
+  KHR_MATERIALS_IRIDESCENCE: "KHR_materials_iridescence",
+  KHR_MATERIALS_ANISOTROPY: "KHR_materials_anisotropy",
+  KHR_MATERIALS_UNLIT: "KHR_materials_unlit",
+  KHR_MATERIALS_VOLUME: "KHR_materials_volume",
+  KHR_TEXTURE_BASISU: "KHR_texture_basisu",
+  KHR_TEXTURE_TRANSFORM: "KHR_texture_transform",
+  KHR_MESH_QUANTIZATION: "KHR_mesh_quantization",
+  KHR_MATERIALS_EMISSIVE_STRENGTH: "KHR_materials_emissive_strength",
+  EXT_MATERIALS_BUMP: "EXT_materials_bump",
+  EXT_TEXTURE_WEBP: "EXT_texture_webp",
+  EXT_TEXTURE_AVIF: "EXT_texture_avif",
+  EXT_MESHOPT_COMPRESSION: "EXT_meshopt_compression",
+  KHR_MESHOPT_COMPRESSION: "KHR_meshopt_compression",
+  EXT_MESH_GPU_INSTANCING: "EXT_mesh_gpu_instancing"
+};
+class GLTFLightsExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_LIGHTS_PUNCTUAL;
+    this.cache = { refs: {}, uses: {} };
+  }
+  _markDefs() {
+    const parser = this.parser;
+    const nodeDefs = this.parser.json.nodes || [];
+    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
+      const nodeDef = nodeDefs[nodeIndex];
+      if (nodeDef.extensions && nodeDef.extensions[this.name] && nodeDef.extensions[this.name].light !== void 0) {
+        parser._addNodeRef(this.cache, nodeDef.extensions[this.name].light);
+      }
+    }
+  }
+  _loadLight(lightIndex) {
+    const parser = this.parser;
+    const cacheKey = "light:" + lightIndex;
+    let dependency = parser.cache.get(cacheKey);
+    if (dependency) return dependency;
+    const json = parser.json;
+    const extensions = json.extensions && json.extensions[this.name] || {};
+    const lightDefs = extensions.lights || [];
+    const lightDef = lightDefs[lightIndex];
+    let lightNode;
+    const color = new Color(16777215);
+    if (lightDef.color !== void 0) color.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
+    const range = lightDef.range !== void 0 ? lightDef.range : 0;
+    switch (lightDef.type) {
+      case "directional":
+        lightNode = new DirectionalLight(color);
+        lightNode.target.position.set(0, 0, -1);
+        lightNode.add(lightNode.target);
+        break;
+      case "point":
+        lightNode = new PointLight(color);
+        lightNode.distance = range;
+        break;
+      case "spot":
+        lightNode = new SpotLight(color);
+        lightNode.distance = range;
+        lightDef.spot = lightDef.spot || {};
+        lightDef.spot.innerConeAngle = lightDef.spot.innerConeAngle !== void 0 ? lightDef.spot.innerConeAngle : 0;
+        lightDef.spot.outerConeAngle = lightDef.spot.outerConeAngle !== void 0 ? lightDef.spot.outerConeAngle : Math.PI / 4;
+        lightNode.angle = lightDef.spot.outerConeAngle;
+        lightNode.penumbra = 1 - lightDef.spot.innerConeAngle / lightDef.spot.outerConeAngle;
+        lightNode.target.position.set(0, 0, -1);
+        lightNode.add(lightNode.target);
+        break;
+      default:
+        throw new Error("THREE.GLTFLoader: Unexpected light type: " + lightDef.type);
+    }
+    lightNode.position.set(0, 0, 0);
+    assignExtrasToUserData(lightNode, lightDef);
+    if (lightDef.intensity !== void 0) lightNode.intensity = lightDef.intensity;
+    lightNode.name = parser.createUniqueName(lightDef.name || "light_" + lightIndex);
+    dependency = Promise.resolve(lightNode);
+    parser.cache.add(cacheKey, dependency);
+    return dependency;
+  }
+  getDependency(type, index) {
+    if (type !== "light") return;
+    return this._loadLight(index);
+  }
+  createNodeAttachment(nodeIndex) {
+    const self2 = this;
+    const parser = this.parser;
+    const json = parser.json;
+    const nodeDef = json.nodes[nodeIndex];
+    const lightDef = nodeDef.extensions && nodeDef.extensions[this.name] || {};
+    const lightIndex = lightDef.light;
+    if (lightIndex === void 0) return null;
+    return this._loadLight(lightIndex).then(function(light) {
+      return parser._getNodeRef(self2.cache, lightIndex, light);
+    });
+  }
+}
+class GLTFMaterialsUnlitExtension {
+  constructor() {
+    this.name = EXTENSIONS.KHR_MATERIALS_UNLIT;
+  }
+  getMaterialType() {
+    return MeshBasicMaterial;
+  }
+  extendParams(materialParams, materialDef, parser) {
+    const pending = [];
+    materialParams.color = new Color(1, 1, 1);
+    materialParams.opacity = 1;
+    const metallicRoughness = materialDef.pbrMetallicRoughness;
+    if (metallicRoughness) {
+      if (Array.isArray(metallicRoughness.baseColorFactor)) {
+        const array = metallicRoughness.baseColorFactor;
+        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
+        materialParams.opacity = array[3];
+      }
+      if (metallicRoughness.baseColorTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
+      }
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsEmissiveStrengthExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_EMISSIVE_STRENGTH;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    if (extension.emissiveStrength !== void 0) {
+      materialParams.emissiveIntensity = extension.emissiveStrength;
+    }
+    return Promise.resolve();
+  }
+}
+class GLTFMaterialsClearcoatExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_CLEARCOAT;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.clearcoatFactor !== void 0) {
+      materialParams.clearcoat = extension.clearcoatFactor;
+    }
+    if (extension.clearcoatTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatMap", extension.clearcoatTexture));
+    }
+    if (extension.clearcoatRoughnessFactor !== void 0) {
+      materialParams.clearcoatRoughness = extension.clearcoatRoughnessFactor;
+    }
+    if (extension.clearcoatRoughnessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatRoughnessMap", extension.clearcoatRoughnessTexture));
+    }
+    if (extension.clearcoatNormalTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatNormalMap", extension.clearcoatNormalTexture));
+      if (extension.clearcoatNormalTexture.scale !== void 0) {
+        const scale = extension.clearcoatNormalTexture.scale;
+        materialParams.clearcoatNormalScale = new Vector2(scale, scale);
+      }
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsDispersionExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_DISPERSION;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    materialParams.dispersion = extension.dispersion !== void 0 ? extension.dispersion : 0;
+    return Promise.resolve();
+  }
+}
+class GLTFMaterialsIridescenceExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_IRIDESCENCE;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.iridescenceFactor !== void 0) {
+      materialParams.iridescence = extension.iridescenceFactor;
+    }
+    if (extension.iridescenceTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "iridescenceMap", extension.iridescenceTexture));
+    }
+    if (extension.iridescenceIor !== void 0) {
+      materialParams.iridescenceIOR = extension.iridescenceIor;
+    }
+    if (materialParams.iridescenceThicknessRange === void 0) {
+      materialParams.iridescenceThicknessRange = [100, 400];
+    }
+    if (extension.iridescenceThicknessMinimum !== void 0) {
+      materialParams.iridescenceThicknessRange[0] = extension.iridescenceThicknessMinimum;
+    }
+    if (extension.iridescenceThicknessMaximum !== void 0) {
+      materialParams.iridescenceThicknessRange[1] = extension.iridescenceThicknessMaximum;
+    }
+    if (extension.iridescenceThicknessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "iridescenceThicknessMap", extension.iridescenceThicknessTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsSheenExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_SHEEN;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.sheenColor = new Color(0, 0, 0);
+    materialParams.sheenRoughness = 0;
+    materialParams.sheen = 1;
+    if (extension.sheenColorFactor !== void 0) {
+      const colorFactor = extension.sheenColorFactor;
+      materialParams.sheenColor.setRGB(colorFactor[0], colorFactor[1], colorFactor[2], LinearSRGBColorSpace);
+    }
+    if (extension.sheenRoughnessFactor !== void 0) {
+      materialParams.sheenRoughness = extension.sheenRoughnessFactor;
+    }
+    if (extension.sheenColorTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "sheenColorMap", extension.sheenColorTexture, SRGBColorSpace));
+    }
+    if (extension.sheenRoughnessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "sheenRoughnessMap", extension.sheenRoughnessTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsTransmissionExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_TRANSMISSION;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.transmissionFactor !== void 0) {
+      materialParams.transmission = extension.transmissionFactor;
+    }
+    if (extension.transmissionTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "transmissionMap", extension.transmissionTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsVolumeExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_VOLUME;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.thickness = extension.thicknessFactor !== void 0 ? extension.thicknessFactor : 0;
+    if (extension.thicknessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "thicknessMap", extension.thicknessTexture));
+    }
+    materialParams.attenuationDistance = extension.attenuationDistance || Infinity;
+    const colorArray = extension.attenuationColor || [1, 1, 1];
+    materialParams.attenuationColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsIorExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_IOR;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    materialParams.ior = extension.ior !== void 0 ? extension.ior : 1.5;
+    return Promise.resolve();
+  }
+}
+class GLTFMaterialsSpecularExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_SPECULAR;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.specularIntensity = extension.specularFactor !== void 0 ? extension.specularFactor : 1;
+    if (extension.specularTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "specularIntensityMap", extension.specularTexture));
+    }
+    const colorArray = extension.specularColorFactor || [1, 1, 1];
+    materialParams.specularColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
+    if (extension.specularColorTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "specularColorMap", extension.specularColorTexture, SRGBColorSpace));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsBumpExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_MATERIALS_BUMP;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.bumpScale = extension.bumpFactor !== void 0 ? extension.bumpFactor : 1;
+    if (extension.bumpTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "bumpMap", extension.bumpTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsAnisotropyExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_ANISOTROPY;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.anisotropyStrength !== void 0) {
+      materialParams.anisotropy = extension.anisotropyStrength;
+    }
+    if (extension.anisotropyRotation !== void 0) {
+      materialParams.anisotropyRotation = extension.anisotropyRotation;
+    }
+    if (extension.anisotropyTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "anisotropyMap", extension.anisotropyTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFTextureBasisUExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_TEXTURE_BASISU;
+  }
+  loadTexture(textureIndex) {
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[this.name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[this.name];
+    const loader2 = parser.options.ktx2Loader;
+    if (!loader2) {
+      if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
+        throw new Error("THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures");
+      } else {
+        return null;
+      }
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader2);
+  }
+}
+class GLTFTextureWebPExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_TEXTURE_WEBP;
+  }
+  loadTexture(textureIndex) {
+    const name = this.name;
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[name];
+    const source = json.images[extension.source];
+    let loader2 = parser.textureLoader;
+    if (source.uri) {
+      const handler = parser.options.manager.getHandler(source.uri);
+      if (handler !== null) loader2 = handler;
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader2);
+  }
+}
+class GLTFTextureAVIFExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_TEXTURE_AVIF;
+  }
+  loadTexture(textureIndex) {
+    const name = this.name;
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[name];
+    const source = json.images[extension.source];
+    let loader2 = parser.textureLoader;
+    if (source.uri) {
+      const handler = parser.options.manager.getHandler(source.uri);
+      if (handler !== null) loader2 = handler;
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader2);
+  }
+}
+class GLTFMeshoptCompression {
+  constructor(parser, name) {
+    this.name = name;
+    this.parser = parser;
+  }
+  loadBufferView(index) {
+    const json = this.parser.json;
+    const bufferView = json.bufferViews[index];
+    if (bufferView.extensions && bufferView.extensions[this.name]) {
+      const extensionDef = bufferView.extensions[this.name];
+      const buffer = this.parser.getDependency("buffer", extensionDef.buffer);
+      const decoder = this.parser.options.meshoptDecoder;
+      if (!decoder || !decoder.supported) {
+        if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
+          throw new Error("THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files");
+        } else {
+          return null;
+        }
+      }
+      return buffer.then(function(res) {
+        const byteOffset = extensionDef.byteOffset || 0;
+        const byteLength = extensionDef.byteLength || 0;
+        const count = extensionDef.count;
+        const stride = extensionDef.byteStride;
+        const source = new Uint8Array(res, byteOffset, byteLength);
+        if (decoder.decodeGltfBufferAsync) {
+          return decoder.decodeGltfBufferAsync(count, stride, source, extensionDef.mode, extensionDef.filter).then(function(res2) {
+            return res2.buffer;
+          });
+        } else {
+          return decoder.ready.then(function() {
+            const result = new ArrayBuffer(count * stride);
+            decoder.decodeGltfBuffer(new Uint8Array(result), count, stride, source, extensionDef.mode, extensionDef.filter);
+            return result;
+          });
+        }
+      });
+    } else {
+      return null;
+    }
+  }
+}
+class GLTFMeshGpuInstancing {
+  constructor(parser) {
+    this.name = EXTENSIONS.EXT_MESH_GPU_INSTANCING;
+    this.parser = parser;
+  }
+  createNodeMesh(nodeIndex) {
+    const json = this.parser.json;
+    const nodeDef = json.nodes[nodeIndex];
+    if (!nodeDef.extensions || !nodeDef.extensions[this.name] || nodeDef.mesh === void 0) {
+      return null;
+    }
+    const meshDef = json.meshes[nodeDef.mesh];
+    for (const primitive of meshDef.primitives) {
+      if (primitive.mode !== WEBGL_CONSTANTS.TRIANGLES && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_STRIP && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_FAN && primitive.mode !== void 0) {
+        return null;
+      }
+    }
+    const extensionDef = nodeDef.extensions[this.name];
+    const attributesDef = extensionDef.attributes;
+    const pending = [];
+    const attributes = {};
+    for (const key in attributesDef) {
+      pending.push(this.parser.getDependency("accessor", attributesDef[key]).then((accessor) => {
+        attributes[key] = accessor;
+        return attributes[key];
+      }));
+    }
+    if (pending.length < 1) {
+      return null;
+    }
+    pending.push(this.parser.createNodeMesh(nodeIndex));
+    return Promise.all(pending).then((results) => {
+      const nodeObject = results.pop();
+      const meshes = nodeObject.isGroup ? nodeObject.children : [nodeObject];
+      const count = results[0].count;
+      const instancedMeshes = [];
+      for (const mesh of meshes) {
+        const m = new Matrix4();
+        const p = new Vector3();
+        const q = new Quaternion();
+        const s = new Vector3(1, 1, 1);
+        const instancedMesh = new InstancedMesh(mesh.geometry, mesh.material, count);
+        for (let i = 0; i < count; i++) {
+          if (attributes.TRANSLATION) {
+            p.fromBufferAttribute(attributes.TRANSLATION, i);
+          }
+          if (attributes.ROTATION) {
+            q.fromBufferAttribute(attributes.ROTATION, i);
+          }
+          if (attributes.SCALE) {
+            s.fromBufferAttribute(attributes.SCALE, i);
+          }
+          instancedMesh.setMatrixAt(i, m.compose(p, q, s));
+        }
+        for (const attributeName in attributes) {
+          if (attributeName === "_COLOR_0") {
+            const attr = attributes[attributeName];
+            instancedMesh.instanceColor = new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized);
+          } else if (attributeName !== "TRANSLATION" && attributeName !== "ROTATION" && attributeName !== "SCALE") {
+            mesh.geometry.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+        Object3D.prototype.copy.call(instancedMesh, mesh);
+        this.parser.assignFinalMaterial(instancedMesh);
+        instancedMeshes.push(instancedMesh);
+      }
+      if (nodeObject.isGroup) {
+        nodeObject.clear();
+        nodeObject.add(...instancedMeshes);
+        return nodeObject;
+      }
+      return instancedMeshes[0];
+    });
+  }
+}
+const BINARY_EXTENSION_HEADER_MAGIC = "glTF";
+const BINARY_EXTENSION_HEADER_LENGTH = 12;
+const BINARY_EXTENSION_CHUNK_TYPES = { JSON: 1313821514, BIN: 5130562 };
+class GLTFBinaryExtension {
+  constructor(data) {
+    this.name = EXTENSIONS.KHR_BINARY_GLTF;
+    this.content = null;
+    this.body = null;
+    const headerView = new DataView(data, 0, BINARY_EXTENSION_HEADER_LENGTH);
+    const textDecoder = new TextDecoder();
+    this.header = {
+      magic: textDecoder.decode(new Uint8Array(data.slice(0, 4))),
+      version: headerView.getUint32(4, true),
+      length: headerView.getUint32(8, true)
+    };
+    if (this.header.magic !== BINARY_EXTENSION_HEADER_MAGIC) {
+      throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");
+    } else if (this.header.version < 2) {
+      throw new Error("THREE.GLTFLoader: Legacy binary file detected.");
+    }
+    const chunkContentsLength = this.header.length - BINARY_EXTENSION_HEADER_LENGTH;
+    const chunkView = new DataView(data, BINARY_EXTENSION_HEADER_LENGTH);
+    let chunkIndex = 0;
+    while (chunkIndex < chunkContentsLength) {
+      const chunkLength = chunkView.getUint32(chunkIndex, true);
+      chunkIndex += 4;
+      const chunkType = chunkView.getUint32(chunkIndex, true);
+      chunkIndex += 4;
+      if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.JSON) {
+        const contentArray = new Uint8Array(data, BINARY_EXTENSION_HEADER_LENGTH + chunkIndex, chunkLength);
+        this.content = textDecoder.decode(contentArray);
+      } else if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.BIN) {
+        const byteOffset = BINARY_EXTENSION_HEADER_LENGTH + chunkIndex;
+        this.body = data.slice(byteOffset, byteOffset + chunkLength);
+      }
+      chunkIndex += chunkLength;
+    }
+    if (this.content === null) {
+      throw new Error("THREE.GLTFLoader: JSON content not found.");
+    }
+  }
+}
+class GLTFDracoMeshCompressionExtension {
+  constructor(json, dracoLoader) {
+    if (!dracoLoader) {
+      throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");
+    }
+    this.name = EXTENSIONS.KHR_DRACO_MESH_COMPRESSION;
+    this.json = json;
+    this.dracoLoader = dracoLoader;
+    this.dracoLoader.preload();
+  }
+  decodePrimitive(primitive, parser) {
+    const json = this.json;
+    const dracoLoader = this.dracoLoader;
+    const bufferViewIndex = primitive.extensions[this.name].bufferView;
+    const gltfAttributeMap = primitive.extensions[this.name].attributes;
+    const threeAttributeMap = {};
+    const attributeNormalizedMap = {};
+    const attributeTypeMap = {};
+    for (const attributeName in gltfAttributeMap) {
+      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
+      threeAttributeMap[threeAttributeName] = gltfAttributeMap[attributeName];
+    }
+    for (const attributeName in primitive.attributes) {
+      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
+      if (gltfAttributeMap[attributeName] !== void 0) {
+        const accessorDef = json.accessors[primitive.attributes[attributeName]];
+        const componentType = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+        attributeTypeMap[threeAttributeName] = componentType.name;
+        attributeNormalizedMap[threeAttributeName] = accessorDef.normalized === true;
+      }
+    }
+    return parser.getDependency("bufferView", bufferViewIndex).then(function(bufferView) {
+      return new Promise(function(resolve, reject) {
+        dracoLoader.decodeDracoFile(bufferView, function(geometry) {
+          for (const attributeName in geometry.attributes) {
+            const attribute = geometry.attributes[attributeName];
+            const normalized = attributeNormalizedMap[attributeName];
+            if (normalized !== void 0) attribute.normalized = normalized;
+          }
+          resolve(geometry);
+        }, threeAttributeMap, attributeTypeMap, LinearSRGBColorSpace, reject);
+      });
+    });
+  }
+}
+class GLTFTextureTransformExtension {
+  constructor() {
+    this.name = EXTENSIONS.KHR_TEXTURE_TRANSFORM;
+  }
+  extendTexture(texture, transform) {
+    if ((transform.texCoord === void 0 || transform.texCoord === texture.channel) && transform.offset === void 0 && transform.rotation === void 0 && transform.scale === void 0) {
+      return texture;
+    }
+    texture = texture.clone();
+    if (transform.texCoord !== void 0) {
+      texture.channel = transform.texCoord;
+    }
+    if (transform.offset !== void 0) {
+      texture.offset.fromArray(transform.offset);
+    }
+    if (transform.rotation !== void 0) {
+      texture.rotation = transform.rotation;
+    }
+    if (transform.scale !== void 0) {
+      texture.repeat.fromArray(transform.scale);
+    }
+    texture.needsUpdate = true;
+    return texture;
+  }
+}
+class GLTFMeshQuantizationExtension {
+  constructor() {
+    this.name = EXTENSIONS.KHR_MESH_QUANTIZATION;
+  }
+}
+class GLTFCubicSplineInterpolant extends Interpolant {
+  constructor(parameterPositions, sampleValues, sampleSize, resultBuffer) {
+    super(parameterPositions, sampleValues, sampleSize, resultBuffer);
+  }
+  copySampleValue_(index) {
+    const result = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index * valueSize * 3 + valueSize;
+    for (let i = 0; i !== valueSize; i++) {
+      result[i] = values[offset + i];
+    }
+    return result;
+  }
+  interpolate_(i1, t0, t, t1) {
+    const result = this.resultBuffer;
+    const values = this.sampleValues;
+    const stride = this.valueSize;
+    const stride2 = stride * 2;
+    const stride3 = stride * 3;
+    const td = t1 - t0;
+    const p = (t - t0) / td;
+    const pp = p * p;
+    const ppp = pp * p;
+    const offset1 = i1 * stride3;
+    const offset0 = offset1 - stride3;
+    const s2 = -2 * ppp + 3 * pp;
+    const s3 = ppp - pp;
+    const s0 = 1 - s2;
+    const s1 = s3 - pp + p;
+    for (let i = 0; i !== stride; i++) {
+      const p0 = values[offset0 + i + stride];
+      const m0 = values[offset0 + i + stride2] * td;
+      const p1 = values[offset1 + i + stride];
+      const m1 = values[offset1 + i] * td;
+      result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
+    }
+    return result;
+  }
+}
+const _quaternion = new Quaternion();
+class GLTFCubicSplineQuaternionInterpolant extends GLTFCubicSplineInterpolant {
+  interpolate_(i1, t0, t, t1) {
+    const result = super.interpolate_(i1, t0, t, t1);
+    _quaternion.fromArray(result).normalize().toArray(result);
+    return result;
+  }
+}
+const WEBGL_CONSTANTS = {
+  POINTS: 0,
+  LINES: 1,
+  LINE_LOOP: 2,
+  LINE_STRIP: 3,
+  TRIANGLES: 4,
+  TRIANGLE_STRIP: 5,
+  TRIANGLE_FAN: 6
+};
+const WEBGL_COMPONENT_TYPES = {
+  5120: Int8Array,
+  5121: Uint8Array,
+  5122: Int16Array,
+  5123: Uint16Array,
+  5125: Uint32Array,
+  5126: Float32Array
+};
+const WEBGL_FILTERS = {
+  9728: NearestFilter,
+  9729: LinearFilter,
+  9984: NearestMipmapNearestFilter,
+  9985: LinearMipmapNearestFilter,
+  9986: NearestMipmapLinearFilter,
+  9987: LinearMipmapLinearFilter
+};
+const WEBGL_WRAPPINGS = {
+  33071: ClampToEdgeWrapping,
+  33648: MirroredRepeatWrapping,
+  10497: RepeatWrapping
+};
+const WEBGL_TYPE_SIZES = {
+  "SCALAR": 1,
+  "VEC2": 2,
+  "VEC3": 3,
+  "VEC4": 4,
+  "MAT2": 4,
+  "MAT3": 9,
+  "MAT4": 16
+};
+const ATTRIBUTES = {
+  POSITION: "position",
+  NORMAL: "normal",
+  TANGENT: "tangent",
+  TEXCOORD_0: "uv",
+  TEXCOORD_1: "uv1",
+  TEXCOORD_2: "uv2",
+  TEXCOORD_3: "uv3",
+  COLOR_0: "color",
+  WEIGHTS_0: "skinWeight",
+  JOINTS_0: "skinIndex"
+};
+const PATH_PROPERTIES = {
+  scale: "scale",
+  translation: "position",
+  rotation: "quaternion",
+  weights: "morphTargetInfluences"
+};
+const INTERPOLATION = {
+  CUBICSPLINE: void 0,
+  // We use a custom interpolant (GLTFCubicSplineInterpolation) for CUBICSPLINE tracks. Each
+  // keyframe track will be initialized with a default interpolation type, then modified.
+  LINEAR: InterpolateLinear,
+  STEP: InterpolateDiscrete
+};
+const ALPHA_MODES = {
+  OPAQUE: "OPAQUE",
+  MASK: "MASK",
+  BLEND: "BLEND"
+};
+function createDefaultMaterial(cache2) {
+  if (cache2["DefaultMaterial"] === void 0) {
+    cache2["DefaultMaterial"] = new MeshStandardMaterial({
+      color: 16777215,
+      emissive: 0,
+      metalness: 1,
+      roughness: 1,
+      transparent: false,
+      depthTest: true,
+      side: FrontSide
+    });
+  }
+  return cache2["DefaultMaterial"];
+}
+function addUnknownExtensionsToUserData(knownExtensions, object, objectDef) {
+  for (const name in objectDef.extensions) {
+    if (knownExtensions[name] === void 0) {
+      object.userData.gltfExtensions = object.userData.gltfExtensions || {};
+      object.userData.gltfExtensions[name] = objectDef.extensions[name];
+    }
+  }
+}
+function assignExtrasToUserData(object, gltfDef) {
+  if (gltfDef.extras !== void 0) {
+    if (typeof gltfDef.extras === "object") {
+      Object.assign(object.userData, gltfDef.extras);
+    } else {
+      console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, " + gltfDef.extras);
+    }
+  }
+}
+function addMorphTargets(geometry, targets, parser) {
+  let hasMorphPosition = false;
+  let hasMorphNormal = false;
+  let hasMorphColor = false;
+  for (let i = 0, il = targets.length; i < il; i++) {
+    const target = targets[i];
+    if (target.POSITION !== void 0) hasMorphPosition = true;
+    if (target.NORMAL !== void 0) hasMorphNormal = true;
+    if (target.COLOR_0 !== void 0) hasMorphColor = true;
+    if (hasMorphPosition && hasMorphNormal && hasMorphColor) break;
+  }
+  if (!hasMorphPosition && !hasMorphNormal && !hasMorphColor) return Promise.resolve(geometry);
+  const pendingPositionAccessors = [];
+  const pendingNormalAccessors = [];
+  const pendingColorAccessors = [];
+  for (let i = 0, il = targets.length; i < il; i++) {
+    const target = targets[i];
+    if (hasMorphPosition) {
+      const pendingAccessor = target.POSITION !== void 0 ? parser.getDependency("accessor", target.POSITION) : geometry.attributes.position;
+      pendingPositionAccessors.push(pendingAccessor);
+    }
+    if (hasMorphNormal) {
+      const pendingAccessor = target.NORMAL !== void 0 ? parser.getDependency("accessor", target.NORMAL) : geometry.attributes.normal;
+      pendingNormalAccessors.push(pendingAccessor);
+    }
+    if (hasMorphColor) {
+      const pendingAccessor = target.COLOR_0 !== void 0 ? parser.getDependency("accessor", target.COLOR_0) : geometry.attributes.color;
+      pendingColorAccessors.push(pendingAccessor);
+    }
+  }
+  return Promise.all([
+    Promise.all(pendingPositionAccessors),
+    Promise.all(pendingNormalAccessors),
+    Promise.all(pendingColorAccessors)
+  ]).then(function(accessors) {
+    const morphPositions = accessors[0];
+    const morphNormals = accessors[1];
+    const morphColors = accessors[2];
+    if (hasMorphPosition) geometry.morphAttributes.position = morphPositions;
+    if (hasMorphNormal) geometry.morphAttributes.normal = morphNormals;
+    if (hasMorphColor) geometry.morphAttributes.color = morphColors;
+    geometry.morphTargetsRelative = true;
+    return geometry;
+  });
+}
+function updateMorphTargets(mesh, meshDef) {
+  mesh.updateMorphTargets();
+  if (meshDef.weights !== void 0) {
+    for (let i = 0, il = meshDef.weights.length; i < il; i++) {
+      mesh.morphTargetInfluences[i] = meshDef.weights[i];
+    }
+  }
+  if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
+    const targetNames = meshDef.extras.targetNames;
+    if (mesh.morphTargetInfluences.length === targetNames.length) {
+      mesh.morphTargetDictionary = {};
+      for (let i = 0, il = targetNames.length; i < il; i++) {
+        mesh.morphTargetDictionary[targetNames[i]] = i;
+      }
+    } else {
+      console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
+    }
+  }
+}
+function createPrimitiveKey(primitiveDef) {
+  let geometryKey;
+  const dracoExtension = primitiveDef.extensions && primitiveDef.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION];
+  if (dracoExtension) {
+    geometryKey = "draco:" + dracoExtension.bufferView + ":" + dracoExtension.indices + ":" + createAttributesKey(dracoExtension.attributes);
+  } else {
+    geometryKey = primitiveDef.indices + ":" + createAttributesKey(primitiveDef.attributes) + ":" + primitiveDef.mode;
+  }
+  if (primitiveDef.targets !== void 0) {
+    for (let i = 0, il = primitiveDef.targets.length; i < il; i++) {
+      geometryKey += ":" + createAttributesKey(primitiveDef.targets[i]);
+    }
+  }
+  return geometryKey;
+}
+function createAttributesKey(attributes) {
+  let attributesKey = "";
+  const keys = Object.keys(attributes).sort();
+  for (let i = 0, il = keys.length; i < il; i++) {
+    attributesKey += keys[i] + ":" + attributes[keys[i]] + ";";
+  }
+  return attributesKey;
+}
+function getNormalizedComponentScale(constructor) {
+  switch (constructor) {
+    case Int8Array:
+      return 1 / 127;
+    case Uint8Array:
+      return 1 / 255;
+    case Int16Array:
+      return 1 / 32767;
+    case Uint16Array:
+      return 1 / 65535;
+    default:
+      throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.");
+  }
+}
+function getImageURIMimeType(uri) {
+  if (uri.search(/\.jpe?g($|\?)/i) > 0 || uri.search(/^data\:image\/jpeg/) === 0) return "image/jpeg";
+  if (uri.search(/\.webp($|\?)/i) > 0 || uri.search(/^data\:image\/webp/) === 0) return "image/webp";
+  if (uri.search(/\.ktx2($|\?)/i) > 0 || uri.search(/^data\:image\/ktx2/) === 0) return "image/ktx2";
+  return "image/png";
+}
+const _identityMatrix = new Matrix4();
+class GLTFParser {
+  constructor(json = {}, options = {}) {
+    this.json = json;
+    this.extensions = {};
+    this.plugins = {};
+    this.options = options;
+    this.cache = new GLTFRegistry();
+    this.associations = /* @__PURE__ */ new Map();
+    this.primitiveCache = {};
+    this.nodeCache = {};
+    this.meshCache = { refs: {}, uses: {} };
+    this.cameraCache = { refs: {}, uses: {} };
+    this.lightCache = { refs: {}, uses: {} };
+    this.sourceCache = {};
+    this.textureCache = {};
+    this.nodeNamesUsed = {};
+    let isSafari = false;
+    let safariVersion = -1;
+    let isFirefox = false;
+    let firefoxVersion = -1;
+    if (typeof navigator !== "undefined" && typeof navigator.userAgent !== "undefined") {
+      const userAgent = navigator.userAgent;
+      isSafari = /^((?!chrome|android).)*safari/i.test(userAgent) === true;
+      const safariMatch = userAgent.match(/Version\/(\d+)/);
+      safariVersion = isSafari && safariMatch ? parseInt(safariMatch[1], 10) : -1;
+      isFirefox = userAgent.indexOf("Firefox") > -1;
+      firefoxVersion = isFirefox ? userAgent.match(/Firefox\/([0-9]+)\./)[1] : -1;
+    }
+    if (typeof createImageBitmap === "undefined" || isSafari && safariVersion < 17 || isFirefox && firefoxVersion < 98) {
+      this.textureLoader = new TextureLoader(this.options.manager);
+    } else {
+      this.textureLoader = new ImageBitmapLoader(this.options.manager);
+    }
+    this.textureLoader.setCrossOrigin(this.options.crossOrigin);
+    this.textureLoader.setRequestHeader(this.options.requestHeader);
+    this.fileLoader = new FileLoader(this.options.manager);
+    this.fileLoader.setResponseType("arraybuffer");
+    if (this.options.crossOrigin === "use-credentials") {
+      this.fileLoader.setWithCredentials(true);
+    }
+  }
+  setExtensions(extensions) {
+    this.extensions = extensions;
+  }
+  setPlugins(plugins) {
+    this.plugins = plugins;
+  }
+  parse(onLoad, onError) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    this.cache.removeAll();
+    this.nodeCache = {};
+    this._invokeAll(function(ext) {
+      return ext._markDefs && ext._markDefs();
+    });
+    Promise.all(this._invokeAll(function(ext) {
+      return ext.beforeRoot && ext.beforeRoot();
+    })).then(function() {
+      return Promise.all([
+        parser.getDependencies("scene"),
+        parser.getDependencies("animation"),
+        parser.getDependencies("camera")
+      ]);
+    }).then(function(dependencies) {
+      const result = {
+        scene: dependencies[0][json.scene || 0],
+        scenes: dependencies[0],
+        animations: dependencies[1],
+        cameras: dependencies[2],
+        asset: json.asset,
+        parser,
+        userData: {}
+      };
+      addUnknownExtensionsToUserData(extensions, result, json);
+      assignExtrasToUserData(result, json);
+      return Promise.all(parser._invokeAll(function(ext) {
+        return ext.afterRoot && ext.afterRoot(result);
+      })).then(function() {
+        for (const scene of result.scenes) {
+          scene.updateMatrixWorld();
+        }
+        onLoad(result);
+      });
+    }).catch(onError);
+  }
+  /**
+   * Marks the special nodes/meshes in json for efficient parse.
+   *
+   * @private
+   */
+  _markDefs() {
+    const nodeDefs = this.json.nodes || [];
+    const skinDefs = this.json.skins || [];
+    const meshDefs = this.json.meshes || [];
+    for (let skinIndex = 0, skinLength = skinDefs.length; skinIndex < skinLength; skinIndex++) {
+      const joints = skinDefs[skinIndex].joints;
+      for (let i = 0, il = joints.length; i < il; i++) {
+        nodeDefs[joints[i]].isBone = true;
+      }
+    }
+    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
+      const nodeDef = nodeDefs[nodeIndex];
+      if (nodeDef.mesh !== void 0) {
+        this._addNodeRef(this.meshCache, nodeDef.mesh);
+        if (nodeDef.skin !== void 0) {
+          meshDefs[nodeDef.mesh].isSkinnedMesh = true;
+        }
+      }
+      if (nodeDef.camera !== void 0) {
+        this._addNodeRef(this.cameraCache, nodeDef.camera);
+      }
+    }
+  }
+  /**
+   * Counts references to shared node / Object3D resources. These resources
+   * can be reused, or "instantiated", at multiple nodes in the scene
+   * hierarchy. Mesh, Camera, and Light instances are instantiated and must
+   * be marked. Non-scenegraph resources (like Materials, Geometries, and
+   * Textures) can be reused directly and are not marked here.
+   *
+   * Example: CesiumMilkTruck sample model reuses "Wheel" meshes.
+   *
+   * @private
+   * @param {Object} cache
+   * @param {Object3D} index
+   */
+  _addNodeRef(cache2, index) {
+    if (index === void 0) return;
+    if (cache2.refs[index] === void 0) {
+      cache2.refs[index] = cache2.uses[index] = 0;
+    }
+    cache2.refs[index]++;
+  }
+  /**
+   * Returns a reference to a shared resource, cloning it if necessary.
+   *
+   * @private
+   * @param {Object} cache
+   * @param {number} index
+   * @param {Object} object
+   * @return {Object}
+   */
+  _getNodeRef(cache2, index, object) {
+    if (cache2.refs[index] <= 1) return object;
+    const ref = object.clone();
+    const updateMappings = (original, clone2) => {
+      const mappings = this.associations.get(original);
+      if (mappings != null) {
+        this.associations.set(clone2, mappings);
+      }
+      for (const [i, child] of original.children.entries()) {
+        updateMappings(child, clone2.children[i]);
+      }
+    };
+    updateMappings(object, ref);
+    ref.name += "_instance_" + cache2.uses[index]++;
+    return ref;
+  }
+  _invokeOne(func) {
+    const extensions = Object.values(this.plugins);
+    extensions.push(this);
+    for (let i = 0; i < extensions.length; i++) {
+      const result = func(extensions[i]);
+      if (result) return result;
+    }
+    return null;
+  }
+  _invokeAll(func) {
+    const extensions = Object.values(this.plugins);
+    extensions.unshift(this);
+    const pending = [];
+    for (let i = 0; i < extensions.length; i++) {
+      const result = func(extensions[i]);
+      if (result) pending.push(result);
+    }
+    return pending;
+  }
+  /**
+   * Requests the specified dependency asynchronously, with caching.
+   *
+   * @private
+   * @param {string} type
+   * @param {number} index
+   * @return {Promise<Object3D|Material|Texture|AnimationClip|ArrayBuffer|Object>}
+   */
+  getDependency(type, index) {
+    const cacheKey = type + ":" + index;
+    let dependency = this.cache.get(cacheKey);
+    if (!dependency) {
+      switch (type) {
+        case "scene":
+          dependency = this.loadScene(index);
+          break;
+        case "node":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadNode && ext.loadNode(index);
+          });
+          break;
+        case "mesh":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadMesh && ext.loadMesh(index);
+          });
+          break;
+        case "accessor":
+          dependency = this.loadAccessor(index);
+          break;
+        case "bufferView":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadBufferView && ext.loadBufferView(index);
+          });
+          break;
+        case "buffer":
+          dependency = this.loadBuffer(index);
+          break;
+        case "material":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadMaterial && ext.loadMaterial(index);
+          });
+          break;
+        case "texture":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadTexture && ext.loadTexture(index);
+          });
+          break;
+        case "skin":
+          dependency = this.loadSkin(index);
+          break;
+        case "animation":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadAnimation && ext.loadAnimation(index);
+          });
+          break;
+        case "camera":
+          dependency = this.loadCamera(index);
+          break;
+        default:
+          dependency = this._invokeOne(function(ext) {
+            return ext != this && ext.getDependency && ext.getDependency(type, index);
+          });
+          if (!dependency) {
+            throw new Error("Unknown type: " + type);
+          }
+          break;
+      }
+      this.cache.add(cacheKey, dependency);
+    }
+    return dependency;
+  }
+  /**
+   * Requests all dependencies of the specified type asynchronously, with caching.
+   *
+   * @private
+   * @param {string} type
+   * @return {Promise<Array<Object>>}
+   */
+  getDependencies(type) {
+    let dependencies = this.cache.get(type);
+    if (!dependencies) {
+      const parser = this;
+      const defs = this.json[type + (type === "mesh" ? "es" : "s")] || [];
+      dependencies = Promise.all(defs.map(function(def, index) {
+        return parser.getDependency(type, index);
+      }));
+      this.cache.add(type, dependencies);
+    }
+    return dependencies;
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
+   *
+   * @private
+   * @param {number} bufferIndex
+   * @return {Promise<ArrayBuffer>}
+   */
+  loadBuffer(bufferIndex) {
+    const bufferDef = this.json.buffers[bufferIndex];
+    const loader2 = this.fileLoader;
+    if (bufferDef.type && bufferDef.type !== "arraybuffer") {
+      throw new Error("THREE.GLTFLoader: " + bufferDef.type + " buffer type is not supported.");
+    }
+    if (bufferDef.uri === void 0 && bufferIndex === 0) {
+      return Promise.resolve(this.extensions[EXTENSIONS.KHR_BINARY_GLTF].body);
+    }
+    const options = this.options;
+    return new Promise(function(resolve, reject) {
+      loader2.load(LoaderUtils.resolveURL(bufferDef.uri, options.path), resolve, void 0, function() {
+        reject(new Error('THREE.GLTFLoader: Failed to load buffer "' + bufferDef.uri + '".'));
+      });
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
+   *
+   * @private
+   * @param {number} bufferViewIndex
+   * @return {Promise<ArrayBuffer>}
+   */
+  loadBufferView(bufferViewIndex) {
+    const bufferViewDef = this.json.bufferViews[bufferViewIndex];
+    return this.getDependency("buffer", bufferViewDef.buffer).then(function(buffer) {
+      const byteLength = bufferViewDef.byteLength || 0;
+      const byteOffset = bufferViewDef.byteOffset || 0;
+      return buffer.slice(byteOffset, byteOffset + byteLength);
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#accessors
+   *
+   * @private
+   * @param {number} accessorIndex
+   * @return {Promise<BufferAttribute|InterleavedBufferAttribute>}
+   */
+  loadAccessor(accessorIndex) {
+    const parser = this;
+    const json = this.json;
+    const accessorDef = this.json.accessors[accessorIndex];
+    if (accessorDef.bufferView === void 0 && accessorDef.sparse === void 0) {
+      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
+      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+      const normalized = accessorDef.normalized === true;
+      const array = new TypedArray(accessorDef.count * itemSize);
+      return Promise.resolve(new BufferAttribute(array, itemSize, normalized));
+    }
+    const pendingBufferViews = [];
+    if (accessorDef.bufferView !== void 0) {
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.bufferView));
+    } else {
+      pendingBufferViews.push(null);
+    }
+    if (accessorDef.sparse !== void 0) {
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.indices.bufferView));
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.values.bufferView));
+    }
+    return Promise.all(pendingBufferViews).then(function(bufferViews) {
+      const bufferView = bufferViews[0];
+      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
+      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+      const elementBytes = TypedArray.BYTES_PER_ELEMENT;
+      const itemBytes = elementBytes * itemSize;
+      const byteOffset = accessorDef.byteOffset || 0;
+      const byteStride = accessorDef.bufferView !== void 0 ? json.bufferViews[accessorDef.bufferView].byteStride : void 0;
+      const normalized = accessorDef.normalized === true;
+      let array, bufferAttribute;
+      if (byteStride && byteStride !== itemBytes) {
+        const ibSlice = Math.floor(byteOffset / byteStride);
+        const ibCacheKey = "InterleavedBuffer:" + accessorDef.bufferView + ":" + accessorDef.componentType + ":" + ibSlice + ":" + accessorDef.count;
+        let ib = parser.cache.get(ibCacheKey);
+        if (!ib) {
+          array = new TypedArray(bufferView, ibSlice * byteStride, accessorDef.count * byteStride / elementBytes);
+          ib = new InterleavedBuffer(array, byteStride / elementBytes);
+          parser.cache.add(ibCacheKey, ib);
+        }
+        bufferAttribute = new InterleavedBufferAttribute(ib, itemSize, byteOffset % byteStride / elementBytes, normalized);
+      } else {
+        if (bufferView === null) {
+          array = new TypedArray(accessorDef.count * itemSize);
+        } else {
+          array = new TypedArray(bufferView, byteOffset, accessorDef.count * itemSize);
+        }
+        bufferAttribute = new BufferAttribute(array, itemSize, normalized);
+      }
+      if (accessorDef.sparse !== void 0) {
+        const itemSizeIndices = WEBGL_TYPE_SIZES.SCALAR;
+        const TypedArrayIndices = WEBGL_COMPONENT_TYPES[accessorDef.sparse.indices.componentType];
+        const byteOffsetIndices = accessorDef.sparse.indices.byteOffset || 0;
+        const byteOffsetValues = accessorDef.sparse.values.byteOffset || 0;
+        const sparseIndices = new TypedArrayIndices(bufferViews[1], byteOffsetIndices, accessorDef.sparse.count * itemSizeIndices);
+        const sparseValues = new TypedArray(bufferViews[2], byteOffsetValues, accessorDef.sparse.count * itemSize);
+        if (bufferView !== null) {
+          bufferAttribute = new BufferAttribute(bufferAttribute.array.slice(), bufferAttribute.itemSize, bufferAttribute.normalized);
+        }
+        bufferAttribute.normalized = false;
+        for (let i = 0, il = sparseIndices.length; i < il; i++) {
+          const index = sparseIndices[i];
+          bufferAttribute.setX(index, sparseValues[i * itemSize]);
+          if (itemSize >= 2) bufferAttribute.setY(index, sparseValues[i * itemSize + 1]);
+          if (itemSize >= 3) bufferAttribute.setZ(index, sparseValues[i * itemSize + 2]);
+          if (itemSize >= 4) bufferAttribute.setW(index, sparseValues[i * itemSize + 3]);
+          if (itemSize >= 5) throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse BufferAttribute.");
+        }
+        bufferAttribute.normalized = normalized;
+      }
+      return bufferAttribute;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#textures
+   *
+   * @private
+   * @param {number} textureIndex
+   * @return {Promise<?Texture>}
+   */
+  loadTexture(textureIndex) {
+    const json = this.json;
+    const options = this.options;
+    const textureDef = json.textures[textureIndex];
+    const sourceIndex = textureDef.source;
+    const sourceDef = json.images[sourceIndex];
+    let loader2 = this.textureLoader;
+    if (sourceDef.uri) {
+      const handler = options.manager.getHandler(sourceDef.uri);
+      if (handler !== null) loader2 = handler;
+    }
+    return this.loadTextureImage(textureIndex, sourceIndex, loader2);
+  }
+  loadTextureImage(textureIndex, sourceIndex, loader2) {
+    const parser = this;
+    const json = this.json;
+    const textureDef = json.textures[textureIndex];
+    const sourceDef = json.images[sourceIndex];
+    const cacheKey = (sourceDef.uri || sourceDef.bufferView) + ":" + textureDef.sampler;
+    if (this.textureCache[cacheKey]) {
+      return this.textureCache[cacheKey];
+    }
+    const promise = this.loadImageSource(sourceIndex, loader2).then(function(texture) {
+      texture.flipY = false;
+      texture.name = textureDef.name || sourceDef.name || "";
+      if (texture.name === "" && typeof sourceDef.uri === "string" && sourceDef.uri.startsWith("data:image/") === false) {
+        texture.name = sourceDef.uri;
+      }
+      const samplers = json.samplers || {};
+      const sampler = samplers[textureDef.sampler] || {};
+      texture.magFilter = WEBGL_FILTERS[sampler.magFilter] || LinearFilter;
+      texture.minFilter = WEBGL_FILTERS[sampler.minFilter] || LinearMipmapLinearFilter;
+      texture.wrapS = WEBGL_WRAPPINGS[sampler.wrapS] || RepeatWrapping;
+      texture.wrapT = WEBGL_WRAPPINGS[sampler.wrapT] || RepeatWrapping;
+      texture.generateMipmaps = !texture.isCompressedTexture && texture.minFilter !== NearestFilter && texture.minFilter !== LinearFilter;
+      parser.associations.set(texture, { textures: textureIndex });
+      return texture;
+    }).catch(function() {
+      return null;
+    });
+    this.textureCache[cacheKey] = promise;
+    return promise;
+  }
+  loadImageSource(sourceIndex, loader2) {
+    const parser = this;
+    const json = this.json;
+    const options = this.options;
+    if (this.sourceCache[sourceIndex] !== void 0) {
+      return this.sourceCache[sourceIndex].then((texture) => texture.clone());
+    }
+    const sourceDef = json.images[sourceIndex];
+    const URL = self.URL || self.webkitURL;
+    let sourceURI = sourceDef.uri || "";
+    let isObjectURL = false;
+    if (sourceDef.bufferView !== void 0) {
+      sourceURI = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
+        isObjectURL = true;
+        const blob = new Blob([bufferView], { type: sourceDef.mimeType });
+        sourceURI = URL.createObjectURL(blob);
+        return sourceURI;
+      });
+    } else if (sourceDef.uri === void 0) {
+      throw new Error("THREE.GLTFLoader: Image " + sourceIndex + " is missing URI and bufferView");
+    }
+    const promise = Promise.resolve(sourceURI).then(function(sourceURI2) {
+      return new Promise(function(resolve, reject) {
+        let onLoad = resolve;
+        if (loader2.isImageBitmapLoader === true) {
+          onLoad = function(imageBitmap) {
+            const texture = new Texture(imageBitmap);
+            texture.needsUpdate = true;
+            resolve(texture);
+          };
+        }
+        loader2.load(LoaderUtils.resolveURL(sourceURI2, options.path), onLoad, void 0, reject);
+      });
+    }).then(function(texture) {
+      if (isObjectURL === true) {
+        URL.revokeObjectURL(sourceURI);
+      }
+      assignExtrasToUserData(texture, sourceDef);
+      texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType(sourceDef.uri);
+      return texture;
+    }).catch(function(error) {
+      console.error("THREE.GLTFLoader: Couldn't load texture", sourceURI);
+      throw error;
+    });
+    this.sourceCache[sourceIndex] = promise;
+    return promise;
+  }
+  /**
+   * Asynchronously assigns a texture to the given material parameters.
+   *
+   * @private
+   * @param {Object} materialParams
+   * @param {string} mapName
+   * @param {Object} mapDef
+   * @param {string} [colorSpace]
+   * @return {Promise<Texture>}
+   */
+  assignTexture(materialParams, mapName, mapDef, colorSpace) {
+    const parser = this;
+    return this.getDependency("texture", mapDef.index).then(function(texture) {
+      if (!texture) return null;
+      if (mapDef.texCoord !== void 0 && mapDef.texCoord > 0) {
+        texture = texture.clone();
+        texture.channel = mapDef.texCoord;
+      }
+      if (parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM]) {
+        const transform = mapDef.extensions !== void 0 ? mapDef.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM] : void 0;
+        if (transform) {
+          const gltfReference = parser.associations.get(texture);
+          texture = parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM].extendTexture(texture, transform);
+          parser.associations.set(texture, gltfReference);
+        }
+      }
+      if (colorSpace !== void 0) {
+        texture.colorSpace = colorSpace;
+      }
+      materialParams[mapName] = texture;
+      return texture;
+    });
+  }
+  /**
+   * Assigns final material to a Mesh, Line, or Points instance. The instance
+   * already has a material (generated from the glTF material options alone)
+   * but reuse of the same glTF material may require multiple threejs materials
+   * to accommodate different primitive types, defines, etc. New materials will
+   * be created if necessary, and reused from a cache.
+   *
+   * @private
+   * @param {Object3D} mesh Mesh, Line, or Points instance.
+   */
+  assignFinalMaterial(mesh) {
+    const geometry = mesh.geometry;
+    let material = mesh.material;
+    const useDerivativeTangents = geometry.attributes.tangent === void 0;
+    const useVertexColors = geometry.attributes.color !== void 0;
+    const useFlatShading = geometry.attributes.normal === void 0;
+    if (mesh.isPoints) {
+      const cacheKey = "PointsMaterial:" + material.uuid;
+      let pointsMaterial = this.cache.get(cacheKey);
+      if (!pointsMaterial) {
+        pointsMaterial = new PointsMaterial();
+        Material.prototype.copy.call(pointsMaterial, material);
+        pointsMaterial.color.copy(material.color);
+        pointsMaterial.map = material.map;
+        pointsMaterial.sizeAttenuation = false;
+        this.cache.add(cacheKey, pointsMaterial);
+      }
+      material = pointsMaterial;
+    } else if (mesh.isLine) {
+      const cacheKey = "LineBasicMaterial:" + material.uuid;
+      let lineMaterial = this.cache.get(cacheKey);
+      if (!lineMaterial) {
+        lineMaterial = new LineBasicMaterial();
+        Material.prototype.copy.call(lineMaterial, material);
+        lineMaterial.color.copy(material.color);
+        lineMaterial.map = material.map;
+        this.cache.add(cacheKey, lineMaterial);
+      }
+      material = lineMaterial;
+    }
+    if (useDerivativeTangents || useVertexColors || useFlatShading) {
+      let cacheKey = "ClonedMaterial:" + material.uuid + ":";
+      if (useDerivativeTangents) cacheKey += "derivative-tangents:";
+      if (useVertexColors) cacheKey += "vertex-colors:";
+      if (useFlatShading) cacheKey += "flat-shading:";
+      let cachedMaterial = this.cache.get(cacheKey);
+      if (!cachedMaterial) {
+        cachedMaterial = material.clone();
+        if (useVertexColors) cachedMaterial.vertexColors = true;
+        if (useFlatShading) cachedMaterial.flatShading = true;
+        if (useDerivativeTangents) {
+          if (cachedMaterial.normalScale) cachedMaterial.normalScale.y *= -1;
+          if (cachedMaterial.clearcoatNormalScale) cachedMaterial.clearcoatNormalScale.y *= -1;
+        }
+        this.cache.add(cacheKey, cachedMaterial);
+        this.associations.set(cachedMaterial, this.associations.get(material));
+      }
+      material = cachedMaterial;
+    }
+    mesh.material = material;
+  }
+  getMaterialType() {
+    return MeshStandardMaterial;
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#materials
+   *
+   * @private
+   * @param {number} materialIndex
+   * @return {Promise<Material>}
+   */
+  loadMaterial(materialIndex) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    const materialDef = json.materials[materialIndex];
+    let materialType;
+    const materialParams = {};
+    const materialExtensions = materialDef.extensions || {};
+    const pending = [];
+    if (materialExtensions[EXTENSIONS.KHR_MATERIALS_UNLIT]) {
+      const kmuExtension = extensions[EXTENSIONS.KHR_MATERIALS_UNLIT];
+      materialType = kmuExtension.getMaterialType();
+      pending.push(kmuExtension.extendParams(materialParams, materialDef, parser));
+    } else {
+      const metallicRoughness = materialDef.pbrMetallicRoughness || {};
+      materialParams.color = new Color(1, 1, 1);
+      materialParams.opacity = 1;
+      if (Array.isArray(metallicRoughness.baseColorFactor)) {
+        const array = metallicRoughness.baseColorFactor;
+        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
+        materialParams.opacity = array[3];
+      }
+      if (metallicRoughness.baseColorTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
+      }
+      materialParams.metalness = metallicRoughness.metallicFactor !== void 0 ? metallicRoughness.metallicFactor : 1;
+      materialParams.roughness = metallicRoughness.roughnessFactor !== void 0 ? metallicRoughness.roughnessFactor : 1;
+      if (metallicRoughness.metallicRoughnessTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "metalnessMap", metallicRoughness.metallicRoughnessTexture));
+        pending.push(parser.assignTexture(materialParams, "roughnessMap", metallicRoughness.metallicRoughnessTexture));
+      }
+      materialType = this._invokeOne(function(ext) {
+        return ext.getMaterialType && ext.getMaterialType(materialIndex);
+      });
+      pending.push(Promise.all(this._invokeAll(function(ext) {
+        return ext.extendMaterialParams && ext.extendMaterialParams(materialIndex, materialParams);
+      })));
+    }
+    if (materialDef.doubleSided === true) {
+      materialParams.side = DoubleSide;
+    }
+    const alphaMode = materialDef.alphaMode || ALPHA_MODES.OPAQUE;
+    if (alphaMode === ALPHA_MODES.BLEND) {
+      materialParams.transparent = true;
+      materialParams.depthWrite = false;
+    } else {
+      materialParams.transparent = false;
+      if (alphaMode === ALPHA_MODES.MASK) {
+        materialParams.alphaTest = materialDef.alphaCutoff !== void 0 ? materialDef.alphaCutoff : 0.5;
+      }
+    }
+    if (materialDef.normalTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "normalMap", materialDef.normalTexture));
+      materialParams.normalScale = new Vector2(1, 1);
+      if (materialDef.normalTexture.scale !== void 0) {
+        const scale = materialDef.normalTexture.scale;
+        materialParams.normalScale.set(scale, scale);
+      }
+    }
+    if (materialDef.occlusionTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "aoMap", materialDef.occlusionTexture));
+      if (materialDef.occlusionTexture.strength !== void 0) {
+        materialParams.aoMapIntensity = materialDef.occlusionTexture.strength;
+      }
+    }
+    if (materialDef.emissiveFactor !== void 0 && materialType !== MeshBasicMaterial) {
+      const emissiveFactor = materialDef.emissiveFactor;
+      materialParams.emissive = new Color().setRGB(emissiveFactor[0], emissiveFactor[1], emissiveFactor[2], LinearSRGBColorSpace);
+    }
+    if (materialDef.emissiveTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "emissiveMap", materialDef.emissiveTexture, SRGBColorSpace));
+    }
+    return Promise.all(pending).then(function() {
+      const material = new materialType(materialParams);
+      if (materialDef.name) material.name = materialDef.name;
+      assignExtrasToUserData(material, materialDef);
+      parser.associations.set(material, { materials: materialIndex });
+      if (materialDef.extensions) addUnknownExtensionsToUserData(extensions, material, materialDef);
+      return material;
+    });
+  }
+  /**
+   * When Object3D instances are targeted by animation, they need unique names.
+   *
+   * @private
+   * @param {string} originalName
+   * @return {string}
+   */
+  createUniqueName(originalName) {
+    const sanitizedName = PropertyBinding.sanitizeNodeName(originalName || "");
+    if (sanitizedName in this.nodeNamesUsed) {
+      return sanitizedName + "_" + ++this.nodeNamesUsed[sanitizedName];
+    } else {
+      this.nodeNamesUsed[sanitizedName] = 0;
+      return sanitizedName;
+    }
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#geometry
+   *
+   * Creates BufferGeometries from primitives.
+   *
+   * @private
+   * @param {Array<GLTF.Primitive>} primitives
+   * @return {Promise<Array<BufferGeometry>>}
+   */
+  loadGeometries(primitives) {
+    const parser = this;
+    const extensions = this.extensions;
+    const cache2 = this.primitiveCache;
+    function createDracoPrimitive(primitive) {
+      return extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(primitive, parser).then(function(geometry) {
+        return addPrimitiveAttributes(geometry, primitive, parser);
+      });
+    }
+    const pending = [];
+    for (let i = 0, il = primitives.length; i < il; i++) {
+      const primitive = primitives[i];
+      const cacheKey = createPrimitiveKey(primitive);
+      const cached = cache2[cacheKey];
+      if (cached) {
+        pending.push(cached.promise);
+      } else {
+        let geometryPromise;
+        if (primitive.extensions && primitive.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION]) {
+          geometryPromise = createDracoPrimitive(primitive);
+        } else {
+          geometryPromise = addPrimitiveAttributes(new BufferGeometry(), primitive, parser);
+        }
+        cache2[cacheKey] = { primitive, promise: geometryPromise };
+        pending.push(geometryPromise);
+      }
+    }
+    return Promise.all(pending);
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#meshes
+   *
+   * @private
+   * @param {number} meshIndex
+   * @return {Promise<Group|Mesh|SkinnedMesh|Line|Points>}
+   */
+  loadMesh(meshIndex) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    const meshDef = json.meshes[meshIndex];
+    const primitives = meshDef.primitives;
+    const pending = [];
+    for (let i = 0, il = primitives.length; i < il; i++) {
+      const material = primitives[i].material === void 0 ? createDefaultMaterial(this.cache) : this.getDependency("material", primitives[i].material);
+      pending.push(material);
+    }
+    pending.push(parser.loadGeometries(primitives));
+    return Promise.all(pending).then(function(results) {
+      const materials = results.slice(0, results.length - 1);
+      const geometries = results[results.length - 1];
+      const meshes = [];
+      for (let i = 0, il = geometries.length; i < il; i++) {
+        const geometry = geometries[i];
+        const primitive = primitives[i];
+        let mesh;
+        const material = materials[i];
+        if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
+          mesh = meshDef.isSkinnedMesh === true ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
+          if (mesh.isSkinnedMesh === true) {
+            mesh.normalizeSkinWeights();
+          }
+          if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP) {
+            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleStripDrawMode);
+          } else if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN) {
+            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleFanDrawMode);
+          }
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINES) {
+          mesh = new LineSegments(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) {
+          mesh = new Line(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) {
+          mesh = new LineLoop(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.POINTS) {
+          mesh = new Points(geometry, material);
+        } else {
+          throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
+        }
+        if (Object.keys(mesh.geometry.morphAttributes).length > 0) {
+          updateMorphTargets(mesh, meshDef);
+        }
+        mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
+        assignExtrasToUserData(mesh, meshDef);
+        if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh, primitive);
+        parser.assignFinalMaterial(mesh);
+        meshes.push(mesh);
+      }
+      for (let i = 0, il = meshes.length; i < il; i++) {
+        parser.associations.set(meshes[i], {
+          meshes: meshIndex,
+          primitives: i
+        });
+      }
+      if (meshes.length === 1) {
+        if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, meshes[0], meshDef);
+        return meshes[0];
+      }
+      const group = new Group();
+      if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, group, meshDef);
+      parser.associations.set(group, { meshes: meshIndex });
+      for (let i = 0, il = meshes.length; i < il; i++) {
+        group.add(meshes[i]);
+      }
+      return group;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#cameras
+   *
+   * @private
+   * @param {number} cameraIndex
+   * @return {Promise<Camera>|undefined}
+   */
+  loadCamera(cameraIndex) {
+    let camera;
+    const cameraDef = this.json.cameras[cameraIndex];
+    const params = cameraDef[cameraDef.type];
+    if (!params) {
+      console.warn("THREE.GLTFLoader: Missing camera parameters.");
+      return;
+    }
+    if (cameraDef.type === "perspective") {
+      camera = new PerspectiveCamera(MathUtils.radToDeg(params.yfov), params.aspectRatio || 1, params.znear || 1, params.zfar || 2e6);
+    } else if (cameraDef.type === "orthographic") {
+      camera = new OrthographicCamera(-params.xmag, params.xmag, params.ymag, -params.ymag, params.znear, params.zfar);
+    }
+    if (cameraDef.name) camera.name = this.createUniqueName(cameraDef.name);
+    assignExtrasToUserData(camera, cameraDef);
+    return Promise.resolve(camera);
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#skins
+   *
+   * @private
+   * @param {number} skinIndex
+   * @return {Promise<Skeleton>}
+   */
+  loadSkin(skinIndex) {
+    const skinDef = this.json.skins[skinIndex];
+    const pending = [];
+    for (let i = 0, il = skinDef.joints.length; i < il; i++) {
+      pending.push(this._loadNodeShallow(skinDef.joints[i]));
+    }
+    if (skinDef.inverseBindMatrices !== void 0) {
+      pending.push(this.getDependency("accessor", skinDef.inverseBindMatrices));
+    } else {
+      pending.push(null);
+    }
+    return Promise.all(pending).then(function(results) {
+      const inverseBindMatrices = results.pop();
+      const jointNodes = results;
+      const bones = [];
+      const boneInverses = [];
+      for (let i = 0, il = jointNodes.length; i < il; i++) {
+        const jointNode = jointNodes[i];
+        if (jointNode) {
+          bones.push(jointNode);
+          const mat = new Matrix4();
+          if (inverseBindMatrices !== null) {
+            mat.fromArray(inverseBindMatrices.array, i * 16);
+          }
+          boneInverses.push(mat);
+        } else {
+          console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i]);
+        }
+      }
+      return new Skeleton(bones, boneInverses);
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#animations
+   *
+   * @private
+   * @param {number} animationIndex
+   * @return {Promise<AnimationClip>}
+   */
+  loadAnimation(animationIndex) {
+    const json = this.json;
+    const parser = this;
+    const animationDef = json.animations[animationIndex];
+    const animationName = animationDef.name ? animationDef.name : "animation_" + animationIndex;
+    const pendingNodes = [];
+    const pendingInputAccessors = [];
+    const pendingOutputAccessors = [];
+    const pendingSamplers = [];
+    const pendingTargets = [];
+    for (let i = 0, il = animationDef.channels.length; i < il; i++) {
+      const channel = animationDef.channels[i];
+      const sampler = animationDef.samplers[channel.sampler];
+      const target = channel.target;
+      const name = target.node;
+      const input = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.input] : sampler.input;
+      const output = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.output] : sampler.output;
+      if (target.node === void 0) continue;
+      pendingNodes.push(this.getDependency("node", name));
+      pendingInputAccessors.push(this.getDependency("accessor", input));
+      pendingOutputAccessors.push(this.getDependency("accessor", output));
+      pendingSamplers.push(sampler);
+      pendingTargets.push(target);
+    }
+    return Promise.all([
+      Promise.all(pendingNodes),
+      Promise.all(pendingInputAccessors),
+      Promise.all(pendingOutputAccessors),
+      Promise.all(pendingSamplers),
+      Promise.all(pendingTargets)
+    ]).then(function(dependencies) {
+      const nodes = dependencies[0];
+      const inputAccessors = dependencies[1];
+      const outputAccessors = dependencies[2];
+      const samplers = dependencies[3];
+      const targets = dependencies[4];
+      const tracks = [];
+      for (let i = 0, il = nodes.length; i < il; i++) {
+        const node = nodes[i];
+        const inputAccessor = inputAccessors[i];
+        const outputAccessor = outputAccessors[i];
+        const sampler = samplers[i];
+        const target = targets[i];
+        if (node === void 0) continue;
+        if (node.updateMatrix) {
+          node.updateMatrix();
+        }
+        const createdTracks = parser._createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target);
+        if (createdTracks) {
+          for (let k = 0; k < createdTracks.length; k++) {
+            tracks.push(createdTracks[k]);
+          }
+        }
+      }
+      const animation = new AnimationClip(animationName, void 0, tracks);
+      assignExtrasToUserData(animation, animationDef);
+      return animation;
+    });
+  }
+  createNodeMesh(nodeIndex) {
+    const json = this.json;
+    const parser = this;
+    const nodeDef = json.nodes[nodeIndex];
+    if (nodeDef.mesh === void 0) return null;
+    return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh) {
+      const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh);
+      if (nodeDef.weights !== void 0) {
+        node.traverse(function(o) {
+          if (!o.isMesh) return;
+          for (let i = 0, il = nodeDef.weights.length; i < il; i++) {
+            o.morphTargetInfluences[i] = nodeDef.weights[i];
+          }
+        });
+      }
+      return node;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#nodes-and-hierarchy
+   *
+   * @private
+   * @param {number} nodeIndex
+   * @return {Promise<Object3D>}
+   */
+  loadNode(nodeIndex) {
+    const json = this.json;
+    const parser = this;
+    const nodeDef = json.nodes[nodeIndex];
+    const nodePending = parser._loadNodeShallow(nodeIndex);
+    const childPending = [];
+    const childrenDef = nodeDef.children || [];
+    for (let i = 0, il = childrenDef.length; i < il; i++) {
+      childPending.push(parser.getDependency("node", childrenDef[i]));
+    }
+    const skeletonPending = nodeDef.skin === void 0 ? Promise.resolve(null) : parser.getDependency("skin", nodeDef.skin);
+    return Promise.all([
+      nodePending,
+      Promise.all(childPending),
+      skeletonPending
+    ]).then(function(results) {
+      const node = results[0];
+      const children = results[1];
+      const skeleton = results[2];
+      if (skeleton !== null) {
+        node.traverse(function(mesh) {
+          if (!mesh.isSkinnedMesh) return;
+          mesh.bind(skeleton, _identityMatrix);
+        });
+      }
+      for (let i = 0, il = children.length; i < il; i++) {
+        node.add(children[i]);
+      }
+      if (node.userData.pivot !== void 0 && children.length > 0) {
+        const pivot = node.userData.pivot;
+        const pivotChild = children[0];
+        node.pivot = new Vector3().fromArray(pivot);
+        node.position.x -= pivot[0];
+        node.position.y -= pivot[1];
+        node.position.z -= pivot[2];
+        pivotChild.position.set(0, 0, 0);
+        delete node.userData.pivot;
+      }
+      return node;
+    });
+  }
+  // ._loadNodeShallow() parses a single node.
+  // skin and child nodes are created and added in .loadNode() (no '_' prefix).
+  _loadNodeShallow(nodeIndex) {
+    const json = this.json;
+    const extensions = this.extensions;
+    const parser = this;
+    if (this.nodeCache[nodeIndex] !== void 0) {
+      return this.nodeCache[nodeIndex];
+    }
+    const nodeDef = json.nodes[nodeIndex];
+    const nodeName = nodeDef.name ? parser.createUniqueName(nodeDef.name) : "";
+    const pending = [];
+    const meshPromise = parser._invokeOne(function(ext) {
+      return ext.createNodeMesh && ext.createNodeMesh(nodeIndex);
+    });
+    if (meshPromise) {
+      pending.push(meshPromise);
+    }
+    if (nodeDef.camera !== void 0) {
+      pending.push(parser.getDependency("camera", nodeDef.camera).then(function(camera) {
+        return parser._getNodeRef(parser.cameraCache, nodeDef.camera, camera);
+      }));
+    }
+    parser._invokeAll(function(ext) {
+      return ext.createNodeAttachment && ext.createNodeAttachment(nodeIndex);
+    }).forEach(function(promise) {
+      pending.push(promise);
+    });
+    this.nodeCache[nodeIndex] = Promise.all(pending).then(function(objects) {
+      let node;
+      if (nodeDef.isBone === true) {
+        node = new Bone();
+      } else if (objects.length > 1) {
+        node = new Group();
+      } else if (objects.length === 1) {
+        node = objects[0];
+      } else {
+        node = new Object3D();
+      }
+      if (node !== objects[0]) {
+        for (let i = 0, il = objects.length; i < il; i++) {
+          node.add(objects[i]);
+        }
+      }
+      if (nodeDef.name) {
+        node.userData.name = nodeDef.name;
+        node.name = nodeName;
+      }
+      assignExtrasToUserData(node, nodeDef);
+      if (nodeDef.extensions) addUnknownExtensionsToUserData(extensions, node, nodeDef);
+      if (nodeDef.matrix !== void 0) {
+        const matrix = new Matrix4();
+        matrix.fromArray(nodeDef.matrix);
+        node.applyMatrix4(matrix);
+      } else {
+        if (nodeDef.translation !== void 0) {
+          node.position.fromArray(nodeDef.translation);
+        }
+        if (nodeDef.rotation !== void 0) {
+          node.quaternion.fromArray(nodeDef.rotation);
+        }
+        if (nodeDef.scale !== void 0) {
+          node.scale.fromArray(nodeDef.scale);
+        }
+      }
+      if (!parser.associations.has(node)) {
+        parser.associations.set(node, {});
+      } else if (nodeDef.mesh !== void 0 && parser.meshCache.refs[nodeDef.mesh] > 1) {
+        const mapping = parser.associations.get(node);
+        parser.associations.set(node, { ...mapping });
+      }
+      parser.associations.get(node).nodes = nodeIndex;
+      return node;
+    });
+    return this.nodeCache[nodeIndex];
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#scenes
+   *
+   * @private
+   * @param {number} sceneIndex
+   * @return {Promise<Group>}
+   */
+  loadScene(sceneIndex) {
+    const extensions = this.extensions;
+    const sceneDef = this.json.scenes[sceneIndex];
+    const parser = this;
+    const scene = new Group();
+    if (sceneDef.name) scene.name = parser.createUniqueName(sceneDef.name);
+    assignExtrasToUserData(scene, sceneDef);
+    if (sceneDef.extensions) addUnknownExtensionsToUserData(extensions, scene, sceneDef);
+    const nodeIds = sceneDef.nodes || [];
+    const pending = [];
+    for (let i = 0, il = nodeIds.length; i < il; i++) {
+      pending.push(parser.getDependency("node", nodeIds[i]));
+    }
+    return Promise.all(pending).then(function(nodes) {
+      for (let i = 0, il = nodes.length; i < il; i++) {
+        const node = nodes[i];
+        if (node.parent !== null) {
+          scene.add(clone(node));
+        } else {
+          scene.add(node);
+        }
+      }
+      const reduceAssociations = (node) => {
+        const reducedAssociations = /* @__PURE__ */ new Map();
+        for (const [key, value] of parser.associations) {
+          if (key instanceof Material || key instanceof Texture) {
+            reducedAssociations.set(key, value);
+          }
+        }
+        node.traverse((node2) => {
+          const mappings = parser.associations.get(node2);
+          if (mappings != null) {
+            reducedAssociations.set(node2, mappings);
+          }
+        });
+        return reducedAssociations;
+      };
+      parser.associations = reduceAssociations(scene);
+      return scene;
+    });
+  }
+  _createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target) {
+    const tracks = [];
+    const targetName = node.name ? node.name : node.uuid;
+    const targetNames = [];
+    if (PATH_PROPERTIES[target.path] === PATH_PROPERTIES.weights) {
+      node.traverse(function(object) {
+        if (object.morphTargetInfluences) {
+          targetNames.push(object.name ? object.name : object.uuid);
+        }
+      });
+    } else {
+      targetNames.push(targetName);
+    }
+    let TypedKeyframeTrack;
+    switch (PATH_PROPERTIES[target.path]) {
+      case PATH_PROPERTIES.weights:
+        TypedKeyframeTrack = NumberKeyframeTrack;
+        break;
+      case PATH_PROPERTIES.rotation:
+        TypedKeyframeTrack = QuaternionKeyframeTrack;
+        break;
+      case PATH_PROPERTIES.translation:
+      case PATH_PROPERTIES.scale:
+        TypedKeyframeTrack = VectorKeyframeTrack;
+        break;
+      default:
+        switch (outputAccessor.itemSize) {
+          case 1:
+            TypedKeyframeTrack = NumberKeyframeTrack;
+            break;
+          case 2:
+          case 3:
+          default:
+            TypedKeyframeTrack = VectorKeyframeTrack;
+            break;
+        }
+        break;
+    }
+    const interpolation = sampler.interpolation !== void 0 ? INTERPOLATION[sampler.interpolation] : InterpolateLinear;
+    const outputArray = this._getArrayFromAccessor(outputAccessor);
+    for (let j = 0, jl = targetNames.length; j < jl; j++) {
+      const track = new TypedKeyframeTrack(
+        targetNames[j] + "." + PATH_PROPERTIES[target.path],
+        inputAccessor.array,
+        outputArray,
+        interpolation
+      );
+      if (sampler.interpolation === "CUBICSPLINE") {
+        this._createCubicSplineTrackInterpolant(track);
+      }
+      tracks.push(track);
+    }
+    return tracks;
+  }
+  _getArrayFromAccessor(accessor) {
+    let outputArray = accessor.array;
+    if (accessor.normalized) {
+      const scale = getNormalizedComponentScale(outputArray.constructor);
+      const scaled = new Float32Array(outputArray.length);
+      for (let j = 0, jl = outputArray.length; j < jl; j++) {
+        scaled[j] = outputArray[j] * scale;
+      }
+      outputArray = scaled;
+    }
+    return outputArray;
+  }
+  _createCubicSplineTrackInterpolant(track) {
+    track.createInterpolant = function InterpolantFactoryMethodGLTFCubicSpline(result) {
+      const interpolantType = this instanceof QuaternionKeyframeTrack ? GLTFCubicSplineQuaternionInterpolant : GLTFCubicSplineInterpolant;
+      return new interpolantType(this.times, this.values, this.getValueSize() / 3, result);
+    };
+    track.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline = true;
+  }
+}
+function computeBounds(geometry, primitiveDef, parser) {
+  const attributes = primitiveDef.attributes;
+  const box = new Box3();
+  if (attributes.POSITION !== void 0) {
+    const accessor = parser.json.accessors[attributes.POSITION];
+    const min = accessor.min;
+    const max = accessor.max;
+    if (min !== void 0 && max !== void 0) {
+      box.set(
+        new Vector3(min[0], min[1], min[2]),
+        new Vector3(max[0], max[1], max[2])
+      );
+      if (accessor.normalized) {
+        const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
+        box.min.multiplyScalar(boxScale);
+        box.max.multiplyScalar(boxScale);
+      }
+    } else {
+      console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
+      return;
+    }
+  } else {
+    return;
+  }
+  const targets = primitiveDef.targets;
+  if (targets !== void 0) {
+    const maxDisplacement = new Vector3();
+    const vector = new Vector3();
+    for (let i = 0, il = targets.length; i < il; i++) {
+      const target = targets[i];
+      if (target.POSITION !== void 0) {
+        const accessor = parser.json.accessors[target.POSITION];
+        const min = accessor.min;
+        const max = accessor.max;
+        if (min !== void 0 && max !== void 0) {
+          vector.setX(Math.max(Math.abs(min[0]), Math.abs(max[0])));
+          vector.setY(Math.max(Math.abs(min[1]), Math.abs(max[1])));
+          vector.setZ(Math.max(Math.abs(min[2]), Math.abs(max[2])));
+          if (accessor.normalized) {
+            const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
+            vector.multiplyScalar(boxScale);
+          }
+          maxDisplacement.max(vector);
+        } else {
+          console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
+        }
+      }
+    }
+    box.expandByVector(maxDisplacement);
+  }
+  geometry.boundingBox = box;
+  const sphere = new Sphere();
+  box.getCenter(sphere.center);
+  sphere.radius = box.min.distanceTo(box.max) / 2;
+  geometry.boundingSphere = sphere;
+}
+function addPrimitiveAttributes(geometry, primitiveDef, parser) {
+  const attributes = primitiveDef.attributes;
+  const pending = [];
+  function assignAttributeAccessor(accessorIndex, attributeName) {
+    return parser.getDependency("accessor", accessorIndex).then(function(accessor) {
+      geometry.setAttribute(attributeName, accessor);
+    });
+  }
+  for (const gltfAttributeName in attributes) {
+    const threeAttributeName = ATTRIBUTES[gltfAttributeName] || gltfAttributeName.toLowerCase();
+    if (threeAttributeName in geometry.attributes) continue;
+    pending.push(assignAttributeAccessor(attributes[gltfAttributeName], threeAttributeName));
+  }
+  if (primitiveDef.indices !== void 0 && !geometry.index) {
+    const accessor = parser.getDependency("accessor", primitiveDef.indices).then(function(accessor2) {
+      geometry.setIndex(accessor2);
+    });
+    pending.push(accessor);
+  }
+  if (ColorManagement.workingColorSpace !== LinearSRGBColorSpace && "COLOR_0" in attributes) {
+    console.warn(`THREE.GLTFLoader: Converting vertex colors from "srgb-linear" to "${ColorManagement.workingColorSpace}" not supported.`);
+  }
+  assignExtrasToUserData(geometry, primitiveDef);
+  computeBounds(geometry, primitiveDef, parser);
+  return Promise.all(pending).then(function() {
+    return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
+  });
+}
+const COUNT$2 = 220;
+const DEBRIS_GRAVITY = 15;
+const DEBRIS_RESTITUTION = 0.32;
+const SHRINK_SECONDS = 0.22;
+class DebrisChips {
+  constructor(scene) {
+    __publicField(this, "mesh");
+    __publicField(this, "chips", []);
+    __publicField(this, "pool", Array.from({ length: COUNT$2 }, () => ({
+      position: new THREE.Vector3(),
+      velocity: new THREE.Vector3(),
+      rotation: new THREE.Euler(),
+      spin: new THREE.Vector3(),
+      size: new THREE.Vector3(),
+      colour: new THREE.Color(),
+      life: 0
+    })));
+    __publicField(this, "matrix", new THREE.Matrix4());
+    __publicField(this, "quaternion", new THREE.Quaternion());
+    __publicField(this, "scale", new THREE.Vector3());
+    __publicField(this, "centre", new THREE.Vector3());
+    this.mesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.08 }),
+      COUNT$2
+    );
+    this.mesh.name = "debris_chips";
+    this.mesh.frustumCulled = false;
+    for (let index = 0; index < COUNT$2; index++) this.mesh.setColorAt(index, new THREE.Color(1, 1, 1));
+    this.mesh.count = 0;
+    scene.add(this.mesh);
+  }
+  blast({ bounds, colours, glow, count, force, carry, size, seconds }) {
+    bounds.getCenter(this.centre);
+    for (let index = 0; index < count; index++) {
+      const chip = this.pool.pop();
+      if (!chip) return;
+      chip.position.set(
+        THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, Math.random()),
+        THREE.MathUtils.lerp(bounds.min.y, bounds.max.y, Math.random()),
+        THREE.MathUtils.lerp(bounds.min.z, bounds.max.z, Math.random())
+      );
+      const kind = index % 6;
+      if (kind === 0) chip.size.set(0.34 + Math.random() * 0.34, 0.035, 0.24 + Math.random() * 0.3);
+      else if (kind < 3) chip.size.set(0.13 + Math.random() * 0.15, 0.1 + Math.random() * 0.12, 0.13 + Math.random() * 0.17);
+      else chip.size.set(0.035 + Math.random() * 0.03, 0.035 + Math.random() * 0.03, 0.16 + Math.random() * 0.24);
+      chip.size.multiplyScalar(size);
+      chip.velocity.copy(chip.position).sub(this.centre);
+      if (chip.velocity.lengthSq() < 0.01) chip.velocity.set(Math.random() - 0.5, 0.5, 0);
+      chip.velocity.normalize().multiplyScalar(force * (0.45 + Math.random()));
+      chip.velocity.y = Math.abs(chip.velocity.y) * 0.8 + force * (0.15 + Math.random() * 0.75);
+      chip.velocity.z = chip.velocity.z * 0.6 - THREE.MathUtils.lerp(carry[0], carry[1], Math.random());
+      const pace = kind === 0 ? 9 : 20;
+      chip.spin.set((Math.random() - 0.5) * pace, (Math.random() - 0.5) * pace, (Math.random() - 0.5) * pace);
+      chip.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      if (glow !== null && index % 4 === 1) chip.colour.set(glow).multiplyScalar(3.2);
+      else chip.colour.set(colours[index % colours.length]).multiplyScalar(0.75 + Math.random() * 0.45);
+      chip.life = seconds * (0.7 + Math.random() * 0.6);
+      this.chips.push(chip);
+    }
+  }
+  update(delta, speed, roadOffset, roadElevation) {
+    for (let index = this.chips.length - 1; index >= 0; index--) {
+      const chip = this.chips[index];
+      const { position, velocity, spin, rotation } = chip;
+      chip.life -= delta;
+      velocity.y -= DEBRIS_GRAVITY * delta;
+      const roadBefore = roadOffset(position.z);
+      position.addScaledVector(velocity, delta);
+      position.z += speed * delta;
+      position.x += roadOffset(position.z) - roadBefore;
+      const ground = roadElevation(position.z) + 0.06;
+      if (position.y < ground) {
+        position.y = ground;
+        velocity.y = velocity.y < -1.4 ? -velocity.y * DEBRIS_RESTITUTION : 0;
+        velocity.x *= 0.78;
+        velocity.z *= 0.86;
+        spin.multiplyScalar(0.8);
+      }
+      rotation.x += spin.x * delta;
+      rotation.y += spin.y * delta;
+      rotation.z += spin.z * delta;
+      if (chip.life <= 0 || position.z > 6) {
+        this.pool.push(chip);
+        this.chips.splice(index, 1);
+      }
+    }
+    this.chips.forEach((chip, index) => {
+      this.quaternion.setFromEuler(chip.rotation);
+      this.scale.copy(chip.size).multiplyScalar(Math.min(1, chip.life / SHRINK_SECONDS));
+      this.mesh.setMatrixAt(index, this.matrix.compose(chip.position, this.quaternion, this.scale));
+      this.mesh.setColorAt(index, chip.colour);
+    });
+    this.mesh.count = this.chips.length;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
+  clear() {
+    this.pool.push(...this.chips);
+    this.chips.length = 0;
+    this.mesh.count = 0;
+  }
+  dispose() {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+    this.mesh.dispose();
+  }
+}
+const COUNT$1 = 48;
+class ImpactFlashes {
+  constructor(scene) {
+    __publicField(this, "star");
+    __publicField(this, "ring");
+    __publicField(this, "stars", []);
+    __publicField(this, "rings", []);
+    __publicField(this, "pool", Array.from({ length: COUNT$1 }, () => ({
+      position: new THREE.Vector3(),
+      colour: new THREE.Color(),
+      roll: 0,
+      from: 0,
+      to: 0,
+      life: 0,
+      maxLife: 1,
+      roadOffsetX: null
+    })));
+    __publicField(this, "matrix", new THREE.Matrix4());
+    __publicField(this, "rotation", new THREE.Quaternion());
+    __publicField(this, "scale", new THREE.Vector3());
+    __publicField(this, "axis", new THREE.Vector3(0, 0, 1));
+    __publicField(this, "colour", new THREE.Color());
+    this.star = this.createMesh("impact_star", drawStar);
+    this.ring = this.createMesh("impact_ring", drawRing);
+    scene.add(this.star, this.ring);
+  }
+  // `force` runs from 0 for a first hit to 1 for the one that is about to break the target.
+  hit(position, roadOffsetX, force) {
+    this.colour.setRGB(0.7 + force * 1.3, 2.5 + force * 0.4, 3.1);
+    this.light(this.stars, position, 1.5 + force * 0.9, 0.7, 0.11, roadOffsetX);
+  }
+  destroy(position, roadOffsetX, strength = 1) {
+    const scale = strength * THREE.MathUtils.clamp((6 - position.z) / 32, 1, 2.4);
+    this.colour.setRGB(2.6, 3.4, 3.6);
+    this.light(this.stars, position, 6.4 * scale, 2.2 * scale, 0.17, roadOffsetX);
+    this.colour.setRGB(0.25, 1.5, 1.9);
+    this.light(this.rings, position, 1.6 * scale, 5.8 * scale, 0.22, roadOffsetX);
+  }
+  // A collision at the car itself, right in front of the camera: kept small.
+  contact(position, roadOffsetX, colour, size) {
+    this.colour.set(colour).multiplyScalar(1.3);
+    this.light(this.stars, position, size * 0.6, size, 0.14, roadOffsetX);
+  }
+  muzzle(position) {
+    this.colour.setRGB(0.3, 1.7, 2.2);
+    this.light(this.stars, position, 0.5, 0.18, 0.045, null);
+  }
+  light(list, position, from, to, life, roadOffsetX) {
+    const flash = this.pool.pop();
+    if (!flash) return;
+    flash.position.copy(position);
+    flash.colour.copy(this.colour);
+    flash.roll = Math.random() * Math.PI;
+    flash.from = from;
+    flash.to = to;
+    flash.life = flash.maxLife = life;
+    flash.roadOffsetX = roadOffsetX;
+    list.push(flash);
+  }
+  update(delta, speed, roadOffset) {
+    this.updateList(this.star, this.stars, delta, speed, roadOffset);
+    this.updateList(this.ring, this.rings, delta, speed, roadOffset);
+  }
+  updateList(mesh, list, delta, speed, roadOffset) {
+    for (let index = list.length - 1; index >= 0; index--) {
+      const flash = list[index];
+      flash.life -= delta;
+      if (flash.roadOffsetX !== null) {
+        flash.position.z += speed * delta;
+        flash.position.x = roadOffset(flash.position.z) + flash.roadOffsetX;
+      }
+      if (flash.life <= 0 || flash.position.z > 4) {
+        this.pool.push(flash);
+        list.splice(index, 1);
+      }
+    }
+    list.forEach((flash, index) => {
+      const progress = 1 - flash.life / flash.maxLife;
+      const size = THREE.MathUtils.lerp(flash.from, flash.to, 1 - (1 - progress) ** 2.2);
+      this.rotation.setFromAxisAngle(this.axis, flash.roll);
+      mesh.setMatrixAt(index, this.matrix.compose(flash.position, this.rotation, this.scale.setScalar(size)));
+      mesh.setColorAt(index, this.colour.copy(flash.colour).multiplyScalar((1 - progress) ** 1.4));
+    });
+    mesh.count = list.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+  createMesh(name, draw) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 128;
+    const context = canvas.getContext("2d");
+    if (context) draw(context, 128);
+    const mesh = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(canvas),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+        fog: false
+      }),
+      COUNT$1
+    );
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    for (let index = 0; index < COUNT$1; index++) mesh.setColorAt(index, this.colour.setRGB(1, 1, 1));
+    mesh.count = 0;
+    return mesh;
+  }
+  clear() {
+    this.pool.push(...this.stars, ...this.rings);
+    this.stars.length = this.rings.length = 0;
+    this.star.count = this.ring.count = 0;
+  }
+  dispose() {
+    var _a;
+    for (const mesh of [this.star, this.ring]) {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      (_a = mesh.material.map) == null ? void 0 : _a.dispose();
+      mesh.material.dispose();
+      mesh.dispose();
+    }
+  }
+}
+function drawStar(context, size) {
+  const half = size / 2;
+  context.translate(half, half);
+  const glow = context.createRadialGradient(0, 0, 0, 0, 0, half);
+  glow.addColorStop(0, "rgba(255,255,255,1)");
+  glow.addColorStop(0.16, "rgba(255,255,255,0.72)");
+  glow.addColorStop(0.42, "rgba(255,255,255,0.16)");
+  glow.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = glow;
+  context.fillRect(-half, -half, size, size);
+  for (let point = 0; point < 8; point++) {
+    const length = half * (point % 2 === 0 ? 0.98 : 0.6);
+    const beam = context.createLinearGradient(0, 0, length, 0);
+    beam.addColorStop(0, "rgba(255,255,255,0.95)");
+    beam.addColorStop(1, "rgba(255,255,255,0)");
+    context.fillStyle = beam;
+    context.beginPath();
+    context.moveTo(0, -half * 0.075);
+    context.lineTo(length, 0);
+    context.lineTo(0, half * 0.075);
+    context.closePath();
+    context.fill();
+    context.rotate(Math.PI / 4);
+  }
+}
+function drawRing(context, size) {
+  const half = size / 2;
+  const band = context.createRadialGradient(half, half, 0, half, half, half);
+  band.addColorStop(0, "rgba(255,255,255,0)");
+  band.addColorStop(0.7, "rgba(255,255,255,0.03)");
+  band.addColorStop(0.88, "rgba(255,255,255,0.75)");
+  band.addColorStop(0.94, "rgba(255,255,255,0.5)");
+  band.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = band;
+  context.fillRect(0, 0, size, size);
+}
+const COUNT = 320;
+class ImpactSparks {
+  constructor(scene) {
+    __publicField(this, "mesh");
+    __publicField(this, "sparks", []);
+    __publicField(this, "pool", Array.from({ length: COUNT }, () => ({ position: new THREE.Vector3(), velocity: new THREE.Vector3(), life: 0, maxLife: 1 })));
+    __publicField(this, "matrix", new THREE.Matrix4());
+    __publicField(this, "direction", new THREE.Vector3());
+    __publicField(this, "rotation", new THREE.Quaternion());
+    __publicField(this, "scale", new THREE.Vector3());
+    __publicField(this, "forward", new THREE.Vector3(0, 0, 1));
+    __publicField(this, "colour", new THREE.Color());
+    this.mesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+      COUNT
+    );
+    this.mesh.name = "impact_sparks";
+    this.mesh.frustumCulled = false;
+    for (let index = 0; index < COUNT; index++) this.mesh.setColorAt(index, this.colour.setRGB(1, 1, 1));
+    this.mesh.count = 0;
+    scene.add(this.mesh);
+  }
+  emit(position, carry, count, side = 0, energy = 1) {
+    for (let index = 0; index < count; index++) {
+      const spark = this.pool.pop();
+      if (!spark) return;
+      const angle = Math.random() * Math.PI * 2;
+      const spread = (2 + Math.random() * 9) * energy;
+      spark.position.copy(position);
+      spark.position.y += (Math.random() - 0.5) * 0.4;
+      spark.velocity.set(
+        Math.cos(angle) * spread + side * 5,
+        Math.abs(Math.sin(angle)) * spread * 0.75 + 1,
+        -carry * (0.55 + Math.random() * 0.6) + Math.sin(angle) * spread * 0.5
+      );
+      spark.maxLife = spark.life = 0.22 + Math.random() * 0.42;
+      this.sparks.push(spark);
+    }
+  }
+  update(delta, speed, groundAt) {
+    for (let index = this.sparks.length - 1; index >= 0; index--) {
+      const spark = this.sparks[index];
+      spark.life -= delta;
+      spark.velocity.y -= 16 * delta;
+      spark.position.addScaledVector(spark.velocity, delta);
+      spark.position.z += speed * delta;
+      const ground = groundAt(spark.position.z) + 0.03;
+      if (spark.position.y < ground) {
+        spark.position.y = ground;
+        spark.velocity.y = Math.abs(spark.velocity.y) * 0.45;
+        spark.velocity.x *= 0.7;
+        spark.velocity.z *= 0.7;
+      }
+      if (spark.life <= 0 || spark.position.z > 8) {
+        this.pool.push(spark);
+        this.sparks.splice(index, 1);
+      }
+    }
+    this.sparks.forEach((spark, index) => {
+      this.direction.copy(spark.velocity);
+      this.direction.z += speed;
+      const pace = this.direction.length();
+      const heat = spark.life / spark.maxLife;
+      this.rotation.setFromUnitVectors(this.forward, this.direction.multiplyScalar(1 / Math.max(pace, 1e-3)));
+      this.scale.set(0.016 + heat * 0.014, 0.016 + heat * 0.014, THREE.MathUtils.clamp(pace * 0.014, 0.05, 0.8));
+      this.mesh.setMatrixAt(index, this.matrix.compose(spark.position, this.rotation, this.scale));
+      this.mesh.setColorAt(index, this.colour.setRGB(3.4 * heat, 1.9 * heat * heat, 0.7 * heat * heat * heat));
+    });
+    this.mesh.count = this.sparks.length;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
+  clear() {
+    this.pool.push(...this.sparks);
+    this.sparks.length = 0;
+    this.mesh.count = 0;
+  }
+  dispose() {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+    this.mesh.dispose();
+  }
+}
+const ROUTE_CELL = 6;
+const ROUTE_SPAWN_AHEAD = 160;
+const ROUTE_LINE_BONUS = 5;
+const ROUTE_BIG_RING_VALUE = 5;
+const ROUTE_STAR_SCORE = 65e3;
+const RING_STEP = 7;
+const FIRST_SECTION_AT = 120;
+const SECTION_GAP = 3;
+const SECTIONS = {
+  // Breathers: nothing to hit, one long sweep to collect.
+  sweep: {
+    id: "sweep",
+    length: 36,
+    lines: [[[-1, 4, 11], [0, 14, 21], [1, 24, 32]]]
+  },
+  // Opening act: one lane blocked at a time, so any way off a wall is a right one.
+  // A rich lane and an empty one, walled apart.
+  split: {
+    id: "split",
+    length: 44,
+    walls: [[0, 11, 18], [-1, 33, 36]],
+    lines: [[[-1, 12, 24]], [[0, 32, 41]]]
+  },
+  // Rings or an item: the wall means taking one gives up the other.
+  choice: {
+    id: "choice",
+    length: 44,
+    walls: [[0, 11, 18], [-1, 34, 37]],
+    lines: [[[-1, 12, 24]]],
+    pickups: [[1, 16, "adaptive"]],
+    bigRings: [[0, 37]]
+  },
+  firstWeave: {
+    id: "firstWeave",
+    length: 52,
+    walls: [[1, 10, 13], [0, 22, 25], [1, 34, 37]],
+    lines: [[[0, 9, 14], [1, 18, 26], [0, 30, 38]]],
+    bigRings: [[1, 45]]
+  },
+  // Boost in front of a wall with rings packed inside. Miss the boost and both sides are open.
+  vault: {
+    id: "vault",
+    length: 62,
+    vaults: [[0, 18, 27], [0, 37, 48]],
+    pickups: [[0, 7, "overdrive"]],
+    bigRings: [[0, 52]]
+  },
+  // Middle act: two lanes close together, but never for longer than half a second.
+  // The left lane is the easy way past. The rings are not in it.
+  weave: {
+    id: "weave",
+    length: 62,
+    walls: [[1, 9, 12], [0, 19, 21], [1, 28, 30], [0, 37, 39], [1, 46, 48], [0, 55, 57]],
+    lines: [[[0, 9, 13], [1, 16, 22], [0, 25, 31], [1, 34, 40], [0, 43, 49], [1, 52, 58]]],
+    bigRings: [[1, 60]]
+  },
+  rampOver: {
+    id: "rampOver",
+    length: 60,
+    walls: [[0, 14, 24], [-1, 42, 45]],
+    ramps: [[0, 10]],
+    airLine: { from: 10, spans: [[0, 13, 33]] },
+    lines: [[[1, 14, 26]]],
+    bigRings: [[0, 49]]
+  },
+  fire: {
+    id: "fire",
+    length: 60,
+    vaults: [[1, 20, 22], [1, 31, 33], [1, 42, 44]],
+    walls: [[-1, 25, 28], [0, 37, 39]],
+    pickups: [[1, 7, "weapon"]],
+    lines: [[[1, 24, 29], [1, 35, 40], [1, 46, 52]]]
+  },
+  // A line that runs into a dead end. Stay for all of it, then get out.
+  deadEnd: {
+    id: "deadEnd",
+    length: 58,
+    walls: [[-1, 11, 19], [1, 17, 21], [0, 40, 46]],
+    lines: [[[0, 11, 32]], [[-1, 40, 48]]],
+    pickups: [[1, 40, "adaptive"]],
+    bigRings: [[-1, 54]]
+  },
+  twinVault: {
+    id: "twinVault",
+    length: 62,
+    walls: [[-1, 14, 22], [0, 46, 49]],
+    vaults: [[1, 20, 36]],
+    lines: [[[0, 14, 34]]],
+    pickups: [[1, 8, "overdrive"]]
+  },
+  // Last act. Boost on one side, vault on the other: grab it and cross.
+  vaultCross: {
+    id: "vaultCross",
+    length: 62,
+    vaults: [[1, 24, 42]],
+    walls: [[0, 11, 15], [-1, 34, 37], [0, 49, 52]],
+    pickups: [[-1, 9, "overdrive"]],
+    bigRings: [[1, 48]]
+  },
+  // One open lane at a time; the rings mark it.
+  corridor: {
+    id: "corridor",
+    length: 64,
+    walls: [[0, 11, 14], [1, 11, 14], [-1, 24, 27], [1, 24, 27], [-1, 37, 40], [0, 37, 40], [0, 50, 53], [1, 50, 53]],
+    lines: [[[-1, 10, 16], [0, 21, 29], [1, 34, 42], [-1, 48, 55]]],
+    pickups: [[-1, 60, "adaptive"]]
+  },
+  gap: {
+    id: "gap",
+    length: 62,
+    gapAt: 6,
+    airLine: { from: 6, spans: [[0, 9, 14], [-1, 17, 22], [0, 25, 30], [1, 33, 38]] },
+    lines: [[[1, 46, 56]]]
+  }
+};
+const ACTS = [
+  { untilCell: 270, pool: ["split", "firstWeave", "choice"] },
+  { untilCell: 540, pool: ["rampOver", "fire", "weave", "choice", "deadEnd", "twinVault"] },
+  { untilCell: Infinity, pool: ["corridor", "vaultCross", "weave", "twinVault", "rampOver", "deadEnd"] }
+];
+const mirrorLane = (lane, mirror) => lane * mirror + 0;
+class RouteCourse {
+  constructor(random = Math.random) {
+    __publicField(this, "queue", []);
+    __publicField(this, "cell", 0);
+    __publicField(this, "sectionCount", 0);
+    __publicField(this, "recent", []);
+    __publicField(this, "lineCount", 0);
+    __publicField(this, "gapUsed", false);
+    __publicField(this, "lineSizes", /* @__PURE__ */ new Map());
+    __publicField(this, "random");
+    this.random = random;
+  }
+  // Everything between the last call and this distance, nearest first.
+  takeUntil(distance) {
+    while (FIRST_SECTION_AT + this.cell * ROUTE_CELL <= distance) this.append(this.pickSection());
+    const count = this.queue.findIndex((item) => item.at > distance);
+    return this.queue.splice(0, count === -1 ? this.queue.length : count);
+  }
+  // Opens on a sweep and the first vault so every run shows the pay-off early, then
+  // draws from the act's pool with a breather after every third section.
+  pickSection() {
+    const index = this.sectionCount++;
+    if (index === 0) return SECTIONS.sweep;
+    if (index === 2) return SECTIONS.vault;
+    if (!this.gapUsed && this.cell > 330) {
+      this.gapUsed = true;
+      return SECTIONS.gap;
+    }
+    if (index % 4 === 0) return this.random() < 0.5 ? SECTIONS.sweep : SECTIONS.vault;
+    const act = ACTS.find((candidate) => this.cell < candidate.untilCell) ?? ACTS[ACTS.length - 1];
+    const pool = act.pool.filter((id2) => !this.recent.includes(id2));
+    const id = pool[Math.floor(this.random() * pool.length)];
+    this.recent.push(id);
+    if (this.recent.length > 2) this.recent.shift();
+    return SECTIONS[id];
+  }
+  append(section) {
+    const items = layOutSection(section, this.random() < 0.5 ? 1 : -1, FIRST_SECTION_AT + this.cell * ROUTE_CELL, () => ++this.lineCount);
+    for (const item of items) {
+      if (item.line !== void 0) this.lineSizes.set(item.line, (this.lineSizes.get(item.line) ?? 0) + 1);
+    }
+    this.queue.push(...items);
+    this.cell += section.length + SECTION_GAP;
+  }
+}
+function layOutSection(section, mirror, start, nextLine) {
+  const items = [];
+  const cellCentre = (cell) => start + (cell + 0.5) * ROUTE_CELL;
+  const ringsAlong = ([lane, from, to], extra) => {
+    for (let at = Math.ceil((start + from * ROUTE_CELL) / RING_STEP) * RING_STEP; at < start + (to + 1) * ROUTE_CELL; at += RING_STEP) {
+      items.push({ kind: "ring", lane: mirrorLane(lane, mirror), at, ...extra(at) });
+    }
+  };
+  for (const [lane, from, to] of section.walls ?? []) {
+    for (let cell = from; cell <= to; cell++) items.push({ kind: "wall", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
+  }
+  for (const [lane, from, to] of section.vaults ?? []) {
+    for (let cell = from; cell <= to; cell++) {
+      items.push({ kind: "vault", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
+      if ((cell - from) % 2 === 0) items.push({ kind: "ring", lane: mirrorLane(lane, mirror), at: cellCentre(cell), locked: true });
+    }
+  }
+  for (const spans of section.lines ?? []) {
+    const line = nextLine();
+    for (const span of spans) ringsAlong(span, () => ({ line }));
+  }
+  if (section.airLine) {
+    const line = nextLine();
+    const launch = cellCentre(section.airLine.from);
+    for (const span of section.airLine.spans) ringsAlong(span, (at) => ({ line, flown: at - launch, overGap: section.gapAt !== void 0 }));
+  }
+  for (const [lane, cell] of section.bigRings ?? []) items.push({ kind: "bigRing", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
+  for (const [lane, cell, kind] of section.pickups ?? []) items.push({ kind, lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
+  for (const [lane, cell] of section.ramps ?? []) items.push({ kind: "ramp", lane: mirrorLane(lane, mirror), at: cellCentre(cell) });
+  if (section.gapAt !== void 0) {
+    for (const lane of [-1, 0, 1]) items.push({ kind: "gapRamp", lane, at: cellCentre(section.gapAt) });
+  }
+  return items.sort((a, b) => a.at - b.at);
+}
 const PROJECTILE_OBSTACLE_HIT_RADIUS = 1.05;
 const JUMP_GAP_LENGTH = 112;
+const MODEL_OBSTACLE_SCALE = 1.5;
 const GAP_RAMP_RECOVERY_SECONDS = 3.8;
-const SHARD_LIFETIME_SCALE = 1 / 1.5;
-const SHARD_SPEED_SCALE = 1.18;
+const OBSTACLE_HP = 6;
+const JOLT_DECAY = 13;
+const BEAM_COLOR = 2744050;
+const SHARD_FADE_SECONDS = 0.35;
 const RING_CLUSTER_MIN_SIZE = 3;
 const RING_CLUSTER_SIZE_VARIATION = 3;
 const RING_SPACING = 4.2;
@@ -25747,22 +29381,39 @@ const RING_SPAWN_INTERVAL_VARIATION = 0.9;
 const RING_PATTERN_GUARD_SECONDS = 0.52;
 const RING_ROW_CLEARANCE = 30;
 const SPAWN_FADE_DISTANCE = 23;
+const WALL_LENGTH_SCALE = 2.1;
+const WALL_HALF_DEPTH = 2.6;
+const WALL_HP = 2;
+const LOCKED_RING_HEIGHT = 1.5;
+const AIR_RING_CLEARANCE = 1.7;
+const JUMP_ARC = { velocity: 7.2, gravity: 8.8 };
+const GAP_ARC = { velocity: 8.15, gravity: 8 };
+const UNIT_SIZE = new THREE.Vector3(1, 1, 1);
+function getShardColour(mesh) {
+  const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  if (typeof material.userData.shardColor === "number") return material.userData.shardColor;
+  return "color" in material ? material.color.getHex() : 3422012;
+}
 class ObstacleManager {
   constructor(scene, roadOffset = () => 0, roadHeading = () => 0, hitRoadside = () => null, roadElevation = () => 0, scheduleJumpGap = () => void 0) {
     __publicField(this, "entities", []);
     __publicField(this, "projectiles", []);
     __publicField(this, "shards", []);
-    __publicField(this, "bursts", []);
     __publicField(this, "scorePopups", []);
     __publicField(this, "entityPools", /* @__PURE__ */ new Map());
     __publicField(this, "obstacleTemplates", /* @__PURE__ */ new Map());
+    __publicField(this, "retiredTemplates", []);
+    __publicField(this, "disposed", false);
+    // Resolves when the authored models have loaded or failed.
+    __publicField(this, "ready");
+    __publicField(this, "warmedLooks", /* @__PURE__ */ new Set());
+    __publicField(this, "warmupMaterials", []);
     __publicField(this, "itemTemplates", /* @__PURE__ */ new Map());
+    __publicField(this, "wallTemplates", /* @__PURE__ */ new Map());
     __publicField(this, "rampTemplate", null);
     __publicField(this, "projectileTemplate", null);
     __publicField(this, "projectilePool", []);
-    __publicField(this, "fragmentBoxGeometry", new THREE.BoxGeometry(1, 1, 1));
-    __publicField(this, "fragmentTetraGeometry", new THREE.TetrahedronGeometry(1, 0));
-    __publicField(this, "burstGeometry", new THREE.SphereGeometry(0.12, 6, 4));
+    __publicField(this, "fragmentGeometry", new THREE.BoxGeometry(1, 1, 1));
     __publicField(this, "springGeometry", null);
     __publicField(this, "scoreTextures", /* @__PURE__ */ new Map());
     __publicField(this, "laneWidth", LANE_WIDTH);
@@ -25784,6 +29435,22 @@ class ObstacleManager {
     __publicField(this, "spawnedGapRamp", false);
     __publicField(this, "spawning", true);
     __publicField(this, "nextFireSide", -1);
+    __publicField(this, "courseMode", "classic");
+    __publicField(this, "course", null);
+    __publicField(this, "courseDistance", 0);
+    __publicField(this, "lineProgress", /* @__PURE__ */ new Map());
+    __publicField(this, "lastRouteBlock", null);
+    __publicField(this, "sparks");
+    __publicField(this, "flashes");
+    __publicField(this, "chips");
+    __publicField(this, "speed", 0);
+    __publicField(this, "lastShatterTime", -1);
+    __publicField(this, "clock", 0);
+    // Where the last obstacle touched the car, and what the car is brushing past this frame.
+    __publicField(this, "impactSide", 0);
+    __publicField(this, "buffetSide", 0);
+    // How far gone the last obstacle struck was, 0 to 1.
+    __publicField(this, "shotWear", 0);
     __publicField(this, "scene");
     __publicField(this, "roadOffset");
     __publicField(this, "roadHeading");
@@ -25791,53 +29458,98 @@ class ObstacleManager {
     __publicField(this, "hitRoadside");
     __publicField(this, "scheduleJumpGap");
     this.scene = scene;
+    this.sparks = new ImpactSparks(scene);
+    this.flashes = new ImpactFlashes(scene);
+    this.chips = new DebrisChips(scene);
     this.roadOffset = roadOffset;
     this.roadHeading = roadHeading;
     this.hitRoadside = hitRoadside;
     this.roadElevation = roadElevation;
     this.scheduleJumpGap = scheduleJumpGap;
+    this.ready = this.loadModel("city:0", "city_container", "shipping_container", 10238492);
+  }
+  // Swaps a code-built template for its authored model once that has loaded. The code
+  // version stays in service until then, and for good if the file cannot be fetched.
+  loadModel(key, file, name, shardColor) {
+    return new GLTFLoader().loadAsync(`${"./"}models/obstacles/${file}.glb?v=1`).then((gltf) => {
+      if (this.disposed) return;
+      const group = new THREE.Group();
+      group.name = name;
+      gltf.scene.rotation.x = Math.PI / 2;
+      group.add(gltf.scene);
+      group.scale.setScalar(MODEL_OBSTACLE_SCALE);
+      group.traverse((child) => {
+        if (!(child instanceof THREE.Mesh) || !(child.material instanceof THREE.MeshStandardMaterial)) return;
+        child.material.userData.shardColor = shardColor;
+        if (child.material.map) child.material.map.anisotropy = 8;
+        if (child.material.roughnessMap) child.material.roughnessMap.anisotropy = 4;
+      });
+      const previous = this.obstacleTemplates.get(key);
+      this.obstacleTemplates.set(key, group);
+      if (previous) this.retiredTemplates.push(previous);
+      this.entityPools.delete(`obstacle:${key}`);
+    }, () => void 0);
   }
   createObstaclePreview(variant, biome = "city") {
     return this.instantiateTemplate(this.getObstacleTemplate(Math.max(0, Math.min(4, Math.floor(variant))), biome));
   }
-  warmUp(renderer, camera) {
+  // One of everything this stage can throw at the player, for Game to compile and draw
+  // before the run. Entities come twice, fading in and solid, because blending is part of
+  // the shader program. Empty when this look has been prepared before.
+  createWarmupObjects() {
+    const { biome, theme } = this.stageDefinition;
+    const look2 = `${biome}:${theme}:${this.courseMode}`;
+    if (this.warmedLooks.has(look2)) return null;
+    this.warmedLooks.add(look2);
     const entries = [];
-    for (const biome of ["city", "factory", "desert"]) {
+    for (let copy = 0; copy < 2; copy++) {
       for (let variant = 0; variant < 5; variant++) {
         entries.push({ key: `obstacle:${biome}:${variant}`, object: this.instantiateTemplate(this.getObstacleTemplate(variant, biome)) });
       }
+      entries.push({ key: "ramp", object: this.instantiateTemplate(this.getRampTemplate()) });
+      for (const kind of ["repair", "overdrive", "weapon", "doubleScore", "ring"]) {
+        entries.push({ key: kind, object: this.instantiateTemplate(this.getItemTemplate(kind)) });
+      }
+      if (this.courseMode !== "route") continue;
+      entries.push({ key: "bigRing", object: this.instantiateTemplate(this.getItemTemplate("bigRing")) });
+      for (let index = 0; index < 14; index++) {
+        for (const kind of ["wall", "vault"]) entries.push({ key: kind, object: this.instantiateTemplate(this.getWallTemplate(kind)) });
+        entries.push({ key: "ring", object: this.instantiateTemplate(this.getItemTemplate("ring")) });
+      }
     }
-    entries.push({ key: "ramp", object: this.instantiateTemplate(this.getRampTemplate()) });
-    for (const kind of ["repair", "overdrive", "weapon", "doubleScore", "ring"]) {
-      entries.push({ key: kind, object: this.instantiateTemplate(this.getItemTemplate(kind)) });
-    }
+    entries.forEach((entry, index) => {
+      const materials = this.prepareSpawnFade(entry.object);
+      if (index >= entries.length / 2) this.applySpawnFade(materials, 1);
+    });
     const projectile = this.getProjectileTemplate().clone(true);
-    const warmupMaterial = new THREE.MeshBasicMaterial();
-    const fragments = new THREE.Group();
-    fragments.add(
-      new THREE.Mesh(this.fragmentBoxGeometry, warmupMaterial),
-      new THREE.Mesh(this.fragmentTetraGeometry, warmupMaterial),
-      new THREE.Mesh(this.burstGeometry, warmupMaterial)
-    );
-    const warmupObjects = [...entries.map((entry) => entry.object), projectile, fragments];
-    for (const object of warmupObjects) {
-      object.scale.setScalar(1e-4);
-      object.traverse((child) => {
-        child.frustumCulled = false;
-      });
-      this.scene.add(object);
+    const fragmentMaterials = [
+      new THREE.MeshBasicMaterial({ transparent: true }),
+      new THREE.MeshStandardMaterial({ transparent: true })
+    ];
+    this.warmupMaterials.push(...fragmentMaterials);
+    const objects = new THREE.Group();
+    for (const material of fragmentMaterials) {
+      objects.add(new THREE.Mesh(this.fragmentGeometry, material));
     }
-    renderer.render(this.scene, camera);
-    for (const object of warmupObjects) {
-      object.removeFromParent();
-      object.traverse((child) => {
-        child.frustumCulled = true;
-      });
-    }
-    warmupMaterial.dispose();
-    for (const entry of entries) this.releaseEntityObject(entry.key, entry.object);
-    projectile.scale.setScalar(1);
-    this.projectilePool.push(projectile);
+    objects.add(...entries.map((entry) => entry.object), projectile);
+    objects.scale.setScalar(1e-4);
+    return {
+      objects,
+      release: (completed) => {
+        if (!completed) this.warmedLooks.delete(look2);
+        objects.removeFromParent();
+        for (const entry of entries) this.releaseEntityObject(entry.key, entry.object);
+        projectile.removeFromParent();
+        this.projectilePool.push(projectile);
+      }
+    };
+  }
+  setVisible(visible) {
+    for (const entity of this.entities) entity.object.visible = visible;
+  }
+  // Set before the stage is configured and prepared.
+  setCourseMode(mode) {
+    this.courseMode = mode;
   }
   configureStage(definition) {
     this.stageDefinition = definition;
@@ -25855,13 +29567,18 @@ class ObstacleManager {
     this.spawnedGapRamp = false;
   }
   update(delta, speed, playerX, canSmash, allowRepair, allowDoubleScore, allowWeapon, previousPlayerX = playerX, scoreMultiplier = 1, playerAirborne = false, playerZ = 0, previousPlayerZ = playerZ, showScorePopups = true) {
+    var _a;
     const events = [];
+    this.speed = speed;
+    this.clock += delta;
+    this.buffetSide = 0;
     let gapRampCount = 0;
     for (const entity of this.entities) {
       if (entity.kind === "gapRamp") gapRampCount++;
     }
     const fullWidthGapRampRow = gapRampCount === 3;
     let fullWidthGapRampCrossed = false;
+    const farZ = this.courseMode === "route" ? -ROUTE_SPAWN_AHEAD : this.spawnZ;
     for (let index = this.entities.length - 1; index >= 0; index--) {
       const entity = this.entities[index];
       const previousZ = entity.object.position.z;
@@ -25870,14 +29587,24 @@ class ObstacleManager {
       entity.object.position.z += speed * delta;
       const currentZ = entity.object.position.z;
       entity.object.position.x = entity.lane * this.laneWidth + this.roadOffset(currentZ);
-      entity.object.position.y = entity.baseY + this.roadElevation(currentZ);
+      if (entity.guard) entity.object.visible = entity.guard.smashed;
+      if ((_a = entity.guard) == null ? void 0 : _a.smashed) entity.baseY = THREE.MathUtils.damp(entity.baseY, 1.02, 9, delta);
+      const groundY = entity.absoluteY ?? entity.baseY + this.roadElevation(currentZ);
+      entity.object.position.y = groundY;
+      if (entity.launchOffset !== null && !playerAirborne && currentZ + entity.launchOffset > playerZ + 1.2 && groundY - this.roadElevation(currentZ) > AIR_RING_CLEARANCE) {
+        entity.baseScale = THREE.MathUtils.damp(entity.baseScale, 0, 16, delta);
+        if (entity.baseScale < 0.04) {
+          this.removeEntity(index);
+          continue;
+        }
+      }
       entity.spin += delta;
       entity.object.rotation.y = -this.roadHeading(entity.object.position.z);
       entity.spawnFade = Math.min(1, entity.spawnFade + delta * 1.7);
       const horizonFade = THREE.MathUtils.smoothstep(
         entity.object.position.z,
-        this.spawnZ,
-        this.spawnZ + SPAWN_FADE_DISTANCE
+        farZ,
+        farZ + SPAWN_FADE_DISTANCE
       );
       const appearance = Math.min(entity.spawnFade, horizonFade);
       if (appearance !== entity.spawnAppearance) {
@@ -25887,11 +29614,13 @@ class ObstacleManager {
       if (entity.kind !== "obstacle" && entity.kind !== "ramp" && entity.kind !== "gapRamp") {
         const floatWave = Math.sin(entity.spin * 3.8 + entity.floatPhase);
         const springWave = Math.sin(entity.spin * 7.6 + entity.floatPhase) * 0.012;
-        const floatAmount = entity.kind === "ring" ? 0.035 : 0.085;
-        const pulseAmount = entity.kind === "ring" ? 0.012 : 0.032;
-        entity.object.position.y = entity.baseY + this.roadElevation(currentZ) + floatWave * floatAmount;
+        const isRing = entity.kind === "ring" || entity.kind === "bigRing";
+        const floatAmount = isRing ? 0.035 : 0.085;
+        const pulseAmount = isRing ? 0.012 : 0.032;
+        entity.object.position.y = groundY + floatWave * floatAmount;
         entity.object.scale.setScalar(entity.baseScale * (0.82 + appearance * 0.18) * (1 + floatWave * pulseAmount + springWave));
       }
+      if (entity.jolt > 0) this.settleJolt(entity, delta);
       if (entity.itemRing) entity.itemRing.rotation.z = entity.spin * 2.8;
       if (entity.ringRotor) {
         const rotation = entity.spin * 2.45 * entity.ringRotationRate + entity.ringRotationPhase;
@@ -25904,22 +29633,31 @@ class ObstacleManager {
         entity.rampArrowGlow.scale.setScalar(1 + pulse * 0.055);
       }
       if (entity.rotor) entity.rotor.rotation.y += delta * 1.7;
-      const collisionRadius = entity.kind === "obstacle" ? 0.6 : entity.kind === "ramp" || entity.kind === "gapRamp" ? 0.72 : entity.kind === "ring" ? 0.68 : 0.82;
+      const collisionRadius = entity.kind === "obstacle" ? 0.6 : entity.kind === "ramp" || entity.kind === "gapRamp" ? 0.72 : entity.kind === "ring" || entity.kind === "bigRing" ? 0.68 : 0.82;
       if (fullWidthGapRampRow && entity.kind === "gapRamp" && this.crossesPlayerDepth(previousZ, currentZ, previousPlayerZ, playerZ)) {
         fullWidthGapRampCrossed = true;
       }
-      if (!entity.collided && this.intersectsPlayer(entity.lane, previousZ, currentZ, previousPlayerX, playerX, collisionRadius, previousPlayerZ, playerZ)) {
+      if (!entity.collided && this.intersectsPlayer(entity.lane, previousZ, currentZ, previousPlayerX, playerX, collisionRadius, previousPlayerZ, playerZ, entity.halfDepth)) {
         if (entity.kind === "obstacle" && playerAirborne) continue;
+        if (entity.guard && !entity.guard.smashed) continue;
         entity.collided = true;
         if (entity.kind === "obstacle") {
+          entity.smashed = canSmash;
+          const offset = entity.object.position.x - playerX;
+          this.impactSide = Math.abs(offset) < 0.3 ? 0 : Math.sign(offset);
           events.push(canSmash ? "smash" : "hit");
           if (canSmash && showScorePopups) this.createScorePopup(entity.object.position, 350 * scoreMultiplier);
           this.shatter(entity.object, canSmash ? 2416108 : 16731780, canSmash);
         } else {
           events.push(entity.kind);
+          if (entity.line !== null && this.collectLineRing(entity.line)) events.push("lineBonus");
         }
         this.removeEntity(index);
         continue;
+      }
+      if (entity.kind === "obstacle" && previousZ < playerZ && currentZ >= playerZ && !playerAirborne) {
+        const gap = entity.object.position.x - playerX;
+        if (Math.abs(gap) < this.laneWidth * 1.3) this.buffetSide += Math.sign(gap);
       }
       if (entity.object.position.z > 10) this.removeEntity(index);
     }
@@ -25931,9 +29669,14 @@ class ObstacleManager {
     }
     events.push(...this.updateProjectiles(delta, scoreMultiplier));
     this.updateShards(delta, speed);
-    this.updateBursts(delta, speed);
+    this.sparks.update(delta, speed, this.roadElevation);
+    this.flashes.update(delta, speed, this.roadOffset);
+    this.chips.update(delta, speed, this.roadOffset, this.roadElevation);
     this.updateScorePopups(delta, speed);
-    if (this.spawning) {
+    if (this.courseMode === "route") {
+      this.courseDistance += speed * delta;
+      if (this.spawning) this.spawnCourse(allowRepair, allowDoubleScore, allowWeapon);
+    } else if (this.spawning) {
       this.patternTimer -= delta;
       this.ringSpawnTimer -= delta;
       this.ringSpawnSuppressionTime = Math.max(0, this.ringSpawnSuppressionTime - delta);
@@ -25951,8 +29694,7 @@ class ObstacleManager {
     const currentRelativeZ = currentZ - playerZ;
     return previousRelativeZ <= collisionDepth && currentRelativeZ >= -collisionDepth;
   }
-  intersectsPlayer(lane, previousZ, currentZ, previousPlayerX, playerX, radius, previousPlayerZ = 0, playerZ = 0) {
-    const collisionDepth = 1.08;
+  intersectsPlayer(lane, previousZ, currentZ, previousPlayerX, playerX, radius, previousPlayerZ = 0, playerZ = 0, collisionDepth = 1.08) {
     const previousRelativeZ = previousZ - previousPlayerZ;
     const currentRelativeZ = currentZ - playerZ;
     if (previousRelativeZ > collisionDepth || currentRelativeZ < -collisionDepth) return false;
@@ -25973,6 +29715,60 @@ class ObstacleManager {
     const middleDistance = lateralDistance(middle);
     const endDistance = lateralDistance(end);
     return Math.min(Math.abs(startDistance), Math.abs(middleDistance), Math.abs(endDistance)) <= radius || startDistance * middleDistance <= 0 || middleDistance * endDistance <= 0;
+  }
+  spawnCourse(allowRepair, allowDoubleScore, allowWeapon) {
+    if (!this.course) {
+      this.course = new RouteCourse();
+      this.courseDistance = 0;
+    }
+    for (const item of this.course.takeUntil(this.courseDistance + ROUTE_SPAWN_AHEAD)) {
+      this.addCourseItem(item, allowRepair, allowDoubleScore, allowWeapon);
+    }
+  }
+  addCourseItem(item, allowRepair, allowDoubleScore, allowWeapon) {
+    var _a;
+    const z = this.courseDistance - item.at;
+    const zOffset = z - this.spawnZ;
+    if (item.kind === "wall" || item.kind === "vault") {
+      const entity = this.addEntity("obstacle", item.lane, zOffset, void 0, item.kind);
+      entity.halfDepth = WALL_HALF_DEPTH;
+      entity.hp = entity.maxHp = WALL_HP;
+      this.lastRouteBlock = entity;
+      return;
+    }
+    if (item.kind === "gapRamp") {
+      this.addEntity("gapRamp", item.lane, zOffset);
+      if (item.lane === 0) this.scheduleJumpGap(-z + 1.5, JUMP_GAP_LENGTH);
+      return;
+    }
+    if (item.kind !== "ring") {
+      const kind = item.kind === "bigRing" || item.kind === "ramp" ? item.kind : this.selectPickup(item.kind === "adaptive" && allowRepair ? "repair" : item.kind, allowRepair, allowDoubleScore, allowWeapon);
+      this.addEntity(kind, item.lane, zOffset);
+      return;
+    }
+    const ring = this.addEntity("ring", item.lane, zOffset, { phase: -item.at * 0.12, rate: 1 });
+    ring.line = item.line ?? null;
+    if (ring.line !== null && !this.lineProgress.has(ring.line)) {
+      this.lineProgress.set(ring.line, ((_a = this.course) == null ? void 0 : _a.lineSizes.get(ring.line)) ?? 0);
+    }
+    if (item.locked) {
+      ring.guard = this.lastRouteBlock;
+      ring.baseY = LOCKED_RING_HEIGHT;
+      ring.object.visible = false;
+    }
+    if (item.flown !== void 0) {
+      if (!item.overGap) ring.launchOffset = item.flown;
+      const arc = item.overGap ? GAP_ARC : JUMP_ARC;
+      const time = item.flown / (this.stageDefinition.cruiseSpeed * 1.5);
+      const launchElevation = this.roadElevation(z + item.flown);
+      ring.absoluteY = launchElevation + 1.02 + Math.max(0, arc.velocity * time - arc.gravity * time * time * 0.5);
+    }
+  }
+  // True when this was the last ring of a line with none missed.
+  collectLineRing(line) {
+    const left = (this.lineProgress.get(line) ?? 0) - 1;
+    this.lineProgress.set(line, left);
+    return left === 0;
   }
   spawnNextPatternRow(allowRepair, allowDoubleScore, allowWeapon) {
     if (this.pendingRows.length === 0) this.queuePattern();
@@ -26103,24 +29899,27 @@ class ObstacleManager {
     this.lastRingLane = lane;
     this.ringSpawnTimer = RING_SPAWN_INTERVAL_MIN + Math.random() * RING_SPAWN_INTERVAL_VARIATION;
   }
-  addEntity(kind, lane, zOffset = 0, ringAnimation) {
+  addEntity(kind, lane, zOffset = 0, ringAnimation, wall) {
     const variant = this.rowCount % 5;
-    const poolKey = kind === "obstacle" ? `obstacle:${this.stageDefinition.biome}:${variant}` : kind;
+    const poolKey = wall ?? (kind === "obstacle" ? `obstacle:${this.stageDefinition.biome}:${variant}` : kind);
     const object = this.acquireEntity(kind, variant, poolKey);
     const z = this.spawnZ + zOffset;
-    const baseY = kind === "obstacle" ? 0.76 : kind === "ramp" || kind === "gapRamp" ? 0.02 : kind === "ring" ? 1.02 : 1.48;
+    const baseY = kind === "obstacle" ? 0.76 : kind === "ramp" || kind === "gapRamp" ? 0.02 : kind === "ring" ? 1.02 : kind === "bigRing" ? 1.3 : 1.48;
     object.position.set(lane * this.laneWidth + this.roadOffset(z), baseY + this.roadElevation(z), z);
     object.rotation.y = -this.roadHeading(z);
     this.scene.add(object);
     const rampArrowGlow = object.getObjectByName("ramp_arrow_glow");
-    this.entities.push({
+    const entity = {
       object,
       kind,
       poolKey,
       lane,
       collided: false,
       spin: 0,
-      hp: kind === "obstacle" ? 6 : 1,
+      hp: OBSTACLE_HP,
+      maxHp: OBSTACLE_HP,
+      jolt: 0,
+      joltSide: 1,
       previousX: object.position.x,
       previousZ: z,
       baseY,
@@ -26134,10 +29933,18 @@ class ObstacleManager {
       ringRotationPhase: (ringAnimation == null ? void 0 : ringAnimation.phase) ?? 0,
       ringRotationRate: (ringAnimation == null ? void 0 : ringAnimation.rate) ?? 1,
       rampArrowGlow: rampArrowGlow instanceof THREE.Mesh ? rampArrowGlow : null,
-      rotor: object.getObjectByName("obstacle_rotor") ?? null
-    });
+      rotor: object.getObjectByName("obstacle_rotor") ?? null,
+      halfDepth: 1.08,
+      absoluteY: null,
+      guard: null,
+      launchOffset: null,
+      line: null,
+      smashed: false
+    };
+    this.entities.push(entity);
+    return entity;
   }
-  fireWeapon(resolvePose, damage = 1, speed = 72, maxDistance = 32) {
+  fireWeapon(resolvePose, damage = 1.5, speed = 96, maxDistance = 62) {
     const side = this.nextFireSide;
     this.nextFireSide = side === -1 ? 1 : -1;
     const { origin, direction } = resolvePose(side);
@@ -26149,6 +29956,7 @@ class ObstacleManager {
     trail.scale.z = 0.04;
     object.position.copy(origin);
     object.rotation.y = heading;
+    this.flashes.muzzle(origin);
     this.scene.add(object);
     this.projectiles.push({
       object,
@@ -26179,7 +29987,8 @@ class ObstacleManager {
         if (entity.kind !== "obstacle" || entity.collided) continue;
         const previousDepth = previousZ - entity.previousZ;
         const currentDepth = projectile.object.position.z - entity.object.position.z;
-        if (Math.min(previousDepth, currentDepth) > 0.78 || Math.max(previousDepth, currentDepth) < -0.78) continue;
+        const hitDepth = entity.halfDepth > 1.08 ? entity.halfDepth : 0.78;
+        if (Math.min(previousDepth, currentDepth) > hitDepth || Math.max(previousDepth, currentDepth) < -hitDepth) continue;
         const travel = previousDepth - currentDepth;
         const progress = travel === 0 ? 0 : THREE.MathUtils.clamp(previousDepth / travel, 0, 1);
         const projectileX = THREE.MathUtils.lerp(previousX, projectile.object.position.x, progress);
@@ -26189,12 +29998,14 @@ class ObstacleManager {
         const impactPosition = new THREE.Vector3(obstacleX, entity.object.position.y, THREE.MathUtils.lerp(entity.previousZ, entity.object.position.z, progress));
         if (entity.hp <= 0) {
           entity.collided = true;
+          entity.smashed = true;
           this.createScorePopup(impactPosition, 300 * scoreMultiplier);
-          this.shatter(entity.object, 2744050, true);
+          this.shatter(entity.object, BEAM_COLOR, true, true);
           this.removeEntity(entityIndex);
           events.push("shotSmash");
         } else {
-          this.createBurst(impactPosition, 7138551, false);
+          impactPosition.set(projectileX, projectile.object.position.y, impactPosition.z + hitDepth);
+          this.strike(entity, impactPosition);
           events.push("shotHit");
         }
         hit = true;
@@ -26204,7 +30015,7 @@ class ObstacleManager {
         const roadsideHit = this.hitRoadside(previousPosition, projectile.object.position);
         if (roadsideHit) {
           this.createScorePopup(roadsideHit.point, 200 * scoreMultiplier);
-          this.shatter(roadsideHit.object, 2744050, true);
+          this.shatter(roadsideHit.object, BEAM_COLOR, true, true);
           events.push("propSmash");
           hit = true;
         }
@@ -26214,6 +30025,47 @@ class ObstacleManager {
       }
     }
     return events;
+  }
+  // A shot that lands without breaking anything still has to be felt: light and sparks at the
+  // point of impact, and the obstacle knocked back, hotter with every one it has taken.
+  strike(entity, position) {
+    const wear = 1 - entity.hp / entity.maxHp;
+    this.shotWear = wear;
+    entity.jolt = 1;
+    entity.joltSide = position.x < entity.object.position.x ? -1 : 1;
+    this.flashes.hit(position, position.x - this.roadOffset(position.z), wear);
+    this.sparks.emit(position, this.speed * 0.35, 5 + Math.round(wear * 5), entity.joltSide * 0.4, 0.6);
+  }
+  settleJolt(entity, delta) {
+    entity.jolt = Math.max(0, entity.jolt - delta * JOLT_DECAY);
+    const { object, jolt } = entity;
+    const wear = 1 - entity.hp / entity.maxHp;
+    object.rotation.x = -0.11 * jolt;
+    object.rotation.z = -0.07 * jolt * entity.joltSide;
+    for (const material of entity.spawnMaterials) {
+      if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+      const base = this.restingGlow(material);
+      material.emissiveIntensity = 1;
+      material.emissive.setRGB(
+        base.r + 0.1 * jolt + 0.5 * wear * wear,
+        base.g + 0.38 * jolt + 0.12 * wear * wear,
+        base.b + 0.5 * jolt
+      );
+    }
+  }
+  restingGlow(material) {
+    var _a;
+    return (_a = material.userData).restingGlow ?? (_a.restingGlow = material.emissive.clone().multiplyScalar(material.emissiveIntensity));
+  }
+  // Back to an unmarked obstacle before it returns to the pool.
+  clearDamage(entity) {
+    if (entity.hp === entity.maxHp) return;
+    entity.object.rotation.x = entity.object.rotation.z = 0;
+    for (const material of entity.spawnMaterials) {
+      if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+      material.emissive.copy(this.restingGlow(material));
+      material.emissiveIntensity = 1;
+    }
   }
   solidObstacle(geometry, material) {
     return new THREE.Mesh(geometry, material);
@@ -26226,6 +30078,7 @@ class ObstacleManager {
       pooled.scale.copy(pooled.userData.poolScale);
       return pooled;
     }
+    if (poolKey === "wall" || poolKey === "vault") return this.instantiateTemplate(this.getWallTemplate(poolKey));
     if (kind === "obstacle") return this.instantiateTemplate(this.getObstacleTemplate(variant));
     if (kind === "ramp" || kind === "gapRamp") return this.instantiateTemplate(this.getRampTemplate());
     return this.instantiateTemplate(this.getItemTemplate(kind));
@@ -26237,6 +30090,7 @@ class ObstacleManager {
       if (!(child instanceof THREE.Mesh) && !(child instanceof THREE.LineSegments) && !(child instanceof THREE.Sprite)) return;
       child.material = Array.isArray(child.material) ? child.material.map((material) => material.clone()) : child.material.clone();
       child.userData.keepGeometry = true;
+      if (child instanceof THREE.Mesh) child.castShadow = child.receiveShadow = true;
     });
     return instance;
   }
@@ -26248,6 +30102,23 @@ class ObstacleManager {
       template = this.buildObstacle(variant, biome);
       this.obstacleTemplates.set(key, template);
     }
+    return template;
+  }
+  getWallTemplate(kind) {
+    let template = this.wallTemplates.get(kind);
+    if (template) return template;
+    template = this.instantiateTemplate(this.getObstacleTemplate(0));
+    template.scale.z *= WALL_LENGTH_SCALE;
+    if (kind === "vault") {
+      template.traverse((child) => {
+        if (!(child instanceof THREE.Mesh) || !(child.material instanceof THREE.MeshStandardMaterial)) return;
+        child.material.color.setRGB(1.5, 1.15, 0.45);
+        child.material.emissive.setHex(16753178);
+        child.material.emissiveIntensity = 0.34;
+        child.material.userData.shardColor = 16099604;
+      });
+    }
+    this.wallTemplates.set(kind, template);
     return template;
   }
   getRampTemplate() {
@@ -27005,6 +30876,11 @@ class ObstacleManager {
   }
   buildItem(kind) {
     if (kind === "ring") return this.buildRing();
+    if (kind === "bigRing") {
+      const big = this.buildRing();
+      big.scale.setScalar(2);
+      return big;
+    }
     const group = new THREE.Group();
     const color = kind === "repair" ? 1492335 : kind === "overdrive" ? 2005993 : kind === "weapon" ? 4186100 : 16752640;
     const label = kind === "repair" ? "HP" : kind === "overdrive" ? "B" : kind === "weapon" ? "FIRE" : "2X";
@@ -27094,7 +30970,7 @@ class ObstacleManager {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.textAlign = "center";
       context.textBaseline = "middle";
-      context.font = "900 82px Arial Black, Arial, sans-serif";
+      context.font = "italic 900 90px Kanit, Arial Black, Arial, sans-serif";
       context.lineJoin = "round";
       context.strokeStyle = borderColor;
       context.lineWidth = 16;
@@ -27153,7 +31029,7 @@ class ObstacleManager {
         context.clearRect(0, 0, canvas.width, canvas.height);
         context.textAlign = "center";
         context.textBaseline = "middle";
-        context.font = "900 58px DM Mono, Consolas, monospace";
+        context.font = "italic 900 66px Kanit, Arial Black, Arial, sans-serif";
         context.lineJoin = "miter";
         context.strokeStyle = "#087e8d";
         context.lineWidth = 12;
@@ -27194,7 +31070,8 @@ class ObstacleManager {
       popup.sprite.position.y += delta * 0.65;
       const progress = 1 - Math.max(0, popup.life) / popup.maxLife;
       popup.material.opacity = Math.min(1, progress / 0.12) * Math.pow(1 - progress, 1.8);
-      popup.sprite.scale.multiplyScalar(1 + delta * 0.22);
+      const reach = THREE.MathUtils.clamp((8 - popup.sprite.position.z) / 15, 1, 3.2) * (1 + progress * 0.2);
+      popup.sprite.scale.set(2.25 * reach, 0.84 * reach, 1);
       if (popup.life <= 0) {
         popup.material.dispose();
         popup.sprite.removeFromParent();
@@ -27202,7 +31079,9 @@ class ObstacleManager {
       }
     }
   }
-  shatter(source, color, violent) {
+  // `shot` breaks it at a distance; otherwise the car went through it.
+  shatter(source, color, violent, shot = false) {
+    var _a;
     source.updateWorldMatrix(true, true);
     const sourceBounds = new THREE.Box3();
     const sourceMeshes = [];
@@ -27219,66 +31098,65 @@ class ObstacleManager {
     });
     const sourceCenter = sourceBounds.isEmpty() ? source.getWorldPosition(new THREE.Vector3()) : sourceBounds.getCenter(new THREE.Vector3());
     const componentCount = Math.min(sourceMeshes.length, violent ? 16 : 8);
-    const extraFragmentCount = violent ? 16 : 8;
-    const shardCount = componentCount + extraFragmentCount;
-    for (let index = 0; index < shardCount; index++) {
-      const sample = sourceMeshes[index % Math.max(1, sourceMeshes.length)];
-      const sampleMaterial = sample ? Array.isArray(sample.material) ? sample.material[0] : sample.material : null;
-      const sampleColor = sampleMaterial && "color" in sampleMaterial ? sampleMaterial.color.getHex() : 3422012;
-      let mesh;
-      let baseOpacity = 1;
-      if (index < componentCount && sample) {
-        const material = sampleMaterial ? sampleMaterial.clone() : new THREE.MeshStandardMaterial({ color: sampleColor, roughness: 0.68 });
-        material.transparent = true;
-        baseOpacity = material.opacity;
-        mesh = new THREE.Mesh(sample.geometry, material);
-        mesh.userData.keepGeometry = true;
-        sample.getWorldPosition(mesh.position);
-        sample.getWorldQuaternion(mesh.quaternion);
-        sample.getWorldScale(mesh.scale);
-      } else {
-        const size = (violent ? 0.11 : 0.065) + Math.random() * (violent ? 0.13 : 0.065);
-        const tetrahedron = index % 3 === 0;
-        mesh = new THREE.Mesh(
-          tetrahedron ? this.fragmentTetraGeometry : this.fragmentBoxGeometry,
-          new THREE.MeshStandardMaterial({
-            color: index % 5 === 0 ? color : sampleColor,
-            emissive: index % 5 === 0 ? color : 0,
-            emissiveIntensity: index % 5 === 0 ? 1.8 : 0,
-            roughness: 0.68,
-            transparent: true
-          })
-        );
-        mesh.userData.keepGeometry = true;
-        mesh.scale.set(
-          size,
-          tetrahedron ? size : size * (0.45 + Math.random() * 0.65),
-          tetrahedron ? size : size * (0.6 + Math.random() * 0.8)
-        );
-        if (sample) sample.getWorldPosition(mesh.position);
-        else mesh.position.copy(sourceCenter);
-        mesh.position.x += (Math.random() - 0.5) * 0.22;
-        mesh.position.y += (Math.random() - 0.25) * 0.28;
-        mesh.position.z += (Math.random() - 0.5) * 0.22;
-      }
+    const chained = this.clock - this.lastShatterTime < 0.2;
+    this.lastShatterTime = this.clock;
+    const carry = Math.max(12, this.speed) * (violent ? 0.86 : 0.62);
+    this.sparks.emit(sourceCenter, carry, chained ? 9 : shot ? 46 : 30, 0, shot ? 1.4 : violent ? 1.15 : 1);
+    const roadOffsetX = sourceCenter.x - this.roadOffset(sourceCenter.z);
+    if (shot) this.flashes.destroy(sourceCenter, roadOffsetX, chained ? 0.5 : 1);
+    else this.flashes.contact(sourceCenter, roadOffsetX, color, violent ? 1.1 : 0.7);
+    const colours = sourceMeshes.length > 0 ? sourceMeshes.map(getShardColour) : [3422012];
+    const pace = Math.max(12, this.speed);
+    this.chips.blast({
+      bounds: sourceBounds.isEmpty() ? sourceBounds.setFromCenterAndSize(sourceCenter, UNIT_SIZE) : sourceBounds,
+      colours,
+      glow: violent ? color : null,
+      count: chained ? 6 : shot ? 40 : violent ? 22 : 12,
+      force: shot ? 9 : violent ? 7 : 5,
+      // Shot from afar, a good part of the wreck stays behind for the car to drive through.
+      carry: shot ? [pace * 0.05, pace * 0.7] : [carry * 0.6, carry * 1.15],
+      size: shot ? THREE.MathUtils.clamp(0.9 - sourceCenter.z / 70, 1, 1.8) : 1,
+      seconds: shot ? 1.8 : 1.2
+    });
+    for (let index = 0; index < componentCount; index++) {
+      const sample = sourceMeshes[index];
+      const sampleMaterial = Array.isArray(sample.material) ? sample.material[0] : sample.material;
+      const material = sampleMaterial.clone();
+      material.transparent = true;
+      const mesh = new THREE.Mesh(sample.geometry, material);
+      mesh.userData.keepGeometry = true;
+      sample.getWorldPosition(mesh.position);
+      sample.getWorldQuaternion(mesh.quaternion);
+      sample.getWorldScale(mesh.scale);
       this.scene.add(mesh);
-      const radial = mesh.position.clone().sub(sourceCenter);
-      radial.y += 0.32 + Math.random() * 0.28;
-      if (radial.lengthSq() < 0.01) radial.set(Math.random() - 0.5, 0.7, Math.random() - 0.25);
-      radial.normalize().multiplyScalar((violent ? 4.8 : 2.6) + Math.random() * (violent ? 4.2 : 2.2));
-      radial.z -= violent ? 5.4 + Math.random() * 3.8 : 1.2 + Math.random() * 1.2;
-      radial.multiplyScalar(SHARD_SPEED_SCALE);
+      const wholeModel = typeof sampleMaterial.userData.shardColor === "number";
+      const velocity = mesh.position.clone().sub(sourceCenter);
+      const spin = new THREE.Vector3();
+      let radius = 0.72;
+      if (wholeModel) {
+        const side = sourceCenter.x < -0.4 ? -1 : sourceCenter.x > 0.4 ? 1 : Math.random() < 0.5 ? -1 : 1;
+        velocity.set(side * (violent ? 8 + Math.random() * 3 : 4.5), violent ? 4.2 + Math.random() * 1.6 : 2.4, -carry * (violent ? 1.12 : 1));
+        spin.set(-1.1 - Math.random() * 0.8, side * (0.9 + Math.random() * 1.1), -side * (1.3 + Math.random() * 1.1));
+      } else {
+        if (velocity.lengthSq() < 0.01) velocity.set(Math.random() - 0.5, 0.5, Math.random() - 0.5);
+        velocity.normalize().multiplyScalar((violent ? 4.5 : 3) + Math.random() * (violent ? 5.5 : 3.5));
+        velocity.y = Math.abs(velocity.y) * 0.8 + 1.2 + Math.random() * 2.4;
+        velocity.z -= carry * (0.6 + Math.random() * 0.55);
+        spin.set((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        sample.geometry.computeBoundingSphere();
+        radius = THREE.MathUtils.clamp((((_a = sample.geometry.boundingSphere) == null ? void 0 : _a.radius) ?? 0.3) * mesh.scale.y * 0.55, 0.05, 0.6);
+      }
       this.shards.push({
         mesh,
-        velocity: radial,
-        spin: new THREE.Vector3(Math.random() * 12, Math.random() * 12, Math.random() * 12),
-        life: ((violent ? 1.28 : 0.62) + Math.random() * (violent ? 0.55 : 0.42)) * SHARD_LIFETIME_SCALE,
-        roadCarry: violent ? 0.06 : 0.28,
-        baseOpacity
+        velocity,
+        spin,
+        life: (wholeModel ? 1.25 : 0.9) + Math.random() * 0.5,
+        radius,
+        heavy: wholeModel,
+        baseOpacity: material.opacity
       });
     }
     if (source.name === "sentry_turret" || source.name === "maintenance_manipulator") this.createSpringShard(sourceCenter, violent);
-    this.createBurst(sourceCenter, color, violent);
   }
   createSpringShard(position, violent) {
     const points = [];
@@ -27297,74 +31175,61 @@ class ObstacleManager {
     this.scene.add(spring);
     this.shards.push({
       mesh: spring,
-      velocity: new THREE.Vector3((Math.random() - 0.5) * 3.2, violent ? 5.2 : 3.2, -3.2 - Math.random() * 2.2).multiplyScalar(SHARD_SPEED_SCALE),
+      velocity: new THREE.Vector3((Math.random() - 0.5) * 4, violent ? 6 : 3.8, -Math.max(12, this.speed) * 0.7),
       spin: new THREE.Vector3(7, 11, 5),
-      life: (violent ? 1.55 : 0.9) * SHARD_LIFETIME_SCALE,
-      roadCarry: 0.08,
+      life: 1.1,
+      radius: 0.12,
+      heavy: false,
       baseOpacity: 1
-    });
-  }
-  createBurst(position, color, violent) {
-    const flashMaterial = new THREE.MeshBasicMaterial({
-      color,
-      transparent: true,
-      opacity: 0.52,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      toneMapped: false
-    });
-    const flash = new THREE.Mesh(this.burstGeometry, flashMaterial);
-    flash.userData.keepGeometry = true;
-    flash.position.copy(position);
-    this.scene.add(flash);
-    this.bursts.push({
-      mesh: flash,
-      material: flashMaterial,
-      life: violent ? 0.18 : 0.14,
-      maxLife: violent ? 0.18 : 0.14,
-      expansion: violent ? 1.8 : 1.2,
-      groundOffsetX: position.x - this.roadOffset(position.z)
     });
   }
   updateShards(delta, speed) {
     for (let index = this.shards.length - 1; index >= 0; index--) {
       const shard = this.shards[index];
+      const { mesh, velocity, spin } = shard;
       shard.life -= delta;
-      shard.velocity.y -= (shard.roadCarry < 0.1 ? 8.5 : 12) * delta;
-      shard.mesh.position.addScaledVector(shard.velocity, delta);
-      shard.mesh.position.z += speed * delta * shard.roadCarry;
-      shard.mesh.rotation.x += shard.spin.x * delta;
-      shard.mesh.rotation.y += shard.spin.y * delta;
-      shard.mesh.rotation.z += shard.spin.z * delta;
-      const material = shard.mesh.material;
-      material.opacity = shard.baseOpacity * THREE.MathUtils.smoothstep(Math.max(0, shard.life), 0, 0.48);
-      if (shard.life <= 0) {
-        this.disposeObject(shard.mesh);
-        shard.mesh.removeFromParent();
+      velocity.y -= DEBRIS_GRAVITY * delta;
+      const roadBefore = this.roadOffset(mesh.position.z);
+      mesh.position.addScaledVector(velocity, delta);
+      mesh.position.z += speed * delta;
+      mesh.position.x += this.roadOffset(mesh.position.z) - roadBefore;
+      const ground = this.roadElevation(mesh.position.z) + shard.radius;
+      if (mesh.position.y < ground) {
+        mesh.position.y = ground;
+        if (velocity.y < -1.4) {
+          if (shard.heavy) this.sparks.emit(mesh.position, -velocity.z, 7, 0, 0.5);
+          velocity.y *= -DEBRIS_RESTITUTION;
+          velocity.x *= 0.78;
+          velocity.z *= 0.84;
+          const roll = shard.heavy ? 0.05 : 0.12;
+          spin.set(
+            THREE.MathUtils.lerp(spin.x, velocity.z * roll, 0.6),
+            spin.y * 0.7,
+            THREE.MathUtils.lerp(spin.z, -velocity.x * roll * 2, 0.6)
+          );
+        } else {
+          velocity.y = 0;
+          const friction = Math.exp(-(shard.heavy ? 1.6 : 3) * delta);
+          velocity.x *= friction;
+          velocity.z *= friction;
+          spin.multiplyScalar(Math.exp(-5 * delta));
+        }
+      }
+      mesh.rotation.x += spin.x * delta;
+      mesh.rotation.y += spin.y * delta;
+      mesh.rotation.z += spin.z * delta;
+      mesh.material.opacity = shard.baseOpacity * THREE.MathUtils.smoothstep(shard.life, 0, SHARD_FADE_SECONDS);
+      if (shard.life <= 0 || mesh.position.z > 9) {
+        this.disposeObject(mesh);
+        mesh.removeFromParent();
         this.shards.splice(index, 1);
-      }
-    }
-  }
-  updateBursts(delta, speed) {
-    for (let index = this.bursts.length - 1; index >= 0; index--) {
-      const burst = this.bursts[index];
-      burst.life -= delta;
-      if (burst.groundOffsetX !== void 0) {
-        burst.mesh.position.z += speed * delta;
-        burst.mesh.position.x = this.roadOffset(burst.mesh.position.z) + burst.groundOffsetX;
-      }
-      burst.mesh.scale.addScalar(burst.expansion * delta);
-      burst.material.opacity = Math.max(0, burst.life / burst.maxLife) * 0.82;
-      if (burst.life <= 0) {
-        this.disposeObject(burst.mesh);
-        burst.mesh.removeFromParent();
-        this.bursts.splice(index, 1);
       }
     }
   }
   removeEntity(index) {
     const [entity] = this.entities.splice(index, 1);
     entity.object.removeFromParent();
+    this.clearDamage(entity);
     this.releaseEntityObject(entity.poolKey, entity.object);
   }
   releaseEntityObject(poolKey, object) {
@@ -27413,6 +31278,10 @@ class ObstacleManager {
     for (const material of materials) material.dispose();
     for (const texture of textures) texture.dispose();
   }
+  // A dead car grinding to a stop.
+  scrape(position, carry) {
+    this.sparks.emit(position, carry, 3, 0, 0.55);
+  }
   setSpawning(value) {
     this.spawning = value;
   }
@@ -27428,11 +31297,10 @@ class ObstacleManager {
       shard.mesh.removeFromParent();
     }
     this.shards = [];
-    for (const burst of this.bursts) {
-      this.disposeObject(burst.mesh);
-      burst.mesh.removeFromParent();
-    }
-    this.bursts = [];
+    this.sparks.clear();
+    this.flashes.clear();
+    this.chips.clear();
+    this.lastShatterTime = -1;
     for (const popup of this.scorePopups) {
       popup.material.dispose();
       popup.sprite.removeFromParent();
@@ -27453,16 +31321,28 @@ class ObstacleManager {
     this.gapRampRowTarget = Math.random() < 0.5 ? 9 : 18;
     this.spawnedGapRamp = false;
     this.nextFireSide = -1;
+    this.course = null;
+    this.courseDistance = 0;
+    this.lineProgress.clear();
+    this.lastRouteBlock = null;
     this.spawning = startSpawning;
   }
   dispose() {
     var _a;
+    this.disposed = true;
     this.reset(false);
+    this.sparks.dispose();
+    this.flashes.dispose();
+    this.chips.dispose();
+    for (const template of this.retiredTemplates) this.disposeTemplate(template);
+    for (const material of this.warmupMaterials) material.dispose();
     for (const pool of this.entityPools.values()) {
       for (const object of pool) this.disposeObject(object);
     }
     this.entityPools.clear();
     this.projectilePool.length = 0;
+    for (const template of this.wallTemplates.values()) this.disposeObject(template);
+    this.wallTemplates.clear();
     for (const template of this.obstacleTemplates.values()) this.disposeTemplate(template);
     for (const template of this.itemTemplates.values()) this.disposeTemplate(template);
     if (this.rampTemplate) this.disposeTemplate(this.rampTemplate);
@@ -27471,2556 +31351,11 @@ class ObstacleManager {
     this.itemTemplates.clear();
     this.rampTemplate = null;
     this.projectileTemplate = null;
-    this.fragmentBoxGeometry.dispose();
-    this.fragmentTetraGeometry.dispose();
-    this.burstGeometry.dispose();
+    this.fragmentGeometry.dispose();
     (_a = this.springGeometry) == null ? void 0 : _a.dispose();
     for (const texture of this.scoreTextures.values()) texture.dispose();
     this.scoreTextures.clear();
   }
-}
-function clone(source) {
-  const sourceLookup = /* @__PURE__ */ new Map();
-  const cloneLookup = /* @__PURE__ */ new Map();
-  const clone2 = source.clone();
-  parallelTraverse(source, clone2, function(sourceNode, clonedNode) {
-    sourceLookup.set(clonedNode, sourceNode);
-    cloneLookup.set(sourceNode, clonedNode);
-  });
-  clone2.traverse(function(node) {
-    if (!node.isSkinnedMesh) return;
-    const clonedMesh = node;
-    const sourceMesh = sourceLookup.get(node);
-    const sourceBones = sourceMesh.skeleton.bones;
-    clonedMesh.skeleton = sourceMesh.skeleton.clone();
-    clonedMesh.bindMatrix.copy(sourceMesh.bindMatrix);
-    clonedMesh.skeleton.bones = sourceBones.map(function(bone) {
-      return cloneLookup.get(bone);
-    });
-    clonedMesh.bind(clonedMesh.skeleton, clonedMesh.bindMatrix);
-  });
-  return clone2;
-}
-function parallelTraverse(a, b, callback) {
-  callback(a, b);
-  for (let i = 0; i < a.children.length; i++) {
-    parallelTraverse(a.children[i], b.children[i], callback);
-  }
-}
-class GLTFLoader extends Loader {
-  /**
-   * Constructs a new glTF loader.
-   *
-   * @param {LoadingManager} [manager] - The loading manager.
-   */
-  constructor(manager) {
-    super(manager);
-    this.dracoLoader = null;
-    this.ktx2Loader = null;
-    this.meshoptDecoder = null;
-    this.pluginCallbacks = [];
-    this.register(function(parser) {
-      return new GLTFMaterialsClearcoatExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsDispersionExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFTextureBasisUExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFTextureWebPExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFTextureAVIFExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsSheenExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsTransmissionExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsVolumeExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsIorExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsEmissiveStrengthExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsSpecularExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsIridescenceExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsAnisotropyExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsBumpExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFLightsExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMeshoptCompression(parser, EXTENSIONS.EXT_MESHOPT_COMPRESSION);
-    });
-    this.register(function(parser) {
-      return new GLTFMeshoptCompression(parser, EXTENSIONS.KHR_MESHOPT_COMPRESSION);
-    });
-    this.register(function(parser) {
-      return new GLTFMeshGpuInstancing(parser);
-    });
-  }
-  /**
-   * Starts loading from the given URL and passes the loaded glTF asset
-   * to the `onLoad()` callback.
-   *
-   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
-   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
-   * @param {onProgressCallback} onProgress - Executed while the loading is in progress.
-   * @param {onErrorCallback} onError - Executed when errors occur.
-   */
-  load(url, onLoad, onProgress, onError) {
-    const scope = this;
-    let resourcePath;
-    if (this.resourcePath !== "") {
-      resourcePath = this.resourcePath;
-    } else if (this.path !== "") {
-      const relativeUrl = LoaderUtils.extractUrlBase(url);
-      resourcePath = LoaderUtils.resolveURL(relativeUrl, this.path);
-    } else {
-      resourcePath = LoaderUtils.extractUrlBase(url);
-    }
-    this.manager.itemStart(url);
-    const _onError = function(e) {
-      if (onError) {
-        onError(e);
-      } else {
-        console.error(e);
-      }
-      scope.manager.itemError(url);
-      scope.manager.itemEnd(url);
-    };
-    const loader = new FileLoader(this.manager);
-    loader.setPath(this.path);
-    loader.setResponseType("arraybuffer");
-    loader.setRequestHeader(this.requestHeader);
-    loader.setWithCredentials(this.withCredentials);
-    loader.load(url, function(data) {
-      try {
-        scope.parse(data, resourcePath, function(gltf) {
-          onLoad(gltf);
-          scope.manager.itemEnd(url);
-        }, _onError);
-      } catch (e) {
-        _onError(e);
-      }
-    }, onProgress, _onError);
-  }
-  /**
-   * Sets the given Draco loader to this loader. Required for decoding assets
-   * compressed with the `KHR_draco_mesh_compression` extension.
-   *
-   * @param {DRACOLoader} dracoLoader - The Draco loader to set.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  setDRACOLoader(dracoLoader) {
-    this.dracoLoader = dracoLoader;
-    return this;
-  }
-  /**
-   * Sets the given KTX2 loader to this loader. Required for loading KTX2
-   * compressed textures.
-   *
-   * @param {KTX2Loader} ktx2Loader - The KTX2 loader to set.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  setKTX2Loader(ktx2Loader) {
-    this.ktx2Loader = ktx2Loader;
-    return this;
-  }
-  /**
-   * Sets the given meshopt decoder. Required for decoding assets
-   * compressed with the `EXT_meshopt_compression` extension.
-   *
-   * @param {Object} meshoptDecoder - The meshopt decoder to set.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  setMeshoptDecoder(meshoptDecoder) {
-    this.meshoptDecoder = meshoptDecoder;
-    return this;
-  }
-  /**
-   * Registers a plugin callback. This API is internally used to implement the various
-   * glTF extensions but can also used by third-party code to add additional logic
-   * to the loader.
-   *
-   * @param {function(parser:GLTFParser)} callback - The callback function to register.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  register(callback) {
-    if (this.pluginCallbacks.indexOf(callback) === -1) {
-      this.pluginCallbacks.push(callback);
-    }
-    return this;
-  }
-  /**
-   * Unregisters a plugin callback.
-   *
-   * @param {Function} callback - The callback function to unregister.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  unregister(callback) {
-    if (this.pluginCallbacks.indexOf(callback) !== -1) {
-      this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(callback), 1);
-    }
-    return this;
-  }
-  /**
-   * Parses the given glTF data and returns the resulting group.
-   *
-   * @param {string|ArrayBuffer} data - The raw glTF data.
-   * @param {string} path - The URL base path.
-   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
-   * @param {onErrorCallback} onError - Executed when errors occur.
-   */
-  parse(data, path, onLoad, onError) {
-    let json;
-    const extensions = {};
-    const plugins = {};
-    const textDecoder = new TextDecoder();
-    if (typeof data === "string") {
-      json = JSON.parse(data);
-    } else if (data instanceof ArrayBuffer) {
-      const magic = textDecoder.decode(new Uint8Array(data, 0, 4));
-      if (magic === BINARY_EXTENSION_HEADER_MAGIC) {
-        try {
-          extensions[EXTENSIONS.KHR_BINARY_GLTF] = new GLTFBinaryExtension(data);
-        } catch (error) {
-          if (onError) onError(error);
-          return;
-        }
-        json = JSON.parse(extensions[EXTENSIONS.KHR_BINARY_GLTF].content);
-      } else {
-        json = JSON.parse(textDecoder.decode(data));
-      }
-    } else {
-      json = data;
-    }
-    if (json.asset === void 0 || json.asset.version[0] < 2) {
-      if (onError) onError(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported."));
-      return;
-    }
-    const parser = new GLTFParser(json, {
-      path: path || this.resourcePath || "",
-      crossOrigin: this.crossOrigin,
-      requestHeader: this.requestHeader,
-      manager: this.manager,
-      ktx2Loader: this.ktx2Loader,
-      meshoptDecoder: this.meshoptDecoder
-    });
-    parser.fileLoader.setRequestHeader(this.requestHeader);
-    for (let i = 0; i < this.pluginCallbacks.length; i++) {
-      const plugin = this.pluginCallbacks[i](parser);
-      if (!plugin.name) console.error("THREE.GLTFLoader: Invalid plugin found: missing name");
-      plugins[plugin.name] = plugin;
-      extensions[plugin.name] = true;
-    }
-    if (json.extensionsUsed) {
-      for (let i = 0; i < json.extensionsUsed.length; ++i) {
-        const extensionName = json.extensionsUsed[i];
-        const extensionsRequired = json.extensionsRequired || [];
-        switch (extensionName) {
-          case EXTENSIONS.KHR_MATERIALS_UNLIT:
-            extensions[extensionName] = new GLTFMaterialsUnlitExtension();
-            break;
-          case EXTENSIONS.KHR_DRACO_MESH_COMPRESSION:
-            extensions[extensionName] = new GLTFDracoMeshCompressionExtension(json, this.dracoLoader);
-            break;
-          case EXTENSIONS.KHR_TEXTURE_TRANSFORM:
-            extensions[extensionName] = new GLTFTextureTransformExtension();
-            break;
-          case EXTENSIONS.KHR_MESH_QUANTIZATION:
-            extensions[extensionName] = new GLTFMeshQuantizationExtension();
-            break;
-          default:
-            if (extensionsRequired.indexOf(extensionName) >= 0 && plugins[extensionName] === void 0) {
-              console.warn('THREE.GLTFLoader: Unknown extension "' + extensionName + '".');
-            }
-        }
-      }
-    }
-    parser.setExtensions(extensions);
-    parser.setPlugins(plugins);
-    parser.parse(onLoad, onError);
-  }
-  /**
-   * Async version of {@link GLTFLoader#parse}.
-   *
-   * @async
-   * @param {string|ArrayBuffer} data - The raw glTF data.
-   * @param {string} path - The URL base path.
-   * @return {Promise<GLTFLoader~LoadObject>} A Promise that resolves with the loaded glTF when the parsing has been finished.
-   */
-  parseAsync(data, path) {
-    const scope = this;
-    return new Promise(function(resolve, reject) {
-      scope.parse(data, path, resolve, reject);
-    });
-  }
-}
-function GLTFRegistry() {
-  let objects = {};
-  return {
-    get: function(key) {
-      return objects[key];
-    },
-    add: function(key, object) {
-      objects[key] = object;
-    },
-    remove: function(key) {
-      delete objects[key];
-    },
-    removeAll: function() {
-      objects = {};
-    }
-  };
-}
-function getMaterialExtension(parser, materialIndex, extensionName) {
-  const materialDef = parser.json.materials[materialIndex];
-  if (materialDef.extensions && materialDef.extensions[extensionName]) {
-    return materialDef.extensions[extensionName];
-  }
-  return null;
-}
-const EXTENSIONS = {
-  KHR_BINARY_GLTF: "KHR_binary_glTF",
-  KHR_DRACO_MESH_COMPRESSION: "KHR_draco_mesh_compression",
-  KHR_LIGHTS_PUNCTUAL: "KHR_lights_punctual",
-  KHR_MATERIALS_CLEARCOAT: "KHR_materials_clearcoat",
-  KHR_MATERIALS_DISPERSION: "KHR_materials_dispersion",
-  KHR_MATERIALS_IOR: "KHR_materials_ior",
-  KHR_MATERIALS_SHEEN: "KHR_materials_sheen",
-  KHR_MATERIALS_SPECULAR: "KHR_materials_specular",
-  KHR_MATERIALS_TRANSMISSION: "KHR_materials_transmission",
-  KHR_MATERIALS_IRIDESCENCE: "KHR_materials_iridescence",
-  KHR_MATERIALS_ANISOTROPY: "KHR_materials_anisotropy",
-  KHR_MATERIALS_UNLIT: "KHR_materials_unlit",
-  KHR_MATERIALS_VOLUME: "KHR_materials_volume",
-  KHR_TEXTURE_BASISU: "KHR_texture_basisu",
-  KHR_TEXTURE_TRANSFORM: "KHR_texture_transform",
-  KHR_MESH_QUANTIZATION: "KHR_mesh_quantization",
-  KHR_MATERIALS_EMISSIVE_STRENGTH: "KHR_materials_emissive_strength",
-  EXT_MATERIALS_BUMP: "EXT_materials_bump",
-  EXT_TEXTURE_WEBP: "EXT_texture_webp",
-  EXT_TEXTURE_AVIF: "EXT_texture_avif",
-  EXT_MESHOPT_COMPRESSION: "EXT_meshopt_compression",
-  KHR_MESHOPT_COMPRESSION: "KHR_meshopt_compression",
-  EXT_MESH_GPU_INSTANCING: "EXT_mesh_gpu_instancing"
-};
-class GLTFLightsExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_LIGHTS_PUNCTUAL;
-    this.cache = { refs: {}, uses: {} };
-  }
-  _markDefs() {
-    const parser = this.parser;
-    const nodeDefs = this.parser.json.nodes || [];
-    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
-      const nodeDef = nodeDefs[nodeIndex];
-      if (nodeDef.extensions && nodeDef.extensions[this.name] && nodeDef.extensions[this.name].light !== void 0) {
-        parser._addNodeRef(this.cache, nodeDef.extensions[this.name].light);
-      }
-    }
-  }
-  _loadLight(lightIndex) {
-    const parser = this.parser;
-    const cacheKey = "light:" + lightIndex;
-    let dependency = parser.cache.get(cacheKey);
-    if (dependency) return dependency;
-    const json = parser.json;
-    const extensions = json.extensions && json.extensions[this.name] || {};
-    const lightDefs = extensions.lights || [];
-    const lightDef = lightDefs[lightIndex];
-    let lightNode;
-    const color = new Color(16777215);
-    if (lightDef.color !== void 0) color.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
-    const range = lightDef.range !== void 0 ? lightDef.range : 0;
-    switch (lightDef.type) {
-      case "directional":
-        lightNode = new DirectionalLight(color);
-        lightNode.target.position.set(0, 0, -1);
-        lightNode.add(lightNode.target);
-        break;
-      case "point":
-        lightNode = new PointLight(color);
-        lightNode.distance = range;
-        break;
-      case "spot":
-        lightNode = new SpotLight(color);
-        lightNode.distance = range;
-        lightDef.spot = lightDef.spot || {};
-        lightDef.spot.innerConeAngle = lightDef.spot.innerConeAngle !== void 0 ? lightDef.spot.innerConeAngle : 0;
-        lightDef.spot.outerConeAngle = lightDef.spot.outerConeAngle !== void 0 ? lightDef.spot.outerConeAngle : Math.PI / 4;
-        lightNode.angle = lightDef.spot.outerConeAngle;
-        lightNode.penumbra = 1 - lightDef.spot.innerConeAngle / lightDef.spot.outerConeAngle;
-        lightNode.target.position.set(0, 0, -1);
-        lightNode.add(lightNode.target);
-        break;
-      default:
-        throw new Error("THREE.GLTFLoader: Unexpected light type: " + lightDef.type);
-    }
-    lightNode.position.set(0, 0, 0);
-    assignExtrasToUserData(lightNode, lightDef);
-    if (lightDef.intensity !== void 0) lightNode.intensity = lightDef.intensity;
-    lightNode.name = parser.createUniqueName(lightDef.name || "light_" + lightIndex);
-    dependency = Promise.resolve(lightNode);
-    parser.cache.add(cacheKey, dependency);
-    return dependency;
-  }
-  getDependency(type, index) {
-    if (type !== "light") return;
-    return this._loadLight(index);
-  }
-  createNodeAttachment(nodeIndex) {
-    const self2 = this;
-    const parser = this.parser;
-    const json = parser.json;
-    const nodeDef = json.nodes[nodeIndex];
-    const lightDef = nodeDef.extensions && nodeDef.extensions[this.name] || {};
-    const lightIndex = lightDef.light;
-    if (lightIndex === void 0) return null;
-    return this._loadLight(lightIndex).then(function(light) {
-      return parser._getNodeRef(self2.cache, lightIndex, light);
-    });
-  }
-}
-class GLTFMaterialsUnlitExtension {
-  constructor() {
-    this.name = EXTENSIONS.KHR_MATERIALS_UNLIT;
-  }
-  getMaterialType() {
-    return MeshBasicMaterial;
-  }
-  extendParams(materialParams, materialDef, parser) {
-    const pending = [];
-    materialParams.color = new Color(1, 1, 1);
-    materialParams.opacity = 1;
-    const metallicRoughness = materialDef.pbrMetallicRoughness;
-    if (metallicRoughness) {
-      if (Array.isArray(metallicRoughness.baseColorFactor)) {
-        const array = metallicRoughness.baseColorFactor;
-        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
-        materialParams.opacity = array[3];
-      }
-      if (metallicRoughness.baseColorTexture !== void 0) {
-        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
-      }
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsEmissiveStrengthExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_EMISSIVE_STRENGTH;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    if (extension.emissiveStrength !== void 0) {
-      materialParams.emissiveIntensity = extension.emissiveStrength;
-    }
-    return Promise.resolve();
-  }
-}
-class GLTFMaterialsClearcoatExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_CLEARCOAT;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.clearcoatFactor !== void 0) {
-      materialParams.clearcoat = extension.clearcoatFactor;
-    }
-    if (extension.clearcoatTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "clearcoatMap", extension.clearcoatTexture));
-    }
-    if (extension.clearcoatRoughnessFactor !== void 0) {
-      materialParams.clearcoatRoughness = extension.clearcoatRoughnessFactor;
-    }
-    if (extension.clearcoatRoughnessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "clearcoatRoughnessMap", extension.clearcoatRoughnessTexture));
-    }
-    if (extension.clearcoatNormalTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "clearcoatNormalMap", extension.clearcoatNormalTexture));
-      if (extension.clearcoatNormalTexture.scale !== void 0) {
-        const scale = extension.clearcoatNormalTexture.scale;
-        materialParams.clearcoatNormalScale = new Vector2(scale, scale);
-      }
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsDispersionExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_DISPERSION;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    materialParams.dispersion = extension.dispersion !== void 0 ? extension.dispersion : 0;
-    return Promise.resolve();
-  }
-}
-class GLTFMaterialsIridescenceExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_IRIDESCENCE;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.iridescenceFactor !== void 0) {
-      materialParams.iridescence = extension.iridescenceFactor;
-    }
-    if (extension.iridescenceTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "iridescenceMap", extension.iridescenceTexture));
-    }
-    if (extension.iridescenceIor !== void 0) {
-      materialParams.iridescenceIOR = extension.iridescenceIor;
-    }
-    if (materialParams.iridescenceThicknessRange === void 0) {
-      materialParams.iridescenceThicknessRange = [100, 400];
-    }
-    if (extension.iridescenceThicknessMinimum !== void 0) {
-      materialParams.iridescenceThicknessRange[0] = extension.iridescenceThicknessMinimum;
-    }
-    if (extension.iridescenceThicknessMaximum !== void 0) {
-      materialParams.iridescenceThicknessRange[1] = extension.iridescenceThicknessMaximum;
-    }
-    if (extension.iridescenceThicknessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "iridescenceThicknessMap", extension.iridescenceThicknessTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsSheenExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_SHEEN;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.sheenColor = new Color(0, 0, 0);
-    materialParams.sheenRoughness = 0;
-    materialParams.sheen = 1;
-    if (extension.sheenColorFactor !== void 0) {
-      const colorFactor = extension.sheenColorFactor;
-      materialParams.sheenColor.setRGB(colorFactor[0], colorFactor[1], colorFactor[2], LinearSRGBColorSpace);
-    }
-    if (extension.sheenRoughnessFactor !== void 0) {
-      materialParams.sheenRoughness = extension.sheenRoughnessFactor;
-    }
-    if (extension.sheenColorTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "sheenColorMap", extension.sheenColorTexture, SRGBColorSpace));
-    }
-    if (extension.sheenRoughnessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "sheenRoughnessMap", extension.sheenRoughnessTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsTransmissionExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_TRANSMISSION;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.transmissionFactor !== void 0) {
-      materialParams.transmission = extension.transmissionFactor;
-    }
-    if (extension.transmissionTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "transmissionMap", extension.transmissionTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsVolumeExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_VOLUME;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.thickness = extension.thicknessFactor !== void 0 ? extension.thicknessFactor : 0;
-    if (extension.thicknessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "thicknessMap", extension.thicknessTexture));
-    }
-    materialParams.attenuationDistance = extension.attenuationDistance || Infinity;
-    const colorArray = extension.attenuationColor || [1, 1, 1];
-    materialParams.attenuationColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsIorExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_IOR;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    materialParams.ior = extension.ior !== void 0 ? extension.ior : 1.5;
-    return Promise.resolve();
-  }
-}
-class GLTFMaterialsSpecularExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_SPECULAR;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.specularIntensity = extension.specularFactor !== void 0 ? extension.specularFactor : 1;
-    if (extension.specularTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "specularIntensityMap", extension.specularTexture));
-    }
-    const colorArray = extension.specularColorFactor || [1, 1, 1];
-    materialParams.specularColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
-    if (extension.specularColorTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "specularColorMap", extension.specularColorTexture, SRGBColorSpace));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsBumpExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.EXT_MATERIALS_BUMP;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.bumpScale = extension.bumpFactor !== void 0 ? extension.bumpFactor : 1;
-    if (extension.bumpTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "bumpMap", extension.bumpTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsAnisotropyExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_ANISOTROPY;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.anisotropyStrength !== void 0) {
-      materialParams.anisotropy = extension.anisotropyStrength;
-    }
-    if (extension.anisotropyRotation !== void 0) {
-      materialParams.anisotropyRotation = extension.anisotropyRotation;
-    }
-    if (extension.anisotropyTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "anisotropyMap", extension.anisotropyTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFTextureBasisUExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_TEXTURE_BASISU;
-  }
-  loadTexture(textureIndex) {
-    const parser = this.parser;
-    const json = parser.json;
-    const textureDef = json.textures[textureIndex];
-    if (!textureDef.extensions || !textureDef.extensions[this.name]) {
-      return null;
-    }
-    const extension = textureDef.extensions[this.name];
-    const loader = parser.options.ktx2Loader;
-    if (!loader) {
-      if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
-        throw new Error("THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures");
-      } else {
-        return null;
-      }
-    }
-    return parser.loadTextureImage(textureIndex, extension.source, loader);
-  }
-}
-class GLTFTextureWebPExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.EXT_TEXTURE_WEBP;
-  }
-  loadTexture(textureIndex) {
-    const name = this.name;
-    const parser = this.parser;
-    const json = parser.json;
-    const textureDef = json.textures[textureIndex];
-    if (!textureDef.extensions || !textureDef.extensions[name]) {
-      return null;
-    }
-    const extension = textureDef.extensions[name];
-    const source = json.images[extension.source];
-    let loader = parser.textureLoader;
-    if (source.uri) {
-      const handler = parser.options.manager.getHandler(source.uri);
-      if (handler !== null) loader = handler;
-    }
-    return parser.loadTextureImage(textureIndex, extension.source, loader);
-  }
-}
-class GLTFTextureAVIFExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.EXT_TEXTURE_AVIF;
-  }
-  loadTexture(textureIndex) {
-    const name = this.name;
-    const parser = this.parser;
-    const json = parser.json;
-    const textureDef = json.textures[textureIndex];
-    if (!textureDef.extensions || !textureDef.extensions[name]) {
-      return null;
-    }
-    const extension = textureDef.extensions[name];
-    const source = json.images[extension.source];
-    let loader = parser.textureLoader;
-    if (source.uri) {
-      const handler = parser.options.manager.getHandler(source.uri);
-      if (handler !== null) loader = handler;
-    }
-    return parser.loadTextureImage(textureIndex, extension.source, loader);
-  }
-}
-class GLTFMeshoptCompression {
-  constructor(parser, name) {
-    this.name = name;
-    this.parser = parser;
-  }
-  loadBufferView(index) {
-    const json = this.parser.json;
-    const bufferView = json.bufferViews[index];
-    if (bufferView.extensions && bufferView.extensions[this.name]) {
-      const extensionDef = bufferView.extensions[this.name];
-      const buffer = this.parser.getDependency("buffer", extensionDef.buffer);
-      const decoder = this.parser.options.meshoptDecoder;
-      if (!decoder || !decoder.supported) {
-        if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
-          throw new Error("THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files");
-        } else {
-          return null;
-        }
-      }
-      return buffer.then(function(res) {
-        const byteOffset = extensionDef.byteOffset || 0;
-        const byteLength = extensionDef.byteLength || 0;
-        const count = extensionDef.count;
-        const stride = extensionDef.byteStride;
-        const source = new Uint8Array(res, byteOffset, byteLength);
-        if (decoder.decodeGltfBufferAsync) {
-          return decoder.decodeGltfBufferAsync(count, stride, source, extensionDef.mode, extensionDef.filter).then(function(res2) {
-            return res2.buffer;
-          });
-        } else {
-          return decoder.ready.then(function() {
-            const result = new ArrayBuffer(count * stride);
-            decoder.decodeGltfBuffer(new Uint8Array(result), count, stride, source, extensionDef.mode, extensionDef.filter);
-            return result;
-          });
-        }
-      });
-    } else {
-      return null;
-    }
-  }
-}
-class GLTFMeshGpuInstancing {
-  constructor(parser) {
-    this.name = EXTENSIONS.EXT_MESH_GPU_INSTANCING;
-    this.parser = parser;
-  }
-  createNodeMesh(nodeIndex) {
-    const json = this.parser.json;
-    const nodeDef = json.nodes[nodeIndex];
-    if (!nodeDef.extensions || !nodeDef.extensions[this.name] || nodeDef.mesh === void 0) {
-      return null;
-    }
-    const meshDef = json.meshes[nodeDef.mesh];
-    for (const primitive of meshDef.primitives) {
-      if (primitive.mode !== WEBGL_CONSTANTS.TRIANGLES && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_STRIP && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_FAN && primitive.mode !== void 0) {
-        return null;
-      }
-    }
-    const extensionDef = nodeDef.extensions[this.name];
-    const attributesDef = extensionDef.attributes;
-    const pending = [];
-    const attributes = {};
-    for (const key in attributesDef) {
-      pending.push(this.parser.getDependency("accessor", attributesDef[key]).then((accessor) => {
-        attributes[key] = accessor;
-        return attributes[key];
-      }));
-    }
-    if (pending.length < 1) {
-      return null;
-    }
-    pending.push(this.parser.createNodeMesh(nodeIndex));
-    return Promise.all(pending).then((results) => {
-      const nodeObject = results.pop();
-      const meshes = nodeObject.isGroup ? nodeObject.children : [nodeObject];
-      const count = results[0].count;
-      const instancedMeshes = [];
-      for (const mesh of meshes) {
-        const m = new Matrix4();
-        const p = new Vector3();
-        const q = new Quaternion();
-        const s = new Vector3(1, 1, 1);
-        const instancedMesh = new InstancedMesh(mesh.geometry, mesh.material, count);
-        for (let i = 0; i < count; i++) {
-          if (attributes.TRANSLATION) {
-            p.fromBufferAttribute(attributes.TRANSLATION, i);
-          }
-          if (attributes.ROTATION) {
-            q.fromBufferAttribute(attributes.ROTATION, i);
-          }
-          if (attributes.SCALE) {
-            s.fromBufferAttribute(attributes.SCALE, i);
-          }
-          instancedMesh.setMatrixAt(i, m.compose(p, q, s));
-        }
-        for (const attributeName in attributes) {
-          if (attributeName === "_COLOR_0") {
-            const attr = attributes[attributeName];
-            instancedMesh.instanceColor = new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized);
-          } else if (attributeName !== "TRANSLATION" && attributeName !== "ROTATION" && attributeName !== "SCALE") {
-            mesh.geometry.setAttribute(attributeName, attributes[attributeName]);
-          }
-        }
-        Object3D.prototype.copy.call(instancedMesh, mesh);
-        this.parser.assignFinalMaterial(instancedMesh);
-        instancedMeshes.push(instancedMesh);
-      }
-      if (nodeObject.isGroup) {
-        nodeObject.clear();
-        nodeObject.add(...instancedMeshes);
-        return nodeObject;
-      }
-      return instancedMeshes[0];
-    });
-  }
-}
-const BINARY_EXTENSION_HEADER_MAGIC = "glTF";
-const BINARY_EXTENSION_HEADER_LENGTH = 12;
-const BINARY_EXTENSION_CHUNK_TYPES = { JSON: 1313821514, BIN: 5130562 };
-class GLTFBinaryExtension {
-  constructor(data) {
-    this.name = EXTENSIONS.KHR_BINARY_GLTF;
-    this.content = null;
-    this.body = null;
-    const headerView = new DataView(data, 0, BINARY_EXTENSION_HEADER_LENGTH);
-    const textDecoder = new TextDecoder();
-    this.header = {
-      magic: textDecoder.decode(new Uint8Array(data.slice(0, 4))),
-      version: headerView.getUint32(4, true),
-      length: headerView.getUint32(8, true)
-    };
-    if (this.header.magic !== BINARY_EXTENSION_HEADER_MAGIC) {
-      throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");
-    } else if (this.header.version < 2) {
-      throw new Error("THREE.GLTFLoader: Legacy binary file detected.");
-    }
-    const chunkContentsLength = this.header.length - BINARY_EXTENSION_HEADER_LENGTH;
-    const chunkView = new DataView(data, BINARY_EXTENSION_HEADER_LENGTH);
-    let chunkIndex = 0;
-    while (chunkIndex < chunkContentsLength) {
-      const chunkLength = chunkView.getUint32(chunkIndex, true);
-      chunkIndex += 4;
-      const chunkType = chunkView.getUint32(chunkIndex, true);
-      chunkIndex += 4;
-      if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.JSON) {
-        const contentArray = new Uint8Array(data, BINARY_EXTENSION_HEADER_LENGTH + chunkIndex, chunkLength);
-        this.content = textDecoder.decode(contentArray);
-      } else if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.BIN) {
-        const byteOffset = BINARY_EXTENSION_HEADER_LENGTH + chunkIndex;
-        this.body = data.slice(byteOffset, byteOffset + chunkLength);
-      }
-      chunkIndex += chunkLength;
-    }
-    if (this.content === null) {
-      throw new Error("THREE.GLTFLoader: JSON content not found.");
-    }
-  }
-}
-class GLTFDracoMeshCompressionExtension {
-  constructor(json, dracoLoader) {
-    if (!dracoLoader) {
-      throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");
-    }
-    this.name = EXTENSIONS.KHR_DRACO_MESH_COMPRESSION;
-    this.json = json;
-    this.dracoLoader = dracoLoader;
-    this.dracoLoader.preload();
-  }
-  decodePrimitive(primitive, parser) {
-    const json = this.json;
-    const dracoLoader = this.dracoLoader;
-    const bufferViewIndex = primitive.extensions[this.name].bufferView;
-    const gltfAttributeMap = primitive.extensions[this.name].attributes;
-    const threeAttributeMap = {};
-    const attributeNormalizedMap = {};
-    const attributeTypeMap = {};
-    for (const attributeName in gltfAttributeMap) {
-      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
-      threeAttributeMap[threeAttributeName] = gltfAttributeMap[attributeName];
-    }
-    for (const attributeName in primitive.attributes) {
-      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
-      if (gltfAttributeMap[attributeName] !== void 0) {
-        const accessorDef = json.accessors[primitive.attributes[attributeName]];
-        const componentType = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
-        attributeTypeMap[threeAttributeName] = componentType.name;
-        attributeNormalizedMap[threeAttributeName] = accessorDef.normalized === true;
-      }
-    }
-    return parser.getDependency("bufferView", bufferViewIndex).then(function(bufferView) {
-      return new Promise(function(resolve, reject) {
-        dracoLoader.decodeDracoFile(bufferView, function(geometry) {
-          for (const attributeName in geometry.attributes) {
-            const attribute = geometry.attributes[attributeName];
-            const normalized = attributeNormalizedMap[attributeName];
-            if (normalized !== void 0) attribute.normalized = normalized;
-          }
-          resolve(geometry);
-        }, threeAttributeMap, attributeTypeMap, LinearSRGBColorSpace, reject);
-      });
-    });
-  }
-}
-class GLTFTextureTransformExtension {
-  constructor() {
-    this.name = EXTENSIONS.KHR_TEXTURE_TRANSFORM;
-  }
-  extendTexture(texture, transform) {
-    if ((transform.texCoord === void 0 || transform.texCoord === texture.channel) && transform.offset === void 0 && transform.rotation === void 0 && transform.scale === void 0) {
-      return texture;
-    }
-    texture = texture.clone();
-    if (transform.texCoord !== void 0) {
-      texture.channel = transform.texCoord;
-    }
-    if (transform.offset !== void 0) {
-      texture.offset.fromArray(transform.offset);
-    }
-    if (transform.rotation !== void 0) {
-      texture.rotation = transform.rotation;
-    }
-    if (transform.scale !== void 0) {
-      texture.repeat.fromArray(transform.scale);
-    }
-    texture.needsUpdate = true;
-    return texture;
-  }
-}
-class GLTFMeshQuantizationExtension {
-  constructor() {
-    this.name = EXTENSIONS.KHR_MESH_QUANTIZATION;
-  }
-}
-class GLTFCubicSplineInterpolant extends Interpolant {
-  constructor(parameterPositions, sampleValues, sampleSize, resultBuffer) {
-    super(parameterPositions, sampleValues, sampleSize, resultBuffer);
-  }
-  copySampleValue_(index) {
-    const result = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index * valueSize * 3 + valueSize;
-    for (let i = 0; i !== valueSize; i++) {
-      result[i] = values[offset + i];
-    }
-    return result;
-  }
-  interpolate_(i1, t0, t, t1) {
-    const result = this.resultBuffer;
-    const values = this.sampleValues;
-    const stride = this.valueSize;
-    const stride2 = stride * 2;
-    const stride3 = stride * 3;
-    const td = t1 - t0;
-    const p = (t - t0) / td;
-    const pp = p * p;
-    const ppp = pp * p;
-    const offset1 = i1 * stride3;
-    const offset0 = offset1 - stride3;
-    const s2 = -2 * ppp + 3 * pp;
-    const s3 = ppp - pp;
-    const s0 = 1 - s2;
-    const s1 = s3 - pp + p;
-    for (let i = 0; i !== stride; i++) {
-      const p0 = values[offset0 + i + stride];
-      const m0 = values[offset0 + i + stride2] * td;
-      const p1 = values[offset1 + i + stride];
-      const m1 = values[offset1 + i] * td;
-      result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
-    }
-    return result;
-  }
-}
-const _quaternion = new Quaternion();
-class GLTFCubicSplineQuaternionInterpolant extends GLTFCubicSplineInterpolant {
-  interpolate_(i1, t0, t, t1) {
-    const result = super.interpolate_(i1, t0, t, t1);
-    _quaternion.fromArray(result).normalize().toArray(result);
-    return result;
-  }
-}
-const WEBGL_CONSTANTS = {
-  POINTS: 0,
-  LINES: 1,
-  LINE_LOOP: 2,
-  LINE_STRIP: 3,
-  TRIANGLES: 4,
-  TRIANGLE_STRIP: 5,
-  TRIANGLE_FAN: 6
-};
-const WEBGL_COMPONENT_TYPES = {
-  5120: Int8Array,
-  5121: Uint8Array,
-  5122: Int16Array,
-  5123: Uint16Array,
-  5125: Uint32Array,
-  5126: Float32Array
-};
-const WEBGL_FILTERS = {
-  9728: NearestFilter,
-  9729: LinearFilter,
-  9984: NearestMipmapNearestFilter,
-  9985: LinearMipmapNearestFilter,
-  9986: NearestMipmapLinearFilter,
-  9987: LinearMipmapLinearFilter
-};
-const WEBGL_WRAPPINGS = {
-  33071: ClampToEdgeWrapping,
-  33648: MirroredRepeatWrapping,
-  10497: RepeatWrapping
-};
-const WEBGL_TYPE_SIZES = {
-  "SCALAR": 1,
-  "VEC2": 2,
-  "VEC3": 3,
-  "VEC4": 4,
-  "MAT2": 4,
-  "MAT3": 9,
-  "MAT4": 16
-};
-const ATTRIBUTES = {
-  POSITION: "position",
-  NORMAL: "normal",
-  TANGENT: "tangent",
-  TEXCOORD_0: "uv",
-  TEXCOORD_1: "uv1",
-  TEXCOORD_2: "uv2",
-  TEXCOORD_3: "uv3",
-  COLOR_0: "color",
-  WEIGHTS_0: "skinWeight",
-  JOINTS_0: "skinIndex"
-};
-const PATH_PROPERTIES = {
-  scale: "scale",
-  translation: "position",
-  rotation: "quaternion",
-  weights: "morphTargetInfluences"
-};
-const INTERPOLATION = {
-  CUBICSPLINE: void 0,
-  // We use a custom interpolant (GLTFCubicSplineInterpolation) for CUBICSPLINE tracks. Each
-  // keyframe track will be initialized with a default interpolation type, then modified.
-  LINEAR: InterpolateLinear,
-  STEP: InterpolateDiscrete
-};
-const ALPHA_MODES = {
-  OPAQUE: "OPAQUE",
-  MASK: "MASK",
-  BLEND: "BLEND"
-};
-function createDefaultMaterial(cache) {
-  if (cache["DefaultMaterial"] === void 0) {
-    cache["DefaultMaterial"] = new MeshStandardMaterial({
-      color: 16777215,
-      emissive: 0,
-      metalness: 1,
-      roughness: 1,
-      transparent: false,
-      depthTest: true,
-      side: FrontSide
-    });
-  }
-  return cache["DefaultMaterial"];
-}
-function addUnknownExtensionsToUserData(knownExtensions, object, objectDef) {
-  for (const name in objectDef.extensions) {
-    if (knownExtensions[name] === void 0) {
-      object.userData.gltfExtensions = object.userData.gltfExtensions || {};
-      object.userData.gltfExtensions[name] = objectDef.extensions[name];
-    }
-  }
-}
-function assignExtrasToUserData(object, gltfDef) {
-  if (gltfDef.extras !== void 0) {
-    if (typeof gltfDef.extras === "object") {
-      Object.assign(object.userData, gltfDef.extras);
-    } else {
-      console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, " + gltfDef.extras);
-    }
-  }
-}
-function addMorphTargets(geometry, targets, parser) {
-  let hasMorphPosition = false;
-  let hasMorphNormal = false;
-  let hasMorphColor = false;
-  for (let i = 0, il = targets.length; i < il; i++) {
-    const target = targets[i];
-    if (target.POSITION !== void 0) hasMorphPosition = true;
-    if (target.NORMAL !== void 0) hasMorphNormal = true;
-    if (target.COLOR_0 !== void 0) hasMorphColor = true;
-    if (hasMorphPosition && hasMorphNormal && hasMorphColor) break;
-  }
-  if (!hasMorphPosition && !hasMorphNormal && !hasMorphColor) return Promise.resolve(geometry);
-  const pendingPositionAccessors = [];
-  const pendingNormalAccessors = [];
-  const pendingColorAccessors = [];
-  for (let i = 0, il = targets.length; i < il; i++) {
-    const target = targets[i];
-    if (hasMorphPosition) {
-      const pendingAccessor = target.POSITION !== void 0 ? parser.getDependency("accessor", target.POSITION) : geometry.attributes.position;
-      pendingPositionAccessors.push(pendingAccessor);
-    }
-    if (hasMorphNormal) {
-      const pendingAccessor = target.NORMAL !== void 0 ? parser.getDependency("accessor", target.NORMAL) : geometry.attributes.normal;
-      pendingNormalAccessors.push(pendingAccessor);
-    }
-    if (hasMorphColor) {
-      const pendingAccessor = target.COLOR_0 !== void 0 ? parser.getDependency("accessor", target.COLOR_0) : geometry.attributes.color;
-      pendingColorAccessors.push(pendingAccessor);
-    }
-  }
-  return Promise.all([
-    Promise.all(pendingPositionAccessors),
-    Promise.all(pendingNormalAccessors),
-    Promise.all(pendingColorAccessors)
-  ]).then(function(accessors) {
-    const morphPositions = accessors[0];
-    const morphNormals = accessors[1];
-    const morphColors = accessors[2];
-    if (hasMorphPosition) geometry.morphAttributes.position = morphPositions;
-    if (hasMorphNormal) geometry.morphAttributes.normal = morphNormals;
-    if (hasMorphColor) geometry.morphAttributes.color = morphColors;
-    geometry.morphTargetsRelative = true;
-    return geometry;
-  });
-}
-function updateMorphTargets(mesh, meshDef) {
-  mesh.updateMorphTargets();
-  if (meshDef.weights !== void 0) {
-    for (let i = 0, il = meshDef.weights.length; i < il; i++) {
-      mesh.morphTargetInfluences[i] = meshDef.weights[i];
-    }
-  }
-  if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
-    const targetNames = meshDef.extras.targetNames;
-    if (mesh.morphTargetInfluences.length === targetNames.length) {
-      mesh.morphTargetDictionary = {};
-      for (let i = 0, il = targetNames.length; i < il; i++) {
-        mesh.morphTargetDictionary[targetNames[i]] = i;
-      }
-    } else {
-      console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
-    }
-  }
-}
-function createPrimitiveKey(primitiveDef) {
-  let geometryKey;
-  const dracoExtension = primitiveDef.extensions && primitiveDef.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION];
-  if (dracoExtension) {
-    geometryKey = "draco:" + dracoExtension.bufferView + ":" + dracoExtension.indices + ":" + createAttributesKey(dracoExtension.attributes);
-  } else {
-    geometryKey = primitiveDef.indices + ":" + createAttributesKey(primitiveDef.attributes) + ":" + primitiveDef.mode;
-  }
-  if (primitiveDef.targets !== void 0) {
-    for (let i = 0, il = primitiveDef.targets.length; i < il; i++) {
-      geometryKey += ":" + createAttributesKey(primitiveDef.targets[i]);
-    }
-  }
-  return geometryKey;
-}
-function createAttributesKey(attributes) {
-  let attributesKey = "";
-  const keys = Object.keys(attributes).sort();
-  for (let i = 0, il = keys.length; i < il; i++) {
-    attributesKey += keys[i] + ":" + attributes[keys[i]] + ";";
-  }
-  return attributesKey;
-}
-function getNormalizedComponentScale(constructor) {
-  switch (constructor) {
-    case Int8Array:
-      return 1 / 127;
-    case Uint8Array:
-      return 1 / 255;
-    case Int16Array:
-      return 1 / 32767;
-    case Uint16Array:
-      return 1 / 65535;
-    default:
-      throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.");
-  }
-}
-function getImageURIMimeType(uri) {
-  if (uri.search(/\.jpe?g($|\?)/i) > 0 || uri.search(/^data\:image\/jpeg/) === 0) return "image/jpeg";
-  if (uri.search(/\.webp($|\?)/i) > 0 || uri.search(/^data\:image\/webp/) === 0) return "image/webp";
-  if (uri.search(/\.ktx2($|\?)/i) > 0 || uri.search(/^data\:image\/ktx2/) === 0) return "image/ktx2";
-  return "image/png";
-}
-const _identityMatrix = new Matrix4();
-class GLTFParser {
-  constructor(json = {}, options = {}) {
-    this.json = json;
-    this.extensions = {};
-    this.plugins = {};
-    this.options = options;
-    this.cache = new GLTFRegistry();
-    this.associations = /* @__PURE__ */ new Map();
-    this.primitiveCache = {};
-    this.nodeCache = {};
-    this.meshCache = { refs: {}, uses: {} };
-    this.cameraCache = { refs: {}, uses: {} };
-    this.lightCache = { refs: {}, uses: {} };
-    this.sourceCache = {};
-    this.textureCache = {};
-    this.nodeNamesUsed = {};
-    let isSafari = false;
-    let safariVersion = -1;
-    let isFirefox = false;
-    let firefoxVersion = -1;
-    if (typeof navigator !== "undefined" && typeof navigator.userAgent !== "undefined") {
-      const userAgent = navigator.userAgent;
-      isSafari = /^((?!chrome|android).)*safari/i.test(userAgent) === true;
-      const safariMatch = userAgent.match(/Version\/(\d+)/);
-      safariVersion = isSafari && safariMatch ? parseInt(safariMatch[1], 10) : -1;
-      isFirefox = userAgent.indexOf("Firefox") > -1;
-      firefoxVersion = isFirefox ? userAgent.match(/Firefox\/([0-9]+)\./)[1] : -1;
-    }
-    if (typeof createImageBitmap === "undefined" || isSafari && safariVersion < 17 || isFirefox && firefoxVersion < 98) {
-      this.textureLoader = new TextureLoader(this.options.manager);
-    } else {
-      this.textureLoader = new ImageBitmapLoader(this.options.manager);
-    }
-    this.textureLoader.setCrossOrigin(this.options.crossOrigin);
-    this.textureLoader.setRequestHeader(this.options.requestHeader);
-    this.fileLoader = new FileLoader(this.options.manager);
-    this.fileLoader.setResponseType("arraybuffer");
-    if (this.options.crossOrigin === "use-credentials") {
-      this.fileLoader.setWithCredentials(true);
-    }
-  }
-  setExtensions(extensions) {
-    this.extensions = extensions;
-  }
-  setPlugins(plugins) {
-    this.plugins = plugins;
-  }
-  parse(onLoad, onError) {
-    const parser = this;
-    const json = this.json;
-    const extensions = this.extensions;
-    this.cache.removeAll();
-    this.nodeCache = {};
-    this._invokeAll(function(ext) {
-      return ext._markDefs && ext._markDefs();
-    });
-    Promise.all(this._invokeAll(function(ext) {
-      return ext.beforeRoot && ext.beforeRoot();
-    })).then(function() {
-      return Promise.all([
-        parser.getDependencies("scene"),
-        parser.getDependencies("animation"),
-        parser.getDependencies("camera")
-      ]);
-    }).then(function(dependencies) {
-      const result = {
-        scene: dependencies[0][json.scene || 0],
-        scenes: dependencies[0],
-        animations: dependencies[1],
-        cameras: dependencies[2],
-        asset: json.asset,
-        parser,
-        userData: {}
-      };
-      addUnknownExtensionsToUserData(extensions, result, json);
-      assignExtrasToUserData(result, json);
-      return Promise.all(parser._invokeAll(function(ext) {
-        return ext.afterRoot && ext.afterRoot(result);
-      })).then(function() {
-        for (const scene of result.scenes) {
-          scene.updateMatrixWorld();
-        }
-        onLoad(result);
-      });
-    }).catch(onError);
-  }
-  /**
-   * Marks the special nodes/meshes in json for efficient parse.
-   *
-   * @private
-   */
-  _markDefs() {
-    const nodeDefs = this.json.nodes || [];
-    const skinDefs = this.json.skins || [];
-    const meshDefs = this.json.meshes || [];
-    for (let skinIndex = 0, skinLength = skinDefs.length; skinIndex < skinLength; skinIndex++) {
-      const joints = skinDefs[skinIndex].joints;
-      for (let i = 0, il = joints.length; i < il; i++) {
-        nodeDefs[joints[i]].isBone = true;
-      }
-    }
-    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
-      const nodeDef = nodeDefs[nodeIndex];
-      if (nodeDef.mesh !== void 0) {
-        this._addNodeRef(this.meshCache, nodeDef.mesh);
-        if (nodeDef.skin !== void 0) {
-          meshDefs[nodeDef.mesh].isSkinnedMesh = true;
-        }
-      }
-      if (nodeDef.camera !== void 0) {
-        this._addNodeRef(this.cameraCache, nodeDef.camera);
-      }
-    }
-  }
-  /**
-   * Counts references to shared node / Object3D resources. These resources
-   * can be reused, or "instantiated", at multiple nodes in the scene
-   * hierarchy. Mesh, Camera, and Light instances are instantiated and must
-   * be marked. Non-scenegraph resources (like Materials, Geometries, and
-   * Textures) can be reused directly and are not marked here.
-   *
-   * Example: CesiumMilkTruck sample model reuses "Wheel" meshes.
-   *
-   * @private
-   * @param {Object} cache
-   * @param {Object3D} index
-   */
-  _addNodeRef(cache, index) {
-    if (index === void 0) return;
-    if (cache.refs[index] === void 0) {
-      cache.refs[index] = cache.uses[index] = 0;
-    }
-    cache.refs[index]++;
-  }
-  /**
-   * Returns a reference to a shared resource, cloning it if necessary.
-   *
-   * @private
-   * @param {Object} cache
-   * @param {number} index
-   * @param {Object} object
-   * @return {Object}
-   */
-  _getNodeRef(cache, index, object) {
-    if (cache.refs[index] <= 1) return object;
-    const ref = object.clone();
-    const updateMappings = (original, clone2) => {
-      const mappings = this.associations.get(original);
-      if (mappings != null) {
-        this.associations.set(clone2, mappings);
-      }
-      for (const [i, child] of original.children.entries()) {
-        updateMappings(child, clone2.children[i]);
-      }
-    };
-    updateMappings(object, ref);
-    ref.name += "_instance_" + cache.uses[index]++;
-    return ref;
-  }
-  _invokeOne(func) {
-    const extensions = Object.values(this.plugins);
-    extensions.push(this);
-    for (let i = 0; i < extensions.length; i++) {
-      const result = func(extensions[i]);
-      if (result) return result;
-    }
-    return null;
-  }
-  _invokeAll(func) {
-    const extensions = Object.values(this.plugins);
-    extensions.unshift(this);
-    const pending = [];
-    for (let i = 0; i < extensions.length; i++) {
-      const result = func(extensions[i]);
-      if (result) pending.push(result);
-    }
-    return pending;
-  }
-  /**
-   * Requests the specified dependency asynchronously, with caching.
-   *
-   * @private
-   * @param {string} type
-   * @param {number} index
-   * @return {Promise<Object3D|Material|Texture|AnimationClip|ArrayBuffer|Object>}
-   */
-  getDependency(type, index) {
-    const cacheKey = type + ":" + index;
-    let dependency = this.cache.get(cacheKey);
-    if (!dependency) {
-      switch (type) {
-        case "scene":
-          dependency = this.loadScene(index);
-          break;
-        case "node":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadNode && ext.loadNode(index);
-          });
-          break;
-        case "mesh":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadMesh && ext.loadMesh(index);
-          });
-          break;
-        case "accessor":
-          dependency = this.loadAccessor(index);
-          break;
-        case "bufferView":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadBufferView && ext.loadBufferView(index);
-          });
-          break;
-        case "buffer":
-          dependency = this.loadBuffer(index);
-          break;
-        case "material":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadMaterial && ext.loadMaterial(index);
-          });
-          break;
-        case "texture":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadTexture && ext.loadTexture(index);
-          });
-          break;
-        case "skin":
-          dependency = this.loadSkin(index);
-          break;
-        case "animation":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadAnimation && ext.loadAnimation(index);
-          });
-          break;
-        case "camera":
-          dependency = this.loadCamera(index);
-          break;
-        default:
-          dependency = this._invokeOne(function(ext) {
-            return ext != this && ext.getDependency && ext.getDependency(type, index);
-          });
-          if (!dependency) {
-            throw new Error("Unknown type: " + type);
-          }
-          break;
-      }
-      this.cache.add(cacheKey, dependency);
-    }
-    return dependency;
-  }
-  /**
-   * Requests all dependencies of the specified type asynchronously, with caching.
-   *
-   * @private
-   * @param {string} type
-   * @return {Promise<Array<Object>>}
-   */
-  getDependencies(type) {
-    let dependencies = this.cache.get(type);
-    if (!dependencies) {
-      const parser = this;
-      const defs = this.json[type + (type === "mesh" ? "es" : "s")] || [];
-      dependencies = Promise.all(defs.map(function(def, index) {
-        return parser.getDependency(type, index);
-      }));
-      this.cache.add(type, dependencies);
-    }
-    return dependencies;
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
-   *
-   * @private
-   * @param {number} bufferIndex
-   * @return {Promise<ArrayBuffer>}
-   */
-  loadBuffer(bufferIndex) {
-    const bufferDef = this.json.buffers[bufferIndex];
-    const loader = this.fileLoader;
-    if (bufferDef.type && bufferDef.type !== "arraybuffer") {
-      throw new Error("THREE.GLTFLoader: " + bufferDef.type + " buffer type is not supported.");
-    }
-    if (bufferDef.uri === void 0 && bufferIndex === 0) {
-      return Promise.resolve(this.extensions[EXTENSIONS.KHR_BINARY_GLTF].body);
-    }
-    const options = this.options;
-    return new Promise(function(resolve, reject) {
-      loader.load(LoaderUtils.resolveURL(bufferDef.uri, options.path), resolve, void 0, function() {
-        reject(new Error('THREE.GLTFLoader: Failed to load buffer "' + bufferDef.uri + '".'));
-      });
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
-   *
-   * @private
-   * @param {number} bufferViewIndex
-   * @return {Promise<ArrayBuffer>}
-   */
-  loadBufferView(bufferViewIndex) {
-    const bufferViewDef = this.json.bufferViews[bufferViewIndex];
-    return this.getDependency("buffer", bufferViewDef.buffer).then(function(buffer) {
-      const byteLength = bufferViewDef.byteLength || 0;
-      const byteOffset = bufferViewDef.byteOffset || 0;
-      return buffer.slice(byteOffset, byteOffset + byteLength);
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#accessors
-   *
-   * @private
-   * @param {number} accessorIndex
-   * @return {Promise<BufferAttribute|InterleavedBufferAttribute>}
-   */
-  loadAccessor(accessorIndex) {
-    const parser = this;
-    const json = this.json;
-    const accessorDef = this.json.accessors[accessorIndex];
-    if (accessorDef.bufferView === void 0 && accessorDef.sparse === void 0) {
-      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
-      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
-      const normalized = accessorDef.normalized === true;
-      const array = new TypedArray(accessorDef.count * itemSize);
-      return Promise.resolve(new BufferAttribute(array, itemSize, normalized));
-    }
-    const pendingBufferViews = [];
-    if (accessorDef.bufferView !== void 0) {
-      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.bufferView));
-    } else {
-      pendingBufferViews.push(null);
-    }
-    if (accessorDef.sparse !== void 0) {
-      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.indices.bufferView));
-      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.values.bufferView));
-    }
-    return Promise.all(pendingBufferViews).then(function(bufferViews) {
-      const bufferView = bufferViews[0];
-      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
-      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
-      const elementBytes = TypedArray.BYTES_PER_ELEMENT;
-      const itemBytes = elementBytes * itemSize;
-      const byteOffset = accessorDef.byteOffset || 0;
-      const byteStride = accessorDef.bufferView !== void 0 ? json.bufferViews[accessorDef.bufferView].byteStride : void 0;
-      const normalized = accessorDef.normalized === true;
-      let array, bufferAttribute;
-      if (byteStride && byteStride !== itemBytes) {
-        const ibSlice = Math.floor(byteOffset / byteStride);
-        const ibCacheKey = "InterleavedBuffer:" + accessorDef.bufferView + ":" + accessorDef.componentType + ":" + ibSlice + ":" + accessorDef.count;
-        let ib = parser.cache.get(ibCacheKey);
-        if (!ib) {
-          array = new TypedArray(bufferView, ibSlice * byteStride, accessorDef.count * byteStride / elementBytes);
-          ib = new InterleavedBuffer(array, byteStride / elementBytes);
-          parser.cache.add(ibCacheKey, ib);
-        }
-        bufferAttribute = new InterleavedBufferAttribute(ib, itemSize, byteOffset % byteStride / elementBytes, normalized);
-      } else {
-        if (bufferView === null) {
-          array = new TypedArray(accessorDef.count * itemSize);
-        } else {
-          array = new TypedArray(bufferView, byteOffset, accessorDef.count * itemSize);
-        }
-        bufferAttribute = new BufferAttribute(array, itemSize, normalized);
-      }
-      if (accessorDef.sparse !== void 0) {
-        const itemSizeIndices = WEBGL_TYPE_SIZES.SCALAR;
-        const TypedArrayIndices = WEBGL_COMPONENT_TYPES[accessorDef.sparse.indices.componentType];
-        const byteOffsetIndices = accessorDef.sparse.indices.byteOffset || 0;
-        const byteOffsetValues = accessorDef.sparse.values.byteOffset || 0;
-        const sparseIndices = new TypedArrayIndices(bufferViews[1], byteOffsetIndices, accessorDef.sparse.count * itemSizeIndices);
-        const sparseValues = new TypedArray(bufferViews[2], byteOffsetValues, accessorDef.sparse.count * itemSize);
-        if (bufferView !== null) {
-          bufferAttribute = new BufferAttribute(bufferAttribute.array.slice(), bufferAttribute.itemSize, bufferAttribute.normalized);
-        }
-        bufferAttribute.normalized = false;
-        for (let i = 0, il = sparseIndices.length; i < il; i++) {
-          const index = sparseIndices[i];
-          bufferAttribute.setX(index, sparseValues[i * itemSize]);
-          if (itemSize >= 2) bufferAttribute.setY(index, sparseValues[i * itemSize + 1]);
-          if (itemSize >= 3) bufferAttribute.setZ(index, sparseValues[i * itemSize + 2]);
-          if (itemSize >= 4) bufferAttribute.setW(index, sparseValues[i * itemSize + 3]);
-          if (itemSize >= 5) throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse BufferAttribute.");
-        }
-        bufferAttribute.normalized = normalized;
-      }
-      return bufferAttribute;
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#textures
-   *
-   * @private
-   * @param {number} textureIndex
-   * @return {Promise<?Texture>}
-   */
-  loadTexture(textureIndex) {
-    const json = this.json;
-    const options = this.options;
-    const textureDef = json.textures[textureIndex];
-    const sourceIndex = textureDef.source;
-    const sourceDef = json.images[sourceIndex];
-    let loader = this.textureLoader;
-    if (sourceDef.uri) {
-      const handler = options.manager.getHandler(sourceDef.uri);
-      if (handler !== null) loader = handler;
-    }
-    return this.loadTextureImage(textureIndex, sourceIndex, loader);
-  }
-  loadTextureImage(textureIndex, sourceIndex, loader) {
-    const parser = this;
-    const json = this.json;
-    const textureDef = json.textures[textureIndex];
-    const sourceDef = json.images[sourceIndex];
-    const cacheKey = (sourceDef.uri || sourceDef.bufferView) + ":" + textureDef.sampler;
-    if (this.textureCache[cacheKey]) {
-      return this.textureCache[cacheKey];
-    }
-    const promise = this.loadImageSource(sourceIndex, loader).then(function(texture) {
-      texture.flipY = false;
-      texture.name = textureDef.name || sourceDef.name || "";
-      if (texture.name === "" && typeof sourceDef.uri === "string" && sourceDef.uri.startsWith("data:image/") === false) {
-        texture.name = sourceDef.uri;
-      }
-      const samplers = json.samplers || {};
-      const sampler = samplers[textureDef.sampler] || {};
-      texture.magFilter = WEBGL_FILTERS[sampler.magFilter] || LinearFilter;
-      texture.minFilter = WEBGL_FILTERS[sampler.minFilter] || LinearMipmapLinearFilter;
-      texture.wrapS = WEBGL_WRAPPINGS[sampler.wrapS] || RepeatWrapping;
-      texture.wrapT = WEBGL_WRAPPINGS[sampler.wrapT] || RepeatWrapping;
-      texture.generateMipmaps = !texture.isCompressedTexture && texture.minFilter !== NearestFilter && texture.minFilter !== LinearFilter;
-      parser.associations.set(texture, { textures: textureIndex });
-      return texture;
-    }).catch(function() {
-      return null;
-    });
-    this.textureCache[cacheKey] = promise;
-    return promise;
-  }
-  loadImageSource(sourceIndex, loader) {
-    const parser = this;
-    const json = this.json;
-    const options = this.options;
-    if (this.sourceCache[sourceIndex] !== void 0) {
-      return this.sourceCache[sourceIndex].then((texture) => texture.clone());
-    }
-    const sourceDef = json.images[sourceIndex];
-    const URL = self.URL || self.webkitURL;
-    let sourceURI = sourceDef.uri || "";
-    let isObjectURL = false;
-    if (sourceDef.bufferView !== void 0) {
-      sourceURI = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
-        isObjectURL = true;
-        const blob = new Blob([bufferView], { type: sourceDef.mimeType });
-        sourceURI = URL.createObjectURL(blob);
-        return sourceURI;
-      });
-    } else if (sourceDef.uri === void 0) {
-      throw new Error("THREE.GLTFLoader: Image " + sourceIndex + " is missing URI and bufferView");
-    }
-    const promise = Promise.resolve(sourceURI).then(function(sourceURI2) {
-      return new Promise(function(resolve, reject) {
-        let onLoad = resolve;
-        if (loader.isImageBitmapLoader === true) {
-          onLoad = function(imageBitmap) {
-            const texture = new Texture(imageBitmap);
-            texture.needsUpdate = true;
-            resolve(texture);
-          };
-        }
-        loader.load(LoaderUtils.resolveURL(sourceURI2, options.path), onLoad, void 0, reject);
-      });
-    }).then(function(texture) {
-      if (isObjectURL === true) {
-        URL.revokeObjectURL(sourceURI);
-      }
-      assignExtrasToUserData(texture, sourceDef);
-      texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType(sourceDef.uri);
-      return texture;
-    }).catch(function(error) {
-      console.error("THREE.GLTFLoader: Couldn't load texture", sourceURI);
-      throw error;
-    });
-    this.sourceCache[sourceIndex] = promise;
-    return promise;
-  }
-  /**
-   * Asynchronously assigns a texture to the given material parameters.
-   *
-   * @private
-   * @param {Object} materialParams
-   * @param {string} mapName
-   * @param {Object} mapDef
-   * @param {string} [colorSpace]
-   * @return {Promise<Texture>}
-   */
-  assignTexture(materialParams, mapName, mapDef, colorSpace) {
-    const parser = this;
-    return this.getDependency("texture", mapDef.index).then(function(texture) {
-      if (!texture) return null;
-      if (mapDef.texCoord !== void 0 && mapDef.texCoord > 0) {
-        texture = texture.clone();
-        texture.channel = mapDef.texCoord;
-      }
-      if (parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM]) {
-        const transform = mapDef.extensions !== void 0 ? mapDef.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM] : void 0;
-        if (transform) {
-          const gltfReference = parser.associations.get(texture);
-          texture = parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM].extendTexture(texture, transform);
-          parser.associations.set(texture, gltfReference);
-        }
-      }
-      if (colorSpace !== void 0) {
-        texture.colorSpace = colorSpace;
-      }
-      materialParams[mapName] = texture;
-      return texture;
-    });
-  }
-  /**
-   * Assigns final material to a Mesh, Line, or Points instance. The instance
-   * already has a material (generated from the glTF material options alone)
-   * but reuse of the same glTF material may require multiple threejs materials
-   * to accommodate different primitive types, defines, etc. New materials will
-   * be created if necessary, and reused from a cache.
-   *
-   * @private
-   * @param {Object3D} mesh Mesh, Line, or Points instance.
-   */
-  assignFinalMaterial(mesh) {
-    const geometry = mesh.geometry;
-    let material = mesh.material;
-    const useDerivativeTangents = geometry.attributes.tangent === void 0;
-    const useVertexColors = geometry.attributes.color !== void 0;
-    const useFlatShading = geometry.attributes.normal === void 0;
-    if (mesh.isPoints) {
-      const cacheKey = "PointsMaterial:" + material.uuid;
-      let pointsMaterial = this.cache.get(cacheKey);
-      if (!pointsMaterial) {
-        pointsMaterial = new PointsMaterial();
-        Material.prototype.copy.call(pointsMaterial, material);
-        pointsMaterial.color.copy(material.color);
-        pointsMaterial.map = material.map;
-        pointsMaterial.sizeAttenuation = false;
-        this.cache.add(cacheKey, pointsMaterial);
-      }
-      material = pointsMaterial;
-    } else if (mesh.isLine) {
-      const cacheKey = "LineBasicMaterial:" + material.uuid;
-      let lineMaterial = this.cache.get(cacheKey);
-      if (!lineMaterial) {
-        lineMaterial = new LineBasicMaterial();
-        Material.prototype.copy.call(lineMaterial, material);
-        lineMaterial.color.copy(material.color);
-        lineMaterial.map = material.map;
-        this.cache.add(cacheKey, lineMaterial);
-      }
-      material = lineMaterial;
-    }
-    if (useDerivativeTangents || useVertexColors || useFlatShading) {
-      let cacheKey = "ClonedMaterial:" + material.uuid + ":";
-      if (useDerivativeTangents) cacheKey += "derivative-tangents:";
-      if (useVertexColors) cacheKey += "vertex-colors:";
-      if (useFlatShading) cacheKey += "flat-shading:";
-      let cachedMaterial = this.cache.get(cacheKey);
-      if (!cachedMaterial) {
-        cachedMaterial = material.clone();
-        if (useVertexColors) cachedMaterial.vertexColors = true;
-        if (useFlatShading) cachedMaterial.flatShading = true;
-        if (useDerivativeTangents) {
-          if (cachedMaterial.normalScale) cachedMaterial.normalScale.y *= -1;
-          if (cachedMaterial.clearcoatNormalScale) cachedMaterial.clearcoatNormalScale.y *= -1;
-        }
-        this.cache.add(cacheKey, cachedMaterial);
-        this.associations.set(cachedMaterial, this.associations.get(material));
-      }
-      material = cachedMaterial;
-    }
-    mesh.material = material;
-  }
-  getMaterialType() {
-    return MeshStandardMaterial;
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#materials
-   *
-   * @private
-   * @param {number} materialIndex
-   * @return {Promise<Material>}
-   */
-  loadMaterial(materialIndex) {
-    const parser = this;
-    const json = this.json;
-    const extensions = this.extensions;
-    const materialDef = json.materials[materialIndex];
-    let materialType;
-    const materialParams = {};
-    const materialExtensions = materialDef.extensions || {};
-    const pending = [];
-    if (materialExtensions[EXTENSIONS.KHR_MATERIALS_UNLIT]) {
-      const kmuExtension = extensions[EXTENSIONS.KHR_MATERIALS_UNLIT];
-      materialType = kmuExtension.getMaterialType();
-      pending.push(kmuExtension.extendParams(materialParams, materialDef, parser));
-    } else {
-      const metallicRoughness = materialDef.pbrMetallicRoughness || {};
-      materialParams.color = new Color(1, 1, 1);
-      materialParams.opacity = 1;
-      if (Array.isArray(metallicRoughness.baseColorFactor)) {
-        const array = metallicRoughness.baseColorFactor;
-        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
-        materialParams.opacity = array[3];
-      }
-      if (metallicRoughness.baseColorTexture !== void 0) {
-        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
-      }
-      materialParams.metalness = metallicRoughness.metallicFactor !== void 0 ? metallicRoughness.metallicFactor : 1;
-      materialParams.roughness = metallicRoughness.roughnessFactor !== void 0 ? metallicRoughness.roughnessFactor : 1;
-      if (metallicRoughness.metallicRoughnessTexture !== void 0) {
-        pending.push(parser.assignTexture(materialParams, "metalnessMap", metallicRoughness.metallicRoughnessTexture));
-        pending.push(parser.assignTexture(materialParams, "roughnessMap", metallicRoughness.metallicRoughnessTexture));
-      }
-      materialType = this._invokeOne(function(ext) {
-        return ext.getMaterialType && ext.getMaterialType(materialIndex);
-      });
-      pending.push(Promise.all(this._invokeAll(function(ext) {
-        return ext.extendMaterialParams && ext.extendMaterialParams(materialIndex, materialParams);
-      })));
-    }
-    if (materialDef.doubleSided === true) {
-      materialParams.side = DoubleSide;
-    }
-    const alphaMode = materialDef.alphaMode || ALPHA_MODES.OPAQUE;
-    if (alphaMode === ALPHA_MODES.BLEND) {
-      materialParams.transparent = true;
-      materialParams.depthWrite = false;
-    } else {
-      materialParams.transparent = false;
-      if (alphaMode === ALPHA_MODES.MASK) {
-        materialParams.alphaTest = materialDef.alphaCutoff !== void 0 ? materialDef.alphaCutoff : 0.5;
-      }
-    }
-    if (materialDef.normalTexture !== void 0 && materialType !== MeshBasicMaterial) {
-      pending.push(parser.assignTexture(materialParams, "normalMap", materialDef.normalTexture));
-      materialParams.normalScale = new Vector2(1, 1);
-      if (materialDef.normalTexture.scale !== void 0) {
-        const scale = materialDef.normalTexture.scale;
-        materialParams.normalScale.set(scale, scale);
-      }
-    }
-    if (materialDef.occlusionTexture !== void 0 && materialType !== MeshBasicMaterial) {
-      pending.push(parser.assignTexture(materialParams, "aoMap", materialDef.occlusionTexture));
-      if (materialDef.occlusionTexture.strength !== void 0) {
-        materialParams.aoMapIntensity = materialDef.occlusionTexture.strength;
-      }
-    }
-    if (materialDef.emissiveFactor !== void 0 && materialType !== MeshBasicMaterial) {
-      const emissiveFactor = materialDef.emissiveFactor;
-      materialParams.emissive = new Color().setRGB(emissiveFactor[0], emissiveFactor[1], emissiveFactor[2], LinearSRGBColorSpace);
-    }
-    if (materialDef.emissiveTexture !== void 0 && materialType !== MeshBasicMaterial) {
-      pending.push(parser.assignTexture(materialParams, "emissiveMap", materialDef.emissiveTexture, SRGBColorSpace));
-    }
-    return Promise.all(pending).then(function() {
-      const material = new materialType(materialParams);
-      if (materialDef.name) material.name = materialDef.name;
-      assignExtrasToUserData(material, materialDef);
-      parser.associations.set(material, { materials: materialIndex });
-      if (materialDef.extensions) addUnknownExtensionsToUserData(extensions, material, materialDef);
-      return material;
-    });
-  }
-  /**
-   * When Object3D instances are targeted by animation, they need unique names.
-   *
-   * @private
-   * @param {string} originalName
-   * @return {string}
-   */
-  createUniqueName(originalName) {
-    const sanitizedName = PropertyBinding.sanitizeNodeName(originalName || "");
-    if (sanitizedName in this.nodeNamesUsed) {
-      return sanitizedName + "_" + ++this.nodeNamesUsed[sanitizedName];
-    } else {
-      this.nodeNamesUsed[sanitizedName] = 0;
-      return sanitizedName;
-    }
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#geometry
-   *
-   * Creates BufferGeometries from primitives.
-   *
-   * @private
-   * @param {Array<GLTF.Primitive>} primitives
-   * @return {Promise<Array<BufferGeometry>>}
-   */
-  loadGeometries(primitives) {
-    const parser = this;
-    const extensions = this.extensions;
-    const cache = this.primitiveCache;
-    function createDracoPrimitive(primitive) {
-      return extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(primitive, parser).then(function(geometry) {
-        return addPrimitiveAttributes(geometry, primitive, parser);
-      });
-    }
-    const pending = [];
-    for (let i = 0, il = primitives.length; i < il; i++) {
-      const primitive = primitives[i];
-      const cacheKey = createPrimitiveKey(primitive);
-      const cached = cache[cacheKey];
-      if (cached) {
-        pending.push(cached.promise);
-      } else {
-        let geometryPromise;
-        if (primitive.extensions && primitive.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION]) {
-          geometryPromise = createDracoPrimitive(primitive);
-        } else {
-          geometryPromise = addPrimitiveAttributes(new BufferGeometry(), primitive, parser);
-        }
-        cache[cacheKey] = { primitive, promise: geometryPromise };
-        pending.push(geometryPromise);
-      }
-    }
-    return Promise.all(pending);
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#meshes
-   *
-   * @private
-   * @param {number} meshIndex
-   * @return {Promise<Group|Mesh|SkinnedMesh|Line|Points>}
-   */
-  loadMesh(meshIndex) {
-    const parser = this;
-    const json = this.json;
-    const extensions = this.extensions;
-    const meshDef = json.meshes[meshIndex];
-    const primitives = meshDef.primitives;
-    const pending = [];
-    for (let i = 0, il = primitives.length; i < il; i++) {
-      const material = primitives[i].material === void 0 ? createDefaultMaterial(this.cache) : this.getDependency("material", primitives[i].material);
-      pending.push(material);
-    }
-    pending.push(parser.loadGeometries(primitives));
-    return Promise.all(pending).then(function(results) {
-      const materials = results.slice(0, results.length - 1);
-      const geometries = results[results.length - 1];
-      const meshes = [];
-      for (let i = 0, il = geometries.length; i < il; i++) {
-        const geometry = geometries[i];
-        const primitive = primitives[i];
-        let mesh;
-        const material = materials[i];
-        if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
-          mesh = meshDef.isSkinnedMesh === true ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
-          if (mesh.isSkinnedMesh === true) {
-            mesh.normalizeSkinWeights();
-          }
-          if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP) {
-            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleStripDrawMode);
-          } else if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN) {
-            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleFanDrawMode);
-          }
-        } else if (primitive.mode === WEBGL_CONSTANTS.LINES) {
-          mesh = new LineSegments(geometry, material);
-        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) {
-          mesh = new Line(geometry, material);
-        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) {
-          mesh = new LineLoop(geometry, material);
-        } else if (primitive.mode === WEBGL_CONSTANTS.POINTS) {
-          mesh = new Points(geometry, material);
-        } else {
-          throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
-        }
-        if (Object.keys(mesh.geometry.morphAttributes).length > 0) {
-          updateMorphTargets(mesh, meshDef);
-        }
-        mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
-        assignExtrasToUserData(mesh, meshDef);
-        if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh, primitive);
-        parser.assignFinalMaterial(mesh);
-        meshes.push(mesh);
-      }
-      for (let i = 0, il = meshes.length; i < il; i++) {
-        parser.associations.set(meshes[i], {
-          meshes: meshIndex,
-          primitives: i
-        });
-      }
-      if (meshes.length === 1) {
-        if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, meshes[0], meshDef);
-        return meshes[0];
-      }
-      const group = new Group();
-      if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, group, meshDef);
-      parser.associations.set(group, { meshes: meshIndex });
-      for (let i = 0, il = meshes.length; i < il; i++) {
-        group.add(meshes[i]);
-      }
-      return group;
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#cameras
-   *
-   * @private
-   * @param {number} cameraIndex
-   * @return {Promise<Camera>|undefined}
-   */
-  loadCamera(cameraIndex) {
-    let camera;
-    const cameraDef = this.json.cameras[cameraIndex];
-    const params = cameraDef[cameraDef.type];
-    if (!params) {
-      console.warn("THREE.GLTFLoader: Missing camera parameters.");
-      return;
-    }
-    if (cameraDef.type === "perspective") {
-      camera = new PerspectiveCamera(MathUtils.radToDeg(params.yfov), params.aspectRatio || 1, params.znear || 1, params.zfar || 2e6);
-    } else if (cameraDef.type === "orthographic") {
-      camera = new OrthographicCamera(-params.xmag, params.xmag, params.ymag, -params.ymag, params.znear, params.zfar);
-    }
-    if (cameraDef.name) camera.name = this.createUniqueName(cameraDef.name);
-    assignExtrasToUserData(camera, cameraDef);
-    return Promise.resolve(camera);
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#skins
-   *
-   * @private
-   * @param {number} skinIndex
-   * @return {Promise<Skeleton>}
-   */
-  loadSkin(skinIndex) {
-    const skinDef = this.json.skins[skinIndex];
-    const pending = [];
-    for (let i = 0, il = skinDef.joints.length; i < il; i++) {
-      pending.push(this._loadNodeShallow(skinDef.joints[i]));
-    }
-    if (skinDef.inverseBindMatrices !== void 0) {
-      pending.push(this.getDependency("accessor", skinDef.inverseBindMatrices));
-    } else {
-      pending.push(null);
-    }
-    return Promise.all(pending).then(function(results) {
-      const inverseBindMatrices = results.pop();
-      const jointNodes = results;
-      const bones = [];
-      const boneInverses = [];
-      for (let i = 0, il = jointNodes.length; i < il; i++) {
-        const jointNode = jointNodes[i];
-        if (jointNode) {
-          bones.push(jointNode);
-          const mat = new Matrix4();
-          if (inverseBindMatrices !== null) {
-            mat.fromArray(inverseBindMatrices.array, i * 16);
-          }
-          boneInverses.push(mat);
-        } else {
-          console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i]);
-        }
-      }
-      return new Skeleton(bones, boneInverses);
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#animations
-   *
-   * @private
-   * @param {number} animationIndex
-   * @return {Promise<AnimationClip>}
-   */
-  loadAnimation(animationIndex) {
-    const json = this.json;
-    const parser = this;
-    const animationDef = json.animations[animationIndex];
-    const animationName = animationDef.name ? animationDef.name : "animation_" + animationIndex;
-    const pendingNodes = [];
-    const pendingInputAccessors = [];
-    const pendingOutputAccessors = [];
-    const pendingSamplers = [];
-    const pendingTargets = [];
-    for (let i = 0, il = animationDef.channels.length; i < il; i++) {
-      const channel = animationDef.channels[i];
-      const sampler = animationDef.samplers[channel.sampler];
-      const target = channel.target;
-      const name = target.node;
-      const input = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.input] : sampler.input;
-      const output = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.output] : sampler.output;
-      if (target.node === void 0) continue;
-      pendingNodes.push(this.getDependency("node", name));
-      pendingInputAccessors.push(this.getDependency("accessor", input));
-      pendingOutputAccessors.push(this.getDependency("accessor", output));
-      pendingSamplers.push(sampler);
-      pendingTargets.push(target);
-    }
-    return Promise.all([
-      Promise.all(pendingNodes),
-      Promise.all(pendingInputAccessors),
-      Promise.all(pendingOutputAccessors),
-      Promise.all(pendingSamplers),
-      Promise.all(pendingTargets)
-    ]).then(function(dependencies) {
-      const nodes = dependencies[0];
-      const inputAccessors = dependencies[1];
-      const outputAccessors = dependencies[2];
-      const samplers = dependencies[3];
-      const targets = dependencies[4];
-      const tracks = [];
-      for (let i = 0, il = nodes.length; i < il; i++) {
-        const node = nodes[i];
-        const inputAccessor = inputAccessors[i];
-        const outputAccessor = outputAccessors[i];
-        const sampler = samplers[i];
-        const target = targets[i];
-        if (node === void 0) continue;
-        if (node.updateMatrix) {
-          node.updateMatrix();
-        }
-        const createdTracks = parser._createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target);
-        if (createdTracks) {
-          for (let k = 0; k < createdTracks.length; k++) {
-            tracks.push(createdTracks[k]);
-          }
-        }
-      }
-      const animation = new AnimationClip(animationName, void 0, tracks);
-      assignExtrasToUserData(animation, animationDef);
-      return animation;
-    });
-  }
-  createNodeMesh(nodeIndex) {
-    const json = this.json;
-    const parser = this;
-    const nodeDef = json.nodes[nodeIndex];
-    if (nodeDef.mesh === void 0) return null;
-    return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh) {
-      const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh);
-      if (nodeDef.weights !== void 0) {
-        node.traverse(function(o) {
-          if (!o.isMesh) return;
-          for (let i = 0, il = nodeDef.weights.length; i < il; i++) {
-            o.morphTargetInfluences[i] = nodeDef.weights[i];
-          }
-        });
-      }
-      return node;
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#nodes-and-hierarchy
-   *
-   * @private
-   * @param {number} nodeIndex
-   * @return {Promise<Object3D>}
-   */
-  loadNode(nodeIndex) {
-    const json = this.json;
-    const parser = this;
-    const nodeDef = json.nodes[nodeIndex];
-    const nodePending = parser._loadNodeShallow(nodeIndex);
-    const childPending = [];
-    const childrenDef = nodeDef.children || [];
-    for (let i = 0, il = childrenDef.length; i < il; i++) {
-      childPending.push(parser.getDependency("node", childrenDef[i]));
-    }
-    const skeletonPending = nodeDef.skin === void 0 ? Promise.resolve(null) : parser.getDependency("skin", nodeDef.skin);
-    return Promise.all([
-      nodePending,
-      Promise.all(childPending),
-      skeletonPending
-    ]).then(function(results) {
-      const node = results[0];
-      const children = results[1];
-      const skeleton = results[2];
-      if (skeleton !== null) {
-        node.traverse(function(mesh) {
-          if (!mesh.isSkinnedMesh) return;
-          mesh.bind(skeleton, _identityMatrix);
-        });
-      }
-      for (let i = 0, il = children.length; i < il; i++) {
-        node.add(children[i]);
-      }
-      if (node.userData.pivot !== void 0 && children.length > 0) {
-        const pivot = node.userData.pivot;
-        const pivotChild = children[0];
-        node.pivot = new Vector3().fromArray(pivot);
-        node.position.x -= pivot[0];
-        node.position.y -= pivot[1];
-        node.position.z -= pivot[2];
-        pivotChild.position.set(0, 0, 0);
-        delete node.userData.pivot;
-      }
-      return node;
-    });
-  }
-  // ._loadNodeShallow() parses a single node.
-  // skin and child nodes are created and added in .loadNode() (no '_' prefix).
-  _loadNodeShallow(nodeIndex) {
-    const json = this.json;
-    const extensions = this.extensions;
-    const parser = this;
-    if (this.nodeCache[nodeIndex] !== void 0) {
-      return this.nodeCache[nodeIndex];
-    }
-    const nodeDef = json.nodes[nodeIndex];
-    const nodeName = nodeDef.name ? parser.createUniqueName(nodeDef.name) : "";
-    const pending = [];
-    const meshPromise = parser._invokeOne(function(ext) {
-      return ext.createNodeMesh && ext.createNodeMesh(nodeIndex);
-    });
-    if (meshPromise) {
-      pending.push(meshPromise);
-    }
-    if (nodeDef.camera !== void 0) {
-      pending.push(parser.getDependency("camera", nodeDef.camera).then(function(camera) {
-        return parser._getNodeRef(parser.cameraCache, nodeDef.camera, camera);
-      }));
-    }
-    parser._invokeAll(function(ext) {
-      return ext.createNodeAttachment && ext.createNodeAttachment(nodeIndex);
-    }).forEach(function(promise) {
-      pending.push(promise);
-    });
-    this.nodeCache[nodeIndex] = Promise.all(pending).then(function(objects) {
-      let node;
-      if (nodeDef.isBone === true) {
-        node = new Bone();
-      } else if (objects.length > 1) {
-        node = new Group();
-      } else if (objects.length === 1) {
-        node = objects[0];
-      } else {
-        node = new Object3D();
-      }
-      if (node !== objects[0]) {
-        for (let i = 0, il = objects.length; i < il; i++) {
-          node.add(objects[i]);
-        }
-      }
-      if (nodeDef.name) {
-        node.userData.name = nodeDef.name;
-        node.name = nodeName;
-      }
-      assignExtrasToUserData(node, nodeDef);
-      if (nodeDef.extensions) addUnknownExtensionsToUserData(extensions, node, nodeDef);
-      if (nodeDef.matrix !== void 0) {
-        const matrix = new Matrix4();
-        matrix.fromArray(nodeDef.matrix);
-        node.applyMatrix4(matrix);
-      } else {
-        if (nodeDef.translation !== void 0) {
-          node.position.fromArray(nodeDef.translation);
-        }
-        if (nodeDef.rotation !== void 0) {
-          node.quaternion.fromArray(nodeDef.rotation);
-        }
-        if (nodeDef.scale !== void 0) {
-          node.scale.fromArray(nodeDef.scale);
-        }
-      }
-      if (!parser.associations.has(node)) {
-        parser.associations.set(node, {});
-      } else if (nodeDef.mesh !== void 0 && parser.meshCache.refs[nodeDef.mesh] > 1) {
-        const mapping = parser.associations.get(node);
-        parser.associations.set(node, { ...mapping });
-      }
-      parser.associations.get(node).nodes = nodeIndex;
-      return node;
-    });
-    return this.nodeCache[nodeIndex];
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#scenes
-   *
-   * @private
-   * @param {number} sceneIndex
-   * @return {Promise<Group>}
-   */
-  loadScene(sceneIndex) {
-    const extensions = this.extensions;
-    const sceneDef = this.json.scenes[sceneIndex];
-    const parser = this;
-    const scene = new Group();
-    if (sceneDef.name) scene.name = parser.createUniqueName(sceneDef.name);
-    assignExtrasToUserData(scene, sceneDef);
-    if (sceneDef.extensions) addUnknownExtensionsToUserData(extensions, scene, sceneDef);
-    const nodeIds = sceneDef.nodes || [];
-    const pending = [];
-    for (let i = 0, il = nodeIds.length; i < il; i++) {
-      pending.push(parser.getDependency("node", nodeIds[i]));
-    }
-    return Promise.all(pending).then(function(nodes) {
-      for (let i = 0, il = nodes.length; i < il; i++) {
-        const node = nodes[i];
-        if (node.parent !== null) {
-          scene.add(clone(node));
-        } else {
-          scene.add(node);
-        }
-      }
-      const reduceAssociations = (node) => {
-        const reducedAssociations = /* @__PURE__ */ new Map();
-        for (const [key, value] of parser.associations) {
-          if (key instanceof Material || key instanceof Texture) {
-            reducedAssociations.set(key, value);
-          }
-        }
-        node.traverse((node2) => {
-          const mappings = parser.associations.get(node2);
-          if (mappings != null) {
-            reducedAssociations.set(node2, mappings);
-          }
-        });
-        return reducedAssociations;
-      };
-      parser.associations = reduceAssociations(scene);
-      return scene;
-    });
-  }
-  _createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target) {
-    const tracks = [];
-    const targetName = node.name ? node.name : node.uuid;
-    const targetNames = [];
-    if (PATH_PROPERTIES[target.path] === PATH_PROPERTIES.weights) {
-      node.traverse(function(object) {
-        if (object.morphTargetInfluences) {
-          targetNames.push(object.name ? object.name : object.uuid);
-        }
-      });
-    } else {
-      targetNames.push(targetName);
-    }
-    let TypedKeyframeTrack;
-    switch (PATH_PROPERTIES[target.path]) {
-      case PATH_PROPERTIES.weights:
-        TypedKeyframeTrack = NumberKeyframeTrack;
-        break;
-      case PATH_PROPERTIES.rotation:
-        TypedKeyframeTrack = QuaternionKeyframeTrack;
-        break;
-      case PATH_PROPERTIES.translation:
-      case PATH_PROPERTIES.scale:
-        TypedKeyframeTrack = VectorKeyframeTrack;
-        break;
-      default:
-        switch (outputAccessor.itemSize) {
-          case 1:
-            TypedKeyframeTrack = NumberKeyframeTrack;
-            break;
-          case 2:
-          case 3:
-          default:
-            TypedKeyframeTrack = VectorKeyframeTrack;
-            break;
-        }
-        break;
-    }
-    const interpolation = sampler.interpolation !== void 0 ? INTERPOLATION[sampler.interpolation] : InterpolateLinear;
-    const outputArray = this._getArrayFromAccessor(outputAccessor);
-    for (let j = 0, jl = targetNames.length; j < jl; j++) {
-      const track = new TypedKeyframeTrack(
-        targetNames[j] + "." + PATH_PROPERTIES[target.path],
-        inputAccessor.array,
-        outputArray,
-        interpolation
-      );
-      if (sampler.interpolation === "CUBICSPLINE") {
-        this._createCubicSplineTrackInterpolant(track);
-      }
-      tracks.push(track);
-    }
-    return tracks;
-  }
-  _getArrayFromAccessor(accessor) {
-    let outputArray = accessor.array;
-    if (accessor.normalized) {
-      const scale = getNormalizedComponentScale(outputArray.constructor);
-      const scaled = new Float32Array(outputArray.length);
-      for (let j = 0, jl = outputArray.length; j < jl; j++) {
-        scaled[j] = outputArray[j] * scale;
-      }
-      outputArray = scaled;
-    }
-    return outputArray;
-  }
-  _createCubicSplineTrackInterpolant(track) {
-    track.createInterpolant = function InterpolantFactoryMethodGLTFCubicSpline(result) {
-      const interpolantType = this instanceof QuaternionKeyframeTrack ? GLTFCubicSplineQuaternionInterpolant : GLTFCubicSplineInterpolant;
-      return new interpolantType(this.times, this.values, this.getValueSize() / 3, result);
-    };
-    track.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline = true;
-  }
-}
-function computeBounds(geometry, primitiveDef, parser) {
-  const attributes = primitiveDef.attributes;
-  const box = new Box3();
-  if (attributes.POSITION !== void 0) {
-    const accessor = parser.json.accessors[attributes.POSITION];
-    const min = accessor.min;
-    const max = accessor.max;
-    if (min !== void 0 && max !== void 0) {
-      box.set(
-        new Vector3(min[0], min[1], min[2]),
-        new Vector3(max[0], max[1], max[2])
-      );
-      if (accessor.normalized) {
-        const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
-        box.min.multiplyScalar(boxScale);
-        box.max.multiplyScalar(boxScale);
-      }
-    } else {
-      console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
-      return;
-    }
-  } else {
-    return;
-  }
-  const targets = primitiveDef.targets;
-  if (targets !== void 0) {
-    const maxDisplacement = new Vector3();
-    const vector = new Vector3();
-    for (let i = 0, il = targets.length; i < il; i++) {
-      const target = targets[i];
-      if (target.POSITION !== void 0) {
-        const accessor = parser.json.accessors[target.POSITION];
-        const min = accessor.min;
-        const max = accessor.max;
-        if (min !== void 0 && max !== void 0) {
-          vector.setX(Math.max(Math.abs(min[0]), Math.abs(max[0])));
-          vector.setY(Math.max(Math.abs(min[1]), Math.abs(max[1])));
-          vector.setZ(Math.max(Math.abs(min[2]), Math.abs(max[2])));
-          if (accessor.normalized) {
-            const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
-            vector.multiplyScalar(boxScale);
-          }
-          maxDisplacement.max(vector);
-        } else {
-          console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
-        }
-      }
-    }
-    box.expandByVector(maxDisplacement);
-  }
-  geometry.boundingBox = box;
-  const sphere = new Sphere();
-  box.getCenter(sphere.center);
-  sphere.radius = box.min.distanceTo(box.max) / 2;
-  geometry.boundingSphere = sphere;
-}
-function addPrimitiveAttributes(geometry, primitiveDef, parser) {
-  const attributes = primitiveDef.attributes;
-  const pending = [];
-  function assignAttributeAccessor(accessorIndex, attributeName) {
-    return parser.getDependency("accessor", accessorIndex).then(function(accessor) {
-      geometry.setAttribute(attributeName, accessor);
-    });
-  }
-  for (const gltfAttributeName in attributes) {
-    const threeAttributeName = ATTRIBUTES[gltfAttributeName] || gltfAttributeName.toLowerCase();
-    if (threeAttributeName in geometry.attributes) continue;
-    pending.push(assignAttributeAccessor(attributes[gltfAttributeName], threeAttributeName));
-  }
-  if (primitiveDef.indices !== void 0 && !geometry.index) {
-    const accessor = parser.getDependency("accessor", primitiveDef.indices).then(function(accessor2) {
-      geometry.setIndex(accessor2);
-    });
-    pending.push(accessor);
-  }
-  if (ColorManagement.workingColorSpace !== LinearSRGBColorSpace && "COLOR_0" in attributes) {
-    console.warn(`THREE.GLTFLoader: Converting vertex colors from "srgb-linear" to "${ColorManagement.workingColorSpace}" not supported.`);
-  }
-  assignExtrasToUserData(geometry, primitiveDef);
-  computeBounds(geometry, primitiveDef, parser);
-  return Promise.all(pending).then(function() {
-    return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
-  });
 }
 const COLORS = {
   body: 15657698,
@@ -30510,8 +31845,14 @@ class FinishAfterimageEffect {
     ];
   }
   begin(vehicleRoot, transformRoot) {
+    if (!this.ghostMesh) this.prepare(vehicleRoot, transformRoot);
     this.reset();
+  }
+  // Merges the vehicle into one ghost mesh. Called when the vehicle loads, so the finish
+  // does not have to stop for it.
+  prepare(vehicleRoot, transformRoot) {
     this.rebuildGhostGeometry(vehicleRoot, transformRoot);
+    if (this.ghostMesh) this.ghostMesh.visible = false;
   }
   rebuildGhostGeometry(vehicleRoot, transformRoot) {
     var _a, _b;
@@ -30588,8 +31929,10 @@ class FinishAfterimageEffect {
   updateGhostAges(delta) {
     if (!this.ghostMesh) return;
     let matrixChanged = false;
+    let alive = false;
     for (let index = 0; index < GHOST_CAPACITY; index++) {
       if (this.ghostAges[index] < 0) continue;
+      alive = true;
       this.ghostAges[index] += delta;
       const fade = Math.max(0, 1 - this.ghostAges[index] / this.ghostLifetimes[index]);
       this.ghostLifeValues[index] = Math.pow(fade, 1.28);
@@ -30601,11 +31944,13 @@ class FinishAfterimageEffect {
     }
     const lifeAttribute = this.ghostMesh.geometry.getAttribute("echoLife");
     lifeAttribute.needsUpdate = true;
+    this.ghostMesh.visible = alive;
     if (matrixChanged) this.ghostMesh.instanceMatrix.needsUpdate = true;
   }
   spawnGhost(matrix, progress) {
     if (!this.ghostMesh) return;
     const index = this.ghostCursor;
+    this.ghostMesh.visible = true;
     this.ghostAges[index] = 0;
     this.ghostLifetimes[index] = progress >= 0.18 && progress <= 0.84 ? 0.78 : 0.64;
     this.ghostLifeValues[index] = 1;
@@ -30624,6 +31969,7 @@ class FinishAfterimageEffect {
     this.emissionElapsed = 0;
     this.hasGhostSample = false;
     if (this.ghostMesh) {
+      this.ghostMesh.visible = false;
       for (let index = 0; index < GHOST_CAPACITY; index++) {
         this.ghostMesh.setMatrixAt(index, this.hiddenMatrix);
       }
@@ -30917,6 +32263,141 @@ class ThrusterJetEffect {
     for (const plume of this.plumes) plume.dispose();
   }
 }
+const STEP = 1 / 240;
+const SIDE_THRUST = 100;
+const SIDE_BRAKE_SHARE = 0.82;
+const SIDE_CAPTURE_RATE = 22;
+const SIDE_THRUST_LAG = 0.018;
+const MAX_SURGE = 55;
+class Spring {
+  constructor(frequency, dampingRatio) {
+    __publicField(this, "value", 0);
+    __publicField(this, "velocity", 0);
+    __publicField(this, "stiffness");
+    __publicField(this, "damping");
+    this.stiffness = frequency * frequency;
+    this.damping = 2 * dampingRatio * frequency;
+  }
+  step(target, delta) {
+    this.velocity += ((target - this.value) * this.stiffness - this.velocity * this.damping) * delta;
+    this.value += this.velocity * delta;
+  }
+  reset() {
+    this.value = 0;
+    this.velocity = 0;
+  }
+}
+class VehicleDynamics {
+  constructor() {
+    __publicField(this, "x", 0);
+    __publicField(this, "lateralVelocity", 0);
+    __publicField(this, "rollSpring", new Spring(19, 0.5));
+    __publicField(this, "yawSpring", new Spring(16, 0.5));
+    __publicField(this, "pitchSpring", new Spring(12, 0.52));
+    __publicField(this, "heaveSpring", new Spring(15, 0.42));
+    __publicField(this, "boosterSprings", [new Spring(24, 0.34), new Spring(24, 0.34)]);
+    __publicField(this, "previousSpeed", 0);
+    __publicField(this, "surge", 0);
+    __publicField(this, "travelled", 0);
+    __publicField(this, "wrecked", false);
+  }
+  get roll() {
+    return this.rollSpring.value;
+  }
+  get yaw() {
+    return this.yawSpring.value;
+  }
+  get pitch() {
+    return this.pitchSpring.value;
+  }
+  get heave() {
+    return this.heaveSpring.value;
+  }
+  // Forward acceleration the body is feeling, for the camera to share.
+  get surgeLoad() {
+    return this.surge / MAX_SURGE;
+  }
+  boosterTravel(side) {
+    return this.boosterSprings[side].value;
+  }
+  update(delta, input) {
+    if (delta <= 0) return;
+    const acceleration = MathUtils.clamp((input.speed - this.previousSpeed) / delta, -MAX_SURGE, MAX_SURGE);
+    this.previousSpeed = input.speed;
+    this.surge = MathUtils.damp(this.surge, acceleration, 14, delta);
+    const steps = Math.max(1, Math.ceil(delta / STEP));
+    const step = delta / steps;
+    for (let index = 0; index < steps; index++) this.step(step, input);
+  }
+  step(step, input) {
+    const error = input.targetX - this.x;
+    const distance = Math.abs(error);
+    const wantedVelocity = Math.sign(error) * Math.min(
+      Math.sqrt(2 * SIDE_THRUST * SIDE_BRAKE_SHARE * distance),
+      SIDE_CAPTURE_RATE * distance
+    );
+    const thrust = this.wrecked ? 0 : MathUtils.clamp((wantedVelocity - this.lateralVelocity) / SIDE_THRUST_LAG, -SIDE_THRUST, SIDE_THRUST);
+    this.lateralVelocity += thrust * step;
+    if (this.wrecked) this.lateralVelocity *= Math.exp(-3 * step);
+    this.x += this.lateralVelocity * step;
+    const bank = MathUtils.clamp(-thrust * 36e-4 - this.lateralVelocity * 0.017, -0.52, 0.52);
+    this.rollSpring.step(this.wrecked ? 0.1 : bank, step);
+    this.yawSpring.step(this.wrecked ? this.yawSpring.value : -this.lateralVelocity * 0.021, step);
+    this.pitchSpring.step(this.wrecked ? -0.05 : this.surge * 25e-4, step);
+    this.travelled += input.speed * step;
+    const grip = input.airborne || this.wrecked ? 0 : MathUtils.clamp(input.speed / 70, 0, 1.4);
+    const s = this.travelled;
+    const swell = (Math.sin(s * 0.13) + 0.6 * Math.sin(s * 0.37 + 1.3)) * 0.017 * grip;
+    const sideLoad = Math.abs(thrust) / SIDE_THRUST * 0.05;
+    this.heaveSpring.step(this.wrecked ? -0.2 : swell - sideLoad, step);
+    const shake = (input.boosted ? 0.016 : 0.01) * grip;
+    const lag = MathUtils.clamp(this.rollSpring.velocity * 0.011, -0.055, 0.055);
+    this.boosterSprings[0].step(lag + (Math.sin(s * 0.61) + 0.7 * Math.sin(s * 1.27 + 0.4)) * shake, step);
+    this.boosterSprings[1].step(-lag + (Math.sin(s * 0.57 + 2.1) + 0.7 * Math.sin(s * 1.33 + 1.7)) * shake, step);
+  }
+  // Side is where the obstacle was: -1 left, 1 right, 0 straight ahead.
+  crash(side, strength = 1) {
+    const away = side === 0 ? Math.random() < 0.5 ? -1 : 1 : -side;
+    this.lateralVelocity += away * (side === 0 ? 3 : 8) * strength;
+    this.yawSpring.velocity += away * (side === 0 ? 7 : 12) * strength;
+    this.rollSpring.velocity += -away * 7 * strength;
+    this.pitchSpring.velocity -= 5.2 * strength;
+    this.heaveSpring.velocity += 2.6 * strength;
+    this.boosterSprings[away < 0 ? 1 : 0].velocity -= 3 * strength;
+  }
+  // Breaking through under boost: the car keeps its line but takes the blow.
+  ram(side) {
+    const kick = side === 0 ? (Math.random() - 0.5) * 2 : -side;
+    this.pitchSpring.velocity -= 0.65;
+    this.rollSpring.velocity += kick * 2.4;
+    this.yawSpring.velocity += kick * 0.7;
+    this.heaveSpring.velocity += 0.8;
+  }
+  // Air squeezed between the car and something it passes.
+  buffet(side) {
+    this.rollSpring.velocity += side * 0.85;
+    this.boosterSprings[side < 0 ? 0 : 1].velocity += 0.5;
+  }
+  launch() {
+    this.heaveSpring.velocity -= 2.4;
+  }
+  land(strength) {
+    this.boosterSprings[0].velocity -= 1.2 + strength * 1.6;
+    this.boosterSprings[1].velocity -= 1.4 + strength * 1.6;
+  }
+  // Power is gone: the body drops off its cushion and slides.
+  wreck() {
+    this.wrecked = true;
+  }
+  reset(speed = 0) {
+    this.x = 0;
+    this.lateralVelocity = 0;
+    this.previousSpeed = speed;
+    this.surge = 0;
+    this.wrecked = false;
+    for (const spring of [this.rollSpring, this.yawSpring, this.pitchSpring, this.heaveSpring, ...this.boosterSprings]) spring.reset();
+  }
+}
 const THRUSTER_PARTICLE_COUNT = 288;
 const THRUSTER_SPRAY_COUNT = 128;
 const CLEAR_EXIT_FORWARD_DISTANCE = 105;
@@ -30937,12 +32418,26 @@ class Player {
     __publicField(this, "rightRail");
     __publicField(this, "thrusterMaterials");
     __publicField(this, "elapsedTime", 0);
-    __publicField(this, "lanePositionX", 0);
-    __publicField(this, "lateralVelocity", 0);
+    __publicField(this, "dynamics", new VehicleDynamics());
+    // Blinking waits this long after a crash so the impact itself can be seen.
+    __publicField(this, "crashBlinkDelay", 0);
+    __publicField(this, "railUp", new THREE.Vector3(0, 1, 0));
+    __publicField(this, "railHomes", [new THREE.Vector3(), new THREE.Vector3()]);
+    __publicField(this, "pitch", 0);
+    __publicField(this, "roll", 0);
+    __publicField(this, "yaw", 0);
     __publicField(this, "invulnerable", false);
     __publicField(this, "boosted", false);
     __publicField(this, "boostStrength", 0);
     __publicField(this, "disposed", false);
+    __publicField(this, "environmentMap", null);
+    __publicField(this, "vehicleReady", false);
+    __publicField(this, "settleVehicle", () => void 0);
+    // Resolves when the authored vehicle is in place, or the fallback has taken over.
+    __publicField(this, "ready", new Promise((resolve) => {
+      this.settleVehicle = resolve;
+    }));
+    __publicField(this, "environmentIntensity", 1);
     __publicField(this, "boostGlow");
     __publicField(this, "boostGlowMaterial", new THREE.MeshBasicMaterial({
       color: 2283762,
@@ -31037,8 +32532,10 @@ class Player {
     this.vehicleRoot = vehicle.root;
     this.leftRail = vehicle.leftRail;
     this.rightRail = vehicle.rightRail;
+    this.captureRailHomes();
     this.weaponPods = this.findWeaponPods(this.leftRail, this.rightRail);
     this.thrusterMaterials = vehicle.thrusterMaterials;
+    this.vehicleRoot.visible = false;
     this.mesh.add(this.vehicleRoot);
     this.thrusterSockets = this.createFallbackThrusterSockets();
     this.captureBoostMaterials(this.vehicleRoot);
@@ -31090,6 +32587,10 @@ class Player {
       this.vehicleRoot.add(socket);
       return socket;
     });
+  }
+  captureRailHomes() {
+    this.railHomes[0].copy(this.leftRail.position);
+    this.railHomes[1].copy(this.rightRail.position);
   }
   findWeaponPods(leftRail, rightRail) {
     return [
@@ -31178,8 +32679,8 @@ class Player {
   createBoostLighting() {
     for (const x of [-0.72, 0.72]) {
       const light = new THREE.PointLight(2152946, 0, 2.8, 2);
-      light.position.set(x, 0.28, 0.05);
-      this.mesh.add(light);
+      light.userData.offset = new THREE.Vector3(x, 0.28, 0.05);
+      this.scene.add(light);
       this.boostLights.push(light);
     }
   }
@@ -31202,55 +32703,38 @@ class Player {
     });
   }
   loadBlenderVehicle() {
-    const loader = new GLTFLoader();
-    loader.load(`${"./"}models/twin_rail_vector.glb?v=4.2`, (gltf) => {
+    const loader2 = new GLTFLoader();
+    loader2.load(`${"./"}models/twin_rail_vector.glb?v=5.1`, (gltf) => {
       if (this.disposed) return;
       const importedRoot = gltf.scene.getObjectByName("twin_rail_vector");
       const leftRail = gltf.scene.getObjectByName("left_rail_assembly");
       const rightRail = gltf.scene.getObjectByName("right_rail_assembly");
       if (!importedRoot || !leftRail || !rightRail) return;
-      const meshes = [];
       const thrusters = [];
       importedRoot.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return;
-        meshes.push(child);
         const materials = Array.isArray(child.material) ? child.material : [child.material];
         for (const material of materials) {
           if (material instanceof THREE.MeshStandardMaterial) {
-            material.roughness = Math.max(material.roughness, 0.62);
-            if (material.name === "body_white") {
-              material.color.setHex(13156791);
-              material.emissive.setHex(2105117);
-              material.emissiveIntensity = 0.28;
-            }
+            for (const texture of [material.map, material.roughnessMap]) if (texture) texture.anisotropy = 8;
             if (material.name === "thruster_orange" || material.name === "thruster_hot") {
               thrusters.push(material);
             }
           }
         }
       });
-      const edgeMaterial = new THREE.LineBasicMaterial({ color: 3422012, transparent: true, opacity: 0.52 });
-      for (const mesh of meshes) {
-        const majorSurface = [
-          "central_chassis",
-          "cockpit_capsule",
-          "rail_shell",
-          "rail_underbody",
-          "thruster_shroud"
-        ].some((name) => mesh.name.includes(name));
-        if (!majorSurface) continue;
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), edgeMaterial);
-        edges.name = "selected_edges";
-        mesh.add(edges);
-      }
       this.boostGlow.removeFromParent();
       this.repairGlow.removeFromParent();
       this.mesh.remove(this.vehicleRoot);
       this.disposeObject(this.vehicleRoot);
       this.vehicleRoot = importedRoot;
+      this.vehicleReady = true;
+      this.applyEnvironmentMap();
       this.vehicleRoot.rotation.x = Math.PI / 2;
       this.leftRail = leftRail;
       this.rightRail = rightRail;
+      this.railUp.set(0, 0, -1);
+      this.captureRailHomes();
       this.weaponPods = this.findWeaponPods(leftRail, rightRail);
       this.thrusterMaterials = thrusters;
       this.thrusterSockets = [
@@ -31263,7 +32747,12 @@ class Player {
       this.mesh.add(this.boostGlow);
       this.repairGlow = this.createRepairGlow(this.vehicleRoot);
       this.mesh.add(this.repairGlow);
+      this.finishAfterimage.prepare(this.vehicleRoot, this.mesh);
+      this.settleVehicle();
     }, void 0, () => {
+      this.vehicleReady = true;
+      this.vehicleRoot.visible = true;
+      this.settleVehicle();
     });
   }
   // NOTE: If camera looks at +Z, "Left" is -X, "Right" is +X.
@@ -31279,18 +32768,15 @@ class Player {
       this.targetX = this.currentLane * this.laneWidth;
     }
   }
-  update(delta, roadHeading = 0, roadElevation = 0, propulsionPower = 0) {
+  update(delta, roadHeading = 0, roadElevation = 0, propulsionPower = 0, speed = 0) {
     this.elapsedTime += delta;
     if (this.gapFallActive) this.gapFallElapsed += delta;
     this.landedThisFrame = false;
-    const spring = (this.targetX - this.lanePositionX) * 92;
-    this.lateralVelocity += spring * delta;
-    this.lateralVelocity *= Math.exp(-13 * delta);
-    this.lanePositionX += this.lateralVelocity * delta;
-    this.mesh.position.x = this.lanePositionX + this.clearRoadOffset;
-    const targetRoll = this.gapFallActive ? 0.58 : THREE.MathUtils.clamp(-this.lateralVelocity * 0.1, -0.42, 0.42);
-    const targetYaw = this.gapFallActive ? -roadHeading - 0.28 : -roadHeading - this.lateralVelocity * 0.03;
-    const railFlex = THREE.MathUtils.clamp(this.lateralVelocity * 0.012, -0.024, 0.024);
+    this.crashBlinkDelay = Math.max(0, this.crashBlinkDelay - delta);
+    this.dynamics.update(delta, { targetX: this.targetX, speed, airborne: this.jumpActive, boosted: this.boosted });
+    const lateralVelocity = this.dynamics.lateralVelocity;
+    this.mesh.position.x = this.dynamics.x + this.clearRoadOffset;
+    const railFlex = THREE.MathUtils.clamp(lateralVelocity * 0.012, -0.024, 0.024);
     if (this.jumpActive) {
       this.jumpAirTime += delta;
       this.jumpVelocity -= this.jumpGravity * delta;
@@ -31323,19 +32809,24 @@ class Player {
         this.boostedJump = false;
         this.landedThisFrame = true;
         this.landingReboundTime = this.landingReboundDuration;
+        this.dynamics.land(this.landingImpactStrength);
       }
     }
     const clearLift = this.clearExitProgress * this.clearExitProgress * (3 - 2 * this.clearExitProgress) * 1.1;
     const flightElevation = this.jumpActive ? this.jumpLaunchRoadElevation + this.jumpHeight : roadElevation;
-    const targetHeight = 0.42 + flightElevation + clearLift + Math.min(0.22, Math.abs(this.lateralVelocity) * 0.022);
+    const targetHeight = 0.42 + flightElevation + clearLift;
     if (this.gapFallActive) {
       const fallDistance = this.gapFallElapsed * 0.9 + this.gapFallElapsed * this.gapFallElapsed * 10.5;
       this.mesh.position.y = this.gapFallStartY - fallDistance;
     } else {
       this.mesh.position.y = THREE.MathUtils.damp(this.mesh.position.y, targetHeight, 10, delta);
     }
-    this.mesh.rotation.z = THREE.MathUtils.lerp(this.mesh.rotation.z, targetRoll, 15 * delta);
-    this.mesh.rotation.y = THREE.MathUtils.damp(this.mesh.rotation.y, targetYaw, 9, delta);
+    this.roll = THREE.MathUtils.damp(this.roll, this.gapFallActive ? 0.58 : 0, 6, delta);
+    this.yaw = THREE.MathUtils.damp(this.yaw, -roadHeading - (this.gapFallActive ? 0.28 : 0), 9, delta);
+    this.mesh.rotation.z = this.roll + this.dynamics.roll;
+    this.mesh.rotation.y = this.yaw + this.dynamics.yaw;
+    this.leftRail.position.copy(this.railHomes[0]).addScaledVector(this.railUp, THREE.MathUtils.clamp(this.dynamics.boosterTravel(0), -0.07, 0.07));
+    this.rightRail.position.copy(this.railHomes[1]).addScaledVector(this.railUp, THREE.MathUtils.clamp(this.dynamics.boosterTravel(1), -0.07, 0.07));
     this.leftRail.rotation.y = THREE.MathUtils.lerp(
       this.leftRail.rotation.y,
       railFlex,
@@ -31367,16 +32858,12 @@ class Player {
       const dampingEnvelope = Math.exp(-this.landingReboundDamping * reboundElapsed);
       this.landingReboundOffset = -normalizedAmplitude * dampingEnvelope * Math.sin(this.landingReboundAngularFrequency * reboundElapsed);
     }
-    const ascentRatio = this.jumpInitialVelocity > 0 ? THREE.MathUtils.clamp(this.jumpVelocity / this.jumpInitialVelocity, 0, 1) : 0;
-    const airbornePitch = this.jumpLaunchPitch * THREE.MathUtils.lerp(0.82, 1, ascentRatio);
+    const climbRatio = this.jumpInitialVelocity > 0 ? THREE.MathUtils.clamp(this.jumpVelocity / this.jumpInitialVelocity, -1, 1) : 0;
+    const airbornePitch = this.jumpLaunchPitch * (climbRatio > 0 ? 0.25 + climbRatio * 0.75 : 0.25 + climbRatio * 0.6);
     const targetPitch = this.gapFallActive ? -0.48 : this.jumpActive ? airbornePitch : this.landingReboundOffset * 0.34;
-    this.mesh.rotation.x = THREE.MathUtils.damp(
-      this.mesh.rotation.x,
-      targetPitch,
-      this.gapFallActive ? 4.5 : this.jumpActive ? 7.5 : 12.5,
-      delta
-    );
-    this.vehicleRoot.position.y = Math.sin(this.elapsedTime * 3.4) * 0.018 + this.landingReboundOffset;
+    this.pitch = THREE.MathUtils.damp(this.pitch, targetPitch, this.gapFallActive ? 4.5 : this.jumpActive ? 7.5 : 12.5, delta);
+    this.mesh.rotation.x = this.pitch + this.dynamics.pitch;
+    this.vehicleRoot.position.y = Math.sin(this.elapsedTime * 3.4) * 0.018 + Math.max(-0.22, this.dynamics.heave) + this.landingReboundOffset;
     const pulse = 0.82 + Math.sin(this.elapsedTime * (this.boosted ? 15 : 9)) * 0.18;
     for (const material of this.thrusterMaterials) {
       material.color.setRGB(1, 0.23 + pulse * 0.14, this.boosted ? 0.07 : 0.025);
@@ -31390,7 +32877,10 @@ class Player {
     this.boostGlow.visible = this.boosted && this.boostStrength > 0.02 && exitEffectsVisible;
     this.boostGlowMaterial.opacity = (0.08 + pulse * 0.065) * this.boostStrength;
     this.boostGlow.scale.setScalar(1.034 + pulse * 0.014);
-    for (const light of this.boostLights) light.intensity = this.boosted && exitEffectsVisible ? 7.5 * pulse * this.boostStrength : 0;
+    for (const light of this.boostLights) {
+      light.intensity = this.boosted && exitEffectsVisible ? 7.5 * pulse * this.boostStrength : 0;
+      light.position.copy(light.userData.offset).applyMatrix4(this.mesh.matrixWorld);
+    }
     for (const state of this.boostMaterials) {
       if (this.boosted) {
         state.material.emissive.copy(state.emissive).lerp(this.boostColor, 0.86 * this.boostStrength);
@@ -31401,7 +32891,7 @@ class Player {
       }
     }
     this.updateRepairEffect(delta);
-    this.vehicleRoot.visible = !this.invulnerable || Math.floor(this.elapsedTime * 15) % 2 === 0;
+    this.vehicleRoot.visible = this.vehicleReady && (!this.invulnerable || this.crashBlinkDelay > 0 || Math.floor(this.elapsedTime * 15) % 2 === 0);
   }
   updateRepairEffect(delta) {
     if (this.repairTime <= 0) return;
@@ -31442,7 +32932,7 @@ class Player {
       effectsVisible,
       socketPositions,
       rearDirection,
-      this.lateralVelocity,
+      this.dynamics.lateralVelocity,
       this.boosted,
       this.boostStrength,
       this.finishMode,
@@ -31465,7 +32955,7 @@ class Player {
       this.thrusterGlows[index].material.opacity = this.boosted ? 0.72 : 0.46;
     }
     const emissionRate = this.finishMode ? 42 : this.boosted ? 72 : 10 + drivePower * 22;
-    const steering = THREE.MathUtils.clamp(this.lateralVelocity / 8, -1, 1);
+    const steering = THREE.MathUtils.clamp(this.dynamics.lateralVelocity / 8, -1, 1);
     for (let thrusterIndex = 0; thrusterIndex < socketPositions.length; thrusterIndex++) {
       const thrusterSide = thrusterIndex === 0 ? -1 : 1;
       const outputScale = 1 - Math.max(0, steering * thrusterSide) * 0.22;
@@ -31525,7 +33015,7 @@ class Player {
       const sideTimeOffset = thrusterIndex === 0 ? 0.08 : 0.53;
       const sideFlowRate = flowRate * (thrusterIndex === 0 ? 0.91 : 1.08);
       const thrusterSide = thrusterIndex === 0 ? -1 : 1;
-      const steering = THREE.MathUtils.clamp(this.lateralVelocity / 8, -1, 1);
+      const steering = THREE.MathUtils.clamp(this.dynamics.lateralVelocity / 8, -1, 1);
       const outputScale = 1 - Math.max(0, steering * thrusterSide) * 0.22;
       const phase = (this.elapsedTime * sideFlowRate + seed + sideTimeOffset) % 1;
       const swirlDirection = thrusterIndex === 0 ? 1 : -1;
@@ -31534,7 +33024,7 @@ class Player {
       const cylinderRadius = (0.035 + this.displayedSpraySpread * (0.38 + phase * 0.34)) * (0.72 + secondarySeed * 0.5);
       const lateral = Math.cos(angle) * cylinderRadius;
       const vertical = Math.sin(angle) * cylinderRadius * (0.76 + secondarySeed * 0.24) + phase * 0.035;
-      const laneLag = -this.lateralVelocity * phase * phase * 0.035;
+      const laneLag = -this.dynamics.lateralVelocity * phase * phase * 0.035;
       const distanceJitter = 0.9 + (secondarySeed - 0.5) * 0.22;
       this.thrusterSprayPositions[offset] = socket.x + rearDirection.x * phase * this.displayedSprayLength * outputScale * distanceJitter + sideDirection.x * lateral + laneLag;
       this.thrusterSprayPositions[offset + 1] = socket.y + vertical;
@@ -31591,6 +33081,27 @@ class Player {
     this.thrusterTrail.geometry.getAttribute("position").needsUpdate = true;
     this.thrusterTrail.geometry.getAttribute("color").needsUpdate = true;
   }
+  getLateralVelocity() {
+    return this.dynamics.lateralVelocity;
+  }
+  // The vehicle reflects its surroundings in every biome. Where the scene still uses the
+  // flat look its own hemisphere light is strong, so the reflection is mixed in lower.
+  setRealisticLighting(realistic) {
+    this.environmentIntensity = realistic ? 1 : 0.55;
+    this.applyEnvironmentMap();
+  }
+  setEnvironmentMap(texture) {
+    this.environmentMap = texture;
+    this.applyEnvironmentMap();
+  }
+  applyEnvironmentMap() {
+    this.vehicleRoot.traverse((child) => {
+      if (!(child instanceof THREE.Mesh) || !(child.material instanceof THREE.MeshStandardMaterial)) return;
+      child.material.envMap = this.environmentMap;
+      child.material.envMapIntensity = this.environmentIntensity;
+      child.castShadow = child.receiveShadow = true;
+    });
+  }
   getX() {
     return this.mesh.position.x;
   }
@@ -31613,7 +33124,25 @@ class Player {
     return { origin, direction };
   }
   getSteeringLoad() {
-    return THREE.MathUtils.clamp(Math.abs(this.lateralVelocity) / 8, 0, 1);
+    return THREE.MathUtils.clamp(Math.abs(this.dynamics.lateralVelocity) / 8, 0, 1);
+  }
+  // Forward acceleration as the body feels it, -1 hard braking to 1 full boost.
+  getSurgeLoad() {
+    return this.dynamics.surgeLoad;
+  }
+  crash(side) {
+    this.dynamics.crash(side);
+    this.crashBlinkDelay = 0.55;
+  }
+  ram(side) {
+    this.dynamics.ram(side);
+  }
+  buffet(side) {
+    this.dynamics.buffet(side);
+  }
+  wreck() {
+    this.dynamics.wreck();
+    this.setInvulnerable(false);
   }
   jump(boosted = false, entrySpeedRatio = 1, extended = false, launchRoadElevation = 0) {
     if (this.jumpActive || this.gapFallActive) return false;
@@ -31628,6 +33157,7 @@ class Player {
     this.jumpInitialVelocity = this.jumpVelocity;
     this.jumpGravity = boosted ? extended ? 7.2 : 7.6 : extended ? 8 : 8.8;
     const speedPitch = THREE.MathUtils.clamp((entrySpeedRatio - 0.75) / 0.85, 0, 1);
+    this.dynamics.launch();
     this.jumpLaunchPitch = THREE.MathUtils.lerp(0.2, 0.36, speedPitch) + (extended ? 0.035 : 0);
     return true;
   }
@@ -31691,7 +33221,7 @@ class Player {
   }
   setInvulnerable(value) {
     this.invulnerable = value;
-    if (!value) this.vehicleRoot.visible = true;
+    if (!value) this.vehicleRoot.visible = this.vehicleReady;
   }
   setBoosted(value, strength = value ? 1 : 0) {
     this.boostStrength = THREE.MathUtils.clamp(strength, 0, 1);
@@ -31701,8 +33231,9 @@ class Player {
   reset() {
     this.currentLane = 0;
     this.targetX = 0;
-    this.lanePositionX = 0;
-    this.lateralVelocity = 0;
+    this.dynamics.reset();
+    this.crashBlinkDelay = 0;
+    this.pitch = this.roll = this.yaw = 0;
     this.mesh.position.x = 0;
     this.mesh.position.y = 0.42;
     this.mesh.position.z = 0;
@@ -31767,7 +33298,7 @@ class Player {
     this.thrusterSpray.geometry.dispose();
     this.thrusterSprayMaterial.dispose();
     this.thrusterSpray.removeFromParent();
-    for (const light of this.thrusterLights) light.removeFromParent();
+    for (const light of [...this.thrusterLights, ...this.boostLights]) light.removeFromParent();
     for (const glow of this.thrusterGlows) {
       glow.material.dispose();
       glow.removeFromParent();
@@ -31776,43 +33307,54 @@ class Player {
   }
 }
 const assetUrl = (path) => `${"./"}${path}`;
-const MENU_TRACK = { key: "menu", title: "DEA EX MACHINA", src: assetUrl("audio/bgm/dea-ex-machina.mp3") };
+const MENU_TRACK = { key: "menu", title: "DEA EX MACHINA", src: assetUrl("audio/bgm/dea-ex-machina.m4a") };
 const WEATHER_TRACKS = [
   {
     key: "ascent",
     title: "ASCENT",
-    src: assetUrl("audio/bgm/ascent.mp3"),
+    src: assetUrl("audio/bgm/ascent.m4a"),
     weights: { clear: 42, overcast: 15, rain: 16, snow: 20, sandstorm: 20 }
-  },
-  {
-    key: "ievan",
-    title: "IEVAN POLKKA",
-    src: assetUrl("audio/bgm/ievan-polkka.mp3"),
-    weights: { clear: 6, overcast: 5, rain: 5, snow: 5, sandstorm: 5 }
   },
   {
     key: "pattern",
     title: "PATTERN COMPLETION",
-    src: assetUrl("audio/bgm/pattern-completion.mp3"),
+    src: assetUrl("audio/bgm/pattern-completion.m4a"),
     weights: { clear: 18, overcast: 20, rain: 35, snow: 17, sandstorm: 36 }
   },
   {
     key: "bodhisattva",
     title: "WAKE UP BODHISATTVA",
-    src: assetUrl("audio/bgm/wake-up-bodhisattva.mp3"),
+    src: assetUrl("audio/bgm/wake-up-bodhisattva.m4a"),
     weights: { clear: 19, overcast: 24, rain: 20, snow: 35, sandstorm: 16 }
   },
   {
     key: "agonist",
     title: "AGONIST",
-    src: assetUrl("audio/bgm/agonist.mp3"),
-    startAt: 67,
+    src: assetUrl("audio/bgm/agonist.m4a"),
     fadeInOnLoop: true,
     weights: { clear: 15, overcast: 36, rain: 24, snow: 23, sandstorm: 23 }
   }
 ];
+const EPHEMERA_TRACK = {
+  key: "ephemera",
+  title: "EPHEMERA (IN-SILICO REMIX)",
+  src: assetUrl("audio/bgm/ephemera-in-silico-remix.m4a")
+};
+const EPHEMERA_WEIGHTS = {
+  city: 35,
+  factory: 35,
+  abandonedCity: 10,
+  desert: 0,
+  coast: 0
+};
+const EPHEMERA_RAIN_SCALE = 1.4;
+const EPHEMERA_NIGHT_SCALE = 1.4;
+const getEphemeraWeight = ({ weather, biome, theme }) => EPHEMERA_WEIGHTS[biome] * (weather === "rain" ? EPHEMERA_RAIN_SCALE : 1) * (theme === "night" ? EPHEMERA_NIGHT_SCALE : 1);
+const RING_VOLUME = 1.6;
+const RING_SCALE = [0, 3, 7, 10, 12, 15, 17, 19, 22];
 class GameAudio {
   constructor(volume = 0.7, musicVolume = 0.7, muted = true) {
+    __publicField(this, "lastSmashAt", Number.NEGATIVE_INFINITY);
     __publicField(this, "context", null);
     __publicField(this, "volume");
     __publicField(this, "musicVolume");
@@ -31823,7 +33365,7 @@ class GameAudio {
     __publicField(this, "musicFadeFrame", 0);
     __publicField(this, "musicMix", 1);
     __publicField(this, "unlocked", false);
-    __publicField(this, "recentWeatherTrackKeys", []);
+    __publicField(this, "recentStageTrackKeys", []);
     __publicField(this, "engineLow", null);
     __publicField(this, "engineHigh", null);
     __publicField(this, "engineSub", null);
@@ -31885,17 +33427,32 @@ class GameAudio {
       this.fadeMusicTo(this.targetMusicVolume, 0.18);
     }
   }
+  // Playables pauses the whole game, so music and synthesised effects both stop.
+  setSuspended(suspended) {
+    var _a, _b;
+    if (suspended) {
+      this.music.pause();
+      void ((_a = this.context) == null ? void 0 : _a.suspend());
+    } else if (this.unlocked) {
+      void ((_b = this.context) == null ? void 0 : _b.resume());
+      void this.startDesiredMusic();
+    }
+  }
   playMenuMusic() {
     this.setMusicMix(1, 0.8);
     this.selectMusic(MENU_TRACK);
   }
-  playWeatherMusic(weather) {
+  playStageMusic(setting) {
     var _a;
     this.setMusicMix(0.7, 0.8);
-    const weightedTracks = WEATHER_TRACKS.map((track2) => {
-      const recentIndex = this.recentWeatherTrackKeys.indexOf(track2.key);
+    const candidates = [
+      ...WEATHER_TRACKS.map((track2) => ({ track: track2, weight: track2.weights[setting.weather] })),
+      { track: EPHEMERA_TRACK, weight: getEphemeraWeight(setting) }
+    ];
+    const weightedTracks = candidates.filter((entry) => entry.weight > 0).map(({ track: track2, weight }) => {
+      const recentIndex = this.recentStageTrackKeys.indexOf(track2.key);
       const repetitionScale = recentIndex === 0 ? 0.08 : recentIndex === 1 ? 0.42 : 1;
-      return { track: track2, weight: track2.weights[weather] * repetitionScale };
+      return { track: track2, weight: weight * repetitionScale };
     });
     const totalWeight = weightedTracks.reduce((sum, entry) => sum + entry.weight, 0);
     let value = Math.random() * totalWeight;
@@ -31903,8 +33460,8 @@ class GameAudio {
       value -= entry.weight;
       return value <= 0;
     })) == null ? void 0 : _a.track) ?? WEATHER_TRACKS[0];
-    this.recentWeatherTrackKeys.unshift(track.key);
-    this.recentWeatherTrackKeys.length = Math.min(this.recentWeatherTrackKeys.length, 2);
+    this.recentStageTrackKeys.unshift(track.key);
+    this.recentStageTrackKeys.length = Math.min(this.recentStageTrackKeys.length, 2);
     this.selectMusic(track, true);
   }
   raiseMusicForClear() {
@@ -31954,8 +33511,8 @@ class GameAudio {
     cancelAnimationFrame(this.musicFadeFrame);
     const startVolume = this.music.volume;
     const startedAt = performance.now();
-    const tick = (now) => {
-      const progress = Math.min(1, (now - startedAt) / (duration * 1e3));
+    const tick = () => {
+      const progress = THREE.MathUtils.clamp((performance.now() - startedAt) / (duration * 1e3), 0, 1);
       this.music.volume = THREE.MathUtils.lerp(startVolume, targetVolume, progress);
       if (progress < 1) this.musicFadeFrame = requestAnimationFrame(tick);
     };
@@ -32052,9 +33609,32 @@ class GameAudio {
     this.enginePulse.start();
     this.engineNoise.start();
   }
-  playSmash() {
-    this.playImpact(true);
+  // `blast` is for something shot apart: a low blow goes under the crash.
+  playSmash(blast = false) {
+    var _a;
+    const now = ((_a = this.context) == null ? void 0 : _a.currentTime) ?? 0;
+    const since = now - this.lastSmashAt;
+    if (since < 0.09) return;
+    this.lastSmashAt = now;
+    this.playImpact(true, since < 0.3 ? 0.45 : 1);
     this.playDebrisRattle();
+    if (blast) this.playThump(132, 34, 0.3, since < 0.3 ? 0.16 : 0.32);
+  }
+  playThump(from, to, seconds, level) {
+    const context = this.context;
+    if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    const now = context.currentTime;
+    const thump = context.createOscillator();
+    const gain = context.createGain();
+    thump.type = "sine";
+    thump.frequency.setValueAtTime(from, now);
+    thump.frequency.exponentialRampToValueAtTime(to, now + seconds);
+    gain.gain.setValueAtTime(1e-3, now);
+    gain.gain.exponentialRampToValueAtTime(level * this.volume * this.sfxMixBoost, now + 8e-3);
+    gain.gain.exponentialRampToValueAtTime(1e-3, now + seconds * 1.2);
+    thump.connect(gain).connect(context.destination);
+    thump.start(now);
+    thump.stop(now + seconds * 1.25);
   }
   playResultStamp(delay = 0, intensity = 1) {
     const context = this.context;
@@ -32127,6 +33707,30 @@ class GameAudio {
       oscillator.stop(start + 0.2);
     }
   }
+  // A finished line or a big RING: a quick chord upward over a struck bell.
+  playRingReward(line) {
+    const context = this.context;
+    if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    const mixVolume = this.volume * this.sfxMixBoost * RING_VOLUME;
+    const notes = line ? [0, 4, 7, 12, 16] : [0, 7, 12];
+    notes.forEach((semitone, index) => {
+      const start = context.currentTime + index * 0.052;
+      const last = index === notes.length - 1;
+      const length = last ? 0.42 : 0.16;
+      for (const [ratio, level] of [[1, 0.085], [2.76, 0.022]]) {
+        const tone = context.createOscillator();
+        const gain = context.createGain();
+        tone.type = ratio === 1 ? "triangle" : "sine";
+        tone.frequency.setValueAtTime(880 * 2 ** (semitone / 12) * ratio, start);
+        gain.gain.setValueAtTime(1e-3, start);
+        gain.gain.exponentialRampToValueAtTime(level * mixVolume, start + 6e-3);
+        gain.gain.exponentialRampToValueAtTime(1e-3, start + length * (ratio === 1 ? 1 : 0.6));
+        tone.connect(gain).connect(context.destination);
+        tone.start(start);
+        tone.stop(start + length + 0.01);
+      }
+    });
+  }
   playRingPickup() {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
@@ -32135,15 +33739,15 @@ class GameAudio {
       this.ringPitchStep = 0;
       this.nextRingToneAt = now;
     } else {
-      this.ringPitchStep = (this.ringPitchStep + 1) % 5;
+      this.ringPitchStep = this.ringPitchStep >= RING_SCALE.length - 1 ? RING_SCALE.length - 2 : this.ringPitchStep + 1;
     }
     this.lastRingPickupAt = now;
     if (this.nextRingToneAt > now + 0.08) return;
     const start = Math.max(now, this.nextRingToneAt);
     this.nextRingToneAt = start + 0.038;
-    const semitone = [0, 3, 7, 10, 12][this.ringPitchStep];
+    const semitone = RING_SCALE[this.ringPitchStep];
     const frequency = 720 * 2 ** (semitone / 12);
-    const mixVolume = this.volume * this.sfxMixBoost;
+    const mixVolume = this.volume * this.sfxMixBoost * RING_VOLUME;
     const chime = context.createOscillator();
     const chimeGain = context.createGain();
     chime.type = "triangle";
@@ -32209,7 +33813,8 @@ class GameAudio {
     laser.start(now);
     laser.stop(now + 0.12);
   }
-  playWeaponHit() {
+  // Rings higher and harder the closer the target is to breaking.
+  playWeaponHit(wear = 0) {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const now = context.currentTime;
@@ -32217,10 +33822,10 @@ class GameAudio {
     const body = context.createOscillator();
     const bodyGain = context.createGain();
     body.type = "sawtooth";
-    const pitchScale = 1 + (Math.random() - 0.5) * 0.34;
+    const pitchScale = 1 + wear * 0.65 + (Math.random() - 0.5) * 0.2;
     body.frequency.setValueAtTime(Math.max(80, 200 * pitchScale), now);
     body.frequency.exponentialRampToValueAtTime(Math.max(30, 45 * pitchScale), now + 0.09);
-    bodyGain.gain.setValueAtTime(0.09 * mixVolume, now);
+    bodyGain.gain.setValueAtTime((0.1 + wear * 0.05) * mixVolume, now);
     bodyGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.09);
     body.connect(bodyGain).connect(context.destination);
     const bufferSize = Math.ceil(context.sampleRate * 0.02);
@@ -32234,7 +33839,7 @@ class GameAudio {
     snapFilter.type = "bandpass";
     snapFilter.frequency.value = 1500 + Math.random() * 1e3;
     snapFilter.Q.value = 1.2;
-    snapGain.gain.setValueAtTime(0.06 * mixVolume, now);
+    snapGain.gain.setValueAtTime((0.08 + wear * 0.05) * mixVolume, now);
     snapGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.02);
     snap.connect(snapFilter).connect(snapGain).connect(context.destination);
     body.start(now);
@@ -32268,8 +33873,10 @@ class GameAudio {
     thump.stop(now + 0.43);
     accent.stop(now + 0.25);
   }
+  // The car itself is hit: the breaking crash plus a low body blow under it.
   playHit() {
-    this.playImpact(false);
+    this.playImpact(true, 0.9);
+    this.playThump(92, 31, 0.3, 0.28);
   }
   playRampLaunch(boosted) {
     const context = this.context;
@@ -32341,6 +33948,27 @@ class GameAudio {
     rebound.stop(reboundAt + 0.24);
     reboundClack.stop(reboundAt + 0.1);
   }
+  // Menu clicks: a tick to move, a rising double knock to confirm, a falling one to go back.
+  playUi(kind) {
+    const context = this.context;
+    if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    const mixVolume = this.volume * this.sfxMixBoost;
+    const notes = kind === "move" ? [1180] : kind === "confirm" ? [660, 1320] : [760, 430];
+    notes.forEach((frequency, index) => {
+      const start = context.currentTime + index * 0.045;
+      const length = kind === "move" ? 0.035 : index === 0 ? 0.06 : 0.12;
+      const tone = context.createOscillator();
+      const gain = context.createGain();
+      tone.type = "square";
+      tone.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime((kind === "move" ? 0.028 : 0.05) * mixVolume, start);
+      gain.gain.exponentialRampToValueAtTime(8e-4, start + length);
+      tone.connect(gain).connect(context.destination);
+      tone.start(start);
+      tone.stop(start + length + 0.01);
+    });
+    if (kind === "confirm") this.playResultStamp(0, 0.55);
+  }
   playCountdown(go) {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
@@ -32357,12 +33985,12 @@ class GameAudio {
     oscillator.start(now);
     oscillator.stop(now + duration);
   }
-  playImpact(violent) {
+  playImpact(violent, level = 1) {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const now = context.currentTime;
     const duration = violent ? 0.42 : 0.24;
-    const mixVolume = this.volume * this.sfxMixBoost;
+    const mixVolume = this.volume * this.sfxMixBoost * level;
     const pitchScale = 1 + (Math.random() - 0.5) * (violent ? 0.28 : 0.34);
     const noiseBuffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
     const samples = noiseBuffer.getChannelData(0);
@@ -32518,8 +34146,7 @@ const DEFAULT_PLAYER_UPGRADES = {
 };
 const DEFAULT_AUDIO_SETTINGS = {
   bgmVolume: 0.7,
-  sfxVolume: 0.7,
-  muted: true
+  sfxVolume: 0.7
 };
 const INITIAL_GAME_SNAPSHOT = {
   stage: 1,
@@ -32543,24 +34170,33 @@ const INITIAL_GAME_SNAPSHOT = {
   speed: 8,
   status: "ready",
   effect: "NONE",
+  effectTime: { boost: 0, fire: 0, double: 0 },
   weather: "clear",
   bgmTitle: "DEA EX MACHINA",
   message: "",
   damageFlash: false,
-  ringsCollected: 0
+  ringsCollected: 0,
+  linesCompleted: 0,
+  course: "classic"
 };
 const AIRTIME_SCORE_PER_SECOND = 1500;
 const RAMP_SPEED_MULTIPLIER = 1.5;
 const GAP_FALL_DURATION = 0.9;
+const OVERDRIVE_DURATION = 5;
+const WEAPON_DURATION = 7;
+const SCORE_MULTIPLIER_DURATION = 10;
+const RESULT_COVER_SECONDS = 0.6;
 const FINISH_ROUTE_PREPARE_SECONDS = 4.5;
 const FINISH_ROUTE_PREVIEW_DISTANCE = 132;
 const IMPACT_SCORE_PENALTY = 2e3;
 const CLEAN_RUN_BONUS = 5e3;
 const BOOST_SPEED_SCALES = [0.72, 0.86, 1, 1.15];
-const BEAM_RANGES = [32, 50, 72, 104];
-const BEAM_DAMAGE = [1, 1.5, 2, 6];
-const BEAM_VELOCITIES = [72, 90, 108, 124];
+const BEAM_RANGES = [62, 80, 98, 116];
+const BEAM_DAMAGE = [1.5, 2, 3, 6];
+const BEAM_VELOCITIES = [96, 112, 128, 144];
 const BEAM_FIRE_INTERVAL = 0.085;
+const WRECK_STOP_SECONDS = 0.05;
+const WRECK_STOP_COOLDOWN = 0.4;
 const HELD_LANE_REPEAT_DELAY = 0.16;
 const SPEED_DISTORTION_SHADER = {
   name: "AFTERTRACESpeedDistortion",
@@ -32613,6 +34249,41 @@ const SPEED_DISTORTION_SHADER = {
     `
   )
 };
+const GRADE_SHADER = {
+  // origin: vanishing point in uv, z: blur length, w: aspect
+  uniforms: { tDiffuse: { value: null }, motion: { value: new THREE.Vector4(0.5, 0.6, 0, 1) } },
+  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
+  fragmentShader: (
+    /* glsl */
+    `
+        uniform sampler2D tDiffuse;
+        uniform vec4 motion;
+        varying vec2 vUv;
+        void main() {
+            vec2 ray = vUv - motion.xy;
+            // The lane ahead and the car stay sharp; only the flanks and the road rushing
+            // under the lens smear.
+            float side = smoothstep( 0.24, 0.62, abs( ray.x ) * mix( 1.0, motion.w, 0.35 ) );
+            float under = smoothstep( 0.42, 0.62, - ray.y );
+            float reach = motion.z * max( side, under * 0.8 );
+            // Per-pixel jitter trades the visible tap steps for fine grain.
+            float jitter = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+            vec3 color = vec3( 0.0 );
+            for ( int tap = 0; tap < 7; tap ++ ) {
+                color += texture2D( tDiffuse, vUv - ray * reach * ( ( float( tap ) + jitter ) / 7.0 ) ).rgb;
+            }
+            color /= 7.0;
+            float luma = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) );
+            color = mix( color, color * color * ( 3.0 - 2.0 * color ), 0.22 );
+            color += mix( vec3( -0.006, 0.0, 0.014 ), vec3( 0.014, 0.004, -0.014 ), smoothstep( 0.1, 0.75, luma ) );
+            vec2 offset = ( vUv - 0.5 ) * vec2( 0.9, 1.0 );
+            color *= 1.0 - 0.2 * smoothstep( 0.16, 0.7, dot( offset, offset ) * 1.7 );
+            gl_FragColor = vec4( color, 1.0 );
+        }
+    `
+  )
+};
+const ENVIRONMENT_CAPTURE_POSITION = new THREE.Vector3(0, 1.4, -6);
 class Game {
   constructor(container, onSnapshot, options) {
     __publicField(this, "scene", new THREE.Scene());
@@ -32622,6 +34293,26 @@ class Game {
     __publicField(this, "bloomPass");
     __publicField(this, "speedDistortionPass");
     __publicField(this, "outputPass");
+    __publicField(this, "gradePass");
+    __publicField(this, "sunShadow");
+    __publicField(this, "pmrem");
+    __publicField(this, "environmentTarget", null);
+    // Nothing is drawn until the first stage has been prepared.
+    __publicField(this, "preparing", true);
+    __publicField(this, "preparationToken", 0);
+    __publicField(this, "prepared", Promise.resolve());
+    __publicField(this, "disposed", false);
+    __publicField(this, "veil", document.createElement("div"));
+    __publicField(this, "realistic", false);
+    __publicField(this, "cameraRoll", 0);
+    __publicField(this, "cameraSurge", 0);
+    __publicField(this, "cameraLookX", 0);
+    __publicField(this, "cameraShakePhase", 0);
+    // Seconds of hard braking left after a crash, and of slowed time at the moment of contact.
+    __publicField(this, "crashTime", 0);
+    __publicField(this, "hitStopTime", 0);
+    __publicField(this, "wreckStopCooldown", 0);
+    __publicField(this, "cameraAirHeight", 0);
     __publicField(this, "hemisphereLight");
     __publicField(this, "keyLight");
     __publicField(this, "clock", new THREE.Clock());
@@ -32646,6 +34337,8 @@ class Game {
     __publicField(this, "currentAirtimeScore", 0);
     __publicField(this, "wreckedCount", 0);
     __publicField(this, "ringsCollected", 0);
+    __publicField(this, "linesCompleted", 0);
+    __publicField(this, "course", "classic");
     __publicField(this, "distance", 0);
     __publicField(this, "currentSpeed", 8);
     __publicField(this, "status", "ready");
@@ -32654,6 +34347,8 @@ class Game {
     __publicField(this, "weaponTime", 0);
     __publicField(this, "weaponFireTimer", 0);
     __publicField(this, "scoreMultiplierTime", 0);
+    __publicField(this, "covered", false);
+    __publicField(this, "clearedTime", 0);
     __publicField(this, "speedRecoveryTime", 0);
     __publicField(this, "weather", "clear");
     __publicField(this, "damageFlashTime", 0);
@@ -32674,10 +34369,10 @@ class Game {
     __publicField(this, "clearHoldDuration", 1);
     __publicField(this, "clearExitDuration", 2.2);
     __publicField(this, "clearEngineTailDuration", 1.25);
-    __publicField(this, "previewCameraPosition", new THREE.Vector3(0, 15.2, 13.2));
-    __publicField(this, "gameplayCameraPosition", new THREE.Vector3(0, 5.4, 6.2));
-    __publicField(this, "previewCameraTarget", new THREE.Vector3(0, 0.65, -4.8));
-    __publicField(this, "gameplayCameraTarget", new THREE.Vector3(0, 0, -9.6));
+    __publicField(this, "previewCameraPosition", new THREE.Vector3(0, 7.6, 11.4));
+    __publicField(this, "gameplayCameraPosition", new THREE.Vector3(0, 3.55, 6.3));
+    __publicField(this, "previewCameraTarget", new THREE.Vector3(0, 0.9, -5.4));
+    __publicField(this, "gameplayCameraTarget", new THREE.Vector3(0, 0.55, -11));
     __publicField(this, "cameraTarget", this.previewCameraTarget.clone());
     __publicField(this, "cameraFollowX", 0);
     __publicField(this, "cameraRoadElevation", 0);
@@ -32755,12 +34450,18 @@ class Game {
       this.animationId = requestAnimationFrame(this.animate);
       if (!this.isRunning) return;
       const rawDelta = Math.min(this.clock.getDelta(), 0.05);
+      if (this.preparing) return;
+      if (this.covered && this.status === "ready") return;
+      this.clearedTime = this.status === "cleared" ? this.clearedTime + rawDelta : 0;
       this.boostLaunchTime = this.status === "running" || this.status === "clearing" ? Math.max(0, this.boostLaunchTime - rawDelta) : 0;
       if (this.status === "cleared") {
         this.clearEngineTailTime = Math.max(0, this.clearEngineTailTime - rawDelta);
         this.clearEngineTailSpeed = THREE.MathUtils.damp(this.clearEngineTailSpeed, 0, 1.6, rawDelta);
       }
-      const delta = rawDelta;
+      this.hitStopTime = Math.max(0, this.hitStopTime - rawDelta);
+      this.wreckStopCooldown = Math.max(0, this.wreckStopCooldown - rawDelta);
+      const delta = this.hitStopTime > 0 ? rawDelta * 0.16 : rawDelta;
+      this.crashTime = Math.max(0, this.crashTime - delta);
       this.cameraShakeTime = Math.max(0, this.cameraShakeTime - delta);
       const previousPlayerX = this.player.getX();
       const previousPlayerZ = this.player.getZ();
@@ -32820,7 +34521,8 @@ class Game {
           delta,
           this.environment.getRoadHeading(0),
           this.environment.getRoadElevation(0),
-          propulsionPower
+          propulsionPower,
+          this.currentSpeed
         );
         playerUpdated = true;
         if (jumpWasActive) this.addAirtimeScore(delta);
@@ -32844,7 +34546,7 @@ class Game {
           this.player.isJumpActive() ? this.rampLaunchSpeed : 0
         );
         const acceleration = this.speedRecoveryTime > 0 ? 0.72 + this.upgrades.drive * 0.24 : 2.8 + this.upgrades.drive * 0.55;
-        this.currentSpeed = THREE.MathUtils.damp(this.currentSpeed, targetSpeed, acceleration, delta);
+        this.currentSpeed = this.crashTime > 0 ? THREE.MathUtils.damp(this.currentSpeed, 8, 7, delta) : THREE.MathUtils.damp(this.currentSpeed, targetSpeed, acceleration, delta);
         if (this.weaponTime > 0) {
           this.weaponFireTimer -= delta;
           if (this.weaponFireTimer <= 0) {
@@ -32862,10 +34564,12 @@ class Game {
         for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), this.overdriveTime > 0, this.hp < this.maxHp, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
           this.handleEvent(event);
         }
+        if (this.obstacleManager.buffetSide !== 0) this.player.buffet(this.obstacleManager.buffetSide);
         if (this.environment.isInsideJumpGap(this.player.getZ()) && !this.player.isJumpActive()) {
           this.beginGapFall();
         }
         const finishTimeRemaining = Math.max(0, this.duration - this.elapsed);
+        if (this.course === "route" && finishTimeRemaining <= 1.9) this.obstacleManager.setSpawning(false);
         if (finishTimeRemaining <= FINISH_ROUTE_PREPARE_SECONDS) {
           this.environment.prepareFinishRoute(FINISH_ROUTE_PREVIEW_DISTANCE);
         }
@@ -32887,7 +34591,8 @@ class Game {
           delta,
           this.environment.getRoadHeading(this.player.getZ()),
           this.environment.getRoadElevation(this.player.getZ()),
-          1
+          1,
+          this.currentSpeed
         );
         playerUpdated = true;
         if (clearJumpWasActive) this.addAirtimeScore(delta);
@@ -32952,7 +34657,8 @@ class Game {
         if (this.status === "gameover") {
           this.damageFlashTime = Math.max(0, this.damageFlashTime - delta);
         }
-        this.currentSpeed = THREE.MathUtils.damp(this.currentSpeed, 0, 3.5, delta);
+        this.currentSpeed = THREE.MathUtils.damp(this.currentSpeed, 0, 2.6, delta);
+        if (this.status === "gameover" && this.hp <= 0 && this.currentSpeed > 3) this.obstacleManager.scrape(this.player.mesh.position, this.currentSpeed * 0.6);
         this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), false, false, false, false);
       }
       if (!playerUpdated) {
@@ -32961,7 +34667,8 @@ class Game {
           delta,
           this.environment.getRoadHeading(0),
           this.environment.getRoadElevation(0),
-          idlePropulsionPower
+          idlePropulsionPower,
+          this.currentSpeed
         );
       }
       const exitBoost = this.status === "clearing" && (this.overdriveTime > 0 || this.clearTimer > this.clearHoldDuration);
@@ -32972,6 +34679,7 @@ class Game {
       const engineSpeed = clearEngineTailActive ? this.clearEngineTailSpeed : this.currentSpeed;
       this.audio.updateEngine(engineSpeed, this.overdriveTime > 0 || exitBoost || clearEngineTailActive, engineActive, this.player.getSteeringLoad(), this.clearExitProgress, this.player.getAirborneAmount(), clearEngineTailActive ? clearEngineTailStrength : 1);
       this.updateCamera(delta);
+      this.sunShadow.update(this.distance, this.cameraRoadElevation);
       this.environment.anchorSky(this.camera.position);
       this.updateSpeedDistortion(rawDelta);
       this.snapshotTimer -= delta;
@@ -32979,11 +34687,11 @@ class Game {
         this.publishSnapshot();
         this.snapshotTimer = 0.075;
       }
-      this.composer.render();
+      if (this.clearedTime < RESULT_COVER_SECONDS) this.renderFrame();
     });
     this.container = container;
     this.onSnapshot = onSnapshot;
-    this.audio = new GameAudio(options.sfxVolume, options.bgmVolume, options.muted);
+    this.audio = new GameAudio(options.sfxVolume, options.bgmVolume, options.muted ?? !platform.isAudioEnabled());
     this.upgrades = { ...options.upgrades };
     const mobileRenderer = window.matchMedia("(pointer: coarse)").matches && Math.min(window.screen.width, window.screen.height) < 700;
     this.renderPixelRatio = Math.min(window.devicePixelRatio, mobileRenderer ? 1.5 : 2);
@@ -32992,7 +34700,7 @@ class Game {
     this.camera = new THREE.PerspectiveCamera(65, container.clientWidth / container.clientHeight, 0.1, 190);
     this.camera.position.copy(this.previewCameraPosition);
     this.camera.lookAt(this.previewCameraTarget);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(this.renderPixelRatio);
     this.renderer.setSize(container.clientWidth, container.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -33000,6 +34708,7 @@ class Game {
     this.renderer.toneMappingExposure = 1.05;
     container.appendChild(this.renderer.domElement);
     this.composer = new EffectComposer(this.renderer);
+    this.composer.renderTarget2.samples = 4;
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(container.clientWidth, container.clientHeight),
@@ -33013,11 +34722,18 @@ class Game {
     this.composer.addPass(this.speedDistortionPass);
     this.outputPass = new OutputPass();
     this.composer.addPass(this.outputPass);
+    this.gradePass = new ShaderPass(GRADE_SHADER);
+    this.gradePass.enabled = false;
+    this.composer.addPass(this.gradePass);
     this.resizeRenderer(container.clientWidth, container.clientHeight, true);
     this.hemisphereLight = new THREE.HemisphereLight(16777215, 6582658, 2.5);
     this.keyLight = new THREE.DirectionalLight(16777215, 2.1);
     this.keyLight.position.copy(KEY_LIGHT_POSITION);
     this.scene.add(this.hemisphereLight, this.keyLight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.sunShadow = new SunShadow(this.keyLight, this.scene, mobileRenderer ? 1024 : 2048);
+    this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.player = new Player(this.scene);
     this.environment = new Environment(this.scene);
     this.obstacleManager = new ObstacleManager(
@@ -33030,8 +34746,10 @@ class Game {
     );
     this.obstacleManager.configureStage(this.stageDefinition);
     this.obstacleManager.setSpawning(false);
-    this.obstacleManager.warmUp(this.renderer, this.camera);
     this.audio.playMenuMusic();
+    this.veil.className = "stage-veil stage-veil--shown";
+    this.veil.textContent = "LOADING";
+    container.append(this.veil);
     this.bindEvents();
     this.publishSnapshot();
     this.animate();
@@ -33078,6 +34796,11 @@ class Game {
   }
   handleEvent(event) {
     if (event === "hit") {
+      if (this.course === "route" && this.invulnerableTime > 0) {
+        this.invulnerableTime = Math.max(this.invulnerableTime, 0.9);
+        this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.1);
+        return;
+      }
       this.impacts++;
       if (this.invulnerableTime > 0) {
         this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.1);
@@ -33089,8 +34812,11 @@ class Game {
       this.hp--;
       this.invulnerableTime = 1.8;
       this.damageFlashTime = 0.24;
-      this.cameraShakeTime = 0.34;
-      this.currentSpeed = 7;
+      this.cameraShakeTime = 0.42;
+      this.hitStopTime = 0.08;
+      this.crashTime = 0.34;
+      this.currentSpeed *= 0.58;
+      this.player.crash(this.obstacleManager.impactSide);
       this.speedRecoveryTime = 3;
       this.deductScore(IMPACT_SCORE_PENALTY);
       this.message = "OUCH";
@@ -33103,6 +34829,8 @@ class Game {
     if (event === "smash") {
       this.addScore(350, "wreck");
       this.wreckedCount++;
+      this.player.ram(this.obstacleManager.impactSide);
+      this.currentSpeed = Math.max(this.stageDefinition.cruiseSpeed * 0.8, this.currentSpeed - 0.8);
       this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.12);
       this.audio.playSmash();
       return;
@@ -33110,13 +34838,17 @@ class Game {
     if (event === "shotSmash") {
       this.addScore(300, "wreck");
       this.wreckedCount++;
-      this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.08);
-      this.audio.playSmash();
+      this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.13);
+      if (this.wreckStopCooldown <= 0) {
+        this.hitStopTime = Math.max(this.hitStopTime, WRECK_STOP_SECONDS);
+        this.wreckStopCooldown = WRECK_STOP_COOLDOWN;
+      }
+      this.audio.playSmash(true);
       return;
     }
     if (event === "shotHit") {
-      this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.025);
-      this.audio.playWeaponHit();
+      this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.035);
+      this.audio.playWeaponHit(this.obstacleManager.shotWear);
       return;
     }
     if (event === "propSmash") {
@@ -33136,7 +34868,7 @@ class Game {
       return;
     }
     if (event === "overdrive") {
-      this.overdriveTime = 5;
+      this.overdriveTime = OVERDRIVE_DURATION;
       this.speedRecoveryTime = 0;
       this.addScore(200, "pickup");
       this.player.setBoosted(true);
@@ -33146,7 +34878,7 @@ class Game {
       return;
     }
     if (event === "weapon") {
-      this.weaponTime = 7;
+      this.weaponTime = WEAPON_DURATION;
       this.weaponFireTimer = 0;
       this.addScore(200, "pickup");
       this.audio.playPickup("weapon");
@@ -33157,6 +34889,21 @@ class Game {
     if (event === "ring") {
       this.ringsCollected++;
       this.audio.playRingPickup();
+      return;
+    }
+    if (event === "bigRing") {
+      this.ringsCollected += ROUTE_BIG_RING_VALUE;
+      this.audio.playRingReward(false);
+      this.message = `RING +${ROUTE_BIG_RING_VALUE}`;
+      this.messageTime = 0.7;
+      return;
+    }
+    if (event === "lineBonus") {
+      this.ringsCollected += ROUTE_LINE_BONUS;
+      this.linesCompleted++;
+      this.audio.playRingReward(true);
+      this.message = `LINE +${ROUTE_LINE_BONUS}`;
+      this.messageTime = 0.9;
       return;
     }
     if (event === "ramp" || event === "gapRamp") {
@@ -33179,7 +34926,7 @@ class Game {
       this.messageTime = boostedJump ? 1.25 : 0.9;
       return;
     }
-    this.scoreMultiplierTime = 10;
+    this.scoreMultiplierTime = SCORE_MULTIPLIER_DURATION;
     this.audio.playPickup("doubleScore");
     this.message = "SCORE x2";
     this.messageTime = 1.2;
@@ -33211,7 +34958,7 @@ class Game {
     this.stageDefinition = getStageDefinition(stage);
     this.stage = this.stageDefinition.stage;
     this.duration = this.stageDefinition.duration;
-    this.environment.setStageEnvironment(this.stageDefinition.biome, this.stageDefinition.stage);
+    this.environment.setStageEnvironment(this.stageDefinition.biome, this.stageDefinition.stage, this.stageDefinition.theme);
     this.environment.setStageTheme(this.stageDefinition.theme);
     this.obstacleManager.configureStage(this.stageDefinition);
     applyBiomeLighting(
@@ -33221,6 +34968,76 @@ class Game {
       weather
     );
     this.applyWeather(weather);
+    this.applyRealisticLook(weather);
+    this.prepared = this.prepareStage();
+  }
+  // Loads, compiles and draws everything the stage can show while the frame loop is held,
+  // so nothing is built mid-run. Repeating a prepared look costs a few frames; a new one
+  // shows the loading veil.
+  async prepareStage() {
+    const token = ++this.preparationToken;
+    const isCurrent = () => !this.disposed && token === this.preparationToken;
+    this.preparing = true;
+    const veilTimer = window.setTimeout(() => {
+      if (isCurrent()) this.veil.classList.add("stage-veil--shown");
+    }, 160);
+    await nextPaint();
+    await settle(Promise.all([this.player.ready, this.obstacleManager.ready, this.environment.texturesReady, document.fonts.load("italic 900 60px Kanit")]), 1e4);
+    if (!isCurrent()) return window.clearTimeout(veilTimer);
+    const { renderer, scene, camera } = this;
+    const target = this.composer.renderTarget2;
+    const warmup = this.obstacleManager.createWarmupObjects();
+    if (warmup) {
+      warmup.objects.visible = false;
+      scene.add(warmup.objects);
+    }
+    this.environment.update(0, 0);
+    this.player.update(0, this.environment.getRoadHeading(0), this.environment.getRoadElevation(0), 0);
+    this.sunShadow.update(this.distance, this.cameraRoadElevation);
+    await uploadTextures(renderer, scene, isCurrent);
+    if (isCurrent()) scene.environment = null;
+    if (isCurrent()) await compileScene(renderer, scene, camera, target);
+    if (isCurrent()) this.captureEnvironment();
+    if (isCurrent()) await compileScene(renderer, scene, camera, target);
+    if (isCurrent()) {
+      const distortion = this.speedDistortionPass.enabled;
+      this.speedDistortionPass.enabled = true;
+      withEverythingVisible(scene, () => this.renderFrame());
+      this.speedDistortionPass.enabled = distortion;
+    }
+    warmup == null ? void 0 : warmup.release(isCurrent());
+    window.clearTimeout(veilTimer);
+    if (!isCurrent()) return;
+    this.clock.getDelta();
+    this.preparing = false;
+    this.veil.classList.remove("stage-veil--shown");
+  }
+  // Shadows and image-based light belong to the realistic biomes only. The capture is
+  // the scene itself seen from the road, so glass, paint and wet asphalt reflect the
+  // street they are standing in.
+  applyRealisticLook(weather) {
+    const realistic = usesRealisticLook(this.stageDefinition.biome, this.stageDefinition.theme);
+    this.realistic = realistic;
+    this.sunShadow.setEnabled(realistic);
+    this.gradePass.enabled = realistic;
+    this.scene.environmentIntensity = realistic ? REALISTIC_WEATHER[weather].ambient : 1;
+    if (!realistic) this.scene.environment = null;
+    this.player.setRealisticLighting(realistic);
+  }
+  captureEnvironment() {
+    const previous = this.environmentTarget;
+    const hidden = this.player.mesh.visible;
+    this.player.mesh.visible = false;
+    this.obstacleManager.setVisible(false);
+    this.environment.anchorSky(ENVIRONMENT_CAPTURE_POSITION);
+    this.scene.environment = null;
+    const target = this.pmrem.fromScene(this.scene, 0, 0.1, 220, { size: 256, position: ENVIRONMENT_CAPTURE_POSITION });
+    this.player.mesh.visible = hidden;
+    this.obstacleManager.setVisible(true);
+    this.environmentTarget = target;
+    this.scene.environment = this.realistic ? target.texture : null;
+    this.player.setEnvironmentMap(target.texture);
+    previous == null ? void 0 : previous.dispose();
   }
   finish(status) {
     this.heldDirection = 0;
@@ -33242,7 +35059,8 @@ class Game {
       this.currentSpeed = 24;
       this.cameraShakeTime = 0;
     } else {
-      this.currentSpeed = 0;
+      this.currentSpeed = this.hp <= 0 ? Math.min(this.currentSpeed, 34) : 0;
+      if (this.hp <= 0) this.player.wreck();
       this.clearEngineTailTime = 0;
       this.clearEngineTailSpeed = 0;
     }
@@ -33295,10 +35113,15 @@ class Game {
     const accelerationDistance = (startSpeed + exitSpeed) * 0.5 * this.clearExitDuration;
     return holdDistance + accelerationDistance + CLEAR_EXIT_FORWARD_DISTANCE;
   }
+  setCourse(course) {
+    this.course = course;
+    this.obstacleManager.setCourseMode(course);
+  }
   startFreshRun(weather) {
     this.startStage(1, weather);
   }
-  startStage(stage, weather) {
+  startStage(stage, weather, course = "classic") {
+    this.setCourse(course);
     this.applyStage(stage, weather);
     this.environment.resetRoadRoute();
     Object.assign(this, {
@@ -33313,6 +35136,7 @@ class Game {
       currentAirtimeScore: 0,
       wreckedCount: 0,
       ringsCollected: 0,
+      linesCompleted: 0,
       distance: 0,
       currentSpeed: 8 + this.upgrades.drive * 2,
       status: "countdown",
@@ -33337,16 +35161,22 @@ class Game {
       rampLaunchSpeed: 0,
       gapFallTime: 0,
       clearEngineTailTime: 0,
-      clearEngineTailSpeed: 0
+      clearEngineTailSpeed: 0,
+      crashTime: 0,
+      hitStopTime: 0
     });
     this.player.reset();
     this.heldDirection = 0;
     this.heldMoveTimer = 0;
     this.obstacleManager.reset(false);
-    this.audio.playWeatherMusic(this.weather);
+    this.audio.playStageMusic({
+      weather: this.weather,
+      biome: this.stageDefinition.biome,
+      theme: this.stageDefinition.theme
+    });
     this.publishSnapshot();
     const countdownStage = this.stage;
-    void this.audio.unlock().catch(() => void 0).then(() => {
+    void Promise.all([this.audio.unlock().catch(() => void 0), this.prepared]).then(() => {
       if (this.status !== "countdown" || this.stage !== countdownStage || this.countdownPhase !== 0) return;
       this.message = "2";
       this.countdownTimer = 0.9;
@@ -33355,6 +35185,7 @@ class Game {
     });
   }
   enterPreview(stage = 1, weather = "clear") {
+    this.setCourse("classic");
     this.applyStage(stage, weather);
     this.environment.resetRoadRoute();
     Object.assign(this, {
@@ -33392,7 +35223,7 @@ class Game {
     this.publishSnapshot();
   }
   setAudioSettings(settings) {
-    this.audio.setVolumes(settings.sfxVolume, settings.bgmVolume, settings.muted);
+    this.audio.setVolumes(settings.sfxVolume, settings.bgmVolume, !platform.isAudioEnabled());
   }
   setUpgrades(upgrades) {
     this.upgrades = {
@@ -33405,9 +35236,18 @@ class Game {
   }
   playResultStamps(count, newRecord = false) {
     for (let index = 0; index < count; index++) {
-      this.audio.playResultStamp(getResultStarImpactDelayMs(index) / 1e3);
+      this.audio.playResultStamp(getResultStarImpactDelayMs(index) / 1e3, 1 + index * 0.35);
     }
     if (newRecord) this.audio.playNewRecordStamp(getResultRecordStampDelayMs(count) / 1e3);
+  }
+  setCovered(covered) {
+    this.covered = covered;
+  }
+  playUi(kind) {
+    this.audio.playUi(kind);
+  }
+  setAudioSuspended(suspended) {
+    this.audio.setSuspended(suspended);
   }
   pause() {
     this.isRunning = false;
@@ -33415,6 +35255,14 @@ class Game {
   resume() {
     this.isRunning = true;
     this.clock.getDelta();
+  }
+  // The passes swap the composer's two buffers, and an odd number of them would leave the
+  // next scene in the other one. Starting each frame the same way lets only one buffer
+  // carry the antialiasing samples.
+  renderFrame() {
+    this.composer.readBuffer = this.composer.renderTarget2;
+    this.composer.writeBuffer = this.composer.renderTarget1;
+    this.composer.render();
   }
   updateSpeedDistortion(delta) {
     const target = this.status === "running" && this.overdriveTime > 0 || this.status === "clearing" && (this.overdriveTime > 0 || this.clearTimer > this.clearHoldDuration) ? 1 : 0;
@@ -33424,6 +35272,10 @@ class Game {
       target > 0 ? 6.5 : 8,
       delta
     );
+    const motion = this.gradePass.uniforms.motion.value;
+    const speedFraction = this.status === "running" || this.status === "clearing" ? THREE.MathUtils.clamp(this.currentSpeed / 60, 0, 1.4) : 0;
+    motion.z = THREE.MathUtils.damp(motion.z, speedFraction * 0.034 + this.speedDistortionStrength * 0.05, 5, delta);
+    motion.w = this.camera.aspect;
     this.speedDistortionPass.enabled = this.speedDistortionStrength > 2e-3;
     this.speedDistortionPass.uniforms.strength.value = this.speedDistortionStrength;
   }
@@ -33444,7 +35296,10 @@ class Game {
       this.camera.updateProjectionMatrix();
     }
     const cameraFollowTarget = this.status === "clearing" || this.status === "cleared" ? this.clearCameraAnchorX : this.player.getX();
-    this.cameraFollowX = THREE.MathUtils.damp(this.cameraFollowX, cameraFollowTarget, 7.5, delta);
+    this.cameraFollowX = THREE.MathUtils.damp(this.cameraFollowX, cameraFollowTarget, 6.4, delta);
+    this.cameraLookX = THREE.MathUtils.damp(this.cameraLookX, cameraFollowTarget, 9.5, delta);
+    const surge = this.status === "running" || this.status === "clearing" ? this.player.getSurgeLoad() : 0;
+    this.cameraSurge = THREE.MathUtils.damp(this.cameraSurge, surge, 7, delta);
     this.cameraRoadElevation = THREE.MathUtils.damp(
       this.cameraRoadElevation,
       this.environment.getRoadElevation(this.player.getZ()),
@@ -33453,28 +35308,37 @@ class Game {
     );
     this.camera.position.copy(this.previewCameraPosition).lerp(this.gameplayCameraPosition, this.cameraViewBlend);
     this.camera.position.y += this.cameraRoadElevation * this.cameraViewBlend;
-    const jumpHeight = this.player.getJumpHeight();
+    const airHeight = this.player.isJumpActive() ? Math.max(this.player.getJumpHeight(), this.player.mesh.position.y - 0.42 - this.cameraRoadElevation) : 0;
+    this.cameraAirHeight = THREE.MathUtils.damp(this.cameraAirHeight, airHeight, 11, delta);
+    const jumpHeight = this.cameraAirHeight;
     const landingRebound = this.player.getLandingReboundOffset();
-    this.camera.position.y += jumpHeight * (boostAirborne > 0 ? 0.1 : 0.16) * this.cameraViewBlend;
+    this.camera.position.y += jumpHeight * (boostAirborne > 0 ? 0.4 : 0.44) * this.cameraViewBlend;
     this.camera.position.y += boostAirborne * 0.62 * this.cameraViewBlend;
     this.camera.position.y -= boostLaunchEnvelope * 0.16 * this.cameraViewBlend;
     this.camera.position.y -= landingRebound * 0.34 * this.cameraViewBlend;
     this.camera.position.z += boostLaunchEnvelope * 0.9 * this.cameraViewBlend;
+    this.camera.position.z += this.cameraSurge * 0.85 * this.cameraViewBlend;
     const previewWeight = 1 - this.cameraViewBlend;
     this.camera.position.x += Math.sin(this.previewCameraTime * 0.16) * 5.1 * previewWeight;
     this.camera.position.z += Math.cos(this.previewCameraTime * 0.13) * 1.4 * previewWeight;
     this.camera.position.x += this.cameraFollowX;
     this.cameraTarget.copy(this.previewCameraTarget).lerp(this.gameplayCameraTarget, this.cameraViewBlend);
     this.cameraTarget.y += this.cameraRoadElevation * this.cameraViewBlend;
-    this.cameraTarget.y += jumpHeight * (boostAirborne > 0 ? 0.08 : 0.32) * this.cameraViewBlend;
+    this.cameraTarget.y += jumpHeight * (boostAirborne > 0 ? 0.42 : 0.5) * this.cameraViewBlend;
     this.cameraTarget.y += landingRebound * 0.14 * this.cameraViewBlend;
     this.cameraTarget.z -= boostAirborne * 4.2 * this.cameraViewBlend;
-    this.cameraTarget.x = this.cameraFollowX + Math.sin(this.previewCameraTime * 0.16) * 0.65 * previewWeight;
+    this.cameraTarget.y -= Math.max(0, -this.cameraSurge) * 0.5 * this.cameraViewBlend;
+    this.cameraTarget.x = this.cameraLookX + Math.sin(this.previewCameraTime * 0.16) * 0.65 * previewWeight;
     if (this.cameraShakeTime > 0) {
-      const strength = this.cameraShakeTime * 0.34;
-      this.camera.position.x += (Math.random() - 0.5) * strength;
-      this.camera.position.y += (Math.random() - 0.5) * strength;
+      this.cameraShakePhase += delta;
+      const strength = this.cameraShakeTime * 0.24;
+      const phase = this.cameraShakePhase;
+      this.camera.position.x += (Math.sin(phase * 83) + 0.5 * Math.sin(phase * 141 + 1)) * strength * 0.5;
+      this.camera.position.y += (Math.sin(phase * 97 + 2) + 0.5 * Math.sin(phase * 163)) * strength * 0.6;
     }
+    const lean = this.status === "running" || this.status === "clearing" ? this.player.getLateralVelocity() * 75e-4 : 0;
+    this.cameraRoll = THREE.MathUtils.damp(this.cameraRoll, THREE.MathUtils.clamp(lean, -0.075, 0.075), 6, delta);
+    this.camera.up.set(Math.sin(this.cameraRoll), Math.cos(this.cameraRoll), 0);
     this.camera.lookAt(this.cameraTarget);
   }
   getRoundedScoreBreakdown() {
@@ -33497,7 +35361,8 @@ class Game {
     else if (this.weaponTime > 0) effect = "TWIN FIRE";
     else if (this.scoreMultiplierTime > 0) effect = "DOUBLE SCORE";
     else if (this.message === "REPAIRED" && this.messageTime > 0) effect = "REPAIR";
-    const earnedStars = this.status === "cleared" ? calculateStageStars(this.score, this.hp, this.maxHp, this.stageDefinition.threeStarScore) : 0;
+    const threeStarScore = this.course === "route" ? ROUTE_STAR_SCORE : this.stageDefinition.threeStarScore;
+    const earnedStars = this.status === "cleared" ? calculateStageStars(this.score, this.hp, this.maxHp, threeStarScore) : 0;
     this.onSnapshot({
       stage: this.stage,
       theme: this.stageDefinition.theme,
@@ -33514,20 +35379,28 @@ class Game {
       distance: this.distance,
       scoreBreakdown: this.getRoundedScoreBreakdown(),
       earnedStars,
-      threeStarScore: this.stageDefinition.threeStarScore,
+      threeStarScore,
       elapsed: Math.min(this.elapsed, this.duration),
       duration: this.duration,
       speed: this.currentSpeed,
       status: this.status,
       effect,
+      effectTime: {
+        boost: Math.min(1, this.overdriveTime / OVERDRIVE_DURATION),
+        fire: Math.min(1, this.weaponTime / WEAPON_DURATION),
+        double: Math.min(1, this.scoreMultiplierTime / SCORE_MULTIPLIER_DURATION)
+      },
       weather: this.weather,
       bgmTitle: this.audio.getTrackTitle(),
       message: this.messageTime > 0 ? this.message : "",
       damageFlash: this.damageFlashTime > 0,
-      ringsCollected: this.ringsCollected
+      ringsCollected: this.ringsCollected,
+      linesCompleted: this.linesCompleted,
+      course: this.course
     });
   }
   dispose() {
+    var _a;
     window.removeEventListener("resize", this.onWindowResize);
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener("keyup", this.onKeyUp);
@@ -33536,6 +35409,8 @@ class Game {
     window.removeEventListener("pointercancel", this.onPointerRelease);
     window.clearTimeout(this.resizeTimer);
     cancelAnimationFrame(this.animationId);
+    this.disposed = true;
+    this.veil.remove();
     this.player.dispose();
     this.obstacleManager.dispose();
     this.environment.dispose();
@@ -33543,11 +35418,15 @@ class Game {
     this.bloomPass.dispose();
     this.speedDistortionPass.dispose();
     this.outputPass.dispose();
+    this.gradePass.dispose();
+    (_a = this.environmentTarget) == null ? void 0 : _a.dispose();
+    this.pmrem.dispose();
+    this.keyLight.dispose();
     this.composer.dispose();
     this.renderer.dispose();
   }
 }
-const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, settings, previewActive, previewStage, previewWeather, upgrades }, ref) {
+const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, settings, previewActive, covered, previewStage, previewWeather, upgrades }, ref) {
   const mountRef = reactExports.useRef(null);
   const gameRef = reactExports.useRef(null);
   const settingsRef = reactExports.useRef(settings);
@@ -33557,9 +35436,9 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.startFreshRun(weather);
     },
-    startStage: (stage, weather) => {
+    startStage: (stage, weather, course) => {
       var _a;
-      return (_a = gameRef.current) == null ? void 0 : _a.startStage(stage, weather);
+      return (_a = gameRef.current) == null ? void 0 : _a.startStage(stage, weather, course);
     },
     enterPreview: (stage, weather) => {
       var _a;
@@ -33568,6 +35447,10 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     playResultStamps: (count, newRecord) => {
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(count, newRecord);
+    },
+    playUi: (kind) => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.playUi(kind);
     },
     setUpgrades: (nextUpgrades) => {
       var _a;
@@ -33585,7 +35468,6 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     gameRef.current = new Game(mountElement, onSnapshot, {
       sfxVolume: settingsRef.current.sfxVolume,
       bgmVolume: settingsRef.current.bgmVolume,
-      muted: settingsRef.current.muted,
       upgrades: upgradesRef.current
     });
     const handleVisibilityChange = () => {
@@ -33597,9 +35479,26 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
         }
       }
     };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    if (!platform.inPlayables) document.addEventListener("visibilitychange", handleVisibilityChange);
+    const offPause = platform.onPause(() => {
+      var _a, _b;
+      (_a = gameRef.current) == null ? void 0 : _a.pause();
+      (_b = gameRef.current) == null ? void 0 : _b.setAudioSuspended(true);
+    });
+    const offResume = platform.onResume(() => {
+      var _a, _b;
+      (_a = gameRef.current) == null ? void 0 : _a.resume();
+      (_b = gameRef.current) == null ? void 0 : _b.setAudioSuspended(false);
+    });
+    const offAudio = platform.onAudioEnabledChange(() => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.setAudioSettings(settingsRef.current);
+    });
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      offPause();
+      offResume();
+      offAudio();
       if (gameRef.current) {
         gameRef.current.dispose();
       }
@@ -33613,16 +35512,21 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
   }, [upgrades]);
   reactExports.useEffect(() => {
     var _a;
+    (_a = gameRef.current) == null ? void 0 : _a.setCovered(covered);
+  }, [covered]);
+  reactExports.useEffect(() => {
+    var _a;
     if (previewActive) (_a = gameRef.current) == null ? void 0 : _a.enterPreview(previewStage, previewWeather);
   }, [previewActive, previewStage, previewWeather]);
   return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: mountRef, className: "absolute inset-0 z-0 bg-transparent block" });
 });
-const RUN_KEY = "aftertrace-stage-v3";
-const PREVIOUS_RUN_KEYS = ["podshift-stage-v3", "podshift-run-v2", "grid-shift-run-v1"];
-const AUDIO_KEY = "aftertrace-audio-v2";
-const PREVIOUS_AUDIO_KEY = "podshift-audio-v2";
-const PROFILE_KEY = "aftertrace-profile-v3";
-const PREVIOUS_PROFILE_KEYS = ["aftertrace-profile-v2", "aftertrace-profile-v1", "podshift-profile-v1"];
+const SAVE_FORMAT = "aftertrace-save";
+const SAVE_VERSION = 4;
+const SAVE_DEBOUNCE_MS = 400;
+const SAVE_SIZE_LIMIT_BYTES = 3 * 1024 * 1024;
+const LEGACY_RUN_KEYS = ["aftertrace-stage-v3", "podshift-stage-v3", "podshift-run-v2", "grid-shift-run-v1"];
+const LEGACY_AUDIO_KEYS = ["aftertrace-audio-v2", "podshift-audio-v2"];
+const LEGACY_PROFILE_KEYS = ["aftertrace-profile-v3", "aftertrace-profile-v2", "aftertrace-profile-v1", "podshift-profile-v1"];
 const DEFAULT_PROFILE = {
   version: 3,
   unlockedStage: 1,
@@ -33632,65 +35536,182 @@ const DEFAULT_PROFILE = {
   lifetimeRings: 0,
   upgrades: { ...DEFAULT_PLAYER_UPGRADES }
 };
-function loadSavedRun() {
+let saveDocument = createDefaultDocument();
+let loadState = "pending";
+let initPromise = null;
+let saveTimer = null;
+let dirty = false;
+let saveChain = Promise.resolve();
+let legacyKeysPending = false;
+function createDefaultDocument() {
+  return {
+    format: SAVE_FORMAT,
+    version: SAVE_VERSION,
+    profile: structuredClone(DEFAULT_PROFILE),
+    run: null,
+    audio: { ...DEFAULT_AUDIO_SETTINGS }
+  };
+}
+function initSaveStore() {
+  initPromise ?? (initPromise = (async () => {
+    try {
+      const raw = await platform.loadData();
+      const parsed = raw ? parseSaveDocument(raw) : null;
+      if (parsed) {
+        saveDocument = parsed;
+      } else {
+        const migrated = migrateLegacyLocalStorage();
+        if (migrated) {
+          saveDocument = migrated;
+          legacyKeysPending = true;
+          dirty = true;
+        }
+      }
+      loadState = "loaded";
+      if (dirty) scheduleSave();
+    } catch (error) {
+      console.warn("Save data could not be loaded.", error);
+      loadState = "failed";
+      platform.logError();
+    }
+  })());
+  return initPromise;
+}
+function scheduleSave() {
+  dirty = true;
+  if (saveTimer !== null) window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => {
+    saveTimer = null;
+    void flushSave();
+  }, SAVE_DEBOUNCE_MS);
+}
+function flushSave() {
+  if (saveTimer !== null) {
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  saveChain = saveChain.then(writeSave, writeSave);
+  return saveChain;
+}
+async function writeSave() {
+  if (!dirty) return;
+  if (loadState === "pending") await initPromise;
+  if (loadState !== "loaded" && !await retryLoad()) return;
+  dirty = false;
+  const serialized = JSON.stringify(saveDocument);
+  if (serialized.length * 2 > SAVE_SIZE_LIMIT_BYTES) {
+    console.error("Save data exceeds the Playables size limit and was not written.");
+    platform.logError();
+    return;
+  }
   try {
-    const value = localStorage.getItem(RUN_KEY) ?? PREVIOUS_RUN_KEYS.map((key) => localStorage.getItem(key)).find(Boolean);
-    if (!value) return null;
-    const run = JSON.parse(value);
-    if (typeof run.stage !== "number") return null;
-    return {
+    await platform.saveData(serialized);
+    if (legacyKeysPending) {
+      for (const key of [...LEGACY_RUN_KEYS, ...LEGACY_AUDIO_KEYS, ...LEGACY_PROFILE_KEYS]) {
+        platform.removeLegacyLocalValue(key);
+      }
+      legacyKeysPending = false;
+    }
+  } catch (error) {
+    dirty = true;
+    console.warn("Save data could not be written.", error);
+    platform.logError();
+  }
+}
+async function retryLoad() {
+  try {
+    const raw = await platform.loadData();
+    const remote = raw ? parseSaveDocument(raw) : null;
+    saveDocument = remote ? mergeDocuments(remote, saveDocument) : saveDocument;
+    loadState = "loaded";
+    return true;
+  } catch {
+    return false;
+  }
+}
+function mergeDocuments(remote, local) {
+  const upgrades = { ...remote.profile.upgrades };
+  for (const key of Object.keys(upgrades)) {
+    upgrades[key] = Math.max(upgrades[key], local.profile.upgrades[key]);
+  }
+  return {
+    ...remote,
+    version: SAVE_VERSION,
+    profile: {
       version: 3,
-      stage: clampStage(run.stage),
-      updatedAt: Number(run.updatedAt) || Date.now()
+      unlockedStage: Math.max(remote.profile.unlockedStage, local.profile.unlockedStage),
+      stars: remote.profile.stars.map((value, index) => Math.max(value, local.profile.stars[index] ?? 0)),
+      bestScores: remote.profile.bestScores.map((value, index) => Math.max(value, local.profile.bestScores[index] ?? 0)),
+      walletRings: Math.max(remote.profile.walletRings, local.profile.walletRings),
+      lifetimeRings: Math.max(remote.profile.lifetimeRings, local.profile.lifetimeRings),
+      upgrades
+    },
+    run: local.run ?? remote.run,
+    audio: local.audio
+  };
+}
+function parseSaveDocument(raw) {
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object") return null;
+    return {
+      format: SAVE_FORMAT,
+      version: SAVE_VERSION,
+      profile: normalizeProfile(value.profile),
+      run: normalizeRun(value.run),
+      audio: normalizeAudio(value.audio)
     };
   } catch {
     return null;
   }
 }
+function readLegacyJson(keys) {
+  for (const key of keys) {
+    const value = platform.readLegacyLocalValue(key);
+    if (!value) continue;
+    try {
+      return JSON.parse(value);
+    } catch {
+    }
+  }
+  return void 0;
+}
+function migrateLegacyLocalStorage() {
+  const profile = readLegacyJson(LEGACY_PROFILE_KEYS);
+  const run = readLegacyJson(LEGACY_RUN_KEYS);
+  const audio = readLegacyJson(LEGACY_AUDIO_KEYS);
+  if (profile === void 0 && run === void 0 && audio === void 0) return null;
+  return {
+    format: SAVE_FORMAT,
+    version: SAVE_VERSION,
+    profile: normalizeProfile(profile),
+    run: normalizeRun(run),
+    audio: normalizeAudio(audio)
+  };
+}
+function loadSavedRun() {
+  return saveDocument.run ? { ...saveDocument.run } : null;
+}
 function saveRun(run) {
-  localStorage.setItem(RUN_KEY, JSON.stringify(run));
-  for (const key of PREVIOUS_RUN_KEYS) localStorage.removeItem(key);
+  saveDocument.run = normalizeRun(run);
+  scheduleSave();
 }
 function clearSavedRun() {
-  localStorage.removeItem(RUN_KEY);
-  for (const key of PREVIOUS_RUN_KEYS) localStorage.removeItem(key);
+  if (!saveDocument.run) return;
+  saveDocument.run = null;
+  scheduleSave();
 }
 function loadProfile() {
-  try {
-    const value = localStorage.getItem(PROFILE_KEY) ?? PREVIOUS_PROFILE_KEYS.map((key) => localStorage.getItem(key)).find(Boolean);
-    if (!value) return structuredClone(DEFAULT_PROFILE);
-    const profile = JSON.parse(value);
-    const savedUpgrades = profile.upgrades;
-    const legacyWeaponLevel = normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.weapon);
-    const stars = normalizeProgressArray(profile.stars, 3);
-    const bestScores = normalizeProgressArray(profile.bestScores);
-    return {
-      version: 3,
-      unlockedStage: Math.max(1, Math.min(STAGE_COUNT, Number(profile.unlockedStage) || 1)),
-      stars,
-      bestScores,
-      walletRings: normalizeCount(profile.walletRings),
-      lifetimeRings: normalizeCount(profile.lifetimeRings),
-      upgrades: {
-        drive: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.drive),
-        boost: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.boost),
-        weaponRange: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponRange, legacyWeaponLevel),
-        weaponPower: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponPower, legacyWeaponLevel),
-        weaponVelocity: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponVelocity, legacyWeaponLevel)
-      }
-    };
-  } catch {
-    return structuredClone(DEFAULT_PROFILE);
-  }
+  return structuredClone(saveDocument.profile);
 }
 function saveProfile(profile) {
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  for (const key of PREVIOUS_PROFILE_KEYS) localStorage.removeItem(key);
+  saveDocument.profile = normalizeProfile(profile);
+  scheduleSave();
 }
 function resetProgress() {
-  clearSavedRun();
-  localStorage.removeItem(PROFILE_KEY);
-  for (const key of PREVIOUS_PROFILE_KEYS) localStorage.removeItem(key);
+  saveDocument.profile = structuredClone(DEFAULT_PROFILE);
+  saveDocument.run = null;
+  scheduleSave();
   return structuredClone(DEFAULT_PROFILE);
 }
 function recordRingResult(profile, ringsCollected) {
@@ -33715,25 +35736,52 @@ function recordStageResult(profile, stage, stars, score) {
   return next;
 }
 function loadAudioSettings() {
-  try {
-    const value = localStorage.getItem(AUDIO_KEY) ?? localStorage.getItem(PREVIOUS_AUDIO_KEY);
-    if (!value) return DEFAULT_AUDIO_SETTINGS;
-    const settings = JSON.parse(value);
-    return {
-      bgmVolume: clampVolume(settings.bgmVolume, DEFAULT_AUDIO_SETTINGS.bgmVolume),
-      sfxVolume: clampVolume(settings.sfxVolume, DEFAULT_AUDIO_SETTINGS.sfxVolume),
-      muted: typeof settings.muted === "boolean" ? settings.muted : DEFAULT_AUDIO_SETTINGS.muted
-    };
-  } catch {
-    return DEFAULT_AUDIO_SETTINGS;
-  }
+  return { ...saveDocument.audio };
 }
 function saveAudioSettings(settings) {
-  localStorage.setItem(AUDIO_KEY, JSON.stringify(settings));
-  localStorage.removeItem(PREVIOUS_AUDIO_KEY);
+  saveDocument.audio = normalizeAudio(settings);
+  scheduleSave();
+}
+function normalizeProfile(value) {
+  if (!value || typeof value !== "object") return structuredClone(DEFAULT_PROFILE);
+  const profile = value;
+  const savedUpgrades = profile.upgrades;
+  const legacyWeaponLevel = normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.weapon);
+  return {
+    version: 3,
+    unlockedStage: clampStage(profile.unlockedStage),
+    stars: normalizeProgressArray(profile.stars, 3),
+    bestScores: normalizeProgressArray(profile.bestScores),
+    walletRings: normalizeCount(profile.walletRings),
+    lifetimeRings: normalizeCount(profile.lifetimeRings),
+    upgrades: {
+      drive: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.drive),
+      boost: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.boost),
+      weaponRange: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponRange, legacyWeaponLevel),
+      weaponPower: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponPower, legacyWeaponLevel),
+      weaponVelocity: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponVelocity, legacyWeaponLevel)
+    }
+  };
+}
+function normalizeRun(value) {
+  if (!value || typeof value !== "object") return null;
+  const run = value;
+  if (typeof run.stage !== "number") return null;
+  return {
+    version: 3,
+    stage: clampStage(run.stage),
+    updatedAt: Number(run.updatedAt) || Date.now()
+  };
+}
+function normalizeAudio(value) {
+  const settings = value && typeof value === "object" ? value : {};
+  return {
+    bgmVolume: clampVolume(settings.bgmVolume, DEFAULT_AUDIO_SETTINGS.bgmVolume),
+    sfxVolume: clampVolume(settings.sfxVolume, DEFAULT_AUDIO_SETTINGS.sfxVolume)
+  };
 }
 function clampVolume(value, fallback) {
-  return typeof value === "number" ? Math.max(0, Math.min(1, value)) : fallback;
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : fallback;
 }
 function clampStage(value) {
   return Math.max(1, Math.min(STAGE_COUNT, Math.floor(Number(value) || 1)));
@@ -33770,9 +35818,103 @@ function rollWeather(stage = 1, random = Math.random) {
   }
   return allowed[allowed.length - 1] ?? "clear";
 }
+const COVER_MS = 210;
+const REVEAL_MS = 300;
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function useWipe() {
+  const [phase, setPhase] = reactExports.useState("idle");
+  const busy = reactExports.useRef(false);
+  const timer = reactExports.useRef(0);
+  const frame = reactExports.useRef(0);
+  reactExports.useEffect(() => () => {
+    window.clearTimeout(timer.current);
+    cancelAnimationFrame(frame.current);
+    busy.current = false;
+  }, []);
+  const navigate = reactExports.useCallback((action) => {
+    if (busy.current) return;
+    if (prefersReducedMotion()) {
+      action();
+      return;
+    }
+    busy.current = true;
+    setPhase("cover");
+    timer.current = window.setTimeout(() => {
+      action();
+      frame.current = requestAnimationFrame(() => {
+        frame.current = requestAnimationFrame(() => {
+          setPhase("reveal");
+          busy.current = false;
+          timer.current = window.setTimeout(() => setPhase("idle"), REVEAL_MS);
+        });
+      });
+    }, COVER_MS);
+  }, []);
+  return { phase, navigate };
+}
+const ARROWS = {
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0]
+};
+function centre(element) {
+  const box = element.getBoundingClientRect();
+  return [box.left + box.width / 2, box.top + box.height / 2];
+}
+function useArrowFocus(enabled, onMove) {
+  reactExports.useEffect(() => {
+    if (!enabled) return;
+    const handleKeyDown = (event) => {
+      var _a, _b, _c;
+      if (event.key === "Escape") {
+        (_a = document.querySelector(".ui .plate--back")) == null ? void 0 : _a.click();
+        return;
+      }
+      if (event.key === "Enter" && !event.repeat && document.activeElement === document.body) {
+        if (!document.querySelector(".result:not(.result--settled)")) (_b = document.querySelector(".ui [data-first]")) == null ? void 0 : _b.click();
+        return;
+      }
+      const direction = ARROWS[event.key];
+      if (!direction || event.repeat && ((_c = document.activeElement) == null ? void 0 : _c.tagName) === "INPUT") return;
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && direction[0] !== 0) return;
+      const candidates = [...document.querySelectorAll(".ui button:not(:disabled), .ui input")].filter((element) => element.offsetParent !== null);
+      if (candidates.length === 0) return;
+      event.preventDefault();
+      const current = candidates.find((element) => element === active);
+      if (!current) {
+        (candidates.find((element) => element.dataset.first !== void 0) ?? candidates[0]).focus();
+        onMove();
+        return;
+      }
+      const [fromX, fromY] = centre(current);
+      let best = null;
+      let bestCost = Infinity;
+      for (const element of candidates) {
+        if (element === current) continue;
+        const [x, y] = centre(element);
+        const along = (x - fromX) * direction[0] + (y - fromY) * direction[1];
+        if (along < 4) continue;
+        const across = Math.abs((x - fromX) * direction[1]) + Math.abs((y - fromY) * direction[0]);
+        const cost = along + across * 2.2;
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = element;
+        }
+      }
+      if (!best) return;
+      best.focus();
+      onMove();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [enabled, onMove]);
+}
 function App() {
   const [screen, setScreen] = reactExports.useState("menu");
-  const [showRouteEditor, setShowRouteEditor] = reactExports.useState(false);
   const [snapshot, setSnapshot] = reactExports.useState(INITIAL_GAME_SNAPSHOT);
   const [savedRun, setSavedRun] = reactExports.useState(() => loadSavedRun());
   const [profile, setProfile] = reactExports.useState(() => loadProfile());
@@ -33783,22 +35925,30 @@ function App() {
   const previousBestStarsRef = reactExports.useRef(0);
   const previousBestScoreRef = reactExports.useRef(0);
   const gameRef = reactExports.useRef(null);
+  const { phase, navigate } = useWipe();
   const latestSnapshot = reactExports.useRef(INITIAL_GAME_SNAPSHOT);
   const recordedClearStage = reactExports.useRef(0);
   const settledRingRun = reactExports.useRef(false);
+  const trialBestScore = reactExports.useRef(0);
   const handleSnapshot = reactExports.useCallback((next) => {
-    var _a;
+    var _a, _b;
     latestSnapshot.current = next;
     setSnapshot(next);
     const isTerminal = next.status === "cleared" || next.status === "gameover";
     const shouldSettleRings = isTerminal && !settledRingRun.current;
-    const shouldRecordClear = next.status === "cleared" && recordedClearStage.current !== next.stage;
-    if (next.status === "cleared") {
+    const isTrial = next.course === "route";
+    const shouldRecordClear = !isTrial && next.status === "cleared" && recordedClearStage.current !== next.stage;
+    if (isTrial && isTerminal) {
+      if (shouldSettleRings && next.status === "cleared") {
+        (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(next.earnedStars, next.score > previousBestScoreRef.current);
+        trialBestScore.current = Math.max(trialBestScore.current, next.score);
+      }
+    } else if (next.status === "cleared") {
       clearSavedRun();
       setSavedRun(null);
       if (shouldRecordClear) {
         recordedClearStage.current = next.stage;
-        (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(
+        (_b = gameRef.current) == null ? void 0 : _b.playResultStamps(
           Math.max(0, next.earnedStars - previousBestStarsRef.current),
           next.score > previousBestScoreRef.current
         );
@@ -33831,6 +35981,16 @@ function App() {
     (_a = gameRef.current) == null ? void 0 : _a.startStage(stage, weather);
     setScreen("game");
   }, [profile.bestScores, profile.stars]);
+  const beginTrial = reactExports.useCallback(() => {
+    var _a;
+    settledRingRun.current = false;
+    previousBestStarsRef.current = 0;
+    previousBestScoreRef.current = trialBestScore.current;
+    setPreviousBestStars(0);
+    setPreviousBestScore(trialBestScore.current);
+    (_a = gameRef.current) == null ? void 0 : _a.startStage(1, "clear", "route");
+    setScreen("game");
+  }, []);
   const beginFreshRun = reactExports.useCallback(() => {
     const weather = !savedRun && profile.unlockedStage === 1 ? plannedWeather : rollWeather(1);
     beginStage(1, weather);
@@ -33842,8 +36002,8 @@ function App() {
     }
     beginStage(profile.unlockedStage, plannedWeather);
   }, [beginStage, plannedWeather, profile.unlockedStage, savedRun]);
-  const openRouteMap = reactExports.useCallback(() => {
-    setScreen("map");
+  const openStageSelect = reactExports.useCallback(() => {
+    setScreen("stages");
   }, []);
   const resetAllProgress = reactExports.useCallback(() => {
     const resetProfile = resetProgress();
@@ -33860,13 +36020,17 @@ function App() {
     setScreen("menu");
   }, []);
   const returnToMenu = reactExports.useCallback(() => {
-    if (latestSnapshot.current.status === "cleared" || latestSnapshot.current.status === "gameover") {
+    const finished = latestSnapshot.current.status === "cleared" || latestSnapshot.current.status === "gameover";
+    if (finished && latestSnapshot.current.course === "classic") {
       const previewStage2 = latestSnapshot.current.status === "cleared" ? Math.min(STAGE_COUNT, latestSnapshot.current.stage + 1) : latestSnapshot.current.stage;
       setPlannedWeather(rollWeather(previewStage2));
     }
     setScreen("menu");
   }, []);
-  const retryStage = reactExports.useCallback(() => beginStage(latestSnapshot.current.stage), [beginStage]);
+  const retryStage = reactExports.useCallback(() => {
+    if (latestSnapshot.current.course === "route") beginTrial();
+    else beginStage(latestSnapshot.current.stage);
+  }, [beginStage, beginTrial]);
   const playNextStage = reactExports.useCallback(() => {
     beginStage(Math.min(STAGE_COUNT, latestSnapshot.current.stage + 1));
   }, [beginStage]);
@@ -33885,17 +36049,27 @@ function App() {
   reactExports.useEffect(() => {
     if (screen !== "game") return;
     const handleEscape = (event) => {
-      if (event.key === "Escape") returnToMenu();
+      if (event.key === "Escape") navigate(returnToMenu);
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, [returnToMenu, screen]);
-  reactExports.useEffect(() => {
-    return;
-  }, []);
+  }, [navigate, returnToMenu, screen]);
   const previewStage = (savedRun == null ? void 0 : savedRun.stage) ?? (profile.unlockedStage > 1 ? profile.unlockedStage : 1);
   const previewWeather = plannedWeather;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative h-full w-full overflow-hidden", children: [
+  const isFinished = snapshot.status === "cleared" || snapshot.status === "gameover";
+  const playMove = reactExports.useCallback(() => {
+    var _a;
+    return (_a = gameRef.current) == null ? void 0 : _a.playUi("move");
+  }, []);
+  useArrowFocus(screen !== "game" || isFinished, playMove);
+  const playClick = (event) => {
+    var _a;
+    const button = event.target instanceof Element ? event.target.closest(".ui button") : null;
+    if (!button) return;
+    const kind = button.dataset.sfx;
+    (_a = gameRef.current) == null ? void 0 : _a.playUi(kind === "move" || kind === "back" ? kind : "confirm");
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stagebox", style: worldStyle(screen === "game" ? snapshot.stage : previewStage), onClickCapture: playClick, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       GameEngine,
       {
@@ -33903,6 +36077,7 @@ function App() {
         onSnapshot: handleSnapshot,
         settings: audioSettings,
         previewActive: screen === "menu",
+        covered: screen !== "game",
         previewStage,
         previewWeather,
         upgrades: profile.upgrades
@@ -33913,30 +36088,46 @@ function App() {
       {
         savedRun,
         profile,
-        preview: snapshot,
+        stage: previewStage,
+        weather: previewWeather,
+        bgmTitle: snapshot.bgmTitle,
         settings: audioSettings,
+        navigate,
         onContinue: continueRun,
         onStart: beginFreshRun,
-        onRouteMap: openRouteMap,
+        onStages: openStageSelect,
         onPurchaseUpgrade: purchaseUpgrade,
         onResetProgress: resetAllProgress,
         onSettingsChange: updateSettings
       }
-    ) : screen === "game" ? /* @__PURE__ */ jsxRuntimeExports.jsx(UIOverlay, { snapshot, previousBestStars, previousBestScore, onExit: returnToMenu, onRetry: retryStage, onNextStage: playNextStage }) : screen === "map" ? /* @__PURE__ */ jsxRuntimeExports.jsx(StageRoute, { profile, onSelect: beginStage, onMenu: returnToMenu }) : null,
-    screen === "menu" && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
+    ) : screen === "game" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+      UIOverlay,
       {
-        className: `bgm-title pointer-events-none absolute bottom-[11px] left-1/2 z-30 max-w-[calc(100%-96px)] -translate-x-1/2 truncate whitespace-nowrap ${snapshot.theme !== "day" ? "bgm-title--night" : ""}`,
-        "aria-label": `Background music: ${snapshot.bgmTitle}`,
-        children: [
-          "BGM: ",
-          snapshot.bgmTitle
-        ]
+        snapshot,
+        previousBestStars,
+        previousBestScore,
+        onExit: () => navigate(returnToMenu),
+        onRetry: () => navigate(retryStage),
+        onNextStage: () => navigate(playNextStage)
       }
-    ),
-    false
+    ) : /* @__PURE__ */ jsxRuntimeExports.jsx(StageSelect, { profile, navigate, onSelect: beginStage, onMenu: returnToMenu }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `wipe wipe--${phase}`, "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+    ] })
   ] });
 }
-clientExports.createRoot(document.getElementById("root")).render(
-  /* @__PURE__ */ jsxRuntimeExports.jsx(reactExports.StrictMode, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) })
-);
+initPlatform();
+platform.onPause(() => void flushSave());
+if (!platform.inPlayables) window.addEventListener("pagehide", () => void flushSave());
+async function boot() {
+  await initSaveStore();
+  clientExports.createRoot(document.getElementById("root")).render(
+    /* @__PURE__ */ jsxRuntimeExports.jsx(reactExports.StrictMode, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) })
+  );
+  requestAnimationFrame(() => {
+    platform.firstFrameReady();
+    requestAnimationFrame(() => platform.gameReady());
+  });
+}
+void boot();
