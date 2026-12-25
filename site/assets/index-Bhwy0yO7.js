@@ -34604,10 +34604,10 @@ function createRailAssembly(side, materials) {
   const localRailX = side * 0.47;
   const underbody = createOutlinedMesh(
     createLoftGeometry([
-      { z: -1.13, width: 0.14, bottom: 0.08, top: 0.18 },
-      { z: -0.87, width: 0.38, bottom: 0.02, top: 0.24 },
-      { z: 0.72, width: 0.43, bottom: 0, top: 0.25 },
-      { z: 1.04, width: 0.39, bottom: 0.02, top: 0.24 }
+      { z: -1.54, width: 0.29, bottom: 0.09, top: 0.27 },
+      { z: -1.1, width: 0.43, bottom: 0.02, top: 0.42 },
+      { z: -1.08, width: 0.43, bottom: 0.02, top: 0.36 },
+      { z: 1.04, width: 0.43, bottom: 0.02, top: 0.36 }
     ]),
     materials.charcoal,
     materials.edge,
@@ -34616,10 +34616,10 @@ function createRailAssembly(side, materials) {
   underbody.position.x = localRailX;
   const shell = createOutlinedMesh(
     createLoftGeometry([
-      { z: -1.06, width: 0.08, bottom: 0.16, top: 0.2 },
-      { z: -0.82, width: 0.31, bottom: 0.13, top: 0.34 },
-      { z: 0.59, width: 0.34, bottom: 0.12, top: 0.38 },
-      { z: 0.82, width: 0.31, bottom: 0.14, top: 0.34 }
+      { z: -1.09, width: 0.44, bottom: 0.17, top: 0.42 },
+      { z: -0.04, width: 0.47, bottom: 0.15, top: 0.45 },
+      { z: 0.52, width: 0.47, bottom: 0.15, top: 0.45 },
+      { z: 1.05, width: 0.44, bottom: 0.17, top: 0.42 }
     ]),
     materials.body,
     materials.edge,
@@ -34627,40 +34627,40 @@ function createRailAssembly(side, materials) {
   );
   shell.name = side === -1 ? "left_rail_shell" : "right_rail_shell";
   shell.position.x = localRailX;
-  const forwardLouvers = new THREE.Group();
-  forwardLouvers.name = "forward_louvers";
-  for (const z of [-0.61, -0.49, -0.37]) {
-    const center = new THREE.Vector3(localRailX, 0.395, z);
-    const inner = new THREE.Vector3(localRailX - side * 0.13, 0.374, z);
-    const outer = new THREE.Vector3(localRailX + side * 0.13, 0.374, z);
-    forwardLouvers.add(
-      createBarBetween(inner, center, 0.013, materials.cyan),
-      createBarBetween(center, outer, 0.013, materials.cyan)
-    );
+  const deckLight = new THREE.Group();
+  deckLight.name = "deck_light";
+  for (const [from, to] of [[-1, -0.34], [0.38, 0.8]]) {
+    deckLight.add(createBarBetween(
+      new THREE.Vector3(localRailX, 0.44, from),
+      new THREE.Vector3(localRailX, 0.448, to),
+      0.022,
+      materials.cyan
+    ));
   }
-  const serviceHatch = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.043, 0.043, 0.01, 6),
-    materials.charcoal
-  );
-  serviceHatch.name = "service_hatch";
-  serviceHatch.position.set(localRailX + side * 0.1, 0.387, 0.37);
+  const winglet = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.15, 0.15), materials.body);
+  winglet.name = "upper_winglet";
+  winglet.position.set(localRailX + side * 0.2, 0.45, 1);
+  winglet.rotation.z = -side * 0.5;
   const thrusterFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(0.35, 0.22, 0.12),
+    new THREE.BoxGeometry(0.44, 0.38, 0.24),
     materials.charcoal
   );
-  thrusterFrame.position.set(localRailX, 0.15, 1.02);
+  thrusterFrame.position.set(localRailX, 0.22, 1.2);
   const thrusterCore = new THREE.Mesh(
-    new THREE.BoxGeometry(0.22, 0.11, 0.035),
+    new THREE.BoxGeometry(0.3, 0.24, 0.035),
     materials.orange
   );
   thrusterCore.name = "thruster_core";
-  thrusterCore.position.set(localRailX, 0.15, 1.087);
+  thrusterCore.position.set(localRailX, 0.22, 1.31);
   const beamEmitter = new THREE.Mesh(
     new THREE.BoxGeometry(0.06, 0.055, 0.18),
     materials.cyan
   );
   beamEmitter.name = "beam_emitter";
-  beamEmitter.position.set(localRailX - side * 0.14, 0.24, -0.72);
+  beamEmitter.position.set(side * 0.182, 0.222, -0.61);
+  const weaponSocket = new THREE.Object3D();
+  weaponSocket.name = side === -1 ? "left_weapon_socket" : "right_weapon_socket";
+  weaponSocket.position.set(side * 0.182, 0.222, -0.72);
   const armZPositions = [-0.48, 0.08, 0.57];
   for (const z of armZPositions) {
     assembly.add(createBarBetween(
@@ -34690,11 +34690,12 @@ function createRailAssembly(side, materials) {
   assembly.add(
     underbody,
     shell,
-    forwardLouvers,
-    serviceHatch,
+    deckLight,
+    winglet,
     thrusterFrame,
     thrusterCore,
     beamEmitter,
+    weaponSocket,
     pivotJoint,
     pivotGlow
   );
@@ -34717,34 +34718,29 @@ function createTwinRailVehicle() {
   root.name = "twin_rail_vector";
   const centralChassis = createOutlinedMesh(
     createLoftGeometry([
-      { z: -0.83, width: 0.12, bottom: 0.09, top: 0.18 },
-      { z: -0.49, width: 0.43, bottom: 0.05, top: 0.27 },
-      { z: 0.51, width: 0.5, bottom: 0.04, top: 0.29 },
-      { z: 0.78, width: 0.27, bottom: 0.07, top: 0.21 }
+      { z: -0.58, width: 0.16, bottom: 0.15, top: 0.24 },
+      { z: -0.1, width: 0.46, bottom: 0.08, top: 0.36 },
+      { z: 0.4, width: 0.56, bottom: 0.07, top: 0.42 },
+      { z: 0.92, width: 0.26, bottom: 0.12, top: 0.32 }
     ]),
-    charcoalMaterial,
+    bodyMaterial,
     edgeMaterial,
     26
   );
   centralChassis.name = "central_chassis";
   const canopy = createOutlinedMesh(
     createLoftGeometry([
-      { z: -0.61, width: 0.1, bottom: 0.23, top: 0.29 },
-      { z: -0.29, width: 0.34, bottom: 0.23, top: 0.52 },
-      { z: 0.28, width: 0.39, bottom: 0.23, top: 0.59 },
-      { z: 0.59, width: 0.27, bottom: 0.22, top: 0.43 },
-      { z: 0.69, width: 0.13, bottom: 0.21, top: 0.28 }
+      { z: -0.48, width: 0.1, bottom: 0.23, top: 0.28 },
+      { z: -0.29, width: 0.22, bottom: 0.23, top: 0.39 },
+      { z: 0.19, width: 0.28, bottom: 0.23, top: 0.5 },
+      { z: 0.5, width: 0.2, bottom: 0.22, top: 0.46 },
+      { z: 0.88, width: 0.12, bottom: 0.21, top: 0.34 }
     ]),
     canopyMaterial,
     canopyEdgeMaterial,
     18
   );
   canopy.name = "cockpit_capsule";
-  const noseSpine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.055, 0.055, 0.48),
-    cyanMaterial
-  );
-  noseSpine.position.set(0, 0.22, -0.57);
   const leftRail = createRailAssembly(-1, {
     body: bodyMaterial,
     charcoal: charcoalMaterial,
@@ -34759,7 +34755,7 @@ function createTwinRailVehicle() {
     cyan: cyanMaterial,
     orange: rightThrusterMaterial
   });
-  root.add(centralChassis, canopy, noseSpine, leftRail, rightRail);
+  root.add(centralChassis, canopy, leftRail, rightRail);
   return {
     root,
     leftRail,
@@ -35625,6 +35621,7 @@ const CLEAR_EXIT_EFFECTS_END = 0.985;
 const CLEAR_EXIT_VISIBLE_END = 0.992;
 const LANDING_REBOUND_TIME_SCALE = 0.9;
 const HOP_CLEARANCE = 0.8;
+const AURA_SKIPS = /* @__PURE__ */ new Set(["body_seam", "glass_dark", "emissive_cyan", "thruster_orange", "thruster_hot"]);
 class Player {
   constructor(scene) {
     __publicField(this, "mesh");
@@ -35673,6 +35670,7 @@ class Player {
     __publicField(this, "boostColor", new THREE.Color(1497087));
     __publicField(this, "thrusterColor", new THREE.Color(16737304));
     __publicField(this, "boostFlameColor", new THREE.Color(4172287));
+    __publicField(this, "boostCoreColor", new THREE.Color(12576511));
     __publicField(this, "guardColor", new THREE.Color(15268863));
     __publicField(this, "repairGlow");
     __publicField(this, "repairGlowMaterial", new THREE.MeshBasicMaterial({
@@ -35725,7 +35723,7 @@ class Player {
     __publicField(this, "finishAfterimage");
     __publicField(this, "thrusterJet");
     __publicField(this, "thrusterSockets", []);
-    __publicField(this, "weaponPods", []);
+    __publicField(this, "weaponSockets", []);
     __publicField(this, "thrusterLights", []);
     __publicField(this, "thrusterGlows", []);
     __publicField(this, "thrusterGlowTexture");
@@ -35750,9 +35748,8 @@ class Player {
     __publicField(this, "thrusterSocketPositions", [new THREE.Vector3(), new THREE.Vector3()]);
     __publicField(this, "weaponDirection", new THREE.Vector3());
     __publicField(this, "weaponQuaternion", new THREE.Quaternion());
-    __publicField(this, "weaponBounds", new THREE.Box3());
-    __publicField(this, "weaponSize", new THREE.Vector3());
     __publicField(this, "weaponOrigin", new THREE.Vector3());
+    __publicField(this, "liftGlow", this.createLiftGlow());
     this.scene = scene;
     this.mesh = new THREE.Group();
     const vehicle = createTwinRailVehicle();
@@ -35760,7 +35757,7 @@ class Player {
     this.leftRail = vehicle.leftRail;
     this.rightRail = vehicle.rightRail;
     this.captureRailHomes();
-    this.weaponPods = this.findWeaponPods(this.leftRail, this.rightRail);
+    this.weaponSockets = this.findWeaponSockets(this.vehicleRoot);
     this.thrusterMaterials = vehicle.thrusterMaterials;
     this.vehicleRoot.visible = false;
     this.mesh.add(this.vehicleRoot);
@@ -35803,14 +35800,14 @@ class Player {
     this.finishAfterimage = new FinishAfterimageEffect(scene);
     this.resetThrusterTrail();
     this.mesh.position.set(0, 0.42, 0);
-    scene.add(this.mesh);
+    scene.add(this.mesh, this.liftGlow);
     this.loadBlenderVehicle();
   }
   createFallbackThrusterSockets() {
     return [-0.74, 0.74].map((x, index) => {
       const socket = new THREE.Object3D();
       socket.name = index === 0 ? "left_thruster_socket" : "right_thruster_socket";
-      socket.position.set(x, 0.17, 1.23);
+      socket.position.set(x, 0.22, 1.335);
       this.vehicleRoot.add(socket);
       return socket;
     });
@@ -35819,11 +35816,59 @@ class Player {
     this.railHomes[0].copy(this.leftRail.position);
     this.railHomes[1].copy(this.rightRail.position);
   }
-  findWeaponPods(leftRail, rightRail) {
-    return [
-      leftRail.getObjectByName("left_rail_shell") ?? leftRail,
-      rightRail.getObjectByName("right_rail_shell") ?? rightRail
-    ];
+  // Muzzle tips, authored on the model's inner arms.
+  findWeaponSockets(root) {
+    return ["left_weapon_socket", "right_weapon_socket"].map((name) => root.getObjectByName(name)).filter((socket) => Boolean(socket));
+  }
+  // The light of the lift plates on the road: two soft pools in one draw call.
+  createLiftGlow() {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const context = canvas.getContext("2d");
+    if (context) {
+      const pool = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+      pool.addColorStop(0, "rgba(255, 255, 255, 1)");
+      pool.addColorStop(0.35, "rgba(255, 255, 255, 0.52)");
+      pool.addColorStop(0.7, "rgba(255, 255, 255, 0.12)");
+      pool.addColorStop(1, "rgba(255, 255, 255, 0)");
+      context.fillStyle = pool;
+      context.fillRect(0, 0, 64, 64);
+    }
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+    for (const x of [-0.74, 0.74]) {
+      const first = positions.length / 3;
+      positions.push(x - 0.5, 0, -1.35, x + 0.5, 0, -1.35, x + 0.5, 0, 1.2, x - 0.5, 0, 1.2);
+      uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+      indices.push(first, first + 2, first + 1, first, first + 3, first + 2);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    const glow = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(canvas),
+      color: 3136748,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    }));
+    glow.name = "lift_glow";
+    glow.renderOrder = 1;
+    return glow;
+  }
+  // It stays on the road while the ship jumps: wider and fainter with height.
+  updateLiftGlow(roadHeading, roadElevation) {
+    const clearance = Math.max(0, this.jumpActive ? this.jumpClearance : 0);
+    const strength = this.gapFallActive || this.clearExitProgress > 0 ? 0 : (this.boosted ? 0.5 : 0.36) / (1 + clearance * clearance * 1.6);
+    this.liftGlow.visible = this.vehicleRoot.visible && strength > 0.02;
+    if (!this.liftGlow.visible) return;
+    this.liftGlow.position.set(this.mesh.position.x, roadElevation + 0.03, this.mesh.position.z);
+    this.liftGlow.rotation.y = -roadHeading;
+    const spread = 1 + clearance * 0.14;
+    this.liftGlow.scale.set(spread, 1, spread);
+    this.liftGlow.material.opacity = strength;
   }
   createGlowTexture() {
     const canvas = document.createElement("canvas");
@@ -35869,14 +35914,7 @@ class Player {
     glow.name = "overdrive_vehicle_glow";
     glow.visible = this.boosted;
     glow.scale.setScalar(1.035);
-    glow.traverse((child) => {
-      if (child instanceof THREE.LineSegments) {
-        child.visible = false;
-      } else if (child instanceof THREE.Mesh) {
-        child.material = this.boostGlowMaterial;
-        child.renderOrder = 2;
-      }
-    });
+    this.tintAura(glow, this.boostGlowMaterial, 2);
     return glow;
   }
   createRepairGlow(source) {
@@ -35884,14 +35922,19 @@ class Player {
     glow.name = "repair_vehicle_glow";
     glow.visible = false;
     glow.scale.setScalar(1.025);
-    glow.traverse((child) => {
+    this.tintAura(glow, this.repairGlowMaterial, 3);
+    return glow;
+  }
+  // An aura needs only the outline: hull and frame, not the lamps and glass within them.
+  tintAura(aura, material, renderOrder) {
+    aura.traverse((child) => {
       if (child instanceof THREE.LineSegments) child.visible = false;
       else if (child instanceof THREE.Mesh) {
-        child.material = this.repairGlowMaterial;
-        child.renderOrder = 3;
+        child.visible = !AURA_SKIPS.has(child.material.name);
+        child.material = material;
+        child.renderOrder = renderOrder;
       }
     });
-    return glow;
   }
   createRepairScan() {
     this.repairScan.name = "repair_scan_lines";
@@ -35931,7 +35974,7 @@ class Player {
   }
   loadBlenderVehicle() {
     const loader2 = new GLTFLoader();
-    loader2.load(`${"./"}models/twin_rail_vector.glb?v=5.1`, (gltf) => {
+    loader2.load(`${"./"}models/twin_rail_vector.glb?v=6.0`, (gltf) => {
       if (this.disposed) return;
       const importedRoot = gltf.scene.getObjectByName("twin_rail_vector");
       const leftRail = gltf.scene.getObjectByName("left_rail_assembly");
@@ -35944,6 +35987,7 @@ class Player {
         for (const material of materials) {
           if (material instanceof THREE.MeshStandardMaterial) {
             for (const texture of [material.map, material.roughnessMap]) if (texture) texture.anisotropy = 8;
+            material.emissiveMap = material.map;
             if (material.name === "thruster_orange" || material.name === "thruster_hot") {
               thrusters.push(material);
             }
@@ -35962,7 +36006,7 @@ class Player {
       this.rightRail = rightRail;
       this.railUp.set(0, 0, -1);
       this.captureRailHomes();
-      this.weaponPods = this.findWeaponPods(leftRail, rightRail);
+      this.weaponSockets = this.findWeaponSockets(importedRoot);
       this.thrusterMaterials = thrusters;
       this.thrusterSockets = [
         importedRoot.getObjectByName("left_thruster_socket"),
@@ -36098,8 +36142,9 @@ class Player {
     for (const material of this.thrusterMaterials) {
       material.color.setRGB(1, 0.23 + pulse * 0.14, this.boosted ? 0.07 : 0.025).lerp(this.boostFlameColor, heat);
       if (material instanceof THREE.MeshStandardMaterial) {
-        material.emissive.set(16731912).lerp(this.boostFlameColor, heat);
-        material.emissiveIntensity = (this.boosted ? 4.2 : 2.1) * pulse;
+        const ring = material.name === "thruster_hot";
+        material.emissive.set(ring ? 16752714 : 16731912).lerp(ring ? this.boostCoreColor : this.boostFlameColor, heat);
+        material.emissiveIntensity = (this.boosted ? 4.2 : 2.1) * pulse * (ring ? 0.9 : 0.42);
       }
     }
     this.updateThrusterEffects(delta, pulse, propulsionPower);
@@ -36110,7 +36155,7 @@ class Player {
     this.boostGlowMaterial.opacity = guarded ? 0.24 * this.guard : (0.08 + pulse * 0.065) * this.boostStrength;
     this.boostGlow.scale.setScalar(1.034 + pulse * 0.014);
     for (const light of this.boostLights) {
-      light.intensity = this.boosted && exitEffectsVisible ? 7.5 * pulse * this.boostStrength : 0;
+      light.intensity = this.boosted && exitEffectsVisible ? 3.6 * pulse * this.boostStrength : 0;
       light.position.copy(light.userData.offset).applyMatrix4(this.mesh.matrixWorld);
     }
     for (const state of this.boostMaterials) {
@@ -36119,7 +36164,7 @@ class Player {
         state.material.emissiveIntensity = state.emissiveIntensity + 0.75 * this.guard;
       } else if (this.boosted) {
         state.material.emissive.copy(state.emissive).lerp(this.boostColor, 0.86 * this.boostStrength);
-        state.material.emissiveIntensity = state.emissiveIntensity + (1.1 + pulse * 0.65) * this.boostStrength;
+        state.material.emissiveIntensity = state.emissiveIntensity + (0.42 + pulse * 0.28) * this.boostStrength;
       } else {
         state.material.emissive.copy(state.emissive);
         state.material.emissiveIntensity = state.emissiveIntensity;
@@ -36127,6 +36172,7 @@ class Player {
     }
     this.updateRepairEffect(delta);
     this.vehicleRoot.visible = this.vehicleReady && (!this.invulnerable || this.crashBlinkDelay > 0 || Math.floor(this.elapsedTime * 15) % 2 === 0);
+    this.updateLiftGlow(roadHeading, roadElevation);
   }
   updateRepairEffect(delta) {
     if (this.repairTime <= 0) return;
@@ -36184,7 +36230,7 @@ class Player {
       const socketPosition = socketPositions[index];
       if (!socketPosition) continue;
       this.thrusterLights[index].position.copy(socketPosition).addScaledVector(rearDirection, 0.06);
-      this.thrusterLights[index].intensity = (this.boosted ? 8 + this.boostStrength * 4 : 1.2 + drivePower * 2.2) * pulse;
+      this.thrusterLights[index].intensity = (this.boosted ? 8 + this.boostStrength * 4 : 0.5 + drivePower * 0.9) * pulse;
       this.thrusterLights[index].distance = (this.boosted ? 0.9 : 0.72) + heat * 1.7;
       this.thrusterLights[index].color.copy(this.thrusterColor).lerp(this.boostFlameColor, heat);
       this.thrusterGlows[index].position.copy(socketPosition).addScaledVector(rearDirection, 0.035);
@@ -36337,7 +36383,8 @@ class Player {
       if (!(child instanceof THREE.Mesh) || !(child.material instanceof THREE.MeshStandardMaterial)) return;
       child.material.envMap = this.environmentMap;
       child.material.envMapIntensity = this.environmentIntensity;
-      child.castShadow = child.receiveShadow = true;
+      child.castShadow = child.material.name === "body_white" || child.material.name === "edge_charcoal";
+      child.receiveShadow = true;
     });
   }
   getX() {
@@ -36352,14 +36399,8 @@ class Player {
   getWeaponPose(side) {
     this.mesh.updateWorldMatrix(true, true);
     const direction = this.weaponDirection.set(0, 0, -1).applyQuaternion(this.mesh.getWorldQuaternion(this.weaponQuaternion)).setY(0).normalize();
-    const pod = this.weaponPods[side === -1 ? 0 : 1];
-    const bounds = this.weaponBounds.setFromObject(pod);
-    const size = bounds.getSize(this.weaponSize);
-    const origin = bounds.getCenter(this.weaponOrigin);
-    const frontReach = Math.abs(direction.x) * size.x * 0.5 + Math.abs(direction.z) * size.z * 0.5;
-    origin.addScaledVector(direction, frontReach + 0.04);
-    origin.y = bounds.min.y + size.y * 0.62;
-    return { origin, direction };
+    const socket = this.weaponSockets[side === -1 ? 0 : 1] ?? this.mesh;
+    return { origin: socket.getWorldPosition(this.weaponOrigin), direction };
   }
   getSteeringLoad() {
     return THREE.MathUtils.clamp(Math.abs(this.dynamics.lateralVelocity) / 8, 0, 1);
@@ -36557,6 +36598,7 @@ class Player {
     });
   }
   dispose() {
+    var _a;
     this.disposed = true;
     this.finishAfterimage.dispose();
     this.thrusterJet.dispose();
@@ -36574,6 +36616,10 @@ class Player {
       glow.removeFromParent();
     }
     this.thrusterGlowTexture.dispose();
+    this.liftGlow.geometry.dispose();
+    (_a = this.liftGlow.material.map) == null ? void 0 : _a.dispose();
+    this.liftGlow.material.dispose();
+    this.liftGlow.removeFromParent();
   }
 }
 const ENGINE_LEVEL = 0.142;
