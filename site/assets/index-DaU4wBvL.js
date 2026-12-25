@@ -13214,8 +13214,8 @@ const STORE_UPGRADES = [
     title: "BOOST SPEED",
     category: "PROPULSION",
     metric: "OVERDRIVE OUTPUT",
-    summary: "Uses more of the gap between cruise and overdrive speed while BOOST ON is active.",
-    levels: ["72%", "86%", "100%", "115%"],
+    summary: "Raises the top speed of every boost.",
+    levels: ["100 %", "120 %", "140 %", "160 %"],
     prices: [250, 600, 1e3]
   },
   {
@@ -13244,6 +13244,15 @@ const STORE_UPGRADES = [
     summary: "Gets shots to approaching obstacles sooner for a more responsive beam.",
     levels: ["96 M/S", "112 M/S", "128 M/S", "144 M/S"],
     prices: [200, 500, 900]
+  },
+  {
+    id: "magnet",
+    title: "MAGNET FIELD",
+    category: "MAGNET",
+    metric: "PULL RANGE",
+    summary: "A magnet pulls in every ring and item on the road, not only from the next lane.",
+    levels: ["1 LANE", "ALL LANES"],
+    prices: [900]
   }
 ];
 function purchaseStoreUpgrade(profile, id) {
@@ -13267,7 +13276,8 @@ const TABS = {
   boost: "BOOST",
   weaponRange: "RANGE",
   weaponPower: "POWER",
-  weaponVelocity: "SPEED"
+  weaponVelocity: "SPEED",
+  magnet: "MAGNET"
 };
 function Figure({ value }) {
   const [amount, unit] = value.split(" ");
@@ -13585,6 +13595,7 @@ const FEAST_LENGTH = 90;
 const FEAST_EVERY = 1250;
 const BOOST_EVERY = 1300;
 const EXTRA_EVERY = 1300;
+const MAGNET_EVERY = 1700;
 const LOW_VARIANTS = [0, 2, 3];
 const LANES = [-1, 0, 1];
 class RouteCourse {
@@ -13604,6 +13615,7 @@ class RouteCourse {
     __publicField(this, "nextFeastAt", 1050);
     __publicField(this, "nextBoostAt", FIRST_ROW_AT);
     __publicField(this, "nextExtraAt", 800);
+    __publicField(this, "nextMagnetAt", 1250);
     __publicField(this, "nextGateAt", 1900);
     __publicField(this, "lineSizes", /* @__PURE__ */ new Map());
     __publicField(this, "random");
@@ -13726,12 +13738,13 @@ class RouteCourse {
   // Items stand beside the line, so fetching one costs a few RINGs. The first boost is put
   // straight in the way.
   layItem(rowAt, at) {
-    if (rowAt < Math.min(this.nextBoostAt, this.nextExtraAt)) return;
-    const kind = rowAt >= this.nextBoostAt ? "boost" : "extra";
+    if (rowAt < Math.min(this.nextBoostAt, this.nextExtraAt, this.nextMagnetAt)) return;
+    const kind = rowAt >= this.nextBoostAt ? "boost" : rowAt >= this.nextMagnetAt ? "magnet" : "extra";
     const first = this.rowCount === 0;
     const beside = LANES.filter((lane) => Math.abs(lane - this.lane) === 1);
     this.queue.push({ kind, lane: first ? this.lane : this.pick(beside), at });
     if (kind === "boost") this.nextBoostAt = rowAt + BOOST_EVERY;
+    else if (kind === "magnet") this.nextMagnetAt = rowAt + MAGNET_EVERY;
     else this.nextExtraAt = rowAt + EXTRA_EVERY;
   }
   addBlock(lane, at, hop = false) {
@@ -13927,7 +13940,7 @@ function getRandomClearMessage(stars) {
 function formatScore(value) {
   return Math.abs(value).toLocaleString("en-US");
 }
-function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, onRetry, onNextStage }) {
+function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounce, onExit, onRetry, onNextStage }) {
   const isCleared = snapshot.status === "cleared";
   const isTrial = snapshot.course === "route";
   const world = getWorld(snapshot.stage);
@@ -13940,6 +13953,12 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onExit, o
   const newStarCount = Math.max(0, snapshot.earnedStars - previousBestStars);
   const recordStampDelay = getResultRecordStampDelayMs(newStarCount);
   const resultStyle = { ...worldStyle(snapshot.stage), "--record-stamp-delay": `${recordStampDelay}ms` };
+  const announced = reactExports.useRef(false);
+  reactExports.useEffect(() => {
+    if (!isCleared || announced.current) return;
+    announced.current = true;
+    onAnnounce(clearMessage, recordStampDelay / 1e3);
+  }, [isCleared, clearMessage, recordStampDelay, onAnnounce]);
   reactExports.useEffect(() => {
     if (!isCleared || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const startedAt = performance.now();
@@ -14139,6 +14158,7 @@ function readCue(message) {
   if (message === "BOOST LAUNCH") return { text: message, tone: "boost", size: "banner" };
   if (message === "TWIN FIRE") return { text: message, tone: "energy", size: "banner" };
   if (message === "SCORE x2") return { text: "SCORE ×2", tone: "double", size: "banner" };
+  if (message === "MAGNET") return { text: "MAGNET!", tone: "magnet", size: "banner" };
   if (message === "REPAIRED") return { text: message, tone: "repair", size: "banner" };
   if (message === "STAGE CLEAR") return { text: message, tone: "flood", size: "banner" };
   if (message === "GO!") return { text: message, tone: "flood", size: "banner" };
@@ -14201,9 +14221,9 @@ function ActionButton({ className, label, onAct, children }) {
     }
   );
 }
-const SPEED_BAR_FULL = 72;
+const SPEED_BAR_FULL = 135;
 const LAST_SECONDS = 10;
-function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onBoost, onExit, onRetry, onNextStage }) {
+function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onExit, onRetry, onNextStage }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
   const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
@@ -14214,7 +14234,8 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onB
   const effects = [
     { id: "boost", label: "BOOST", left: snapshot.effectTime.boost },
     { id: "energy", label: "TWIN FIRE", left: snapshot.effectTime.fire },
-    { id: "double", label: "SCORE ×2", left: snapshot.effectTime.double }
+    { id: "double", label: "SCORE ×2", left: snapshot.effectTime.double },
+    { id: "magnet", label: "MAGNET", left: snapshot.effectTime.magnet }
   ].filter(({ left }) => left > 0);
   if (isTerminal) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -14223,6 +14244,7 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onB
         snapshot,
         previousBestStars,
         previousBestScore,
+        onAnnounce,
         onExit,
         onRetry,
         onNextStage
@@ -14287,7 +14309,7 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onB
           /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: snapshot.currentAirtimeScore.toString() })
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-effects", children: effects.map((effect) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: `hud-effect tone-${effect.id}`, style: { "--left": effect.left }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-effects", children: effects.map((effect) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: cx("hud-effect", `tone-${effect.id}`, effect.id === "boost" && snapshot.boostEnding && "is-ending"), style: { "--left": effect.left }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: effect.label }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
       ] }, effect.id)) }),
@@ -15379,7 +15401,7 @@ class UnrealBloomPass extends Pass {
 UnrealBloomPass.BlurDirectionX = new Vector2(1, 0);
 UnrealBloomPass.BlurDirectionY = new Vector2(0, 1);
 function usesRealisticLook(biome, theme) {
-  return biome === "city" && theme === "day";
+  return biome === "city" && theme !== "sunset";
 }
 const SUN_AZIMUTH = THREE.MathUtils.degToRad(146);
 const SUN_ELEVATION = THREE.MathUtils.degToRad(50);
@@ -15389,435 +15411,22 @@ const SUN_DIRECTION = new THREE.Vector3(
   Math.sin(SUN_ELEVATION),
   -Math.cos(SUN_AZIMUTH) * Math.cos(SUN_ELEVATION)
 );
-const REALISTIC_WEATHER = {
+const MOON_DIRECTION = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 17), THREE.MathUtils.degToRad(180 + 5));
+const DAY = {
   clear: { sun: 6.4, sunColor: 16768952, ambient: 1.3, wetness: 0, exposure: 0.88, daylight: 1.25, sky: { color: 10274047, intensity: 0.55 } },
   overcast: { sun: 0.9, sunColor: 15265522, ambient: 2, wetness: 0.12, exposure: 1.12, daylight: 0.66 },
   rain: { sun: 0.45, sunColor: 14543086, ambient: 1.9, wetness: 1, exposure: 1.12, daylight: 0.5 },
   snow: { sun: 0.8, sunColor: 15660022, ambient: 1.4, wetness: 0.35, exposure: 1.1, daylight: 0.8 },
   sandstorm: { sun: 0.9, sunColor: 15784120, ambient: 1.3, wetness: 0, exposure: 0.96, daylight: 0.7 }
 };
-const HALF_WIDTH = 34;
-const NEAR_Z = 30;
-const FAR_Z = -78;
-const proxies = [];
-function shadowProxyMaterial(parameters = {}) {
-  const material = new THREE.MeshBasicMaterial({ ...parameters, visible: false });
-  proxies.push(material);
-  return material;
-}
-const showProxies = (visible) => {
-  for (const material of proxies) material.visible = visible;
+const NIGHT = {
+  clear: { sun: 0.5, sunColor: 10336490, ambient: 1.1, wetness: 0, exposure: 1.06, daylight: 0.3, sky: { color: 6257320, intensity: 0.42 } },
+  overcast: { sun: 0.16, sunColor: 10925256, ambient: 1.25, wetness: 0.25, exposure: 1.1, daylight: 0.27, sky: { color: 7043986, intensity: 0.46 } },
+  rain: { sun: 0.1, sunColor: 10925256, ambient: 1.25, wetness: 1, exposure: 1.1, daylight: 0.24, sky: { color: 6583950, intensity: 0.42 } },
+  snow: { sun: 0.22, sunColor: 11846360, ambient: 1.25, wetness: 0.45, exposure: 1.08, daylight: 0.34, sky: { color: 8228004, intensity: 0.55 } },
+  sandstorm: { sun: 0.16, sunColor: 10925256, ambient: 1.2, wetness: 0, exposure: 1.08, daylight: 0.26, sky: { color: 7043986, intensity: 0.46 } }
 };
-class SunShadow {
-  constructor(light, scene, size) {
-    __publicField(this, "texelStep");
-    __publicField(this, "light");
-    this.light = light;
-    const half = (NEAR_Z - FAR_Z) / 2;
-    light.shadow.mapSize.set(size, size);
-    light.shadow.bias = -6e-4;
-    light.shadow.normalBias = 0.05;
-    light.shadow.radius = 2.2;
-    const camera = light.shadow.camera;
-    camera.up.set(0, 0, 1);
-    const along = Math.sqrt(1 - SUN_DIRECTION.z ** 2);
-    camera.top = half * along + 6;
-    camera.bottom = -camera.top;
-    camera.right = HALF_WIDTH;
-    camera.left = -HALF_WIDTH;
-    camera.near = 1;
-    camera.far = 190;
-    camera.updateProjectionMatrix();
-    this.texelStep = (camera.top - camera.bottom) / size / along;
-    scene.add(light.target);
-    scene.onBeforeRender = () => showProxies(false);
-    const { shadow } = light;
-    const updateMatrices = shadow.updateMatrices.bind(shadow);
-    shadow.updateMatrices = (source) => {
-      showProxies(true);
-      updateMatrices(source);
-    };
-  }
-  setEnabled(enabled) {
-    this.light.castShadow = enabled;
-  }
-  update(distance, roadY) {
-    if (!this.light.castShadow) return;
-    const z = (NEAR_Z + FAR_Z) / 2 + distance % this.texelStep;
-    this.light.target.position.set(0, roadY, z);
-    this.light.position.copy(this.light.target.position).addScaledVector(SUN_DIRECTION, 95);
-    this.light.target.updateMatrixWorld();
-  }
-}
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-const settle = (work, limit) => Promise.race([work.then(() => void 0, () => void 0), wait(limit)]);
-const nextPaint = () => settle(new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))), 400);
-function collectTextures(scene) {
-  const textures = /* @__PURE__ */ new Set();
-  const collect = (value) => {
-    if (value instanceof THREE.Texture && value.image && !value.isRenderTargetTexture) textures.add(value);
-  };
-  scene.traverse((object) => {
-    const { material } = object;
-    if (!material) return;
-    for (const entry of Array.isArray(material) ? material : [material]) {
-      Object.values(entry).forEach(collect);
-      if (entry instanceof THREE.ShaderMaterial) Object.values(entry.uniforms).forEach((uniform) => collect(uniform.value));
-      for (const texture of entry.userData.textures ?? []) collect(texture);
-    }
-  });
-  return textures;
-}
-async function uploadTextures(renderer, scene, isCurrent) {
-  let sliceStart = performance.now();
-  for (const texture of collectTextures(scene)) {
-    if (texture.image instanceof HTMLImageElement) await texture.image.decode().catch(() => void 0);
-    if (!isCurrent()) return;
-    renderer.initTexture(texture);
-    if (performance.now() - sliceStart > 8) {
-      await wait(0);
-      sliceStart = performance.now();
-    }
-  }
-}
-function compileScene(renderer, scene, camera, target) {
-  const previousTarget = renderer.getRenderTarget();
-  renderer.setRenderTarget(target);
-  const compiled = renderer.compileAsync(scene, camera);
-  renderer.setRenderTarget(previousTarget);
-  return settle(compiled, 9e3);
-}
-function withEverythingVisible(scene, draw) {
-  const litLights = /* @__PURE__ */ new Set();
-  scene.traverseVisible((object) => {
-    if (object instanceof THREE.Light) litLights.add(object);
-  });
-  const restore = [];
-  scene.traverse((object) => {
-    const { visible, frustumCulled } = object;
-    restore.push(() => {
-      object.visible = visible;
-      object.frustumCulled = frustumCulled;
-    });
-    object.visible = !(object instanceof THREE.Light) || litLights.has(object);
-    object.frustumCulled = false;
-  });
-  draw();
-  for (const undo of restore) undo();
-}
-const TALL = { lens: 1, height: 3.55, distance: 6.3, targetHeight: 0.55, follow: 1 };
-const WIDE = { lens: 0.7, height: 2.72, distance: 5.55, targetHeight: 0.62, follow: 0.74 };
-const TALL_UNTIL = 0.82;
-const WIDE_FROM = 1.5;
-const WIDEST_HALF_WIDTH = 1.42;
-const NARROWEST_HALF_WIDTH = 0.29;
-const CRUISE_HALF_HEIGHT = Math.tan(THREE.MathUtils.degToRad(35));
-function composeCameraRig(aspect, out) {
-  const wide = THREE.MathUtils.smoothstep(aspect, TALL_UNTIL, WIDE_FROM);
-  out.wide = wide;
-  out.lens = THREE.MathUtils.lerp(TALL.lens, WIDE.lens, wide);
-  out.height = THREE.MathUtils.lerp(TALL.height, WIDE.height, wide);
-  out.distance = THREE.MathUtils.lerp(TALL.distance, WIDE.distance, wide);
-  out.targetHeight = THREE.MathUtils.lerp(TALL.targetHeight, WIDE.targetHeight, wide);
-  out.follow = THREE.MathUtils.lerp(TALL.follow, WIDE.follow, wide);
-  const halfWidth = CRUISE_HALF_HEIGHT * out.lens * aspect;
-  if (halfWidth > WIDEST_HALF_WIDTH) {
-    const squeeze = Math.sqrt(WIDEST_HALF_WIDTH / halfWidth);
-    out.lens *= squeeze;
-    out.distance /= squeeze;
-    out.height /= Math.sqrt(squeeze);
-  } else if (halfWidth < NARROWEST_HALF_WIDTH) {
-    const open = Math.sqrt(NARROWEST_HALF_WIDTH / halfWidth);
-    out.lens *= open;
-    out.distance *= open;
-    out.height *= open;
-  }
-  return out;
-}
-function applyLens(fov, lens) {
-  return lens === 1 ? fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * lens));
-}
-const KEY_LIGHT_POSITION = new THREE.Vector3(-3, 8, 5);
-const SKY_BODY_ANGLES = {
-  city: { day: [18, 24], sunset: [18, 8], night: [16, 12] },
-  factory: { day: [18, 22], sunset: [17, 6.5], night: [18, 13] },
-  desert: { day: [18, 28], sunset: [18, 7], night: [18, 9.5] },
-  abandonedCity: { day: [20, 26], sunset: [18, 8], night: [18, 10] }
-};
-function getSkyBodyDirection(biome, theme, target) {
-  const [azimuth, elevation] = SKY_BODY_ANGLES[biome][theme];
-  const azimuthRadians = THREE.MathUtils.degToRad(azimuth);
-  const elevationRadians = THREE.MathUtils.degToRad(elevation);
-  return target.set(
-    -Math.sin(azimuthRadians) * Math.cos(elevationRadians),
-    Math.sin(elevationRadians),
-    -Math.cos(azimuthRadians) * Math.cos(elevationRadians)
-  );
-}
-function applyBiomeLighting(rig, biome, theme, weather) {
-  var _a, _b;
-  const { hemisphere, key, renderer } = rig;
-  const night = theme === "night";
-  const sunset = theme === "sunset";
-  const sandstorm = weather === "sandstorm";
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  if (usesRealisticLook(biome, theme)) {
-    const settings = REALISTIC_WEATHER[weather];
-    hemisphere.color.setHex(((_a = settings.sky) == null ? void 0 : _a.color) ?? 13623538);
-    hemisphere.groundColor.setHex(7038300);
-    hemisphere.intensity = ((_b = settings.sky) == null ? void 0 : _b.intensity) ?? 0.28;
-    key.color.setHex(settings.sunColor);
-    key.intensity = settings.sun;
-    key.position.copy(SUN_DIRECTION).multiplyScalar(95);
-    renderer.toneMappingExposure = settings.exposure;
-    return;
-  }
-  key.position.copy(KEY_LIGHT_POSITION);
-  if (biome === "desert") {
-    hemisphere.color.setHex(night ? 10135741 : 16765089);
-    hemisphere.groundColor.setHex(night ? 3087394 : 8205861);
-    hemisphere.intensity = sandstorm ? night ? 2.35 : 2.25 : night ? 2.55 : 2.45;
-    key.color.setHex(night ? 13031935 : 16756845);
-    key.intensity = sandstorm ? night ? 2.05 : 2.12 : night ? 2.2 : 2.3;
-    renderer.toneMappingExposure = sandstorm ? night ? 1.07 : 1 : night ? 1.1 : 1.04;
-    return;
-  }
-  if (biome === "factory") {
-    hemisphere.color.setHex(night ? 12372934 : 14736853);
-    hemisphere.groundColor.setHex(night ? 2107429 : 4999749);
-    hemisphere.intensity = night ? 2.5 : 2.55;
-    key.color.setHex(night ? 16766371 : 16757622);
-    key.intensity = night ? 2.2 : 1.65;
-    renderer.toneMappingExposure = night ? 1.1 : 1.02;
-    return;
-  }
-  if (biome === "abandonedCity") {
-    hemisphere.color.setHex(night ? 13230309 : 12634306);
-    hemisphere.groundColor.setHex(night ? 2636099 : 4015938);
-    hemisphere.intensity = night ? 2.6 : 2.25;
-    key.color.setHex(night ? 14873846 : 14475480);
-    key.intensity = night ? 2.3 : 1.65;
-    renderer.toneMappingExposure = night ? 1.11 : 1;
-    return;
-  }
-  if (biome === "coast") {
-    hemisphere.color.setHex(sunset ? 15780269 : 14478575);
-    hemisphere.groundColor.setHex(sunset ? 5984585 : 4413011);
-    hemisphere.intensity = sunset ? 2.55 : 2.45;
-    key.color.setHex(sunset ? 16758905 : 16773591);
-    key.intensity = sunset ? 2.15 : 1.9;
-    renderer.toneMappingExposure = sunset ? 1.04 : 1.02;
-    return;
-  }
-  hemisphere.color.setHex(night ? 13230309 : 16317435);
-  hemisphere.groundColor.setHex(night ? 2636099 : 6846078);
-  hemisphere.intensity = night ? 2.35 : 2.4;
-  key.color.setHex(night ? 14873846 : 16774374);
-  key.intensity = night ? 2.15 : sunset ? 2.35 : 2;
-  renderer.toneMappingExposure = night ? 1.1 : 1.02;
-}
-function mergeGeometries(geometries, useGroups = false) {
-  const isIndexed = geometries[0].index !== null;
-  const attributesUsed = new Set(Object.keys(geometries[0].attributes));
-  const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
-  const attributes = {};
-  const morphAttributes = {};
-  const morphTargetsRelative = geometries[0].morphTargetsRelative;
-  const mergedGeometry = new BufferGeometry();
-  let offset = 0;
-  for (let i = 0; i < geometries.length; ++i) {
-    const geometry = geometries[i];
-    let attributesCount = 0;
-    if (isIndexed !== (geometry.index !== null)) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
-      return null;
-    }
-    for (const name in geometry.attributes) {
-      if (!attributesUsed.has(name)) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
-        return null;
-      }
-      if (attributes[name] === void 0) attributes[name] = [];
-      attributes[name].push(geometry.attributes[name]);
-      attributesCount++;
-    }
-    if (attributesCount !== attributesUsed.size) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
-      return null;
-    }
-    if (morphTargetsRelative !== geometry.morphTargetsRelative) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
-      return null;
-    }
-    for (const name in geometry.morphAttributes) {
-      if (!morphAttributesUsed.has(name)) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
-        return null;
-      }
-      if (morphAttributes[name] === void 0) morphAttributes[name] = [];
-      morphAttributes[name].push(geometry.morphAttributes[name]);
-    }
-    if (useGroups) {
-      let count;
-      if (isIndexed) {
-        count = geometry.index.count;
-      } else if (geometry.attributes.position !== void 0) {
-        count = geometry.attributes.position.count;
-      } else {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
-        return null;
-      }
-      mergedGeometry.addGroup(offset, count, i);
-      offset += count;
-    }
-  }
-  if (isIndexed) {
-    let indexOffset = 0;
-    const mergedIndex = [];
-    for (let i = 0; i < geometries.length; ++i) {
-      const index = geometries[i].index;
-      for (let j = 0; j < index.count; ++j) {
-        mergedIndex.push(index.getX(j) + indexOffset);
-      }
-      indexOffset += geometries[i].attributes.position.count;
-    }
-    mergedGeometry.setIndex(mergedIndex);
-  }
-  for (const name in attributes) {
-    const mergedAttribute = mergeAttributes(attributes[name]);
-    if (!mergedAttribute) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
-      return null;
-    }
-    mergedGeometry.setAttribute(name, mergedAttribute);
-  }
-  for (const name in morphAttributes) {
-    const numMorphTargets = morphAttributes[name][0].length;
-    if (numMorphTargets === 0) break;
-    mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
-    mergedGeometry.morphAttributes[name] = [];
-    for (let i = 0; i < numMorphTargets; ++i) {
-      const morphAttributesToMerge = [];
-      for (let j = 0; j < morphAttributes[name].length; ++j) {
-        morphAttributesToMerge.push(morphAttributes[name][j][i]);
-      }
-      const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
-      if (!mergedMorphAttribute) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
-        return null;
-      }
-      mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
-    }
-  }
-  return mergedGeometry;
-}
-function mergeAttributes(attributes) {
-  let TypedArray;
-  let itemSize;
-  let normalized;
-  let gpuType = -1;
-  let arrayLength = 0;
-  for (let i = 0; i < attributes.length; ++i) {
-    const attribute = attributes[i];
-    if (TypedArray === void 0) TypedArray = attribute.array.constructor;
-    if (TypedArray !== attribute.array.constructor) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
-      return null;
-    }
-    if (itemSize === void 0) itemSize = attribute.itemSize;
-    if (itemSize !== attribute.itemSize) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
-      return null;
-    }
-    if (normalized === void 0) normalized = attribute.normalized;
-    if (normalized !== attribute.normalized) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
-      return null;
-    }
-    if (gpuType === -1) gpuType = attribute.gpuType;
-    if (gpuType !== attribute.gpuType) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
-      return null;
-    }
-    arrayLength += attribute.count * itemSize;
-  }
-  const array = new TypedArray(arrayLength);
-  const result = new BufferAttribute(array, itemSize, normalized);
-  let offset = 0;
-  for (let i = 0; i < attributes.length; ++i) {
-    const attribute = attributes[i];
-    if (attribute.isInterleavedBufferAttribute) {
-      const tupleOffset = offset / itemSize;
-      for (let j = 0, l = attribute.count; j < l; j++) {
-        for (let c = 0; c < itemSize; c++) {
-          const value = attribute.getComponent(j, c);
-          result.setComponent(j + tupleOffset, c, value);
-        }
-      }
-    } else {
-      array.set(attribute.array, offset);
-    }
-    offset += attribute.count * itemSize;
-  }
-  if (gpuType !== void 0) {
-    result.gpuType = gpuType;
-  }
-  return result;
-}
-function toTrianglesDrawMode(geometry, drawMode) {
-  if (drawMode === TrianglesDrawMode) {
-    console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
-    return geometry;
-  }
-  if (drawMode === TriangleFanDrawMode || drawMode === TriangleStripDrawMode) {
-    let index = geometry.getIndex();
-    if (index === null) {
-      const indices = [];
-      const position = geometry.getAttribute("position");
-      if (position !== void 0) {
-        for (let i = 0; i < position.count; i++) {
-          indices.push(i);
-        }
-        geometry.setIndex(indices);
-        index = geometry.getIndex();
-      } else {
-        console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Undefined position attribute. Processing not possible.");
-        return geometry;
-      }
-    }
-    const numberOfTriangles = index.count - 2;
-    const newIndices = [];
-    if (drawMode === TriangleFanDrawMode) {
-      for (let i = 1; i <= numberOfTriangles; i++) {
-        newIndices.push(index.getX(0));
-        newIndices.push(index.getX(i));
-        newIndices.push(index.getX(i + 1));
-      }
-    } else {
-      for (let i = 0; i < numberOfTriangles; i++) {
-        if (i % 2 === 0) {
-          newIndices.push(index.getX(i));
-          newIndices.push(index.getX(i + 1));
-          newIndices.push(index.getX(i + 2));
-        } else {
-          newIndices.push(index.getX(i + 2));
-          newIndices.push(index.getX(i + 1));
-          newIndices.push(index.getX(i));
-        }
-      }
-    }
-    if (newIndices.length / 3 !== numberOfTriangles) {
-      console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unable to generate correct amount of triangles.");
-    }
-    const newGeometry = geometry.clone();
-    newGeometry.setIndex(newIndices);
-    newGeometry.clearGroups();
-    return newGeometry;
-  } else {
-    console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", drawMode);
-    return geometry;
-  }
-}
+const realisticWeather = (theme, weather) => (theme === "night" ? NIGHT : DAY)[weather];
 const LANE_WIDTH = 2.36;
 const ROAD_WIDTH = 8.05;
 const ROAD_DIVIDER_OFFSET = LANE_WIDTH / 2;
@@ -16073,6 +15682,700 @@ function applyDepthHaze(material, haze) {
   };
   material.customProgramCacheKey = () => "aftertrace-depth-haze";
   material.needsUpdate = true;
+}
+const KERB$1 = ROAD_WIDTH / 2 + 0.18;
+const LAMP = {
+  // Local z of a post in its roadside row; posts take every other row, sides alternating.
+  z: 3.9,
+  // Where the light comes from: the lens at the end of the arm.
+  lateral: KERB$1 + 0.55 - 2.35,
+  height: 7.33
+};
+const PITCH = ROADSIDE_ROW_SPACING * 2;
+const FRONT$1 = 9.4;
+const nightUniforms = {
+  // 0 by day and in every other biome.
+  uAtNight: { value: 0 },
+  // World z of any left-hand lamp; the right-hand ones stand half a pitch on.
+  uAtLampZ: { value: 0 },
+  uAtLampLight: { value: new THREE.Color() },
+  // Headlights: world position of the source and the tangent of the car's heading.
+  uAtBeam: { value: new THREE.Vector4() },
+  uAtBeamLight: { value: new THREE.Color() }
+};
+const LAMP_COLOR = 16763800;
+const LAMP_INTENSITY = 135;
+function setNight(night) {
+  nightUniforms.uAtNight.value = night ? 1 : 0;
+  nightUniforms.uAtLampLight.value.setHex(LAMP_COLOR).multiplyScalar(LAMP_INTENSITY);
+  nightUniforms.uAtBeamLight.value.setHex(15003391).multiplyScalar(4.5);
+}
+const NIGHT_HASH_GLSL = (
+  /* glsl */
+  `
+float atRandom( vec2 p ) {
+    vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+    p3 += dot( p3, p3.yzx + 33.33 );
+    return fract( ( p3.x + p3.y ) * p3.z );
+}
+vec3 atShopTone( vec2 shop ) {
+    float pick = atRandom( shop + 11.0 );
+    vec3 tone = pick < 0.08 ? vec3( 1.0, 0.16, 0.08 ) : pick < 0.17 ? vec3( 0.1, 0.8, 0.45 ) : pick < 0.27 ? vec3( 1.0, 0.45, 0.08 ) : vec3( 1.0, 0.68, 0.4 );
+    return tone * ( 0.3 + 0.9 * atRandom( shop + 29.0 ) );
+}
+`
+);
+const DECLARE_GLSL = (
+  /* glsl */
+  `
+uniform float uAtNight;
+uniform float uAtLampZ;
+uniform vec3 uAtLampLight;
+uniform vec4 uAtBeam;
+uniform vec3 uAtBeamLight;
+${ROUTE_VERTEX_GLSL}
+vec3 atWorldOf( vec3 viewVector ) { return ( vec4( viewVector, 0.0 ) * viewMatrix ).xyz; }
+vec3 atLampNear( float side, float z ) {
+    float first = uAtLampZ + ( side > 0.0 ? ${(PITCH / 2).toFixed(2)} : 0.0 );
+    float at = first + ${PITCH.toFixed(2)} * floor( ( z - first ) / ${PITCH.toFixed(2)} + 0.5 );
+    vec2 road = atRoadAt( at );
+    return vec3( road.x + side * ${LAMP.lateral.toFixed(3)}, road.y + ${LAMP.height.toFixed(2)}, at );
+}
+`
+);
+const LIGHT_GLSL = (
+  /* glsl */
+  `
+#include <lights_fragment_begin>
+if ( uAtNight > 0.0 ) {
+    vec3 atHere = atWorldOf( geometryPosition ) + cameraPosition;
+    directLight.visible = true;
+    for ( int i = 0; i < 2; i ++ ) {
+        vec3 atTo = atLampNear( i == 0 ? - 1.0 : 1.0, atHere.z ) - atHere;
+        float atReach = dot( atTo, atTo );
+        vec3 atDirection = atTo / sqrt( atReach );
+        // Fades out half way to the next post on the same side, where that one takes over,
+        // and the shade over the lens keeps the light off everything above it.
+        float atCell = atTo.z / ${(PITCH / 2).toFixed(2)};
+        atCell = max( 0.0, 1.0 - atCell * atCell );
+        directLight.direction = ( viewMatrix * vec4( atDirection, 0.0 ) ).xyz;
+        directLight.color = uAtLampLight * ( atCell * atCell * smoothstep( 0.02, 0.5, atDirection.y ) / ( atReach + 6.0 ) );
+        RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    }
+    vec3 atBeam = uAtBeam.xyz - atHere;
+    if ( atBeam.z > 0.6 ) {
+        float atAcross = ( atBeam.x + uAtBeam.w * atBeam.z ) / atBeam.z / 0.24;
+        float atUp = - atBeam.y / atBeam.z;
+        float atThrow = exp( - atAcross * atAcross ) * ( 1.0 - smoothstep( 0.03, 0.2, atUp ) )
+            * smoothstep( 1.0, 7.0, atBeam.z ) * ( 1.0 - smoothstep( 26.0, 62.0, atBeam.z ) );
+        directLight.direction = ( viewMatrix * vec4( normalize( atBeam ), 0.0 ) ).xyz;
+        // Grazing light hardly shows on tarmac, so the ground takes more of it than what stands on
+        // it, until the car takes off and lights it from above.
+        directLight.color = uAtBeamLight * atThrow * mix( 1.0, 9.0 / max( 1.0, atBeam.y * 1.1 ), smoothstep( 0.6, 0.95, atWorldOf( geometryNormal ).y ) );
+        RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    }
+}
+`
+);
+function litByStreet(material) {
+  if (material.userData.litByStreet === material.uuid) return material;
+  material.userData.litByStreet = material.uuid;
+  const patch = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    patch.call(material, shader, renderer);
+    Object.assign(shader.uniforms, nightUniforms, { uAtRouteDistance: routeUniforms.uAtRouteDistance, uAtRoad: routeUniforms.uAtRoad });
+    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
+${DECLARE_GLSL}`).replace("#include <lights_fragment_begin>", LIGHT_GLSL);
+  };
+  material.customProgramCacheKey = () => `${key}+street`;
+  material.needsUpdate = true;
+  return material;
+}
+const WET_NIGHT_GLSL = (
+  /* glsl */
+  `
+if ( uAtNight * uAtWet > 0.0 ) {
+    vec3 atHere = atWorldOf( geometryPosition ) + cameraPosition;
+    vec3 atRay = atWorldOf( reflect( - geometryViewDir, normal ) );
+    atRay.y = max( atRay.y, 0.02 );
+    float atSmear = 0.05 + roughnessFactor * roughnessFactor * 0.9;
+    float atMirror = 0.03 + 0.97 * pow( 1.0 - saturate( dot( normal, geometryViewDir ) ), 5.0 );
+    vec3 atGlow = vec3( 0.0 );
+    float atClimb = ${LAMP.height.toFixed(2)} / atRay.y;
+    if ( atClimb < 130.0 ) {
+        vec3 atHit = atHere + atRay * atClimb;
+        for ( int i = 0; i < 2; i ++ ) {
+            vec3 atMiss = atLampNear( i == 0 ? - 1.0 : 1.0, atHit.z ) - atHit;
+            vec2 atSize = vec2( 0.22 + atSmear * atClimb * 0.16, 0.8 + atSmear * atClimb / ( atRay.y + 0.16 ) );
+            vec2 atOff = atMiss.xz / atSize;
+            atGlow += uAtLampLight * exp( - dot( atOff, atOff ) ) * 0.034 / ( 0.3 + atSize.x );
+        }
+    }
+    float atSide = atRay.x < 0.0 ? - 1.0 : 1.0;
+    float atAcross = ( atSide * ${FRONT$1.toFixed(1)} - vAtRoute.x ) / ( abs( atRay.x ) < 0.004 ? 0.004 * atSide : atRay.x );
+    float atHeight = vAtRoute.z + atRay.y * atAcross;
+    float atAlong = ( vAtRoute.y - atRay.z * atAcross ) / 3.2;
+    float atBay = mod( floor( atAlong ), 640.0 );
+    float atBlur = 0.5 + atSmear * atAcross * 0.35;
+    float atShop = smoothstep( - atBlur, atBlur, atHeight - 0.5 ) * ( 1.0 - smoothstep( - atBlur, atBlur, atHeight - 3.6 ) );
+    float atRoom = step( 0.62, atRandom( vec2( atBay, floor( atHeight / 3.2 ) + 7.0 * atSide ) ) ) * step( 4.3, atHeight ) * ( 1.0 - smoothstep( 14.0, 24.0, atHeight ) );
+    // One shop in five or so shines in a colour of its own; neighbours melt together.
+    float atMelt = smoothstep( 0.2, 0.8, fract( atAlong ) );
+    vec3 atTone = mix( atShopTone( vec2( atBay, atSide ) ), atShopTone( vec2( mod( atBay + 1.0, 640.0 ), atSide ) ), atMelt );
+    atGlow += ( atTone * atShop * 1.9
+        + vec3( 1.0, 0.76, 0.5 ) * atRoom * 0.45 ) * exp( - atAcross * 0.028 );
+    reflectedLight.directSpecular += atGlow * atMirror * ( 0.35 + 0.65 * atPuddle ) * uAtWet;
+}
+`
+);
+const windowGlsl = (bays, rect, share) => (
+  /* glsl */
+  `
+if ( uAtNight > 0.0 ) {
+    vec2 atGrid = vMapUv * vec2( ${bays.toFixed(1)}, 4.0 );
+    vec2 atCell = floor( atGrid );
+    vec2 atIn = atGrid - atCell;
+    vec2 atFine = fwidth( atGrid ) + 0.001;
+    vec2 atEdge = smoothstep( vec2( ${rect[0]}, ${rect[1]} ) - atFine, vec2( ${rect[0]}, ${rect[1]} ) + atFine, atIn )
+        * ( 1.0 - smoothstep( vec2( ${rect[2]}, ${rect[3]} ) - atFine, vec2( ${rect[2]}, ${rect[3]} ) + atFine, atIn ) );
+    float atFar = smoothstep( 0.03, 0.12, max( atFine.x, atFine.y ) );
+    float atPane = atEdge.x * atEdge.y * mix( 1.0 - smoothstep( 0.1, 0.24, roughnessFactor ), 1.0, atFar );
+    // Whole floors work late or go home together.
+    vec2 atHouse = floor( vMapUv );
+    float atShare = ${share.toFixed(2)} * ( 0.35 + 1.3 * atRandom( vec2( atHouse.x, atCell.y ) + 3.7 ) );
+    float atPick = atRandom( atCell + 0.5 );
+    if ( atPane > 0.01 && atPick < atShare ) {
+        float atKind = atRandom( atCell.yx + 19.0 );
+        vec3 atLampTone = atKind < 0.5 ? vec3( 1.0, 0.55, 0.23 ) : atKind < 0.84 ? vec3( 1.0, 0.76, 0.48 ) : vec3( 0.6, 0.8, 1.0 );
+        vec3 atOut = normalize( vNormal );
+        vec3 atUp = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz;
+        vec3 atTo = normalize( - vViewPosition );
+        vec3 atDir = vec3( dot( atTo, cross( atUp, atOut ) ), dot( atTo, atUp ), - dot( atTo, atOut ) );
+        atDir = mix( vec3( 0.001 ), atDir, step( 0.001, abs( atDir ) ) );
+        vec3 atRoom = vec3( ${(12.8 / bays).toFixed(2)}, 3.2, 3.4 );
+        vec3 atFrom = vec3( atIn * atRoom.xy, 0.0 );
+        vec3 atWall = ( step( 0.0, atDir ) * atRoom - atFrom ) / atDir;
+        float atT = min( atWall.x, min( atWall.y, atWall.z ) );
+        vec3 atHit = atFrom + atDir * atT;
+        float atCeiling = step( atWall.y, atT ) * step( 0.0, atDir.y );
+        float atBack = step( atWall.z, atT );
+        float atSeed = atRandom( atCell + 41.0 );
+        // Shelves, a sofa back or a picture: dark shapes against the far wall.
+        float atThing = atBack * ( step( atHit.y, 1.0 + atSeed ) * step( abs( atHit.x / atRoom.x - 0.25 - 0.5 * atSeed ), 0.18 )
+            + step( abs( atHit.y - 1.9 ), 0.32 ) * step( abs( atHit.x / atRoom.x - 0.9 + 0.6 * atSeed ), 0.1 ) );
+        vec3 atSource = vec3( atRoom.x * 0.5, 2.85, 1.5 ) - atHit;
+        float atLight = 1.5 / ( 1.0 + dot( atSource, atSource ) * 0.32 );
+        float atSurface = mix( 0.62, 1.0, atCeiling ) * ( 1.0 - 0.6 * min( atThing, 1.0 ) ) * ( atHit.y < 0.02 ? 0.45 : 1.0 );
+        vec3 atInside = atLampTone * atLight * atSurface;
+        // Drawn blinds, which the sheet already carries, glow through instead.
+        float atBlind = smoothstep( 0.07, 0.17, dot( diffuseColor.rgb, vec3( 0.333 ) ) ) * ( 1.0 - atFar );
+        atInside = mix( atInside, atLampTone * 0.55, max( atBlind, step( 0.8, atSeed ) ) );
+        atInside = mix( atInside, atLampTone * 0.55, atFar );
+        totalEmissiveRadiance += atInside * atPane * ( 0.3 + 0.75 * atRandom( atCell + 73.0 ) );
+    }
+}
+`
+);
+const HALOS = 30;
+const GAP_MARGIN = "4.8";
+function createLampHalos() {
+  const plane = new THREE.PlaneGeometry(1, 1);
+  const geometry = new THREE.InstancedBufferGeometry();
+  geometry.index = plane.index;
+  geometry.setAttribute("position", plane.getAttribute("position"));
+  geometry.setAttribute("aOrder", new THREE.InstancedBufferAttribute(Float32Array.from({ length: HALOS }, (_, index) => index), 1));
+  geometry.instanceCount = HALOS;
+  const material = new THREE.ShaderMaterial({
+    name: "aftertrace_lamp_halos",
+    uniforms: {
+      ...nightUniforms,
+      uAtRouteDistance: routeUniforms.uAtRouteDistance,
+      uAtRoad: routeUniforms.uAtRoad,
+      uColor: { value: new THREE.Color(LAMP_COLOR) },
+      // Glare, lit air, reach of the haze.
+      uHalo: { value: new THREE.Vector3(1, 0.1, 90) },
+      uAtGap: routeUniforms.uAtGap
+    },
+    vertexShader: (
+      /* glsl */
+      `
+            attribute float aOrder;
+            uniform float uAtLampZ;
+            uniform vec2 uAtGap;
+            ${ROUTE_VERTEX_GLSL}
+            varying vec2 vAt;
+            varying float vDepth;
+            void main() {
+                float odd = mod( aOrder, 2.0 );
+                float first = uAtLampZ + odd * ${(PITCH / 2).toFixed(2)};
+                float z = first + ${PITCH.toFixed(2)} * ( floor( ( 8.0 - first ) / ${PITCH.toFixed(2)} ) - floor( aOrder * 0.5 ) );
+                vec2 road = atRoadAt( z );
+                vec3 lamp = vec3( road.x + ( odd * 2.0 - 1.0 ) * ${LAMP.lateral.toFixed(3)}, road.y + ${(LAMP.height - 0.04).toFixed(2)}, z );
+                // Origin at the lens; the quad reaches the ground and a little over the arm.
+                vAt = vec2( position.x * 9.0, position.y * 10.0 - 2.6 );
+                vec4 at = viewMatrix * vec4( lamp, 1.0 );
+                at.xy += vAt;
+                vDepth = - at.z;
+                gl_Position = projectionMatrix * at;
+                float row = uAtRouteDistance - z + ${LAMP.z.toFixed(2)};
+                if ( row >= uAtGap.x - ${GAP_MARGIN} && row <= uAtGap.y + ${GAP_MARGIN} ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+            }
+        `
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+            uniform vec3 uColor;
+            uniform vec3 uHalo;
+            varying vec2 vAt;
+            varying float vDepth;
+            void main() {
+                float reach = length( vAt );
+                float glare = exp( - reach * 3.2 ) * 0.9 + exp( - reach * 1.1 ) * 0.16;
+                float down = max( 0.0, - vAt.y );
+                float width = 0.3 + down * 0.5;
+                float across = vAt.x / width;
+                float cone = exp( - across * across ) * smoothstep( 0.0, 0.5, - vAt.y ) * exp( - down * 0.26 ) * ( 1.0 - smoothstep( 5.6, 7.3, down ) );
+                float edge = smoothstep( 4.5, 3.2, abs( vAt.x ) );
+                float near = smoothstep( 5.0, 18.0, vDepth );
+                vec3 light = uColor * ( glare * uHalo.x + cone * uHalo.y ) * edge * near * exp( - vDepth / uHalo.z );
+                gl_FragColor = vec4( light, 1.0 );
+            }
+        `
+    ),
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = "aftertrace_lamp_halos";
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  plane.dispose();
+  return mesh;
+}
+const HALF_WIDTH = 34;
+const NEAR_Z = 30;
+const FAR_Z = -78;
+const proxies = [];
+function shadowProxyMaterial(parameters = {}) {
+  const material = new THREE.MeshBasicMaterial({ ...parameters, visible: false });
+  proxies.push(material);
+  return material;
+}
+const showProxies = (visible) => {
+  for (const material of proxies) material.visible = visible;
+};
+class SunShadow {
+  constructor(light, scene, size) {
+    __publicField(this, "texelStep");
+    __publicField(this, "light");
+    this.light = light;
+    const half = (NEAR_Z - FAR_Z) / 2;
+    light.shadow.mapSize.set(size, size);
+    light.shadow.bias = -6e-4;
+    light.shadow.normalBias = 0.05;
+    light.shadow.radius = 2.2;
+    const camera = light.shadow.camera;
+    camera.up.set(0, 0, 1);
+    const along = Math.sqrt(1 - SUN_DIRECTION.z ** 2);
+    camera.top = half * along + 6;
+    camera.bottom = -camera.top;
+    camera.right = HALF_WIDTH;
+    camera.left = -HALF_WIDTH;
+    camera.near = 1;
+    camera.far = 190;
+    camera.updateProjectionMatrix();
+    this.texelStep = (camera.top - camera.bottom) / size / along;
+    scene.add(light.target);
+    scene.onBeforeRender = () => showProxies(false);
+    const { shadow } = light;
+    const updateMatrices = shadow.updateMatrices.bind(shadow);
+    shadow.updateMatrices = (source) => {
+      showProxies(true);
+      updateMatrices(source);
+    };
+  }
+  setEnabled(enabled) {
+    this.light.castShadow = enabled;
+  }
+  update(distance, roadY) {
+    if (!this.light.castShadow) return;
+    const z = (NEAR_Z + FAR_Z) / 2 + distance % this.texelStep;
+    this.light.target.position.set(0, roadY, z);
+    this.light.position.copy(this.light.target.position).addScaledVector(SUN_DIRECTION, 95);
+    this.light.target.updateMatrixWorld();
+  }
+}
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const settle = (work, limit) => Promise.race([work.then(() => void 0, () => void 0), wait(limit)]);
+const nextPaint = () => settle(new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))), 400);
+function collectTextures(scene) {
+  const textures = /* @__PURE__ */ new Set();
+  const collect = (value) => {
+    if (value instanceof THREE.Texture && value.image && !value.isRenderTargetTexture) textures.add(value);
+  };
+  scene.traverse((object) => {
+    const { material } = object;
+    if (!material) return;
+    for (const entry of Array.isArray(material) ? material : [material]) {
+      Object.values(entry).forEach(collect);
+      if (entry instanceof THREE.ShaderMaterial) Object.values(entry.uniforms).forEach((uniform) => collect(uniform.value));
+      for (const texture of entry.userData.textures ?? []) collect(texture);
+    }
+  });
+  return textures;
+}
+async function uploadTextures(renderer, scene, isCurrent) {
+  let sliceStart = performance.now();
+  for (const texture of collectTextures(scene)) {
+    if (texture.image instanceof HTMLImageElement) await texture.image.decode().catch(() => void 0);
+    if (!isCurrent()) return;
+    renderer.initTexture(texture);
+    if (performance.now() - sliceStart > 8) {
+      await wait(0);
+      sliceStart = performance.now();
+    }
+  }
+}
+function compileScene(renderer, scene, camera, target) {
+  const previousTarget = renderer.getRenderTarget();
+  renderer.setRenderTarget(target);
+  const compiled = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(previousTarget);
+  return settle(compiled, 9e3);
+}
+function withEverythingVisible(scene, draw) {
+  const litLights = /* @__PURE__ */ new Set();
+  scene.traverseVisible((object) => {
+    if (object instanceof THREE.Light) litLights.add(object);
+  });
+  const restore = [];
+  scene.traverse((object) => {
+    const { visible, frustumCulled } = object;
+    restore.push(() => {
+      object.visible = visible;
+      object.frustumCulled = frustumCulled;
+    });
+    object.visible = !(object instanceof THREE.Light) || litLights.has(object);
+    object.frustumCulled = false;
+  });
+  draw();
+  for (const undo of restore) undo();
+}
+const TALL = { lens: 1, height: 3.55, distance: 6.3, targetHeight: 0.55, follow: 1 };
+const WIDE = { lens: 0.7, height: 2.72, distance: 5.55, targetHeight: 0.62, follow: 0.74 };
+const TALL_UNTIL = 0.82;
+const WIDE_FROM = 1.5;
+const WIDEST_HALF_WIDTH = 1.42;
+const NARROWEST_HALF_WIDTH = 0.29;
+const CRUISE_HALF_HEIGHT = Math.tan(THREE.MathUtils.degToRad(35));
+function composeCameraRig(aspect, out) {
+  const wide = THREE.MathUtils.smoothstep(aspect, TALL_UNTIL, WIDE_FROM);
+  out.wide = wide;
+  out.lens = THREE.MathUtils.lerp(TALL.lens, WIDE.lens, wide);
+  out.height = THREE.MathUtils.lerp(TALL.height, WIDE.height, wide);
+  out.distance = THREE.MathUtils.lerp(TALL.distance, WIDE.distance, wide);
+  out.targetHeight = THREE.MathUtils.lerp(TALL.targetHeight, WIDE.targetHeight, wide);
+  out.follow = THREE.MathUtils.lerp(TALL.follow, WIDE.follow, wide);
+  const halfWidth = CRUISE_HALF_HEIGHT * out.lens * aspect;
+  if (halfWidth > WIDEST_HALF_WIDTH) {
+    const squeeze = Math.sqrt(WIDEST_HALF_WIDTH / halfWidth);
+    out.lens *= squeeze;
+    out.distance /= squeeze;
+    out.height /= Math.sqrt(squeeze);
+  } else if (halfWidth < NARROWEST_HALF_WIDTH) {
+    const open = Math.sqrt(NARROWEST_HALF_WIDTH / halfWidth);
+    out.lens *= open;
+    out.distance *= open;
+    out.height *= open;
+  }
+  return out;
+}
+function applyLens(fov, lens) {
+  return lens === 1 ? fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * lens));
+}
+const KEY_LIGHT_POSITION = new THREE.Vector3(-3, 8, 5);
+const SKY_BODY_ANGLES = {
+  city: { day: [18, 24], sunset: [18, 8], night: [16, 12] },
+  factory: { day: [18, 22], sunset: [17, 6.5], night: [18, 13] },
+  desert: { day: [18, 28], sunset: [18, 7], night: [18, 9.5] },
+  abandonedCity: { day: [20, 26], sunset: [18, 8], night: [18, 10] }
+};
+function getSkyBodyDirection(biome, theme, target) {
+  const [azimuth, elevation] = SKY_BODY_ANGLES[biome][theme];
+  const azimuthRadians = THREE.MathUtils.degToRad(azimuth);
+  const elevationRadians = THREE.MathUtils.degToRad(elevation);
+  return target.set(
+    -Math.sin(azimuthRadians) * Math.cos(elevationRadians),
+    Math.sin(elevationRadians),
+    -Math.cos(azimuthRadians) * Math.cos(elevationRadians)
+  );
+}
+function applyBiomeLighting(rig, biome, theme, weather) {
+  var _a, _b;
+  const { hemisphere, key, renderer } = rig;
+  const night = theme === "night";
+  const sunset = theme === "sunset";
+  const sandstorm = weather === "sandstorm";
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  if (usesRealisticLook(biome, theme)) {
+    const settings = realisticWeather(theme, weather);
+    hemisphere.color.setHex(((_a = settings.sky) == null ? void 0 : _a.color) ?? 13623538);
+    hemisphere.groundColor.setHex(night ? 5917244 : 7038300);
+    hemisphere.intensity = ((_b = settings.sky) == null ? void 0 : _b.intensity) ?? 0.28;
+    key.color.setHex(settings.sunColor);
+    key.intensity = settings.sun;
+    key.position.copy(SUN_DIRECTION).multiplyScalar(95);
+    renderer.toneMappingExposure = settings.exposure;
+    return;
+  }
+  key.position.copy(KEY_LIGHT_POSITION);
+  if (biome === "desert") {
+    hemisphere.color.setHex(night ? 10135741 : 16765089);
+    hemisphere.groundColor.setHex(night ? 3087394 : 8205861);
+    hemisphere.intensity = sandstorm ? night ? 2.35 : 2.25 : night ? 2.55 : 2.45;
+    key.color.setHex(night ? 13031935 : 16756845);
+    key.intensity = sandstorm ? night ? 2.05 : 2.12 : night ? 2.2 : 2.3;
+    renderer.toneMappingExposure = sandstorm ? night ? 1.07 : 1 : night ? 1.1 : 1.04;
+    return;
+  }
+  if (biome === "factory") {
+    hemisphere.color.setHex(night ? 12372934 : 14736853);
+    hemisphere.groundColor.setHex(night ? 2107429 : 4999749);
+    hemisphere.intensity = night ? 2.5 : 2.55;
+    key.color.setHex(night ? 16766371 : 16757622);
+    key.intensity = night ? 2.2 : 1.65;
+    renderer.toneMappingExposure = night ? 1.1 : 1.02;
+    return;
+  }
+  if (biome === "abandonedCity") {
+    hemisphere.color.setHex(night ? 13230309 : 12634306);
+    hemisphere.groundColor.setHex(night ? 2636099 : 4015938);
+    hemisphere.intensity = night ? 2.6 : 2.25;
+    key.color.setHex(night ? 14873846 : 14475480);
+    key.intensity = night ? 2.3 : 1.65;
+    renderer.toneMappingExposure = night ? 1.11 : 1;
+    return;
+  }
+  if (biome === "coast") {
+    hemisphere.color.setHex(sunset ? 15780269 : 14478575);
+    hemisphere.groundColor.setHex(sunset ? 5984585 : 4413011);
+    hemisphere.intensity = sunset ? 2.55 : 2.45;
+    key.color.setHex(sunset ? 16758905 : 16773591);
+    key.intensity = sunset ? 2.15 : 1.9;
+    renderer.toneMappingExposure = sunset ? 1.04 : 1.02;
+    return;
+  }
+  hemisphere.color.setHex(night ? 13230309 : 16317435);
+  hemisphere.groundColor.setHex(night ? 2636099 : 6846078);
+  hemisphere.intensity = night ? 2.35 : 2.4;
+  key.color.setHex(night ? 14873846 : 16774374);
+  key.intensity = night ? 2.15 : sunset ? 2.35 : 2;
+  renderer.toneMappingExposure = night ? 1.1 : 1.02;
+}
+function mergeGeometries(geometries, useGroups = false) {
+  const isIndexed = geometries[0].index !== null;
+  const attributesUsed = new Set(Object.keys(geometries[0].attributes));
+  const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
+  const attributes = {};
+  const morphAttributes = {};
+  const morphTargetsRelative = geometries[0].morphTargetsRelative;
+  const mergedGeometry = new BufferGeometry();
+  let offset = 0;
+  for (let i = 0; i < geometries.length; ++i) {
+    const geometry = geometries[i];
+    let attributesCount = 0;
+    if (isIndexed !== (geometry.index !== null)) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
+      return null;
+    }
+    for (const name in geometry.attributes) {
+      if (!attributesUsed.has(name)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
+        return null;
+      }
+      if (attributes[name] === void 0) attributes[name] = [];
+      attributes[name].push(geometry.attributes[name]);
+      attributesCount++;
+    }
+    if (attributesCount !== attributesUsed.size) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
+      return null;
+    }
+    if (morphTargetsRelative !== geometry.morphTargetsRelative) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
+      return null;
+    }
+    for (const name in geometry.morphAttributes) {
+      if (!morphAttributesUsed.has(name)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
+        return null;
+      }
+      if (morphAttributes[name] === void 0) morphAttributes[name] = [];
+      morphAttributes[name].push(geometry.morphAttributes[name]);
+    }
+    if (useGroups) {
+      let count;
+      if (isIndexed) {
+        count = geometry.index.count;
+      } else if (geometry.attributes.position !== void 0) {
+        count = geometry.attributes.position.count;
+      } else {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
+        return null;
+      }
+      mergedGeometry.addGroup(offset, count, i);
+      offset += count;
+    }
+  }
+  if (isIndexed) {
+    let indexOffset = 0;
+    const mergedIndex = [];
+    for (let i = 0; i < geometries.length; ++i) {
+      const index = geometries[i].index;
+      for (let j = 0; j < index.count; ++j) {
+        mergedIndex.push(index.getX(j) + indexOffset);
+      }
+      indexOffset += geometries[i].attributes.position.count;
+    }
+    mergedGeometry.setIndex(mergedIndex);
+  }
+  for (const name in attributes) {
+    const mergedAttribute = mergeAttributes(attributes[name]);
+    if (!mergedAttribute) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
+      return null;
+    }
+    mergedGeometry.setAttribute(name, mergedAttribute);
+  }
+  for (const name in morphAttributes) {
+    const numMorphTargets = morphAttributes[name][0].length;
+    if (numMorphTargets === 0) break;
+    mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
+    mergedGeometry.morphAttributes[name] = [];
+    for (let i = 0; i < numMorphTargets; ++i) {
+      const morphAttributesToMerge = [];
+      for (let j = 0; j < morphAttributes[name].length; ++j) {
+        morphAttributesToMerge.push(morphAttributes[name][j][i]);
+      }
+      const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
+      if (!mergedMorphAttribute) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
+        return null;
+      }
+      mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
+    }
+  }
+  return mergedGeometry;
+}
+function mergeAttributes(attributes) {
+  let TypedArray;
+  let itemSize;
+  let normalized;
+  let gpuType = -1;
+  let arrayLength = 0;
+  for (let i = 0; i < attributes.length; ++i) {
+    const attribute = attributes[i];
+    if (TypedArray === void 0) TypedArray = attribute.array.constructor;
+    if (TypedArray !== attribute.array.constructor) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
+      return null;
+    }
+    if (itemSize === void 0) itemSize = attribute.itemSize;
+    if (itemSize !== attribute.itemSize) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
+      return null;
+    }
+    if (normalized === void 0) normalized = attribute.normalized;
+    if (normalized !== attribute.normalized) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
+      return null;
+    }
+    if (gpuType === -1) gpuType = attribute.gpuType;
+    if (gpuType !== attribute.gpuType) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
+      return null;
+    }
+    arrayLength += attribute.count * itemSize;
+  }
+  const array = new TypedArray(arrayLength);
+  const result = new BufferAttribute(array, itemSize, normalized);
+  let offset = 0;
+  for (let i = 0; i < attributes.length; ++i) {
+    const attribute = attributes[i];
+    if (attribute.isInterleavedBufferAttribute) {
+      const tupleOffset = offset / itemSize;
+      for (let j = 0, l = attribute.count; j < l; j++) {
+        for (let c = 0; c < itemSize; c++) {
+          const value = attribute.getComponent(j, c);
+          result.setComponent(j + tupleOffset, c, value);
+        }
+      }
+    } else {
+      array.set(attribute.array, offset);
+    }
+    offset += attribute.count * itemSize;
+  }
+  if (gpuType !== void 0) {
+    result.gpuType = gpuType;
+  }
+  return result;
+}
+function toTrianglesDrawMode(geometry, drawMode) {
+  if (drawMode === TrianglesDrawMode) {
+    console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
+    return geometry;
+  }
+  if (drawMode === TriangleFanDrawMode || drawMode === TriangleStripDrawMode) {
+    let index = geometry.getIndex();
+    if (index === null) {
+      const indices = [];
+      const position = geometry.getAttribute("position");
+      if (position !== void 0) {
+        for (let i = 0; i < position.count; i++) {
+          indices.push(i);
+        }
+        geometry.setIndex(indices);
+        index = geometry.getIndex();
+      } else {
+        console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Undefined position attribute. Processing not possible.");
+        return geometry;
+      }
+    }
+    const numberOfTriangles = index.count - 2;
+    const newIndices = [];
+    if (drawMode === TriangleFanDrawMode) {
+      for (let i = 1; i <= numberOfTriangles; i++) {
+        newIndices.push(index.getX(0));
+        newIndices.push(index.getX(i));
+        newIndices.push(index.getX(i + 1));
+      }
+    } else {
+      for (let i = 0; i < numberOfTriangles; i++) {
+        if (i % 2 === 0) {
+          newIndices.push(index.getX(i));
+          newIndices.push(index.getX(i + 1));
+          newIndices.push(index.getX(i + 2));
+        } else {
+          newIndices.push(index.getX(i + 2));
+          newIndices.push(index.getX(i + 1));
+          newIndices.push(index.getX(i));
+        }
+      }
+    }
+    if (newIndices.length / 3 !== numberOfTriangles) {
+      console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unable to generate correct amount of triangles.");
+    }
+    const newGeometry = geometry.clone();
+    newGeometry.setIndex(newIndices);
+    newGeometry.clearGroups();
+    return newGeometry;
+  } else {
+    console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", drawMode);
+    return geometry;
+  }
 }
 const B$1 = "collapsed-block";
 const G$1 = "gutted-tower";
@@ -22169,7 +22472,7 @@ const PALETTES = {
   city: {
     day: { toneA: 11122880, toneB: 13226968, glow: 7314853, beacon: 16738893, glowAmount: 0, shade: 0.18 },
     sunset: { toneA: 9076102, toneB: 10786202, glow: 16767392, beacon: 16738893, glowAmount: 0.35, shade: 0.2 },
-    night: { toneA: 1451053, toneB: 1978685, glow: 10477030, beacon: 16738893, glowAmount: 1, shade: 0.12 }
+    night: { toneA: 2303532, toneB: 2895669, glow: 13212264, beacon: 16738893, glowAmount: 1, shade: 0.12 }
   },
   factory: {
     day: { toneA: 7303532, toneB: 8750719, glow: 16761962, beacon: 16738893, glowAmount: 0, shade: 0.18 },
@@ -22900,7 +23203,9 @@ class SkyDome {
         uCloudMap: { value: null },
         // coverage threshold, opacity (0 = off), wind offset
         uCumulus: { value: new THREE.Vector4() },
-        uCumulusMap: { value: null }
+        uCumulusMap: { value: null },
+        // white by day; what is left of it by moonlight
+        uCumulusLight: { value: new THREE.Color(1, 1, 1) }
       }
     ]);
     uniforms.uCloudMap.value = this.cloudTexture;
@@ -22941,6 +23246,7 @@ class SkyDome {
                 uniform sampler2D uCloudMap;
                 uniform vec4 uCumulus;
                 uniform sampler2D uCumulusMap;
+                uniform vec3 uCumulusLight;
                 varying vec3 vSkyDirection;
 
                 void main() {
@@ -23008,7 +23314,7 @@ class SkyDome {
                         float cover = smoothstep( uCumulus.x, uCumulus.x + 0.13, density );
                         float thick = smoothstep( uCumulus.x + 0.04, uCumulus.x + 0.34, density );
                         float rim = clamp( ( density - towardSun ) * 5.0 + 0.62 - thick * 0.34, 0.0, 1.0 );
-                        vec3 cumulus = mix( vec3( 0.42, 0.47, 0.55 ), vec3( 1.18, 1.14, 1.08 ), rim );
+                        vec3 cumulus = mix( vec3( 0.42, 0.47, 0.55 ), vec3( 1.18, 1.14, 1.08 ), rim ) * uCumulusLight;
                         sky = mix( sky, cumulus, cover * uCumulus.y * smoothstep( 0.02, 0.16, elevation ) );
                     }
 
@@ -23037,7 +23343,17 @@ class SkyDome {
     const lookValues = resolveSkyLook(biome, theme, weather, this.look);
     if (this.realistic) {
       lookValues.clouds = 0;
-      if (weather === "clear") {
+      if (weather === "clear" && lookValues.moon) {
+        lookValues.zenith = 662072;
+        lookValues.mid = 2768738;
+        lookValues.midHeight = 10;
+        lookValues.power = 0.55;
+        lookValues.glow = 0.14;
+        lookValues.glowPower = 90;
+        lookValues.aureole = 0.1;
+        lookValues.disc = 1.15;
+        lookValues.discRadius = 1.45;
+      } else if (weather === "clear") {
         lookValues.zenith = 2187436;
         lookValues.mid = 10337240;
         lookValues.midHeight = 9;
@@ -23088,11 +23404,12 @@ class SkyDome {
     uniforms.uCloudLit.value.setHex(lookValues.body).multiplyScalar(0.98);
   }
   // Volumetric-looking cloud cover for the realistic biomes. Call before setLook.
-  setRealistic(realistic, weather) {
+  setRealistic(realistic, weather, night) {
     this.realistic = realistic;
     const cumulus = this.material.uniforms.uCumulus.value;
-    cumulus.x = weather === "clear" ? 0.47 : 0.3;
-    cumulus.y = !realistic || weather === "sandstorm" ? 0 : weather === "clear" ? 0.94 : 0.35;
+    cumulus.x = weather === "clear" ? night ? 0.54 : 0.47 : 0.3;
+    cumulus.y = !realistic || weather === "sandstorm" ? 0 : weather === "clear" ? night ? 0.8 : 0.94 : 0.35;
+    this.material.uniforms.uCumulusLight.value.set(night ? 4674411 : 16777215);
   }
   setClouds(amount) {
     this.material.uniforms.uCloud.value.x = amount;
@@ -23175,19 +23492,22 @@ class SkyDome {
   }
 }
 class Paint {
-  constructor(hex, roughness, metalness = 0, grain = 0.35) {
+  constructor(hex, roughness, metalness = 0, grain = 0.35, glow = 0) {
     __publicField(this, "color");
     __publicField(this, "roughness");
     __publicField(this, "metalness");
     // How strongly the shared mineral grain shows.
     __publicField(this, "grain");
+    // How brightly it shines after dark, in whole steps.
+    __publicField(this, "glow");
     this.color = new THREE.Color(hex);
     this.roughness = roughness;
     this.metalness = metalness;
     this.grain = grain;
+    this.glow = glow;
   }
 }
-const WHITE = { r: 1, g: 1, b: 1 };
+const WHITE$1 = { r: 1, g: 1, b: 1 };
 class MeshBuilder {
   // `ground` is where contact shade gathers; `uncast` lists surfaces with no shadow.
   constructor(painted, uncast, ground) {
@@ -23196,7 +23516,7 @@ class MeshBuilder {
     // Parts added while this is off are drawn but left out of the shadow proxy.
     __publicField(this, "casting", true);
     // Multiplies the vertex colour of what is added next.
-    __publicField(this, "tint", WHITE);
+    __publicField(this, "tint", WHITE$1);
     // How dark the foot of the next part gets; tall parts have no vertex near the ground
     // to stop the gradient, so box() eases it off for them.
     __publicField(this, "contact", 0.42);
@@ -23220,9 +23540,9 @@ class MeshBuilder {
   shade(buffer, surface, y, scale = [1, 1, 1]) {
     const near = THREE.MathUtils.clamp((y - this.ground) / 0.9, 0, 1);
     const contact = 1 - this.contact * (1 - near * (2 - near));
-    const color = surface instanceof Paint ? surface.color : WHITE;
+    const color = surface instanceof Paint ? surface.color : WHITE$1;
     buffer.color.push(color.r * this.tint.r * contact * scale[0], color.g * this.tint.g * contact * scale[1], color.b * this.tint.b * contact * scale[2]);
-    if (surface instanceof Paint) buffer.finish.push(surface.roughness, surface.metalness, surface.grain);
+    if (surface instanceof Paint) buffer.finish.push(surface.roughness + 2 * surface.glow, surface.metalness, surface.grain);
   }
   cast(surface, buffer, from) {
     if (!this.casting || this.uncast.has(surface)) return;
@@ -23362,6 +23682,19 @@ float atMarkings( vec2 p, vec2 aa ) {
 }
 `
 );
+const SHOP_SPILL_GLSL = (
+  /* glsl */
+  `
+if ( uAtNight > 0.0 ) {
+    float atFoot = clamp( 2.0 - 2.0 * vColor.r, 0.0, 1.0 );
+    float atStrip = vAtRoute.y / 3.2;
+    float atEnd = abs( fract( atStrip ) - 0.5 );
+    float atOpen = 0.35 + 0.65 * atRandom( vec2( mod( floor( atStrip ), 640.0 ), sign( vAtRoute.x ) ) );
+    reflectedLight.directDiffuse += vec3( 1.0, 0.7, 0.42 ) * diffuseColor.rgb / max( vColor.r, 0.2 )
+        * atFoot * ( 0.35 + 0.65 * atFoot ) * atOpen * ( 1.0 - 0.75 * smoothstep( 0.3, 0.5, atEnd ) ) * 1.5;
+}
+`
+);
 function createGroundMaterial(set, options) {
   const material = new THREE.MeshStandardMaterial({ color: options.tint ?? 16777215, roughness: options.roughness ?? 1, metalness: 0, vertexColors: options.vertexColors ?? false });
   material.color.multiplyScalar(options.gain ?? 1);
@@ -23404,6 +23737,7 @@ varying float vAtDepth;`).replace(
                 vec3 atNormalTexel;
                 float atPuddle;
                 ${ROUTE_NOISE_GLSL}
+                ${NIGHT_HASH_GLSL}
                 ${options.road ? ROAD_DETAIL_GLSL + MARKINGS_GLSL : ""}`
     ).replace(
       "#include <map_fragment>",
@@ -23455,6 +23789,12 @@ varying float vAtDepth;`).replace(
                     normal = normalize( ( viewMatrix * vec4( atBent, 0.0 ) ).xyz );
                 }`
     ).replace(
+      "#include <lights_fragment_end>",
+      /* glsl */
+      `#include <lights_fragment_end>
+                ${options.vertexColors ? SHOP_SPILL_GLSL : ""}
+                ${WET_NIGHT_GLSL}`
+    ).replace(
       "#include <aomap_fragment>",
       /* glsl */
       `
@@ -23463,15 +23803,13 @@ varying float vAtDepth;`).replace(
     );
   };
   material.customProgramCacheKey = () => `aftertrace-real-ground-${options.road ? "road" : "flat"}-${options.tile}-${options.normalScale ?? 1}-${options.vertexColors ? "shaded" : "plain"}`;
-  return material;
+  return litByStreet(material);
 }
-function createFacadeMaterial(name, tint = 16777215, normalScale = 1) {
+function createSheetMaterial(name) {
   const set = loadTextureSet(name);
   return new THREE.MeshStandardMaterial({
-    color: tint,
     map: set.map,
     normalMap: set.normal,
-    normalScale: new THREE.Vector2(normalScale, normalScale),
     roughnessMap: set.surface,
     metalnessMap: set.surface,
     aoMap: set.surface,
@@ -23481,19 +23819,47 @@ function createFacadeMaterial(name, tint = 16777215, normalScale = 1) {
     vertexColors: true
   });
 }
+const WINDOWS = {
+  facade_precast: windowGlsl(4, [0.2, 0.27, 0.8, 0.81], 0.44),
+  facade_brick: windowGlsl(4, [0.28, 0.25, 0.72, 0.76], 0.5),
+  facade_glass: windowGlsl(8, [0.05, 0.25, 0.95, 0.98], 0.34),
+  facade_ribbon: windowGlsl(8, [0.03, 0.41, 0.97, 0.93], 0.36)
+};
+function createFacadeMaterial(name) {
+  const material = createSheetMaterial(name);
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+${NIGHT_HASH_GLSL}`).replace("#include <emissivemap_fragment>", WINDOWS[name]);
+  };
+  material.customProgramCacheKey = () => `aftertrace-real-${name}`;
+  return litByStreet(material);
+}
 function createShopMaterial() {
-  const material = createFacadeMaterial("storefront");
+  const material = createSheetMaterial("storefront");
   material.emissive.setHex(16769725);
   material.emissiveMap = material.map;
   material.emissiveIntensity = 0.95;
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+${NIGHT_HASH_GLSL}`).replace(
       "#include <emissivemap_fragment>",
-      "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - smoothstep( 0.1, 0.24, roughnessFactor );"
+      /* glsl */
+      `#include <emissivemap_fragment>
+                float atPane = 1.0 - smoothstep( 0.1, 0.24, roughnessFactor );
+                totalEmissiveRadiance *= atPane;
+                if ( uAtNight > 0.0 ) {
+                    // A few have closed for the night; the rest outshine the street. Their
+                    // names are the pale lettering on the dark band over each window.
+                    float atOpen = atRandom( floor( vec2( vMapUv.x * 4.0, vMapUv.y * 3.0 ) ) + 0.5 );
+                    totalEmissiveRadiance *= atOpen < 0.2 ? 0.1 : 1.1 + 1.1 * atOpen;
+                    float atBand = fract( vMapUv.y * 3.0 );
+                    float atInk = smoothstep( 0.16, 0.42, dot( sampledDiffuseColor.rgb, vec3( 0.333 ) ) ) * step( 0.8, atBand ) * step( atBand, 0.97 ) * ( 1.0 - atPane );
+                    totalEmissiveRadiance += vColor.rgb * vec3( 1.0, 0.88, 0.7 ) * atInk * ( atOpen < 0.2 ? 0.5 : 2.6 );
+                }`
     );
   };
   material.customProgramCacheKey = () => "aftertrace-real-shop";
-  return material;
+  return litByStreet(material);
 }
 function createPaintedMaterial() {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, map: loadTextureSet("concrete").map });
@@ -23505,10 +23871,10 @@ function createPaintedMaterial() {
       `
                 float atGrain = dot( texture2D( map, vMapUv ).rgb, vec3( 0.333 ) ) / 0.325;
                 diffuseColor.rgb *= mix( 1.0, atGrain, vAtFinish.z );`
-    ).replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp( roughness * vAtFinish.x + ( 1.0 - atGrain ) * 0.3 * vAtFinish.z, 0.04, 1.0 );").replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * vAtFinish.y;");
+    ).replace("#include <roughnessmap_fragment>", "float atGlow = floor( vAtFinish.x * 0.5 );\nfloat roughnessFactor = clamp( roughness * ( vAtFinish.x - 2.0 * atGlow ) + ( 1.0 - atGrain ) * 0.3 * vAtFinish.z, 0.04, 1.0 );").replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * vAtFinish.y;").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += diffuseColor.rgb * atGlow * uAtNight;");
   };
   material.customProgramCacheKey = () => "aftertrace-real-painted";
-  return material;
+  return litByStreet(material);
 }
 function createLeafMaterial(map) {
   const material = new THREE.MeshStandardMaterial({
@@ -23544,11 +23910,11 @@ function createLeafMaterial(map) {
       /* glsl */
       `
                 float atThrough = 0.5 - 0.5 * dot( normal, atSunView );
-                totalEmissiveRadiance = diffuseColor.rgb * vec3( 1.0, 1.15, 0.4 ) * ( 0.1 + 0.5 * atThrough );`
+                totalEmissiveRadiance = diffuseColor.rgb * vec3( 1.0, 1.15, 0.4 ) * ( 0.1 + 0.5 * atThrough ) * ( 1.0 - 0.94 * uAtNight );`
     );
   };
   material.customProgramCacheKey = () => "aftertrace-real-leaves";
-  return material;
+  return litByStreet(material);
 }
 const SPECIES = [
   // Zelkova: a vase that opens over the pavement.
@@ -23743,6 +24109,10 @@ const hash = (seed) => {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
 };
+const litRooms = (seed) => seed * 37 % 61;
+const SIGN_TINTS = [{ r: 3, g: 0.7, b: 0.45 }, { r: 2, g: 1.9, b: 1.7 }, { r: 0.55, g: 2.2, b: 1.2 }, { r: 2.6, g: 1.5, b: 0.5 }];
+const POSTERS = [[1, 0], [0, 1], [2, 1], [3, 2]];
+const WHITE = { r: 1, g: 1, b: 1 };
 const STOREY = 3.2;
 const SHOP_HEIGHT = 4.27;
 const FACADE_TILE = 12.8;
@@ -23807,6 +24177,14 @@ class RealCityKit {
       navy: new Paint(2376287, 0.9, 0, 0.3),
       ochre: new Paint(13736501, 0.9, 0, 0.3)
     });
+    // Finishes that shine after dark; only night blocks use them.
+    __publicField(this, "lit", {
+      lamp: new Paint(16765600, 0.3, 0, 0, 14),
+      tube: new Paint(16770756, 0.3, 0, 0, 3),
+      crown: new Paint(16762250, 0.4, 0, 0, 1),
+      ivory: new Paint(16773336, 0.5, 0, 0, 2),
+      boards: [new Paint(11020828, 0.5, 0, 0, 1), new Paint(2056056, 0.5, 0, 0, 1), new Paint(2059082, 0.5, 0, 0, 1), new Paint(13205535, 0.5, 0, 0, 1)]
+    });
     __publicField(this, "trees", createTreeModels());
     __publicField(this, "shrubs", createShrubModels());
     __publicField(this, "uncast", /* @__PURE__ */ new Set([this.pavement, this.glazing, this.soil, this.leaves]));
@@ -23832,7 +24210,7 @@ class RealCityKit {
       new THREE.Vector3(width, length, width)
     ));
   }
-  addBuilding(builder, side, lot, seed) {
+  addBuilding(builder, side, lot, seed, night) {
     const facade = this.facades[lot.facade];
     const depth = 9 + hash(seed * 3.1) * 2.5;
     const front = FRONT + (lot.setback ?? 0);
@@ -23841,7 +24219,7 @@ class RealCityKit {
     const back = side === 1 ? "X" : "x";
     const inward = -side;
     const width = lot.width;
-    const u = Math.floor(hash(seed * 7.7) * 4) / 4;
+    const u = Math.floor(hash(seed * 7.7) * 4) / 4 + (night ? litRooms(seed) : 0);
     const variant = Math.floor(hash(seed * 5.3) * 3);
     builder.box(this.shop, x, 0, 0, depth, SHOP_HEIGHT, width, { tile: FACADE_TILE, skip: `yY${back}`, u, v: variant / 3 });
     builder.box(this.concrete, x + inward * 0.12, SHOP_HEIGHT - 0.1, 0, depth + 0.24, 0.32, width + 0.1, { skip: back });
@@ -23891,7 +24269,7 @@ class RealCityKit {
     }
     if (hash(seed * 6.6) > 0.55) this.cylinder(builder, this.paleMetal, new THREE.Vector3(side * (front + 3), top, 1), new THREE.Vector3(side * (front + 3), top + 5.5, 1), 0.1);
   }
-  addTower(builder, side, row, seed) {
+  addTower(builder, side, row, seed, night) {
     const kind = ["glass", "ribbon", "precast", "glass"][Math.floor(hash(seed * 4.3) * 4)];
     const x = side * (side === -1 ? 34 + hash(seed) * 5 : 27 + hash(seed) * 5);
     const storeys = Math.round(side === -1 ? 8 + hash(seed * 1.9) * 6 : 11 + hash(seed * 1.9) * 9);
@@ -23899,7 +24277,8 @@ class RealCityKit {
     const height = storeys * STOREY;
     const z = (hash(seed * 8.1) - 0.5) * 3;
     const back = side === 1 ? "X" : "x";
-    builder.box(this.facades[kind], x, 0, z, 11, height, width, { tile: FACADE_TILE, skip: `yY${back}`, u: row % 4 / 4 });
+    builder.box(this.facades[kind], x, 0, z, 11, height, width, { tile: FACADE_TILE, skip: `yY${back}`, u: row % 4 / 4 + (night ? litRooms(seed) : 0) });
+    if (night && hash(seed * 5.9) > 0.55) builder.box(this.lit.crown, x, height - 0.35, z, 11.3, 0.25, width + 0.3, { skip: `yY${back}` });
     builder.box(this.concrete, x, height, z, 11.4, 0.9, width + 0.4, { skip: `y${back}` });
     builder.box(this.paleMetal, x, height + 0.9, z, 5, 2.6, 6, { skip: `y${back}` });
   }
@@ -23922,13 +24301,36 @@ class RealCityKit {
     for (const end of [-1, 1]) builder.box(cloth, side * (front - 0.72), 2.9, end * width / 2, 1.42, 0.36, 0.03, { skip: "y" });
   }
   // Blade sign on a bracket, turned to face traffic.
-  addBladeSign(builder, side, front, z, scheme) {
-    const { ivory, red, green, navy, ochre } = this.canvas;
+  addBladeSign(builder, side, front, z, scheme, night) {
+    const { red, green, navy, ochre } = this.canvas;
+    const ivory = night ? this.lit.ivory : this.canvas.ivory;
     const x = side * (front - 0.62);
     builder.box(this.darkMetal, side * (front - 0.5), 5.62, z, 1, 0.05, 0.05, { skip: "" });
-    builder.box([red, navy, green, ochre][scheme], x, 4.5, z, 0.72, 1.08, 0.12, { skip: "" });
+    builder.box((night ? this.lit.boards : [red, navy, green, ochre])[scheme], x, 4.5, z, 0.72, 1.08, 0.12, { skip: "" });
     builder.box(ivory, x, 4.62, z, 0.44, 0.2, 0.135, { skip: "yY" });
     builder.box(ivory, x, 4.95, z, 0.44, 0.44, 0.135, { skip: "yY" });
+  }
+  // Upright sign with lit lettering, which is the shop sheet's own turned on end.
+  addUprightSign(builder, side, front, y, z, seed) {
+    const [width, height] = [0.74, 3.2];
+    const x = side * (front - 0.6);
+    const face = z + 0.09;
+    const u = Math.floor(hash(seed * 3.9) * 4) / 4 + 0.125 - 0.0567;
+    const variant = Math.floor(hash(seed * 7.3) * 3);
+    const [low, high] = [(variant + 0.846) / 3, (variant + 0.924) / 3];
+    const scheme = Math.floor(hash(seed * 9.7) * 4);
+    const tube2 = this.lit.boards[scheme];
+    builder.box(this.darkMetal, x, y - 0.06, z, width + 0.12, height + 0.12, 0.16, { skip: "" });
+    for (const end of [0.3, height - 0.3]) builder.box(this.darkMetal, side * (front - 0.12), y + end, z, 0.3, 0.05, 0.05, { skip: "" });
+    for (const edge of [-1, 1]) builder.box(tube2, x + edge * (width / 2 + 0.03), y, face - 0.02, 0.045, height, 0.05, { skip: "" });
+    builder.tint = SIGN_TINTS[scheme];
+    builder.quad(
+      this.shop,
+      [[x - width / 2, y, face], [x + width / 2, y, face], [x + width / 2, y + height, face], [x - width / 2, y + height, face]],
+      [0, 0, 1],
+      [[u + 0.1134, low], [u + 0.1134, high], [u, high], [u, low]]
+    );
+    builder.tint = WHITE;
   }
   addShrub(builder, x, y, z, seed, scale = 1) {
     builder.geometry(this.leaves, this.shrubs[Math.floor(hash(seed * 6.1) * this.shrubs.length)], new THREE.Matrix4().compose(
@@ -23957,7 +24359,7 @@ class RealCityKit {
     builder.casting = true;
     builder.geometry(this.leaves, leaves, pose);
   }
-  addLamp(builder, side, z, banner) {
+  addLamp(builder, side, z, banner, night) {
     const x = side * (KERB + 0.55);
     const tip = x - side * 2.1;
     builder.box(this.darkMetal, x, PAVEMENT_TOP - 0.02, z, 0.42, 0.12, 0.42);
@@ -23965,7 +24367,7 @@ class RealCityKit {
     this.cylinder(builder, this.darkMetal, new THREE.Vector3(x, 1.1, z), new THREE.Vector3(x, 7.1, z), 0.15, true);
     this.cylinder(builder, this.darkMetal, new THREE.Vector3(x, 7, z), new THREE.Vector3(tip, 7.42, z), 0.085);
     builder.box(this.darkMetal, tip - side * 0.25, 7.36, z, 0.95, 0.1, 0.3, { skip: "" });
-    builder.box(this.lens, tip - side * 0.25, 7.33, z, 0.7, 0.03, 0.22, { skip: "" });
+    builder.box(night ? this.lit.lamp : this.lens, tip - side * 0.25, 7.33, z, 0.7, 0.03, 0.22, { skip: "" });
     if (banner < 0) return;
     const { ivory, red, green, navy, ochre } = this.canvas;
     const cloth = [navy, red, ochre, green][banner];
@@ -23975,7 +24377,7 @@ class RealCityKit {
     builder.box(ivory, bx + side * 0.04, 3.62, z, 0.68, 0.16, 0.04, { skip: "yY" });
     builder.box(ivory, bx + side * 0.04, 4.3, z, 0.34, 0.34, 0.04, { skip: "yY" });
   }
-  addFurniture(builder, side, z, kind) {
+  addFurniture(builder, side, z, kind, seed, night) {
     const x = side * (KERB + 2.6);
     if (kind === 0) {
       for (let slat = 0; slat < 4; slat++) builder.box(this.wood, x + side * (slat * 0.125 - 0.19), 0.5, z, 0.1, 0.05, 1.9, { skip: "" });
@@ -23985,6 +24387,14 @@ class RealCityKit {
       const back = x + side * 0.8;
       for (const end of [-1.9, 1.9]) for (const px of [back, x - side * 0.5]) builder.box(this.darkMetal, px, PAVEMENT_TOP, z + end, 0.09, 2.45, 0.09);
       builder.box(this.darkMetal, x + side * 0.15, 2.52, z, 1.75, 0.12, 4.1, { skip: "" });
+      if (night) {
+        builder.box(this.lit.tube, x + side * 0.15, 2.48, z, 0.1, 0.03, 3.4, { skip: "" });
+        const [bay, sheet] = POSTERS[Math.floor(hash(seed * 31.3) * POSTERS.length)];
+        const [u0, u1, v0, v1] = [31 + (bay + 0.29) / 4, 31 + (bay + 0.71) / 4, (sheet + 0.12) / 3, (sheet + 0.74) / 3];
+        const [px, half] = [x + side * 0.15, 0.5];
+        builder.box(this.darkMetal, px, 0.42, z - 1.86, 1.12, 1.92, 0.08, { skip: "" });
+        builder.quad(this.shop, [[px - half, 0.48, z - 1.81], [px + half, 0.48, z - 1.81], [px + half, 2.26, z - 1.81], [px - half, 2.26, z - 1.81]], [0, 0, 1], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+      }
       builder.box(this.glazing, back, 0.35, z, 0.03, 2.05, 3.7, { skip: "yY" });
       builder.box(this.glazing, x + side * 0.15, 0.35, z - 1.9, 1.2, 2.05, 0.03, { skip: "yY" });
       builder.box(this.wood, x + side * 0.45, 0.5, z, 0.4, 0.06, 2.6, { skip: "" });
@@ -23993,6 +24403,7 @@ class RealCityKit {
       builder.box(this.soil, x, 0.6, z, 0.76, 0.05, 2.66);
       for (let plant = 0; plant < 5; plant++) this.addShrub(builder, x + (hash(z + plant * 3) - 0.5) * 0.2, 0.66, z - 1.1 + plant * 0.55, x + z * 3 + plant, 1);
     } else if (kind === 4) {
+      if (night) builder.box(this.lit.tube, x, 2.3, z, 0.16, 0.12, 0.16, { skip: "" });
       const { ivory, red, navy } = this.canvas;
       const cloth = hash(z * 5.7 + x) > 0.5 ? red : navy;
       this.cylinder(builder, this.paleMetal, new THREE.Vector3(x, PAVEMENT_TOP, z), new THREE.Vector3(x, 2.62, z), 0.05);
@@ -24016,7 +24427,7 @@ class RealCityKit {
     }
     if (kind === 3) for (let post = 0; post < 3; post++) this.cylinder(builder, this.paleMetal, new THREE.Vector3(side * (KERB + 0.4), 0, z + 1.6 + post * 1.1), new THREE.Vector3(side * (KERB + 0.4), 0.95, z + 1.6 + post * 1.1), 0.13);
   }
-  createBlock(row, side, layoutOffset) {
+  createBlock(row, side, layoutOffset, night) {
     const group = new THREE.Group();
     group.name = `real_city_block_${row}_${side}`;
     const builder = new MeshBuilder(this.painted, this.uncast, PAVEMENT_TOP);
@@ -24033,16 +24444,17 @@ class RealCityKit {
       builder.strip(this.pavement, side * front, side * (inner + 40), PAVEMENT_TOP, ROADSIDE_GROUND_LENGTH, 0.4, 0.4);
     }
     if (lot) {
-      this.addBuilding(builder, side, lot, seed);
-      if (hash(seed * 14.3) > 0.45) this.addBladeSign(builder, side, front, (hash(seed * 16.9) - 0.5) * lot.width * 0.7, Math.floor(hash(seed * 18.1) * 4));
+      this.addBuilding(builder, side, lot, seed, night);
+      if (hash(seed * 14.3) > 0.45) this.addBladeSign(builder, side, front, (hash(seed * 16.9) - 0.5) * lot.width * 0.7, Math.floor(hash(seed * 18.1) * 4), night);
+      if (night && hash(seed * 25.3) > 0.35) this.addUprightSign(builder, side, front, SHOP_HEIGHT + 0.9 + hash(seed * 26.9) * 1.6, (hash(seed * 27.7) > 0.5 ? 0.42 : -0.42) * lot.width, seed);
     } else {
       for (const [dx, dz, species] of [[5.6, -2.6, CHERRY], [6.8, 2.4, 1], [11, 0.2, 0]]) this.addTree(builder, side, dz, seed + dx, dx, species);
-      this.addFurniture(builder, side, -1.2, 2);
+      this.addFurniture(builder, side, -1.2, 2, seed, night);
     }
-    this.addTower(builder, side, row, seed);
-    if (row % 2 === (side === 1 ? 0 : 1)) this.addLamp(builder, side, 3.9, hash(seed * 21.7) > 0.4 ? Math.floor(hash(seed * 22.3) * 4) : -1);
+    this.addTower(builder, side, row, seed, night);
+    if (row % 2 === (side === 1 ? 0 : 1)) this.addLamp(builder, side, LAMP.z, hash(seed * 21.7) > 0.4 ? Math.floor(hash(seed * 22.3) * 4) : -1, night);
     if (row % 2 === (side === 1 ? 1 : 0) || hash(seed * 2.2) > 0.7) this.addTree(builder, side, -1.6 + (hash(seed * 1.7) - 0.5), seed);
-    this.addFurniture(builder, side, 0.4, Math.floor(hash(seed * 3.7) * 5));
+    this.addFurniture(builder, side, 0.4, Math.floor(hash(seed * 3.7) * 5), seed, night);
     builder.build(group, this.shadowProxy);
     return group;
   }
@@ -24118,6 +24530,20 @@ const REALISTIC_FOG = {
   rain: { background: 9148318, fogNear: 18, fogFar: 78 },
   snow: { background: 13226196, fogNear: 20, fogFar: 80 },
   sandstorm: { background: 12169378, fogNear: 22, fogFar: 84 }
+};
+const REALISTIC_NIGHT_FOG = {
+  clear: { background: 1910838, fogNear: 34, fogFar: 170 },
+  overcast: { background: 2830907, fogNear: 20, fogFar: 92 },
+  rain: { background: 2502200, fogNear: 14, fogFar: 78 },
+  snow: { background: 4015699, fogNear: 16, fogFar: 78 },
+  sandstorm: { background: 2828842, fogNear: 20, fogFar: 84 }
+};
+const LAMP_AIR = {
+  clear: [0.8, 0.05, 90],
+  overcast: [0.95, 0.1, 60],
+  rain: [1.1, 0.17, 45],
+  snow: [1.1, 0.16, 45],
+  sandstorm: [1, 0.16, 45]
 };
 const ROAD_DECK_SURFACE_Y = -0.018;
 const ROAD_DECK_CURB_INNER = ROAD_WIDTH / 2 + 0.11;
@@ -24248,7 +24674,10 @@ class Environment {
     // The lamps that actually shine. Lamp posts only mark where; a fixed set keeps the light
     // count, and with it every compiled shader, constant while posts scroll and hide.
     __publicField(this, "lampLights", Array.from({ length: 6 }, () => new THREE.PointLight(16777215, 0, 18, 2)));
+    __publicField(this, "lampHalos", createLampHalos());
     __publicField(this, "realistic", false);
+    // Realistic and after dark.
+    __publicField(this, "litStreet", false);
     __publicField(this, "scene");
     // The deck used to be 72 rigid 2m units, each carrying its own yaw and pitch.
     // Neighbouring units therefore never shared an edge, so every curve turned the
@@ -24550,6 +24979,7 @@ class Environment {
     this.updateFarTerrainMask();
     scene.add(
       this.skyDome.mesh,
+      this.lampHalos,
       this.farSilhouettes.mesh,
       this.farTerrain.mesh,
       this.contactShadows.mesh,
@@ -25317,7 +25747,7 @@ class Environment {
     const offset = getCityLayoutIndex(this.stage) * 5;
     for (let row = 0; row < this.roadsideRowCount; row++) {
       for (const side of [-1, 1]) {
-        const group = this.realCity.createBlock(row, side, offset);
+        const group = this.realCity.createBlock(row, side, offset, this.litStreet);
         group.position.z = REALISTIC_RECYCLE_Z - 2 - row * this.roadsideSpacing;
         this.roadsideProps.push({ group, side, shoulder: 0 });
         this.scene.add(group);
@@ -25620,8 +26050,12 @@ class Environment {
     const nextCoastLayout = biome === "coast" ? getCoastLayoutIndex(stage) : -1;
     const nextCityLayout = biome === "city" ? getCityLayoutIndex(stage) : -1;
     const realistic = usesRealisticLook(biome, theme);
-    const rebuild = biome !== this.biome || realistic !== this.realistic || nextFactoryLayout !== this.factoryLayoutIndex || nextDesertLayout !== this.desertLayoutIndex || nextAbandonedCityLayout !== this.abandonedCityLayoutIndex || nextCoastLayout !== this.coastLayoutIndex || nextCityLayout !== this.cityLayoutIndex;
+    const litStreet = realistic && theme === "night";
+    const rebuild = biome !== this.biome || realistic !== this.realistic || litStreet !== this.litStreet || nextFactoryLayout !== this.factoryLayoutIndex || nextDesertLayout !== this.desertLayoutIndex || nextAbandonedCityLayout !== this.abandonedCityLayoutIndex || nextCoastLayout !== this.coastLayoutIndex || nextCityLayout !== this.cityLayoutIndex;
     this.realistic = realistic;
+    this.litStreet = litStreet;
+    this.lampHalos.visible = litStreet;
+    setNight(litStreet);
     this.biome = biome;
     this.stage = stage;
     this.factoryLayoutIndex = nextFactoryLayout;
@@ -26516,7 +26950,7 @@ class Environment {
       this.darkMaterial.color.setHex(night ? 2569276 : 3159610);
       this.backdropMaterial.color.setHex(night ? 2900301 : 14673382);
       this.backdropCapMaterial.color.setHex(night ? 2241341 : 12831951);
-      this.pavementMaterial.color.setHex(night ? 4543323 : 11120300);
+      this.pavementMaterial.color.setHex(night ? 5853255 : 11120300);
       this.serviceRoadMaterial.color.setHex(night ? 3424842 : 8094598);
       this.roadSurfaceMaterial.color.setHex(night ? 2832706 : 5660776);
       this.windowMaterial.color.setHex(night ? 7986409 : 7511461);
@@ -26641,8 +27075,9 @@ class Environment {
       snow: { background: 14081246, fogNear: 24, fogFar: 84 },
       sandstorm: { background: 12174280, fogNear: 27, fogFar: 88 }
     };
-    const profile = this.realistic ? REALISTIC_FOG[weather] : profiles[weather];
-    this.realCity.setWetness(this.realistic ? REALISTIC_WEATHER[weather].wetness : 0);
+    const profile = this.realistic ? (this.litStreet ? REALISTIC_NIGHT_FOG : REALISTIC_FOG)[weather] : profiles[weather];
+    this.realCity.setWetness(this.realistic ? realisticWeather(this.theme, weather).wetness : 0);
+    this.lampHalos.material.uniforms.uHalo.value.set(...LAMP_AIR[weather]);
     this.scene.background = new THREE.Color(profile.background);
     this.scene.fog = new THREE.Fog(
       profile.background,
@@ -26657,8 +27092,8 @@ class Environment {
     this.sandstorm.visible = weather === "sandstorm";
     if (this.biome === "coast") this.coastKit.getSunDirection(this.skyBodyDirection);
     else getSkyBodyDirection(this.biome, this.theme, this.skyBodyDirection);
-    if (this.realistic) this.skyBodyDirection.copy(SUN_DIRECTION);
-    this.skyDome.setRealistic(this.realistic, weather);
+    if (this.realistic) this.skyBodyDirection.copy(this.litStreet ? MOON_DIRECTION : SUN_DIRECTION);
+    this.skyDome.setRealistic(this.realistic, weather, this.litStreet);
     this.skyDome.setLook(this.biome, this.theme, weather, profile.background, this.skyBodyDirection);
     this.farSilhouettes.setLook(this.biome, this.theme, weather, this.skyBodyDirection);
     this.farTerrain.setLook(this.biome, this.theme, weather);
@@ -26738,6 +27173,7 @@ class Environment {
       if (prop.nearDetails) prop.nearDetails.visible = withinFog && prop.group.position.z >= detailCullZ;
       if (prop.rotor) prop.rotor.rotation.z += delta * (boosted ? 8 : 3.2);
     }
+    if (this.litStreet) nightUniforms.uAtLampZ.value = this.roadsideProps[2].group.position.z + LAMP.z;
     this.contactShadows.update(this.roadsideProps);
     this.updateStreetlightIllumination();
     if (this.stars.visible) {
@@ -26811,7 +27247,7 @@ class Environment {
   updateStreetlightIllumination() {
     var _a, _b;
     const factory = this.biome === "factory";
-    const lit = this.theme === "night" || factory && this.theme === "sunset";
+    const lit = !this.litStreet && (this.theme === "night" || factory && this.theme === "sunset");
     if (!lit) {
       for (const light of this.lampLights) light.visible = false;
       return;
@@ -26881,6 +27317,8 @@ class Environment {
     this.disposeObject(this.stars);
     this.stars.material.dispose();
     this.starTexture.dispose();
+    this.disposeObject(this.lampHalos);
+    this.lampHalos.material.dispose();
     this.skyDome.dispose();
     this.farSilhouettes.dispose();
     this.farTerrain.dispose();
@@ -26934,7 +27372,8 @@ const ITEM_COLOURS = {
   repair: 1234540,
   overdrive: 1860351,
   weapon: 1497330,
-  doubleScore: 10173951
+  doubleScore: 10173951,
+  magnet: 16730639
 };
 const ITEM_HEIGHT = 1.62;
 const EDGE = 724764;
@@ -26947,8 +27386,26 @@ const SHAPES = {
   doubleScore: [
     rotate(cross(0.42, 0.15), Math.PI / 4).map(([x, y]) => [x - 0.62, y - 0.32]),
     figureTwo(1, 1.6, 0.4).map(([x, y]) => [x - 0.16, y - 0.8])
-  ]
+  ],
+  magnet: [horseshoe(0.92, 0.36, 0.94)]
 };
+const MAGNET_TIPS = [-0.92, 0.36].map((x) => [[x, 0.5], [x + 0.56, 0.5], [x + 0.56, 0.94], [x, 0.94]]);
+function horseshoe(outer, inner, top) {
+  const steps = 10;
+  const middle = 0.04;
+  const arc = (radius, step) => [
+    -Math.cos(step / steps * Math.PI) * radius,
+    middle - Math.sin(step / steps * Math.PI) * radius
+  ];
+  return [
+    [-outer, top],
+    ...Array.from({ length: steps + 1 }, (_, step) => arc(outer, step)),
+    [outer, top],
+    [inner, top],
+    ...Array.from({ length: steps + 1 }, (_, step) => arc(inner, steps - step)),
+    [-inner, top]
+  ];
+}
 function chevron(y) {
   return [[-0.92, y - 0.12], [0, y + 0.66], [0.92, y - 0.12], [0.92, y + 0.3], [0, y + 1.08], [-0.92, y + 0.3]].map(([x, height]) => [x, height - 0.12]);
 }
@@ -27004,8 +27461,8 @@ function grow(points, distance) {
     return [point[0] + (aX + bX) * reach, point[1] + (aY + bY) * reach];
   });
 }
-function extrude(kind, distance, back, front, bevel = 0) {
-  const shapes = SHAPES[kind].map((points) => new THREE.Shape(
+function extrude(outlines, distance, back, front, bevel = 0) {
+  const shapes = outlines.map((points) => new THREE.Shape(
     grow(points, distance - bevel).map(([x, y]) => new THREE.Vector2(x + y * SLANT, y))
   ));
   const geometry = new THREE.ExtrudeGeometry(shapes, {
@@ -27034,15 +27491,15 @@ function buildItemGlyph(kind) {
   const glyph = new THREE.Group();
   glyph.name = "item_glyph";
   const edge = new THREE.Mesh(
-    extrude(kind, 0.1, -0.2, 0.1),
+    extrude(SHAPES[kind], 0.1, -0.2, 0.1),
     new THREE.MeshBasicMaterial({ color: EDGE })
   );
   const body = new THREE.Mesh(
-    shade(extrude(kind, 0, -0.26, 0.26, 0.07)),
+    shade(extrude(SHAPES[kind], 0, -0.26, 0.26, 0.07)),
     new THREE.MeshBasicMaterial({ color: colour, vertexColors: true })
   );
   const face = new THREE.Mesh(
-    extrude(kind, FACE_INSET[kind], 0.2, 0.31),
+    kind === "magnet" ? extrude(MAGNET_TIPS, 0.02, -0.29, 0.29) : extrude(SHAPES[kind], FACE_INSET[kind], 0.2, 0.31),
     new THREE.MeshBasicMaterial({ color: colour.clone().lerp(new THREE.Color(16777215), 0.86), toneMapped: false })
   );
   glyph.add(edge, body, face);
@@ -27135,7 +27592,7 @@ function animateItem({ glyph, slivers, mark }, time) {
   slivers.rotation.y = time * 4.6;
   mark.rotation.z = -time * 2.4;
 }
-const KINDS = ["repair", "overdrive", "weapon", "doubleScore"];
+const KINDS = ["repair", "overdrive", "weapon", "doubleScore", "magnet"];
 const GOLD = 16755484;
 const SHARDS = 96;
 const HOOPS = 12;
@@ -27200,6 +27657,15 @@ class ItemBursts {
     this.addHoop(9425151, 2.2, 4.2, 0.42, true, -12.5, 42);
     this.raise(colour, 14, 1.8);
     if (pickedUp) this.show("overdrive");
+  }
+  // One beat of the magnet: a hoop on the road closing in on the car.
+  draw(wide) {
+    this.addHoop(ITEM_COLOURS.magnet, wide ? 7.5 : 4.6, 0.9, 0.46, false);
+  }
+  // Down from a big jump, and about to break whatever is there.
+  land() {
+    this.addHoop(14678783, 0.8, 5.4, 0.36, false);
+    this.throwShards(14678783, 14, 3.2);
   }
   // A big RING, or the last one of a line.
   reward(big) {
@@ -30327,7 +30793,7 @@ ${FRAGMENT_BURN}`).replace("#include <emissivemap_fragment>", `#include <emissiv
 ${FRAGMENT_EMIT}`).replace("#include <aomap_fragment>", "reflectedLight.indirectDiffuse *= 1.4;");
   };
   material.customProgramCacheKey = () => "aftertrace-real-obstacle";
-  return material;
+  return litByStreet(material);
 }
 function cloneObstacleMaterial(material, torn = false) {
   const source = wounds.get(material);
@@ -30864,7 +31330,7 @@ void main() {
     vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4( place, 1.0 );
     vec3 outward = normalize( mat3( modelViewMatrix ) * mat3( instanceMatrix ) * normal );
     // About as thick on screen near and far.
-    float thick = clamp( - mvPosition.z * 0.0017, 0.035, 0.2 ) * aState.y;
+    float thick = clamp( - mvPosition.z * 0.0013, 0.028, 0.15 ) * aState.y;
     mvPosition.xyz += outward * thick;
     gl_Position = projectionMatrix * mvPosition;
 }
@@ -30881,7 +31347,7 @@ class ObstacleOutlines {
   constructor(scene) {
     __publicField(this, "scene");
     __publicField(this, "material", new THREE.ShaderMaterial({
-      uniforms: { uColour: { value: new THREE.Color(COLOUR).multiplyScalar(1.3) } },
+      uniforms: { uColour: { value: new THREE.Color(COLOUR).multiplyScalar(1.05) } },
       vertexShader,
       fragmentShader,
       side: THREE.BackSide,
@@ -30968,7 +31434,7 @@ class RoadSigns {
   }
   // `appear` runs from 0 to 1 as the obstacle comes out of the haze.
   mark({ x, z }, width, appear, hop) {
-    this.colour.set(DANGER).multiplyScalar(1.25);
+    this.colour.set(DANGER).multiplyScalar(0.95);
     this.lay(this.slab, x, z + SLAB_LENGTH * 0.5 - 1.2, width * appear, SLAB_LENGTH);
     if (!hop) return;
     JUMP_ARROWS_AT.forEach((ahead, index) => {
@@ -31100,6 +31566,9 @@ const RING_ROW_CLEARANCE = 30;
 const SPAWN_FADE_DISTANCE = 23;
 const ROUTE_RING_RADIUS = 1;
 const ROUTE_RING_REACH = 0.95;
+const RING_PULL_AHEAD = 30;
+const MAGNET_RUSH = 16;
+const MAGNET_FIELDS = [{ lanes: 1.35, ahead: 34 }, { lanes: Infinity, ahead: 52 }];
 const HOP_CLEAR_SCORE = 200;
 const RING_VEIL = 0.82;
 const OBSTACLE_HALF_WIDTH = 1.05;
@@ -31160,6 +31629,8 @@ class ObstacleManager {
     __publicField(this, "lineProgress", /* @__PURE__ */ new Map());
     // Height of the car above the road, and whether its boost gauge has room.
     __publicField(this, "playerHeight", 0);
+    __publicField(this, "boostPull", false);
+    __publicField(this, "magnet", null);
     __publicField(this, "boostFull", false);
     __publicField(this, "eye", new THREE.Vector3(0, 3.55, 6.3));
     __publicField(this, "sparks");
@@ -31260,7 +31731,7 @@ class ObstacleManager {
         entries.push({ key: `obstacle:${this.obstacleStyle()}:${variant}`, object: this.instantiateTemplate(this.getObstacleTemplate(variant, biome)) });
       }
       entries.push({ key: "ramp", object: this.instantiateTemplate(this.getRampTemplate()) });
-      for (const kind of ["repair", "overdrive", "weapon", "doubleScore", "ring"]) {
+      for (const kind of ["repair", "overdrive", "weapon", "doubleScore", "magnet", "ring"]) {
         entries.push({ key: kind, object: this.instantiateTemplate(this.getItemTemplate(kind)) });
       }
       if (this.courseMode !== "route") continue;
@@ -31358,7 +31829,6 @@ class ObstacleManager {
     const fullWidthGapRampRow = gapRampCount === 3;
     let fullWidthGapRampCrossed = false;
     const onRoute = this.courseMode === "route";
-    const pullsRings = onRoute && canSmash;
     const farZ = onRoute ? -ROUTE_SPAWN_AHEAD : this.spawnZ;
     for (let index = this.entities.length - 1; index >= 0; index--) {
       const entity = this.entities[index];
@@ -31366,8 +31836,8 @@ class ObstacleManager {
       entity.previousX = entity.object.position.x;
       entity.previousZ = previousZ;
       entity.object.position.z += speed * delta;
+      const pulled = this.pull(entity, playerX, delta);
       const currentZ = entity.object.position.z;
-      if (pullsRings && entity.kind === "ring" && currentZ > -30) this.pullRing(entity, playerX, delta);
       entity.object.position.x = entity.lane * this.laneWidth + this.roadOffset(currentZ);
       const groundY = entity.baseY + this.roadElevation(currentZ);
       entity.object.position.y = groundY;
@@ -31380,7 +31850,7 @@ class ObstacleManager {
         farZ + SPAWN_FADE_DISTANCE
       );
       if (onRoute && entity.kind === "ring") {
-        entity.veil = THREE.MathUtils.damp(entity.veil, pullsRings ? 0 : this.hidesObstacle(entity), 16, delta);
+        entity.veil = THREE.MathUtils.damp(entity.veil, pulled || this.boostPull ? 0 : this.hidesObstacle(entity), 16, delta);
         if (entity.veil < 0.01) entity.veil = 0;
       }
       const appearance = Math.min(entity.spawnFade, horizonFade) * (1 - entity.veil * RING_VEIL);
@@ -31423,7 +31893,7 @@ class ObstacleManager {
           }
           continue;
         }
-        if (onRoute && !pullsRings && this.isOutOfReach(entity)) continue;
+        if (onRoute && !pulled && this.isOutOfReach(entity)) continue;
         entity.collided = true;
         if (entity.kind === "obstacle") {
           const offset = entity.object.position.x - playerX;
@@ -31504,9 +31974,9 @@ class ObstacleManager {
   }
   // Called every frame of a trial run. Once the gauge is full the road offers no more boosts:
   // the ones already standing on it turn into big RINGs.
-  setRouteState(playerHeight, boostFull, eye) {
+  setRouteState(boostFull, boosting, eye) {
     this.eye.copy(eye);
-    this.playerHeight = playerHeight;
+    this.boostPull = boosting;
     this.boostFull = boostFull;
     if (!boostFull) return;
     for (let index = this.entities.length - 1; index >= 0; index--) {
@@ -31553,10 +32023,25 @@ class ObstacleManager {
     const lift = entity.kind === "ring" ? entity.baseY - RING_HEIGHT : entity.kind === "bigRing" ? entity.baseY - BIG_RING_HEIGHT : null;
     return lift !== null && Math.abs(lift - this.playerHeight) > ROUTE_RING_REACH;
   }
-  pullRing(entity, playerX, delta) {
+  // Called every frame of a run, with nothing once the magnet has run out.
+  setMagnet(field, playerHeight = 0) {
+    this.magnet = field;
+    this.playerHeight = playerHeight;
+  }
+  // Draws a RING or an item to the car, wherever that is by now. True while it is on its way.
+  pull(entity, playerX, delta) {
+    const { kind, object } = entity;
+    if (kind === "obstacle" || kind === "ramp" || kind === "gapRamp") return false;
+    const ahead = -object.position.z;
     const playerLane = (playerX - this.roadOffset(0)) / this.laneWidth;
+    if (!this.magnet) entity.caught = false;
+    else if (!entity.caught) entity.caught = ahead < this.magnet.ahead && Math.abs(entity.lane - playerLane) <= this.magnet.lanes;
+    if (!entity.caught && !(this.boostPull && kind === "ring" && ahead < RING_PULL_AHEAD)) return false;
+    const restHeight = kind === "ring" ? RING_HEIGHT : kind === "bigRing" ? BIG_RING_HEIGHT : ITEM_HEIGHT;
     entity.lane = THREE.MathUtils.damp(entity.lane, playerLane, 14, delta);
-    entity.baseY = THREE.MathUtils.damp(entity.baseY, RING_HEIGHT + this.playerHeight, 14, delta);
+    entity.baseY = THREE.MathUtils.damp(entity.baseY, restHeight + this.playerHeight, 14, delta);
+    if (entity.caught) object.position.z += MAGNET_RUSH * delta;
+    return true;
   }
   spawnCourse(allowRepair, allowWeapon) {
     if (!this.course) {
@@ -31579,6 +32064,10 @@ class ObstacleManager {
     }
     if (item.kind === "extra") {
       this.addEntity(allowRepair ? "repair" : allowWeapon ? "weapon" : "doubleScore", item.lane, zOffset);
+      return;
+    }
+    if (item.kind === "magnet") {
+      this.addEntity("magnet", item.lane, zOffset);
       return;
     }
     const ring = this.addEntity(item.kind, item.lane, zOffset, { phase: -item.at * 0.12, rate: 1 }, void 0, item.kind === "ring" ? ROUTE_RING_POOL : void 0);
@@ -31653,6 +32142,7 @@ class ObstacleManager {
     if (allowRepair) available.push("repair");
     if (allowDoubleScore) available.push("doubleScore");
     if (allowWeapon) available.push("weapon", "weapon");
+    if (!this.magnet) available.push("magnet");
     let selected;
     if (!this.spawnedOverdrive && this.pickupSpawnCount >= 2) {
       selected = "overdrive";
@@ -31756,6 +32246,7 @@ class ObstacleManager {
       rotor: object.getObjectByName("obstacle_rotor") ?? null,
       line: null,
       hop: false,
+      caught: false,
       veil: 0
     };
     this.entities.push(entity);
@@ -33172,6 +33663,8 @@ class ObstacleManager {
     this.courseDistance = 0;
     this.lineProgress.clear();
     this.playerHeight = 0;
+    this.boostPull = false;
+    this.magnet = null;
     this.boostFull = false;
     this.spawning = startSpawning;
   }
@@ -34279,6 +34772,7 @@ class Player {
     __publicField(this, "invulnerable", false);
     __publicField(this, "boosted", false);
     __publicField(this, "boostStrength", 0);
+    __publicField(this, "guard", 0);
     __publicField(this, "disposed", false);
     __publicField(this, "environmentMap", null);
     __publicField(this, "vehicleReady", false);
@@ -34300,6 +34794,7 @@ class Player {
     __publicField(this, "boostLights", []);
     __publicField(this, "boostMaterials", []);
     __publicField(this, "boostColor", new THREE.Color(1497087));
+    __publicField(this, "guardColor", new THREE.Color(15268863));
     __publicField(this, "repairGlow");
     __publicField(this, "repairGlowMaterial", new THREE.MeshBasicMaterial({
       color: 4388251,
@@ -34546,7 +35041,7 @@ class Player {
       for (const material of materials) {
         if (!(material instanceof THREE.MeshStandardMaterial) || seen.has(material)) continue;
         if (material.name === "thruster_orange" || material.name === "thruster_hot") continue;
-        seen.add(material);
+        seen.add(litByStreet(material));
         this.boostMaterials.push({
           material,
           emissive: material.emissive.clone(),
@@ -34729,15 +35224,20 @@ class Player {
     }
     this.updateThrusterEffects(delta, pulse, propulsionPower);
     const exitEffectsVisible = this.clearExitProgress < CLEAR_EXIT_EFFECTS_END;
-    this.boostGlow.visible = this.boosted && this.boostStrength > 0.02 && exitEffectsVisible;
-    this.boostGlowMaterial.opacity = (0.08 + pulse * 0.065) * this.boostStrength;
+    this.boostGlow.visible = (this.guard > 0 || this.boosted && this.boostStrength > 0.02) && exitEffectsVisible;
+    const guarded = this.guard > 0 && !this.boosted;
+    this.boostGlowMaterial.color.copy(guarded ? this.guardColor : this.boostColor);
+    this.boostGlowMaterial.opacity = guarded ? 0.24 * this.guard : (0.08 + pulse * 0.065) * this.boostStrength;
     this.boostGlow.scale.setScalar(1.034 + pulse * 0.014);
     for (const light of this.boostLights) {
       light.intensity = this.boosted && exitEffectsVisible ? 7.5 * pulse * this.boostStrength : 0;
       light.position.copy(light.userData.offset).applyMatrix4(this.mesh.matrixWorld);
     }
     for (const state of this.boostMaterials) {
-      if (this.boosted) {
+      if (guarded) {
+        state.material.emissive.copy(state.emissive).lerp(this.guardColor, 0.5 * this.guard);
+        state.material.emissiveIntensity = state.emissiveIntensity + 0.75 * this.guard;
+      } else if (this.boosted) {
         state.material.emissive.copy(state.emissive).lerp(this.boostColor, 0.86 * this.boostStrength);
         state.material.emissiveIntensity = state.emissiveIntensity + (1.1 + pulse * 0.65) * this.boostStrength;
       } else {
@@ -35027,6 +35527,10 @@ class Player {
   isHopping() {
     return this.hopping;
   }
+  // Falling, with the road close enough below to hit what stands on it.
+  isComingDown() {
+    return this.jumpActive && this.jumpVelocity < 0 && !this.isAirborne();
+  }
   isAirborne() {
     return this.jumpClearance > (this.hopping ? HOP_CLEARANCE : 0.32);
   }
@@ -35086,6 +35590,11 @@ class Player {
     this.mesh.scale.setScalar(THREE.MathUtils.lerp(1, 0.08, fade));
     this.mesh.visible = progress < CLEAR_EXIT_VISIBLE_END;
   }
+  // Seconds left in which the car breaks what it touches after a landing. Shown as a white
+  // sheen that dies away over the last of them.
+  setGuard(seconds) {
+    this.guard = THREE.MathUtils.clamp(seconds / 0.4, 0, 1);
+  }
   setInvulnerable(value) {
     this.invulnerable = value;
     if (!value) this.vehicleRoot.visible = this.vehicleReady;
@@ -35107,6 +35616,7 @@ class Player {
     this.mesh.scale.setScalar(1);
     this.mesh.visible = true;
     this.mesh.rotation.set(0, 0, 0);
+    this.guard = 0;
     this.repairTime = 0;
     this.gapFallActive = false;
     this.gapFallElapsed = 0;
@@ -35175,6 +35685,36 @@ class Player {
     this.thrusterGlowTexture.dispose();
   }
 }
+const FILES = /* @__PURE__ */ Object.assign({});
+const toKey = (words) => words.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+const URLS = new Map(Object.entries(FILES).map(([path, url]) => [toKey(path.replace(/^.*\/|\.\w+$/g, "")), url]));
+class VoiceLines {
+  constructor() {
+    __publicField(this, "lines", /* @__PURE__ */ new Map());
+    __publicField(this, "loading", false);
+    __publicField(this, "busyUntil", 0);
+  }
+  load(context) {
+    if (this.loading) return;
+    this.loading = true;
+    for (const [key, url] of URLS) {
+      void fetch(url).then((response) => response.arrayBuffer()).then((data) => context.decodeAudioData(data)).then((buffer) => this.lines.set(key, buffer)).catch(() => void 0);
+    }
+  }
+  // Lines wait for one another, so two asked for together are said one after the other.
+  say(context, words, delay, volume) {
+    const buffer = this.lines.get(toKey(words));
+    if (!buffer) return;
+    const start = Math.max(context.currentTime + delay, this.busyUntil);
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    gain.gain.value = volume;
+    source.connect(gain).connect(context.destination);
+    source.start(start);
+    this.busyUntil = start + buffer.duration + 0.12;
+  }
+}
 const assetUrl = (path) => `${"./"}${path}`;
 const MENU_TRACK = { key: "menu", title: "DEA EX MACHINA", src: assetUrl("audio/bgm/dea-ex-machina.m4a") };
 const WEATHER_TRACKS = [
@@ -35235,6 +35775,7 @@ class GameAudio {
     __publicField(this, "musicFadeFrame", 0);
     __publicField(this, "musicMix", 1);
     __publicField(this, "unlocked", false);
+    __publicField(this, "voice", new VoiceLines());
     __publicField(this, "recentStageTrackKeys", []);
     __publicField(this, "engineLow", null);
     __publicField(this, "engineHigh", null);
@@ -35281,6 +35822,7 @@ class GameAudio {
     if (!this.context) this.context = new AudioContext();
     if (this.context.state === "suspended") await this.context.resume();
     this.unlocked = true;
+    this.voice.load(this.context);
     this.ensureEngine();
     void this.startDesiredMusic();
   }
@@ -35562,8 +36104,8 @@ class GameAudio {
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const now = context.currentTime;
     const mixVolume = this.volume * this.sfxMixBoost;
-    const base = kind === "repair" ? 620 : kind === "overdrive" ? 700 : kind === "weapon" ? 860 : 780;
-    const steps = kind === "repair" ? [1, 1.25, 1.5, 2] : kind === "overdrive" ? [1, 1.5, 2, 3] : kind === "weapon" ? [1, 1, 1.5, 1.5] : [1, 1.25, 2, 2.5];
+    const base = kind === "repair" ? 620 : kind === "overdrive" ? 700 : kind === "weapon" ? 860 : kind === "magnet" ? 520 : 780;
+    const steps = kind === "repair" ? [1, 1.25, 1.5, 2] : kind === "overdrive" ? [1, 1.5, 2, 3] : kind === "weapon" ? [1, 1, 1.5, 1.5] : kind === "magnet" ? [1, 2, 1, 2] : [1, 1.25, 2, 2.5];
     steps.forEach((step, index) => {
       const start = now + index * 0.05;
       const last = index === steps.length - 1;
@@ -35731,6 +36273,12 @@ class GameAudio {
     body.stop(now + 0.09);
     snap.stop(now + 0.02);
   }
+  // Says a line if there is a recording of it.
+  say(words, delay = 0) {
+    const context = this.context;
+    if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    this.voice.say(context, words, delay, this.volume * this.sfxMixBoost);
+  }
   playClearImpact() {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
@@ -35768,6 +36316,10 @@ class GameAudio {
   }
   playHopLanding() {
     this.playHopTone(120, 46, 0.2, 0.12);
+  }
+  // One tick for each blink of a boost running out, lower as less is left.
+  playBoostFading(left) {
+    this.playHopTone(520 + left * 420, 400 + left * 300, 0.09, 0.07);
   }
   playHopTone(from, to, level, length) {
     const context = this.context;
@@ -36049,7 +36601,8 @@ const DEFAULT_PLAYER_UPGRADES = {
   boost: 0,
   weaponRange: 0,
   weaponPower: 0,
-  weaponVelocity: 0
+  weaponVelocity: 0,
+  magnet: 0
 };
 const DEFAULT_AUDIO_SETTINGS = {
   bgmVolume: 0.7,
@@ -36077,7 +36630,8 @@ const INITIAL_GAME_SNAPSHOT = {
   speed: 8,
   status: "ready",
   effect: "NONE",
-  effectTime: { boost: 0, fire: 0, double: 0 },
+  effectTime: { boost: 0, fire: 0, double: 0, magnet: 0 },
+  boostEnding: false,
   weather: "clear",
   bgmTitle: "DEA EX MACHINA",
   message: "",
@@ -36099,7 +36653,14 @@ const FINISH_ROUTE_PREPARE_SECONDS = 4.5;
 const FINISH_ROUTE_PREVIEW_DISTANCE = 132;
 const IMPACT_SCORE_PENALTY = 2e3;
 const CLEAN_RUN_BONUS = 5e3;
-const BOOST_SPEED_SCALES = [0.72, 0.86, 1, 1.15];
+const BOOST_SPEED_SCALES = [1, 1.2, 1.4, 1.6];
+const BOOST_FADE_SECONDS = 1.3;
+const BOOST_FADE_SPEED = 0.35;
+const BOOST_GRACE_SECONDS = 0.5;
+const LANDING_GUARD_SECONDS = 1.2;
+const HOP_LANDING_GUARD_SECONDS = 0.5;
+const MAGNET_DURATION = 8;
+const MAGNET_PULSE_SECONDS = 0.34;
 const BEAM_RANGES = [62, 80, 98, 116];
 const BEAM_DAMAGE = [1.5, 2, 3, 6];
 const BEAM_VELOCITIES = [96, 112, 128, 144];
@@ -36108,7 +36669,7 @@ const WRECK_STOP_SECONDS = 0.05;
 const WRECK_STOP_COOLDOWN = 0.4;
 const HELD_LANE_REPEAT_DELAY = 0.16;
 const JUMP_BUFFER_SECONDS = 0.16;
-const BOOST_KICK_SPEED = 9;
+const BOOST_KICK_SPEED = 14;
 const MAX_RENDER_PIXELS = 324e4;
 const SPEED_DISTORTION_SHADER = {
   name: "AFTERTRACESpeedDistortion",
@@ -36261,6 +36822,10 @@ class Game {
     __publicField(this, "status", "ready");
     __publicField(this, "invulnerableTime", 0);
     __publicField(this, "overdriveTime", 0);
+    __publicField(this, "boostGraceTime", 0);
+    __publicField(this, "landingGuardTime", 0);
+    __publicField(this, "magnetTime", 0);
+    __publicField(this, "magnetPulseTimer", 0);
     // Boosts in hand, and how far the RINGs have filled the next slot. Trial only.
     __publicField(this, "boostStock", 0);
     __publicField(this, "boostCharge", 0);
@@ -36440,16 +37005,17 @@ class Game {
         this.scoreBreakdown.drive += drivePoints;
         if (driveMultiplier > 1) this.scoreBreakdown.multiplier += drivePoints;
         this.invulnerableTime = Math.max(0, this.invulnerableTime - delta);
+        this.boostGraceTime = this.overdriveTime > 0 ? BOOST_GRACE_SECONDS : Math.max(0, this.boostGraceTime - delta);
         this.overdriveTime = Math.max(0, this.overdriveTime - delta);
+        this.landingGuardTime = Math.max(0, this.landingGuardTime - delta);
         this.weaponTime = Math.max(0, this.weaponTime - delta);
         this.scoreMultiplierTime = Math.max(0, this.scoreMultiplierTime - delta);
         this.speedRecoveryTime = Math.max(0, this.speedRecoveryTime - delta);
         this.damageFlashTime = Math.max(0, this.damageFlashTime - delta);
         this.messageTime = Math.max(0, this.messageTime - delta);
         this.player.setInvulnerable(this.invulnerableTime > 0);
-        const overdriveBlend = THREE.MathUtils.smoothstep(this.overdriveTime, 0, 1.6);
-        const overdriveWarningPulse = this.overdriveTime > 0 && this.overdriveTime < 1.6 ? 0.35 + (0.5 + Math.sin(this.elapsed * 18) * 0.5) * 0.65 : 1;
-        this.player.setBoosted(this.overdriveTime > 0, overdriveBlend * overdriveWarningPulse);
+        this.player.setBoosted(this.overdriveTime > 0, this.getBoostGlow(delta));
+        this.player.setGuard(this.landingGuardTime);
         this.updateHeldInput(delta);
         this.updateHop(delta);
         const jumpWasActive = this.player.isJumpActive() && !this.player.isHopping();
@@ -36468,9 +37034,14 @@ class Game {
         playerUpdated = true;
         if (jumpWasActive) this.addAirtimeScore(delta);
         const landing = this.player.consumeLanding();
+        if (this.player.isComingDown() || landing) {
+          const guard = (landing == null ? void 0 : landing.hop) || this.player.isHopping() ? HOP_LANDING_GUARD_SECONDS : LANDING_GUARD_SECONDS;
+          this.landingGuardTime = Math.max(this.landingGuardTime, guard);
+        }
         if (landing == null ? void 0 : landing.hop) {
           this.audio.playHopLanding();
         } else if (landing) {
+          this.itemBursts.land();
           this.rampLaunchSpeed = 0;
           this.message = `AIRTIME ${this.currentAirtime.toFixed(2)}s +${Math.floor(this.currentAirtimeScore)}`;
           this.messageTime = 1.1;
@@ -36479,7 +37050,7 @@ class Game {
         }
         const boostScale = BOOST_SPEED_SCALES[this.upgrades.boost];
         const boostTargetSpeed = this.stageDefinition.cruiseSpeed + (this.stageDefinition.overdriveSpeed - this.stageDefinition.cruiseSpeed) * boostScale;
-        const baseTargetSpeed = THREE.MathUtils.lerp(this.stageDefinition.cruiseSpeed, boostTargetSpeed, overdriveBlend);
+        const baseTargetSpeed = THREE.MathUtils.lerp(this.stageDefinition.cruiseSpeed, boostTargetSpeed, this.getBoostPush());
         const roadCurveLoad = THREE.MathUtils.clamp(Math.abs(this.environment.getRoadHeading(-10)) / 0.075, 0, 1);
         const steeringLoad = this.player.getSteeringLoad();
         const speedLoad = roadCurveLoad * 0.016 + steeringLoad * 0.01;
@@ -36488,7 +37059,7 @@ class Game {
           baseTargetSpeed * (1 - speedLoad) + enginePace,
           this.player.isJumpActive() ? this.rampLaunchSpeed : 0
         );
-        const acceleration = this.speedRecoveryTime > 0 ? 0.72 + this.upgrades.drive * 0.24 : 2.8 + this.upgrades.drive * 0.55;
+        const acceleration = this.speedRecoveryTime > 0 ? 0.72 + this.upgrades.drive * 0.24 : (this.overdriveTime > 0 ? 4.2 : 2.8) + this.upgrades.drive * 0.55;
         this.currentSpeed = this.crashTime > 0 ? THREE.MathUtils.damp(this.currentSpeed, 8, 7, delta) : THREE.MathUtils.damp(this.currentSpeed, targetSpeed, acceleration, delta);
         if (this.weaponTime > 0) {
           this.weaponFireTimer -= delta;
@@ -36504,8 +37075,10 @@ class Game {
           }
         }
         const scoreMultiplier = this.scoreMultiplierTime > 0 ? 2 : 1;
-        if (this.course === "route") this.obstacleManager.setRouteState(this.player.getJumpHeight(), this.boostStock >= BOOST_STOCK_MAX, this.camera.position);
-        for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), this.overdriveTime > 0, this.hp < this.maxHp, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
+        if (this.course === "route") this.obstacleManager.setRouteState(this.boostStock >= BOOST_STOCK_MAX, this.overdriveTime > 0, this.camera.position);
+        this.updateMagnet(delta);
+        const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0;
+        for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), breaksThrough, this.hp < this.maxHp, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
           this.handleEvent(event);
         }
         if (this.obstacleManager.buffetSide !== 0) this.player.buffet(this.obstacleManager.buffetSide);
@@ -36525,7 +37098,7 @@ class Game {
         this.clearExitProgress = progress;
         const accelerationCurve = progress * progress * (3 - 2 * progress);
         const exitBoosted = this.overdriveTime > 0 || accelerating;
-        const retainedBoostStrength = this.overdriveTime > 0 ? THREE.MathUtils.smoothstep(this.overdriveTime, 0, 1.6) : 0;
+        const retainedBoostStrength = this.overdriveTime > 0 ? THREE.MathUtils.smoothstep(this.overdriveTime, 0, BOOST_FADE_SECONDS) : 0;
         this.currentSpeed = accelerating ? THREE.MathUtils.lerp(this.clearExitStartSpeed, Math.max(175, this.clearExitStartSpeed), accelerationCurve) : THREE.MathUtils.damp(this.currentSpeed, this.clearExitStartSpeed, 2.8, delta);
         this.player.setInvulnerable(false);
         this.player.setBoosted(exitBoosted, accelerating ? 1 : retainedBoostStrength);
@@ -36625,6 +37198,8 @@ class Game {
       this.itemBursts.update(delta, this.player.mesh.position, this.environment.getRoadElevation(this.player.getZ()));
       this.updateCamera(delta);
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
+      const car = this.player.mesh;
+      nightUniforms.uAtBeam.value.set(car.position.x, car.position.y + 0.3, car.position.z - 1.2, Math.tan(-car.rotation.y));
       this.environment.anchorSky(this.camera.position);
       this.updateSpeedDistortion(rawDelta);
       this.snapshotTimer -= delta;
@@ -36749,9 +37324,7 @@ class Game {
     if (this.course !== "route" || this.status !== "running" || this.boostStock === 0) return;
     this.boostStock--;
     this.overdriveTime += BOOST_USE_SECONDS;
-    this.speedRecoveryTime = 0;
-    this.crashTime = 0;
-    this.currentSpeed += BOOST_KICK_SPEED;
+    this.kickOffBoost();
     this.boostLaunchTime = 0.44;
     this.player.setBoosted(true);
     this.itemBursts.launch(false);
@@ -36759,6 +37332,39 @@ class Game {
     this.message = "BOOST ON";
     this.messageTime = 0.9;
     this.publishSnapshot();
+  }
+  kickOffBoost() {
+    this.speedRecoveryTime = 0;
+    this.crashTime = 0;
+    this.currentSpeed += BOOST_KICK_SPEED;
+  }
+  // Full strength until the last stretch, then blinking faster and weaker to the end.
+  getBoostGlow(delta) {
+    const left = this.overdriveTime;
+    if (left <= 0) return 0;
+    if (left >= BOOST_FADE_SECONDS) return 1;
+    const blinks = (time) => {
+      const gone = BOOST_FADE_SECONDS - Math.max(0, time);
+      return gone * 3.2 + gone * gone * 1.1;
+    };
+    const phase = blinks(left) % 1;
+    if (Math.floor(blinks(left)) > Math.floor(blinks(left + delta))) this.audio.playBoostFading(left / BOOST_FADE_SECONDS);
+    const lit = 1 - THREE.MathUtils.smoothstep(phase, 0.44, 0.56) + THREE.MathUtils.smoothstep(phase, 0.94, 1);
+    return (0.1 + lit * 0.9) * THREE.MathUtils.lerp(0.45, 1, left / BOOST_FADE_SECONDS);
+  }
+  // One while a boost has its full push, easing down as it runs out.
+  getBoostPush() {
+    if (this.overdriveTime <= 0) return 0;
+    return THREE.MathUtils.lerp(BOOST_FADE_SPEED, 1, THREE.MathUtils.smoothstep(this.overdriveTime, 0, BOOST_FADE_SECONDS));
+  }
+  updateMagnet(delta) {
+    this.magnetTime = Math.max(0, this.magnetTime - delta);
+    this.obstacleManager.setMagnet(this.magnetTime > 0 ? MAGNET_FIELDS[this.upgrades.magnet] : null, this.player.getJumpHeight());
+    if (this.magnetTime <= 0) return;
+    this.magnetPulseTimer -= delta;
+    if (this.magnetPulseTimer > 0) return;
+    this.magnetPulseTimer = MAGNET_PULSE_SECONDS;
+    this.itemBursts.draw(this.upgrades.magnet > 0);
   }
   gainBoostCharge(slots) {
     if (this.boostStock >= BOOST_STOCK_MAX) return;
@@ -36776,6 +37382,7 @@ class Game {
     this.jumpBufferTime = Math.max(0, this.jumpBufferTime - delta);
     if (!this.player.hop(this.environment.getRoadElevation(0))) return;
     this.jumpBufferTime = 0;
+    this.landingGuardTime = 0;
     this.audio.playHop();
   }
   updateHeldInput(delta) {
@@ -36873,7 +37480,7 @@ class Game {
       }
       this.itemBursts.launch(true);
       this.overdriveTime = OVERDRIVE_DURATION;
-      this.speedRecoveryTime = 0;
+      this.kickOffBoost();
       this.addScore(200, "pickup");
       this.player.setBoosted(true);
       this.audio.playPickup("overdrive");
@@ -36888,6 +37495,16 @@ class Game {
       this.addScore(200, "pickup");
       this.audio.playPickup("weapon");
       this.message = "TWIN FIRE";
+      this.messageTime = 1.2;
+      return;
+    }
+    if (event === "magnet") {
+      this.itemBursts.collect("magnet");
+      this.magnetTime = MAGNET_DURATION;
+      this.magnetPulseTimer = 0;
+      this.addScore(200, "pickup");
+      this.audio.playPickup("magnet");
+      this.message = "MAGNET";
       this.messageTime = 1.2;
       return;
     }
@@ -37039,10 +37656,10 @@ class Game {
     this.realistic = realistic;
     this.sunShadow.setEnabled(realistic);
     this.gradePass.enabled = realistic;
-    this.scene.environmentIntensity = realistic ? REALISTIC_WEATHER[weather].ambient : 1;
+    this.scene.environmentIntensity = realistic ? realisticWeather(this.stageDefinition.theme, weather).ambient : 1;
     if (!realistic) this.scene.environment = null;
     this.player.setRealisticLighting(realistic);
-    this.obstacleManager.setDaylight(realistic ? REALISTIC_WEATHER[weather].daylight : null);
+    this.obstacleManager.setDaylight(realistic ? realisticWeather(this.stageDefinition.theme, weather).daylight : null);
   }
   captureEnvironment() {
     const previous = this.environmentTarget;
@@ -37094,8 +37711,13 @@ class Game {
     this.gapFallTime = GAP_FALL_DURATION;
     this.rampLaunchSpeed = 0;
     this.overdriveTime = 0;
+    this.boostGraceTime = 0;
+    this.landingGuardTime = 0;
+    this.magnetTime = 0;
+    this.obstacleManager.setMagnet(null);
     this.weaponTime = 0;
     this.player.setBoosted(false);
+    this.player.setGuard(0);
     this.player.beginGapFall();
     this.obstacleManager.setSpawning(false);
     this.message = "FALLING";
@@ -37120,10 +37742,15 @@ class Game {
     this.damageFlashTime = 0;
     this.weaponTime = 0;
     this.weaponFireTimer = 0;
+    this.magnetTime = 0;
+    this.obstacleManager.setMagnet(null);
+    this.landingGuardTime = 0;
+    this.player.setGuard(0);
     this.obstacleManager.beginFinishRun();
     this.message = "STAGE CLEAR";
     this.messageTime = Number.POSITIVE_INFINITY;
     this.audio.playClearImpact();
+    this.audio.say("STAGE CLEAR");
     this.audio.raiseMusicForClear();
     this.publishSnapshot();
   }
@@ -37162,6 +37789,9 @@ class Game {
       status: "countdown",
       invulnerableTime: 0,
       overdriveTime: 0,
+      boostGraceTime: 0,
+      landingGuardTime: 0,
+      magnetTime: 0,
       boostStock: 0,
       boostCharge: 0,
       jumpBufferTime: 0,
@@ -37218,6 +37848,9 @@ class Game {
       status: "ready",
       invulnerableTime: 0,
       overdriveTime: 0,
+      boostGraceTime: 0,
+      landingGuardTime: 0,
+      magnetTime: 0,
       boostStock: 0,
       boostCharge: 0,
       jumpBufferTime: 0,
@@ -37259,14 +37892,21 @@ class Game {
       boost: THREE.MathUtils.clamp(Math.floor(upgrades.boost), 0, 3),
       weaponRange: THREE.MathUtils.clamp(Math.floor(upgrades.weaponRange), 0, 3),
       weaponPower: THREE.MathUtils.clamp(Math.floor(upgrades.weaponPower), 0, 3),
-      weaponVelocity: THREE.MathUtils.clamp(Math.floor(upgrades.weaponVelocity), 0, 3)
+      weaponVelocity: THREE.MathUtils.clamp(Math.floor(upgrades.weaponVelocity), 0, 3),
+      magnet: THREE.MathUtils.clamp(Math.floor(upgrades.magnet), 0, MAGNET_FIELDS.length - 1)
     };
   }
   playResultStamps(count, newRecord = false) {
     for (let index = 0; index < count; index++) {
       this.audio.playResultStamp(getResultStarImpactDelayMs(index) / 1e3, 1 + index * 0.35);
     }
-    if (newRecord) this.audio.playNewRecordStamp(getResultRecordStampDelayMs(count) / 1e3);
+    if (!newRecord) return;
+    const stampDelay = getResultRecordStampDelayMs(count) / 1e3;
+    this.audio.playNewRecordStamp(stampDelay);
+    this.audio.say("NEW RECORD", stampDelay);
+  }
+  announceResult(words, delay) {
+    this.audio.say(words, delay);
   }
   setCovered(covered) {
     this.covered = covered;
@@ -37293,7 +37933,7 @@ class Game {
     this.composer.render();
   }
   updateSpeedDistortion(delta) {
-    const target = this.status === "running" && this.overdriveTime > 0 || this.status === "clearing" && (this.overdriveTime > 0 || this.clearTimer > this.clearHoldDuration) ? 1 : 0;
+    const target = this.status === "running" ? this.getBoostPush() : this.status === "clearing" && (this.overdriveTime > 0 || this.clearTimer > this.clearHoldDuration) ? 1 : 0;
     this.speedDistortionStrength = THREE.MathUtils.damp(
       this.speedDistortionStrength,
       target,
@@ -37315,7 +37955,7 @@ class Game {
     const boostLaunchProgress = 1 - this.boostLaunchTime / 0.44;
     const boostLaunchEnvelope = this.boostLaunchTime > 0 ? Math.sin(boostLaunchProgress * Math.PI) : 0;
     const boostAirborne = this.player.isBoostJumpActive() ? this.player.getAirborneAmount() : 0;
-    const baseGameplayFov = clearAccelerating ? 92 : this.overdriveTime > 0 ? 86 : 70;
+    const baseGameplayFov = clearAccelerating ? 92 : 70 + this.getBoostPush() * 18;
     const gameplayFov = Math.min(94, baseGameplayFov + boostLaunchEnvelope * 8 + boostAirborne * 3);
     const targetFov = THREE.MathUtils.lerp(58, gameplayFov, this.cameraViewBlend);
     const nextFov = THREE.MathUtils.damp(this.cameraFov, targetFov, 4.5, delta);
@@ -37417,8 +38057,10 @@ class Game {
       effectTime: {
         boost: Math.min(1, this.overdriveTime / (this.course === "route" ? BOOST_USE_SECONDS : OVERDRIVE_DURATION)),
         fire: Math.min(1, this.weaponTime / WEAPON_DURATION),
-        double: Math.min(1, this.scoreMultiplierTime / SCORE_MULTIPLIER_DURATION)
+        double: Math.min(1, this.scoreMultiplierTime / SCORE_MULTIPLIER_DURATION),
+        magnet: Math.min(1, this.magnetTime / MAGNET_DURATION)
       },
+      boostEnding: this.overdriveTime > 0 && this.overdriveTime < BOOST_FADE_SECONDS,
       weather: this.weather,
       bgmTitle: this.audio.getTrackTitle(),
       message: this.messageTime > 0 ? this.message : "",
@@ -37479,6 +38121,10 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     playResultStamps: (count, newRecord) => {
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(count, newRecord);
+    },
+    announceResult: (words, delay) => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.announceResult(words, delay);
     },
     playUi: (kind) => {
       var _a;
@@ -37799,7 +38445,8 @@ function normalizeProfile(value) {
       boost: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.boost),
       weaponRange: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponRange, legacyWeaponLevel),
       weaponPower: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponPower, legacyWeaponLevel),
-      weaponVelocity: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponVelocity, legacyWeaponLevel)
+      weaponVelocity: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponVelocity, legacyWeaponLevel),
+      magnet: Math.min(1, normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.magnet))
     }
   };
 }
@@ -37970,6 +38617,10 @@ function App() {
   const recordedClearStage = reactExports.useRef(0);
   const settledRingRun = reactExports.useRef(false);
   const trialBestScore = reactExports.useRef(0);
+  const announceResult = reactExports.useCallback((words, delay) => {
+    var _a;
+    return (_a = gameRef.current) == null ? void 0 : _a.announceResult(words, delay);
+  }, []);
   const handleSnapshot = reactExports.useCallback((next) => {
     var _a, _b;
     latestSnapshot.current = next;
@@ -38155,6 +38806,7 @@ function App() {
           var _a;
           return (_a = gameRef.current) == null ? void 0 : _a.useBoost();
         },
+        onAnnounce: announceResult,
         onExit: () => navigate(returnToMenu),
         onRetry: () => navigate(retryStage),
         onNextStage: () => navigate(playNextStage)

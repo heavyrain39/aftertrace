@@ -489,6 +489,7 @@
   --repair: #25d980;
   --boost: #3aaaf5;
   --double: #b45cff;
+  --magnet: #ff7a2f;
   --flood: #ff5230;
   --accent: #ffe14d;
   --slant: -14deg;
@@ -1428,7 +1429,7 @@ button:disabled {
 }
 
 .garage-title {
-  margin-top: calc(var(--u) * 5);
+  margin-top: calc(var(--u) * 3);
   padding-left: calc(var(--u) * 7);
   font-size: calc(var(--u) * 18.5);
   flex: none;
@@ -1441,7 +1442,7 @@ button:disabled {
 }
 
 .garage-band {
-  margin-block: calc(var(--u) * 11) calc(var(--u) * 13);
+  margin-block: calc(var(--u) * 10) calc(var(--u) * 10);
   flex: 1;
 }
 
@@ -1524,19 +1525,20 @@ button:disabled {
 
 .garage-summary {
   min-height: 2.7em;
-  margin: calc(var(--u) * 4) 0;
+  margin: calc(var(--u) * 3) 0;
   font-size: calc(var(--u) * 4.2);
   line-height: 1.35;
 }
 
 .garage-tabs {
-  gap: calc(var(--u) * 2);
-  display: flex;
+  gap: calc(var(--u) * 1.6) calc(var(--u) * 2);
+  grid-template-columns: repeat(3, 1fr);
+  display: grid;
 }
 
 .garage-tab {
-  font-size: calc(var(--u) * 4.2);
-  flex: 1;
+  min-height: calc(var(--u) * 9);
+  font-size: calc(var(--u) * 4.8);
   padding: 0;
 }
 
@@ -1887,6 +1889,10 @@ button:disabled {
   --tone: var(--double);
 }
 
+.tone-magnet {
+  --tone: var(--magnet);
+}
+
 .tone-gold {
   --tone: var(--gold);
 }
@@ -2100,6 +2106,16 @@ button:disabled {
 @supports (color: color-mix(in lab, red, red)) {
   .hud-effect i {
     background: linear-gradient(var(--tone), var(--tone)) left / calc(var(--left) * 100%) 100% no-repeat, color-mix(in srgb, var(--tone) 48%, var(--paper));
+  }
+}
+
+.hud-effect.is-ending i {
+  animation: .26s step-end infinite effect-ending;
+}
+
+@keyframes effect-ending {
+  50% {
+    opacity: .35;
   }
 }
 
