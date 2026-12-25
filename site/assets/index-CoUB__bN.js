@@ -14268,7 +14268,7 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onB
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "hud-top", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-score", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-plate hud-plate--left", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TickingNumber, { target: snapshot.score, grouped: true }) }, `x${snapshot.effectTime.double > 0}`),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hull", role: "img", "aria-label": `Hull ${snapshot.hp} of ${snapshot.maxHp}`, children: Array.from({ length: snapshot.maxHp }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: index < snapshot.hp ? void 0 : "is-lost" }, index)) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hull", role: "img", "aria-label": `Hull ${snapshot.hp} of ${snapshot.maxHp}`, children: Array.from({ length: snapshot.maxHp }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < snapshot.hp ? void 0 : "is-lost" }, index)) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "hud-menu", sfx: "back", onClick: onExit, children: "MENU" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-clock", children: [
@@ -32091,31 +32091,96 @@ function drawRing(context, size) {
   context.fillStyle = band;
   context.fillRect(0, 0, size, size);
 }
-const BARRELS = 2;
-const QUADS = BARRELS * 2;
-const LIFE = 0.07;
+const SHOTS = 4;
+const LIFE = 0.32;
+const BURST = 0;
+const TONGUE = 1;
+const VENT = 2;
+const ION = 3;
+const HALO = 4;
+const TIP = 5;
+const PARTS = [HALO, TIP, TONGUE, VENT, VENT, VENT, BURST, ION, ION, ION, ION, ION, ION, ION];
 const vertexShader$1 = (
   /* glsl */
   `
-attribute vec3 aAt;
-attribute vec3 aAhead;
-attribute vec4 aLook; // blade or flare, size, roll, how far gone
+attribute vec3 aPart; // which shot, what part of it, which one of its kind
+uniform vec4 uAt[ ${SHOTS} ]; // muzzle, age
+uniform vec4 uAhead[ ${SHOTS} ]; // where it points, seed
+uniform vec4 uLook[ ${SHOTS} ]; // size, warmth of the barrel, how far the car has moved aside since
 varying vec2 vAt;
-varying vec4 vLook;
+varying vec4 vLook; // part, how far gone, seed, warmth
+float pick( float n ) { return fract( sin( n * 12.9898 + 4.1 ) * 43758.5453 ); }
 void main() {
-    vLook = aLook;
+    int shot = int( aPart.x + 0.5 );
+    float part = aPart.y;
+    float age = uAt[ shot ].w;
+    vec3 at = uAt[ shot ].xyz;
+    vec3 ahead = uAhead[ shot ].xyz;
+    float size = uLook[ shot ].x;
+    float seed = uAhead[ shot ].w + aPart.z * 3.71 + part * 17.3;
+    float r1 = pick( seed );
+    float r2 = pick( seed + 1.7 );
+    float r3 = pick( seed + 3.1 );
+    vec3 side = normalize( cross( ahead, vec3( 0.0, 1.0, 0.0 ) ) );
+    vec3 up = cross( side, ahead );
+
+    float life = part < 0.5 ? 0.1 : part < 1.5 ? 0.085 : part < 2.5 ? 0.05 + 0.035 * r1 : part < 3.5 ? 0.1 + 0.2 * r1 * r1 : part < 4.5 ? 0.075 : ${LIFE.toFixed(2)};
+    float gone = age / life;
     vAt = position.xy * 2.0;
+    vLook = vec4( part, gone, r2 * 40.0, uLook[ shot ].y );
+    if ( age < 0.0 || gone >= 1.0 ) {
+        gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
+        return;
+    }
+    // Out fast, then hanging: how a burst of gas spreads.
+    float open = 1.0 - exp( - 4.0 * gone );
+
     vec4 seen;
-    if ( aLook.x > 0.5 ) {
-        // Along the shot, turned about it to face the camera.
-        vec3 side = normalize( cross( aAhead, cameraPosition - aAt ) );
-        float reach = aLook.y * mix( 1.5, 2.9, aLook.w );
-        seen = viewMatrix * vec4( aAt + aAhead * ( ( position.y + 0.5 ) * reach - 0.08 ) + side * position.x * aLook.y * 0.5, 1.0 );
+    if ( part > 0.5 && part < 3.5 ) {
+        // Along its own way, turned about it to face the camera.
+        vec3 way = ahead;
+        vec3 from = at;
+        float reach;
+        float wide;
+        if ( part < 1.5 ) {
+            way = normalize( ahead + side * ( r1 - 0.5 ) * 0.12 + up * ( r3 - 0.4 ) * 0.1 );
+            reach = size * mix( 0.75, 2.5 + 0.9 * r2, open );
+            wide = size * mix( 0.3, 0.56, open );
+            from -= way * 0.06;
+        } else if ( part < 2.5 ) {
+            float turn = ( aPart.z + 0.7 * r1 ) * 2.094 + uAhead[ shot ].w * 6.283;
+            float lean = 0.7 + 0.75 * r2;
+            way = ahead * cos( lean ) + ( side * cos( turn ) + up * sin( turn ) ) * sin( lean );
+            reach = size * ( 0.35 + 0.75 * r3 * r3 ) * mix( 0.45, 1.25, open );
+            wide = size * 0.3;
+        } else {
+            // Thrown ahead, braked by the air, then carried off by it. They no longer belong
+            // to the car, so they stay behind when it swerves.
+            float turn = ( aPart.z + r2 ) * 0.898 * 3.0;
+            float spread = 0.12 + 0.62 * r3;
+            float speed = ( 9.0 + 17.0 * r1 ) * size;
+            vec3 thrown = normalize( ahead + ( side * cos( turn ) + up * sin( turn ) ) * spread ) * speed;
+            float brake = exp( - 9.0 * age );
+            vec3 wind = vec3( 0.0, - 2.2, 26.0 ) * age;
+            from += vec3( uLook[ shot ].z, 0.0, 0.0 ) + thrown * ( 1.0 - brake ) / 9.0 + wind * age * 0.5;
+            vec3 pace = thrown * brake + wind;
+            way = normalize( pace );
+            reach = 0.03 + length( pace ) * 0.013;
+            wide = 0.02 + 0.016 * r2;
+        }
+        vec3 across = cross( way, cameraPosition - from );
+        across /= max( 0.0001, length( across ) );
+        seen = viewMatrix * vec4( from + way * ( position.y + 0.5 ) * reach + across * position.x * wide, 1.0 );
     } else {
-        seen = viewMatrix * vec4( aAt, 1.0 );
-        seen.xy += position.xy * aLook.y * mix( 1.0, 1.7, sqrt( aLook.w ) );
-        // Clear of the barrel it comes from.
-        seen.z += 0.12;
+        // Facing the camera, its upright along the barrel.
+        vec2 along = ( viewMatrix * vec4( ahead, 0.0 ) ).xy;
+        along /= max( 0.0001, length( along ) );
+        float wide = part < 0.5 ? mix( 0.5, 1.25, open ) * ( 0.85 + 0.4 * r1 ) : part < 4.5 ? mix( 1.5, 2.1, open ) : 0.5;
+        // The burst rolls forward as it swells.
+        seen = viewMatrix * vec4( at + ahead * ( part < 0.5 ? 0.04 + 0.2 * open + 0.22 * gone : 0.0 ), 1.0 );
+        seen.xy += ( along * position.y + vec2( along.y, - along.x ) * position.x ) * wide * size;
+        // Clear of the barrel; the halo spills over the nose it comes from.
+        seen.z += part > 3.5 ? 0.45 : 0.12;
     }
     gl_Position = projectionMatrix * seen;
 }
@@ -32126,50 +32191,105 @@ const fragmentShader$1 = (
   `
 varying vec2 vAt;
 varying vec4 vLook;
+float grain( vec2 p ) {
+    p = fract( p * vec2( 0.1031, 0.1137 ) );
+    p += dot( p, p.yx + 19.19 );
+    return fract( ( p.x + p.y ) * p.x * 7.13 );
+}
+float noise( vec2 p ) {
+    vec2 cell = floor( p );
+    vec2 f = p - cell;
+    f = f * f * ( 3.0 - 2.0 * f );
+    return mix( mix( grain( cell ), grain( cell + vec2( 1.0, 0.0 ) ), f.x ),
+        mix( grain( cell + vec2( 0.0, 1.0 ) ), grain( cell + 1.0 ), f.x ), f.y );
+}
+float cloud( vec2 p ) { return noise( p ) * 0.64 + noise( p * 2.3 + 7.7 ) * 0.36; }
+// Cooling plasma: white, the beam's cyan, then a deep blue.
+vec3 glowing( float heat ) {
+    return mix( mix( vec3( 0.02, 0.14, 0.85 ), vec3( 0.04, 0.86, 1.25 ), smoothstep( 0.0, 0.4, heat ) ),
+        vec3( 2.3, 2.9, 3.1 ), smoothstep( 0.4, 1.0, heat ) );
+}
 void main() {
-    float left = 1.0 - vLook.w;
-    float light;
-    float heat;
-    if ( vLook.x > 0.5 ) {
-        // Edge pixels are read a hair outside the quad, and a power of a negative number is NaN
-        // on real graphics cards, which the bloom then spreads over the whole picture.
-        float along = vAt.y * 0.5 + 0.5;
-        float width = 0.07 + 0.5 * along * ( 1.0 - along ) * ( 1.0 - along );
-        float across = abs( vAt.x ) / width;
-        light = exp( - across * across * 2.0 ) * smoothstep( 0.0, 0.05, along ) * pow( max( 0.0, 1.0 - along ), 1.4 );
-        heat = light * light;
+    float part = vLook.x;
+    float gone = clamp( vLook.y, 0.0, 1.0 );
+    float left = 1.0 - gone;
+    float seed = vLook.z;
+    // Edge pixels are read a hair outside the quad.
+    vec2 at = clamp( vAt, - 1.0, 1.0 );
+    float reach = length( at );
+    float light = 0.0;
+    float heat = 0.0;
+    if ( part < 0.5 ) {
+        // Ragged lobes pushed out of a core, eaten from inside as they cool.
+        vec2 way = at / max( reach, 0.001 );
+        float edge = mix( 0.34, 1.0, noise( way * 1.9 + seed ) );
+        vec2 q = at * 2.6 + vec2( seed, seed * 1.7 - gone * 2.4 );
+        q += ( cloud( q * 0.9 + 3.0 ) - 0.5 ) * 1.4;
+        // Drawn out into streaks the way it is thrown.
+        float streak = cloud( way * 3.4 + vec2( seed * 2.3, reach * 2.2 - gone * 3.0 ) );
+        float torn = smoothstep( gone * 0.52, 0.44 + gone * 0.56, mix( cloud( q * 2.6 ), streak, 0.5 * smoothstep( 0.15, 0.8, reach ) * left ) + 0.26 * left );
+        // Hot gas goes on ahead, so the middle empties first and what is left is lopsided.
+        float body = smoothstep( edge, edge * 0.12, reach ) * mix( 1.0, smoothstep( - 0.7, 0.5, at.y + ( noise( at * 1.4 + seed ) - 0.5 ) * 1.6 ), gone );
+        float core = exp( - dot( at * at, mix( vec2( 30.0, 9.0 ), vec2( 130.0, 70.0 ), min( 1.0, gone * 1.6 ) ) ) ) * left * left * left;
+        light = ( body * torn * 0.9 + core * 2.0 ) * left;
+        heat = core * 1.5 + body * torn * left * 0.75;
+    } else if ( part < 2.5 ) {
+        float along = at.y * 0.5 + 0.5;
+        // The tongue lets go of the barrel as it runs out.
+        float loose = smoothstep( 0.2, 1.0, gone ) * ( part < 1.5 ? 0.62 : 0.4 );
+        float run = clamp( ( along - loose ) / max( 0.05, 1.0 - loose ), 0.0, 1.0 );
+        float flow = along * 3.4 - gone * 5.0 + seed;
+        float across = at.x + ( noise( vec2( flow, seed ) ) - 0.5 ) * 0.9 * run;
+        float wide = 0.07 + 1.5 * run * ( 1.0 - run ) * ( 1.0 - run );
+        across /= wide;
+        float body = exp( - across * across * 2.2 ) * smoothstep( 0.0, 0.1, run ) * ( 1.0 - run ) * smoothstep( 1.0, 0.8, abs( at.x ) );
+        float torn = mix( 1.0, smoothstep( 0.22, 0.62, cloud( vec2( flow * 1.6, at.x * 2.4 + seed ) ) ), clamp( run * 1.5 + gone * 0.5, 0.0, 1.0 ) );
+        light = body * torn * left * ( part < 1.5 ? 2.6 : 2.0 );
+        heat = body * torn * left * 1.35;
+    } else if ( part < 3.5 ) {
+        float along = at.y * 0.5 + 0.5;
+        light = max( 0.0, 1.0 - abs( at.x ) ) * along * smoothstep( 1.0, 0.82, along ) * 1.9 * left;
+        heat = left * 0.95;
+    } else if ( part < 4.5 ) {
+        float soft = max( 0.0, 1.0 - reach );
+        light = soft * soft * soft * 0.42 * left * left;
+        heat = 0.3 + 0.2 * soft * left;
     } else {
-        float reach = length( vAt );
-        float angle = reach > 0.0001 ? atan( vAt.y, vAt.x ) : 0.0;
-        // Six needles, no two alike, over a tight core; a thin level streak like a lens gives.
-        float needle = pow( max( 0.0001, abs( cos( angle * 3.0 + vLook.z ) ) ), 22.0 ) * ( 0.45 + 0.55 * sin( angle * 2.0 + vLook.z * 5.0 ) );
-        float edge = smoothstep( 1.0, 0.55, reach );
-        heat = exp( - reach * reach * 34.0 );
-        light = heat + edge * ( max( 0.0, needle ) * exp( - reach * 3.4 ) * 0.85 + exp( - reach * 5.0 ) * 0.34 )
-            + exp( - vAt.y * vAt.y * 2600.0 ) * exp( - abs( vAt.x ) * 3.2 ) * smoothstep( 1.0, 0.6, abs( vAt.x ) ) * 0.8;
+        // The mouth of the barrel, warmer the longer the burst.
+        float soft = max( 0.0, 1.0 - reach );
+        light = soft * soft * ( exp( - reach * reach * 22.0 ) + 0.18 ) * left * left * ( 0.3 + 0.9 * vLook.w ) * ( 0.75 + 0.5 * noise( vec2( seed, gone * 9.0 ) ) );
+        heat = 0.18 + 0.55 * left * left * soft;
     }
-    vec3 colour = mix( vec3( 0.03, 0.85, 1.25 ), vec3( 2.0, 2.7, 2.9 ), clamp( heat, 0.0, 1.0 ) );
-    gl_FragColor = vec4( colour * light * left * left * 1.5, 1.0 );
+    gl_FragColor = vec4( glowing( clamp( heat, 0.0, 1.0 ) ) * max( 0.0, light ), 1.0 );
 }
 `
 );
 class MuzzleFlash {
   constructor(scene) {
     __publicField(this, "mesh");
-    __publicField(this, "flashes", Array.from({ length: BARRELS }, () => ({ offset: new THREE.Vector3(), ahead: new THREE.Vector3(0, 0, -1), roll: 0, size: 0, life: 0 })));
-    __publicField(this, "at", new THREE.InstancedBufferAttribute(new Float32Array(QUADS * 3), 3));
-    __publicField(this, "ahead", new THREE.InstancedBufferAttribute(new Float32Array(QUADS * 3), 3));
-    __publicField(this, "look", new THREE.InstancedBufferAttribute(new Float32Array(QUADS * 4), 4));
+    __publicField(this, "shots", Array.from({ length: SHOTS }, () => ({ offset: new THREE.Vector3(), firedX: 0, age: LIFE })));
+    __publicField(this, "at", Array.from({ length: SHOTS }, () => new THREE.Vector4(0, 0, 0, LIFE)));
+    __publicField(this, "ahead", Array.from({ length: SHOTS }, () => new THREE.Vector4(0, 0, -1, 0)));
+    __publicField(this, "look", Array.from({ length: SHOTS }, () => new THREE.Vector4()));
+    __publicField(this, "next", 0);
+    __publicField(this, "warmth", 0);
+    __publicField(this, "quiet", 1);
     const plane = new THREE.PlaneGeometry(1, 1);
     const geometry = new THREE.InstancedBufferGeometry();
     geometry.index = plane.index;
     geometry.setAttribute("position", plane.getAttribute("position"));
-    geometry.setAttribute("aAt", this.at.setUsage(THREE.DynamicDrawUsage));
-    geometry.setAttribute("aAhead", this.ahead.setUsage(THREE.DynamicDrawUsage));
-    geometry.setAttribute("aLook", this.look.setUsage(THREE.DynamicDrawUsage));
+    const parts = new Float32Array(SHOTS * PARTS.length * 3);
+    for (let shot = 0, write = 0; shot < SHOTS; shot++) {
+      PARTS.forEach((part, index) => {
+        parts.set([shot, part, index - PARTS.indexOf(part)], write);
+        write += 3;
+      });
+    }
+    geometry.setAttribute("aPart", new THREE.InstancedBufferAttribute(parts, 3));
     geometry.instanceCount = 0;
     this.mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
       name: "aftertrace_muzzle_flash",
+      uniforms: { uAt: { value: this.at }, uAhead: { value: this.ahead }, uLook: { value: this.look } },
       vertexShader: vertexShader$1,
       fragmentShader: fragmentShader$1,
       transparent: true,
@@ -32184,32 +32304,40 @@ class MuzzleFlash {
     scene.add(this.mesh);
   }
   // `power` is the beam upgrade's share, 1 for the starting beam.
-  fire(side, origin, ahead, car, power) {
-    const flash = this.flashes[side === -1 ? 0 : 1];
-    flash.offset.subVectors(origin, car);
-    flash.ahead.copy(ahead);
-    flash.roll = Math.random() * 6.28;
-    flash.size = (0.92 + Math.random() * 0.22) * power;
-    flash.life = LIFE;
+  fire(origin, ahead, car, power) {
+    const index = this.next;
+    this.next = (index + 1) % SHOTS;
+    const shot = this.shots[index];
+    shot.offset.subVectors(origin, car);
+    shot.firedX = car.x;
+    shot.age = 0;
+    const first = this.quiet > 0.35 ? 1.25 : 1;
+    this.warmth = Math.min(1, this.warmth + 0.16);
+    this.quiet = 0;
+    this.ahead[index].set(ahead.x, ahead.y, ahead.z, Math.random() * 50);
+    this.look[index].set((0.78 + Math.random() * 0.44) * first * power, this.warmth, 0, 0);
   }
   update(delta, car) {
-    let count = 0;
-    for (const flash of this.flashes) {
-      if (flash.life <= 0) continue;
-      const gone = 1 - flash.life / LIFE;
-      flash.life -= delta;
-      for (const blade of [0, 1]) {
-        this.at.setXYZ(count, car.x + flash.offset.x, car.y + flash.offset.y, car.z + flash.offset.z);
-        this.ahead.setXYZ(count, flash.ahead.x, flash.ahead.y, flash.ahead.z);
-        this.look.setXYZW(count, blade, flash.size, flash.roll, gone);
-        count++;
-      }
-    }
-    this.mesh.geometry.instanceCount = count;
-    if (count) this.at.needsUpdate = this.ahead.needsUpdate = this.look.needsUpdate = true;
+    let live = false;
+    this.shots.forEach((shot, index) => {
+      if (shot.age >= LIFE) return;
+      this.at[index].set(car.x + shot.offset.x, car.y + shot.offset.y, car.z + shot.offset.z, shot.age);
+      this.look[index].z = shot.firedX - car.x;
+      shot.age += delta;
+      live = true;
+      if (shot.age >= LIFE) this.at[index].w = LIFE;
+    });
+    this.quiet += delta;
+    if (!live) this.warmth = 0;
+    this.mesh.geometry.instanceCount = live ? SHOTS * PARTS.length : 0;
   }
   clear() {
-    for (const flash of this.flashes) flash.life = 0;
+    this.shots.forEach((shot, index) => {
+      shot.age = LIFE;
+      this.at[index].w = LIFE;
+    });
+    this.warmth = 0;
+    this.quiet = 1;
     this.mesh.geometry.instanceCount = 0;
   }
   dispose() {
@@ -33257,7 +33385,7 @@ class ObstacleManager {
     object.position.copy(origin);
     object.rotation.y = heading;
     this.firePower = 1 + power * 0.1;
-    this.muzzleFlash.fire(side, origin, forward, car, this.firePower);
+    this.muzzleFlash.fire(origin, forward, car, this.firePower);
     this.scene.add(object);
     this.projectiles.push({
       object,

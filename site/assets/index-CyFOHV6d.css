@@ -1728,7 +1728,21 @@ button:disabled {
   animation: .22s linear hud-shake;
 }
 
+.hud-progress, .gameover-line {
+  --mark: calc(var(--mark-start) + var(--progress) * (100% - var(--mark-start) - var(--mark-end)));
+  --fill-end: calc(var(--mark) + var(--mark-size) * .12);
+}
+
+.hud-progress .twin, .gameover-line .twin {
+  left: var(--mark);
+  font-size: var(--mark-size);
+  position: absolute;
+}
+
 .hud-progress {
+  --mark-size: calc(var(--u) * 5.4);
+  --mark-start: calc(var(--u) * .5);
+  --mark-end: calc(var(--u) * 4);
   height: calc(var(--u) * 2.2);
   background: var(--ink);
   position: absolute;
@@ -1742,15 +1756,11 @@ button:disabled {
 .hud-progress > i {
   background: var(--flood);
   height: 100%;
-  transform: scaleX(var(--progress));
-  transform-origin: 0;
+  transform: translateX(calc(var(--fill-end) - 100%));
 }
 
 .hud-progress .twin {
   top: calc(var(--u) * -.4);
-  left: clamp(var(--u), calc(var(--progress) * 100%), calc(100% - var(--u) * 4));
-  font-size: calc(var(--u) * 5.4);
-  position: absolute;
 }
 
 .hud-top {
@@ -1798,29 +1808,26 @@ button:disabled {
 }
 
 .hud-hull {
-  gap: calc(var(--u) * 2.6);
+  gap: calc(var(--u) * 2.2);
   margin: calc(var(--u) * 2) 0 0 calc(var(--u) * 4.5);
   display: flex;
 }
 
-.hud-hull .twin {
+.hud-hull i {
+  width: calc(var(--u) * 7);
   height: calc(var(--u) * 4.6);
-  gap: calc(var(--u) * .9);
-}
-
-.hud-hull .twin i {
-  width: calc(var(--u) * 3.1);
   background: var(--danger);
   box-shadow: 0 0 0 calc(var(--u) * .55) var(--ink);
+  transform: skewX(var(--slant));
 }
 
-.hud-hull .is-lost i {
-  background: var(--ink);
+.hud-hull .is-lost {
+  background: var(--paper);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .hud-hull .is-lost i {
-    background: color-mix(in srgb, var(--ink) 60%, transparent);
+  .hud-hull .is-lost {
+    background: color-mix(in srgb, var(--paper) 22%, var(--ink));
   }
 }
 
@@ -2718,14 +2725,17 @@ button:disabled {
 }
 
 .gameover-line {
+  --mark-size: calc(var(--u) * 9);
+  --mark-start: calc(var(--u) * .8);
+  --mark-end: calc(var(--u) * 8);
   height: calc(var(--u) * 3);
-  background: linear-gradient(90deg, var(--flood) calc(var(--progress) * 100%), var(--paper) 0);
+  background: linear-gradient(90deg, var(--flood) var(--fill-end), var(--paper) 0);
   position: relative;
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .gameover-line {
-    background: linear-gradient(90deg, var(--flood) calc(var(--progress) * 100%), color-mix(in srgb, var(--paper) 22%, transparent) 0);
+    background: linear-gradient(90deg, var(--flood) var(--fill-end), color-mix(in srgb, var(--paper) 22%, transparent) 0);
   }
 }
 
@@ -2740,9 +2750,6 @@ button:disabled {
 
 .gameover-line .twin {
   top: calc(var(--u) * -1.8);
-  left: clamp(0px, calc(var(--progress) * 100% - var(--u) * 2), calc(100% - var(--u) * 8));
-  font-size: calc(var(--u) * 9);
-  position: absolute;
 }
 
 .gameover-reach > span {
