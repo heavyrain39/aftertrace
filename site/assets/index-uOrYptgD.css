@@ -3591,6 +3591,18 @@ button:disabled {
     width: 100%;
   }
 
+  .result-row {
+    padding-inline: calc(var(--u) * 1.9);
+  }
+
+  .result-row span {
+    font-size: calc(var(--u) * 3.7);
+  }
+
+  .result-row b {
+    font-size: calc(var(--u) * 4.4);
+  }
+
   .result-actions {
     z-index: 2;
     gap: calc(var(--u) * 2);
