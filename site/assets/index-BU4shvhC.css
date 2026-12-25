@@ -2517,6 +2517,11 @@ button:disabled {
   letter-spacing: -.04em;
 }
 
+.result-cheer {
+  animation: cheer-slam .44s calc(var(--record-stamp-delay) - .132s) both;
+  display: inline-block;
+}
+
 .result-new-record {
   z-index: 4;
   background: var(--ink);
@@ -2665,7 +2670,7 @@ button:disabled {
   font-size: calc(var(--u) * 11.5);
 }
 
-.result--skipped .result-star .star-mark, .result--skipped .result-row, .result--skipped .result-new-record, .result--skipped .result-wave i, .result--skipped .result-body {
+.result--skipped .result-star .star-mark, .result--skipped .result-row, .result--skipped .result-new-record, .result--skipped .result-cheer, .result--skipped .result-wave i, .result--skipped .result-body {
   animation: none;
 }
 
@@ -3091,6 +3096,36 @@ button:disabled {
 
   100% {
     transform: rotate(-6deg);
+  }
+}
+
+@keyframes cheer-slam {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(.6, 0, .9, .5);
+    transform: scale(3.2);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  30% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+    transform: scale(.88);
+  }
+
+  52% {
+    transform: scale(1.1);
+  }
+
+  76% {
+    transform: scale(.98);
+  }
+
+  100% {
+    transform: none;
   }
 }
 

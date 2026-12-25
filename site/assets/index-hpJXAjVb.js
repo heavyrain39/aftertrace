@@ -13914,8 +13914,8 @@ const RESULT_STAR_REVEAL_DELAY_MS = 220;
 const RESULT_STAR_INTERVAL_MS = 280;
 const RESULT_STAR_ANIMATION_DURATION_MS = 280;
 const RESULT_STAR_IMPACT_OFFSET_MS = 160;
-const RESULT_RECORD_GAP_MS = 260;
-const RESULT_RECORD_WITHOUT_STARS_DELAY_MS = 720;
+const RESULT_RECORD_GAP_MS = 310;
+const RESULT_RECORD_WITHOUT_STARS_DELAY_MS = 810;
 function getResultStarRevealDelayMs(index) {
   return RESULT_STAR_REVEAL_DELAY_MS + Math.max(0, index) * RESULT_STAR_INTERVAL_MS;
 }
@@ -13927,20 +13927,21 @@ function getResultRecordStampDelayMs(newStarCount) {
   return getResultStarRevealDelayMs(newStarCount - 1) + RESULT_STAR_ANIMATION_DURATION_MS + RESULT_RECORD_GAP_MS;
 }
 const CLEAR_MESSAGES = {
-  1: ["YOU DID IT!", "GOOD RUN!"],
+  1: ["YOU DID IT!", "GOOD RUN!", "NOT BAD AT ALL!"],
   2: ["NICELY DONE!", "GREAT RUN!", "WELL PLAYED!"],
   3: ["OUTSTANDING!", "NAILED IT!", "THAT WAS ELECTRIC!", "ABSOLUTELY BRILLIANT!"]
 };
 const TALLY_DURATION = 520;
+let lastClearMessage = "";
 function getRandomClearMessage(stars) {
   const tier = Math.max(1, Math.min(3, Math.floor(stars)));
-  const messages = CLEAR_MESSAGES[tier];
+  const messages = CLEAR_MESSAGES[tier].filter((message) => message !== lastClearMessage);
   return messages[Math.floor(Math.random() * messages.length)];
 }
 function formatScore(value) {
   return Math.abs(value).toLocaleString("en-US");
 }
-function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounce, onExit, onRetry, onNextStage }) {
+function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
   const isCleared = snapshot.status === "cleared";
   const isTrial = snapshot.course === "route";
   const world = getWorld(snapshot.stage);
@@ -13957,8 +13958,9 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
   reactExports.useEffect(() => {
     if (!isCleared || announced.current) return;
     announced.current = true;
-    onAnnounce(clearMessage, recordStampDelay / 1e3);
-  }, [isCleared, clearMessage, recordStampDelay, onAnnounce]);
+    if (!isNewRecord) lastClearMessage = clearMessage;
+    onAnnounce(clearMessage, isNewRecord, recordStampDelay / 1e3);
+  }, [isCleared, clearMessage, isNewRecord, recordStampDelay, onAnnounce]);
   reactExports.useEffect(() => {
     if (!isCleared || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const startedAt = performance.now();
@@ -13977,7 +13979,8 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
     skippedRef.current = true;
     setSkipped(true);
     setTallyProgress(1);
-  }, [isCleared]);
+    onHurry();
+  }, [isCleared, onHurry]);
   reactExports.useEffect(() => {
     if (!isCleared) return;
     const handleKeyDown = (event) => {
@@ -14099,7 +14102,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
                 /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
               ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "result-new-record", children: "NEW RECORD" })
-            ] }) : clearMessage }),
+            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "result-cheer", children: clearMessage }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-total", children: /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: formatScore(animatedValue(snapshot.score, 2)) }) }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "result-rows", children: scoreRows.map((row, index) => {
               const value = animatedValue(row.value, index);
@@ -14223,7 +14226,7 @@ function ActionButton({ className, label, onAct, children }) {
 }
 const SPEED_BAR_FULL = 135;
 const LAST_SECONDS = 10;
-function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onExit, onRetry, onNextStage }) {
+function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
   const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
@@ -14245,6 +14248,7 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onB
         previousBestStars,
         previousBestScore,
         onAnnounce,
+        onHurry,
         onExit,
         onRetry,
         onNextStage
@@ -29863,14 +29867,14 @@ class GLTFParser {
       return this.sourceCache[sourceIndex].then((texture) => texture.clone());
     }
     const sourceDef = json.images[sourceIndex];
-    const URL = self.URL || self.webkitURL;
+    const URL2 = self.URL || self.webkitURL;
     let sourceURI = sourceDef.uri || "";
     let isObjectURL = false;
     if (sourceDef.bufferView !== void 0) {
       sourceURI = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
         isObjectURL = true;
         const blob = new Blob([bufferView], { type: sourceDef.mimeType });
-        sourceURI = URL.createObjectURL(blob);
+        sourceURI = URL2.createObjectURL(blob);
         return sourceURI;
       });
     } else if (sourceDef.uri === void 0) {
@@ -29890,7 +29894,7 @@ class GLTFParser {
       });
     }).then(function(texture) {
       if (isObjectURL === true) {
-        URL.revokeObjectURL(sourceURI);
+        URL2.revokeObjectURL(sourceURI);
       }
       assignExtrasToUserData(texture, sourceDef);
       texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType(sourceDef.uri);
@@ -34333,12 +34337,33 @@ class FinishAfterimageEffect {
 }
 const PLUME_SEGMENTS = 12;
 const PLUME_PLANES = 3;
+const IGNITION_SECONDS = 0.42;
+const BOOST_OUTER_BASE = new THREE.Color("#c9f6ff");
+const BOOST_OUTER_TIP = new THREE.Color("#0a6bff");
+const BOOST_CORE_BASE = new THREE.Color("#ffffff");
+const BOOST_CORE_TIP = new THREE.Color("#5fe0ff");
+const createFlareTexture = () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const glow = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+    glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+    glow.addColorStop(0.18, "rgba(255, 255, 255, 0.62)");
+    glow.addColorStop(0.5, "rgba(255, 255, 255, 0.16)");
+    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, 64, 64);
+  }
+  return new THREE.CanvasTexture(canvas);
+};
 const createJetMaterial = (baseColor, tipColor, alpha, intensity) => new THREE.ShaderMaterial({
   uniforms: {
     uTime: { value: 0 },
     uPower: { value: 0 },
     uAlpha: { value: alpha },
     uIntensity: { value: intensity },
+    uHeat: { value: 0 },
     uBaseColor: { value: new THREE.Color(baseColor) },
     uTipColor: { value: new THREE.Color(tipColor) }
   },
@@ -34355,6 +34380,7 @@ const createJetMaterial = (baseColor, tipColor, alpha, intensity) => new THREE.S
         uniform float uPower;
         uniform float uAlpha;
         uniform float uIntensity;
+        uniform float uHeat;
         uniform vec3 uBaseColor;
         uniform vec3 uTipColor;
         varying vec2 vUv;
@@ -34370,10 +34396,13 @@ const createJetMaterial = (baseColor, tipColor, alpha, intensity) => new THREE.S
                 + fineFlow * 0.035;
             float softEdge = pow(1.0 - smoothstep(0.08, 1.18, edgePosition), 2.15);
             float rootFade = smoothstep(0.0, 0.045, progress);
-            float tipFade = 1.0 - smoothstep(0.34, 1.0, progress);
+            float tipFade = 1.0 - smoothstep(mix(0.34, 0.5, uHeat), 1.0, progress);
             float breakup = 0.66
                 + 0.2 * sin(uTime * (22.0 + uPower * 9.0) - progress * 21.0)
                 + 0.14 * sin(uTime * 41.0 - progress * 47.0 + across * 6.0);
+            // Bright knots standing in the stream while it burns hot.
+            float knots = 0.5 + 0.5 * cos(progress * 34.0 - uTime * 6.0);
+            breakup = mix(breakup, 0.62 + 0.38 * knots * (1.0 - across) + (breakup - 0.66) * 0.5, uHeat);
             float alpha = uAlpha
                 * softEdge
                 * rootFade
@@ -34535,11 +34564,54 @@ class ThrusterJetEffect {
     __publicField(this, "sideDirection", new THREE.Vector3(1, 0, 0));
     __publicField(this, "displayedOuterLength", 0.34);
     __publicField(this, "displayedOuterRadius", 0.11);
+    __publicField(this, "heat", 0);
+    __publicField(this, "ignitionTime", 0);
+    __publicField(this, "outerColors");
+    __publicField(this, "coreColors");
+    __publicField(this, "flareTexture", createFlareTexture());
+    __publicField(this, "flares", []);
     __publicField(this, "flowInitialized", false);
     this.plumes = [
       new CurvedJetPlume(scene, this.outerMaterial, this.coreMaterial, 0),
       new CurvedJetPlume(scene, this.outerMaterial, this.coreMaterial, 1)
     ];
+    const colorsOf = (material) => [
+      material.uniforms.uBaseColor.value.clone(),
+      material.uniforms.uTipColor.value.clone()
+    ];
+    this.outerColors = colorsOf(this.outerMaterial);
+    this.coreColors = colorsOf(this.coreMaterial);
+    for (let index = 0; index < 2; index++) {
+      const flare = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: this.flareTexture,
+        color: 3782399,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      flare.name = `thruster_boost_flare_${index}`;
+      flare.visible = false;
+      flare.renderOrder = 5;
+      scene.add(flare);
+      this.flares.push(flare);
+    }
+  }
+  ignite() {
+    this.ignitionTime = IGNITION_SECONDS;
+  }
+  // How far the flame has turned from its everyday orange to the boost's blue.
+  getHeat() {
+    return this.heat;
+  }
+  reset() {
+    this.heat = 0;
+    this.ignitionTime = 0;
+  }
+  setColors(material, rest, base, tip) {
+    material.uniforms.uHeat.value = this.heat;
+    material.uniforms.uBaseColor.value.copy(rest[0]).lerp(base, this.heat);
+    material.uniforms.uTipColor.value.copy(rest[1]).lerp(tip, this.heat);
   }
   update(delta, elapsedTime, visible, sockets, rearDirection, lateralVelocity, boosted, boostStrength, finishMode, pulse, drivePower) {
     const power = THREE.MathUtils.clamp(
@@ -34548,12 +34620,18 @@ class ThrusterJetEffect {
       1
     );
     const jetVisible = visible && power > 0.035;
+    const burning = boosted && !finishMode;
+    this.ignitionTime = Math.max(0, this.ignitionTime - delta);
+    const kick = burning ? Math.pow(this.ignitionTime / IGNITION_SECONDS, 1.4) : 0;
+    this.heat = THREE.MathUtils.damp(this.heat, burning ? boostStrength : 0, 20, delta);
+    this.setColors(this.outerMaterial, this.outerColors, BOOST_OUTER_BASE, BOOST_OUTER_TIP);
+    this.setColors(this.coreMaterial, this.coreColors, BOOST_CORE_BASE, BOOST_CORE_TIP);
     this.outerMaterial.uniforms.uTime.value = elapsedTime;
     this.coreMaterial.uniforms.uTime.value = elapsedTime;
     this.outerMaterial.uniforms.uPower.value = power;
     this.coreMaterial.uniforms.uPower.value = power;
-    this.outerMaterial.uniforms.uAlpha.value = (boosted ? 0.15 : finishMode ? 0.125 : 0.09) * power;
-    this.coreMaterial.uniforms.uAlpha.value = (boosted ? 0.105 : finishMode ? 0.09 : 0.062) * power;
+    this.outerMaterial.uniforms.uAlpha.value = (boosted ? 0.15 : finishMode ? 0.125 : 0.09) * power + this.heat * (0.4 + kick * 0.35);
+    this.coreMaterial.uniforms.uAlpha.value = (boosted ? 0.105 : finishMode ? 0.09 : 0.062) * power + this.heat * (0.5 + kick * 0.4);
     if (!jetVisible || !this.flowInitialized) {
       this.lagDirection.copy(rearDirection);
       this.flowInitialized = jetVisible;
@@ -34562,21 +34640,21 @@ class ThrusterJetEffect {
     }
     this.sideDirection.set(rearDirection.z, 0, -rearDirection.x).normalize();
     const steering = THREE.MathUtils.clamp(lateralVelocity / 8, -1, 1);
-    const targetOuterLength = finishMode ? 1.25 : boosted ? THREE.MathUtils.lerp(0.98, 1.58, boostStrength) * 0.8 : THREE.MathUtils.lerp(0.28, 0.74, power);
-    const targetOuterRadius = finishMode ? 0.2 : boosted ? THREE.MathUtils.lerp(0.17, 0.24, boostStrength) : THREE.MathUtils.lerp(0.1, 0.17, power);
+    const targetOuterLength = finishMode ? 1.25 : boosted ? THREE.MathUtils.lerp(0.85, 2.5, boostStrength) + kick * 1.9 : THREE.MathUtils.lerp(0.28, 0.74, power);
+    const targetOuterRadius = finishMode ? 0.2 : boosted ? THREE.MathUtils.lerp(0.17, 0.3, boostStrength) + kick * 0.24 : THREE.MathUtils.lerp(0.1, 0.17, power);
     this.displayedOuterLength = THREE.MathUtils.damp(
       this.displayedOuterLength,
       targetOuterLength,
-      6.2,
+      burning ? 18 : 6.2,
       delta
     );
     this.displayedOuterRadius = THREE.MathUtils.damp(
       this.displayedOuterRadius,
       targetOuterRadius,
-      7.2,
+      burning ? 18 : 7.2,
       delta
     );
-    const coreBaseLength = this.displayedOuterLength * (boosted ? 0.5 : 0.46);
+    const coreBaseLength = this.displayedOuterLength * THREE.MathUtils.lerp(boosted ? 0.5 : 0.46, 0.66, this.heat);
     const coreBaseRadius = this.displayedOuterRadius * 0.42;
     const pulseScale = 0.92 + pulse * 0.09;
     for (let index = 0; index < this.plumes.length; index++) {
@@ -34597,9 +34675,21 @@ class ThrusterJetEffect {
         pulse,
         elapsedTime
       );
+      const flare = this.flares[index];
+      const socket = sockets[index];
+      flare.visible = jetVisible && Boolean(socket) && this.heat > 0.02;
+      if (!flare.visible) continue;
+      flare.position.copy(socket).addScaledVector(rearDirection, 0.06);
+      flare.scale.setScalar(0.7 + pulse * 0.12 + kick * 1.5);
+      flare.material.opacity = this.heat * (0.5 + pulse * 0.12 + kick * 0.38);
     }
   }
   dispose() {
+    for (const flare of this.flares) {
+      flare.material.dispose();
+      flare.removeFromParent();
+    }
+    this.flareTexture.dispose();
     this.outerMaterial.dispose();
     this.coreMaterial.dispose();
     for (const plume of this.plumes) plume.dispose();
@@ -34794,6 +34884,8 @@ class Player {
     __publicField(this, "boostLights", []);
     __publicField(this, "boostMaterials", []);
     __publicField(this, "boostColor", new THREE.Color(1497087));
+    __publicField(this, "thrusterColor", new THREE.Color(16737304));
+    __publicField(this, "boostFlameColor", new THREE.Color(4172287));
     __publicField(this, "guardColor", new THREE.Color(15268863));
     __publicField(this, "repairGlow");
     __publicField(this, "repairGlowMaterial", new THREE.MeshBasicMaterial({
@@ -35215,10 +35307,11 @@ class Player {
     this.mesh.rotation.x = this.pitch + this.dynamics.pitch;
     this.vehicleRoot.position.y = Math.sin(this.elapsedTime * 3.4) * 0.018 + Math.max(-0.22, this.dynamics.heave) + this.landingReboundOffset;
     const pulse = 0.82 + Math.sin(this.elapsedTime * (this.boosted ? 15 : 9)) * 0.18;
+    const heat = this.thrusterJet.getHeat();
     for (const material of this.thrusterMaterials) {
-      material.color.setRGB(1, 0.23 + pulse * 0.14, this.boosted ? 0.07 : 0.025);
+      material.color.setRGB(1, 0.23 + pulse * 0.14, this.boosted ? 0.07 : 0.025).lerp(this.boostFlameColor, heat);
       if (material instanceof THREE.MeshStandardMaterial) {
-        material.emissive.set(16731912);
+        material.emissive.set(16731912).lerp(this.boostFlameColor, heat);
         material.emissiveIntensity = (this.boosted ? 4.2 : 2.1) * pulse;
       }
     }
@@ -35298,16 +35391,18 @@ class Player {
       for (const light of this.thrusterLights) light.intensity = 0;
       return;
     }
+    const heat = this.thrusterJet.getHeat();
     const glowScale = this.boosted ? 0.34 + this.boostStrength * 0.08 + pulse * 0.06 : 0.12 + drivePower * 0.075 + pulse * 0.025;
     for (let index = 0; index < 2; index++) {
       const socketPosition = socketPositions[index];
       if (!socketPosition) continue;
       this.thrusterLights[index].position.copy(socketPosition).addScaledVector(rearDirection, 0.06);
       this.thrusterLights[index].intensity = (this.boosted ? 8 + this.boostStrength * 4 : 1.2 + drivePower * 2.2) * pulse;
-      this.thrusterLights[index].distance = this.boosted ? 0.9 : 0.72;
+      this.thrusterLights[index].distance = (this.boosted ? 0.9 : 0.72) + heat * 1.7;
+      this.thrusterLights[index].color.copy(this.thrusterColor).lerp(this.boostFlameColor, heat);
       this.thrusterGlows[index].position.copy(socketPosition).addScaledVector(rearDirection, 0.035);
       this.thrusterGlows[index].scale.setScalar(glowScale);
-      this.thrusterGlows[index].material.opacity = this.boosted ? 0.72 : 0.46;
+      this.thrusterGlows[index].material.opacity = (this.boosted ? 0.72 : 0.46) * (1 - heat * 0.85);
     }
     const emissionRate = this.finishMode ? 42 : this.boosted ? 72 : 10 + drivePower * 22;
     const steering = THREE.MathUtils.clamp(this.dynamics.lateralVelocity / 8, -1, 1);
@@ -35344,9 +35439,9 @@ class Player {
       this.thrusterTrailVelocities[offset + 1] *= Math.exp(-0.9 * delta);
       const fade = Math.max(0, 1 - this.thrusterTrailAges[index] / this.thrusterTrailLifetimes[index]);
       const flicker = 0.74 + Math.sin(this.thrusterTrailAges[index] * turbulenceFrequency * 1.7 + turbulencePhase) * 0.26;
-      this.thrusterTrailColors[offset] = fade * flicker;
-      this.thrusterTrailColors[offset + 1] = (this.boosted ? 0.48 : 0.28) * fade * flicker;
-      this.thrusterTrailColors[offset + 2] = (this.boosted ? 0.12 : 0.025) * fade * flicker;
+      this.thrusterTrailColors[offset] = THREE.MathUtils.lerp(1, 0.22, heat) * fade * flicker;
+      this.thrusterTrailColors[offset + 1] = THREE.MathUtils.lerp(this.boosted ? 0.48 : 0.28, 0.72, heat) * fade * flicker;
+      this.thrusterTrailColors[offset + 2] = THREE.MathUtils.lerp(this.boosted ? 0.12 : 0.025, 1, heat) * fade * flicker;
     }
     this.thrusterTrail.geometry.getAttribute("position").needsUpdate = true;
     this.thrusterTrail.geometry.getAttribute("color").needsUpdate = true;
@@ -35356,10 +35451,11 @@ class Player {
   updateThrusterSpray(delta, socketPositions, rearDirection, drivePower) {
     if (socketPositions.length < 2) return;
     const sideDirection = this.sideDirection.set(rearDirection.z, 0, -rearDirection.x).normalize();
-    const targetLength = this.finishMode ? 1.22 : this.boosted ? THREE.MathUtils.lerp(0.9, 1.42, this.boostStrength) * 0.8 : THREE.MathUtils.lerp(0.24, 0.7, drivePower);
+    const targetLength = this.finishMode ? 1.22 : this.boosted ? THREE.MathUtils.lerp(0.72, 2.2, this.boostStrength) : THREE.MathUtils.lerp(0.24, 0.7, drivePower);
     const targetSpread = this.finishMode ? 0.09 : this.boosted ? THREE.MathUtils.lerp(0.11, 0.18, this.boostStrength) : THREE.MathUtils.lerp(0.045, 0.095, drivePower);
     this.displayedSprayLength = THREE.MathUtils.damp(this.displayedSprayLength, targetLength, 6.2, delta);
     this.displayedSpraySpread = THREE.MathUtils.damp(this.displayedSpraySpread, targetSpread, 7.2, delta);
+    const heat = this.thrusterJet.getHeat();
     const flowRate = this.finishMode ? 2.4 : this.boosted ? 3.15 : THREE.MathUtils.lerp(0.8, 1.55, drivePower);
     for (let index = 0; index < THRUSTER_SPRAY_COUNT; index++) {
       const offset = index * 3;
@@ -35385,9 +35481,9 @@ class Player {
       this.thrusterSprayPositions[offset + 1] = socket.y + vertical;
       this.thrusterSprayPositions[offset + 2] = socket.z + rearDirection.z * phase * this.displayedSprayLength * outputScale * distanceJitter + sideDirection.z * lateral;
       const fade = Math.sin(Math.PI * phase) * (0.68 + seed * 0.32);
-      this.thrusterSprayColors[offset] = fade;
-      this.thrusterSprayColors[offset + 1] = (this.boosted ? 0.52 : 0.31) * fade;
-      this.thrusterSprayColors[offset + 2] = (this.boosted ? 0.16 : 0.035) * fade;
+      this.thrusterSprayColors[offset] = THREE.MathUtils.lerp(1, 0.3, heat) * fade;
+      this.thrusterSprayColors[offset + 1] = THREE.MathUtils.lerp(this.boosted ? 0.52 : 0.31, 0.8, heat) * fade;
+      this.thrusterSprayColors[offset + 2] = THREE.MathUtils.lerp(this.boosted ? 0.16 : 0.035, 1, heat) * fade;
     }
     this.thrusterSpray.geometry.getAttribute("position").needsUpdate = true;
     this.thrusterSpray.geometry.getAttribute("color").needsUpdate = true;
@@ -35599,6 +35695,13 @@ class Player {
     this.invulnerable = value;
     if (!value) this.vehicleRoot.visible = this.vehicleReady;
   }
+  // The flames burst out and turn blue the moment a boost starts.
+  igniteBoost() {
+    this.setBoosted(true);
+    this.thrusterJet.ignite();
+    this.trailEmissionAccumulators[0] += 16;
+    this.trailEmissionAccumulators[1] += 16;
+  }
   setBoosted(value, strength = value ? 1 : 0) {
     this.boostStrength = THREE.MathUtils.clamp(strength, 0, 1);
     this.boosted = value && this.boostStrength > 0.02;
@@ -35656,6 +35759,7 @@ class Player {
     this.resetThrusterTrail();
     this.setInvulnerable(false);
     this.setBoosted(false);
+    this.thrusterJet.reset();
   }
   disposeObject(object) {
     object.traverse((child) => {
@@ -35685,14 +35789,28 @@ class Player {
     this.thrusterGlowTexture.dispose();
   }
 }
-const FILES = /* @__PURE__ */ Object.assign({});
+const __vite_glob_0_0 = "" + new URL("absolutely-brilliant-DkmxCVwr.m4a", import.meta.url).href;
+const __vite_glob_0_1 = "" + new URL("clear-DY1Jlmfu.m4a", import.meta.url).href;
+const __vite_glob_0_2 = "" + new URL("good-run-DX4SxxKr.m4a", import.meta.url).href;
+const __vite_glob_0_3 = "" + new URL("great-run-C_dp_UfX.m4a", import.meta.url).href;
+const __vite_glob_0_4 = "" + new URL("nailed-it-Dz6Bepc2.m4a", import.meta.url).href;
+const __vite_glob_0_5 = "" + new URL("new-record-Dwi86UCN.m4a", import.meta.url).href;
+const __vite_glob_0_6 = "" + new URL("nicely-done-b_oo-5AB.m4a", import.meta.url).href;
+const __vite_glob_0_7 = "" + new URL("not-bad-at-all-CgBZLqLv.m4a", import.meta.url).href;
+const __vite_glob_0_8 = "" + new URL("outstanding-CybCONtp.m4a", import.meta.url).href;
+const __vite_glob_0_9 = "" + new URL("stage-clear-DKcn8Ovk.m4a", import.meta.url).href;
+const __vite_glob_0_10 = "" + new URL("that-was-electric-CFWPUm0h.m4a", import.meta.url).href;
+const __vite_glob_0_11 = "" + new URL("well-played-BhXmaO04.m4a", import.meta.url).href;
+const __vite_glob_0_12 = "" + new URL("you-did-it-DPmd6Ui2.m4a", import.meta.url).href;
+const FILES = /* @__PURE__ */ Object.assign({ "../voice/absolutely-brilliant.m4a": __vite_glob_0_0, "../voice/clear.m4a": __vite_glob_0_1, "../voice/good-run.m4a": __vite_glob_0_2, "../voice/great-run.m4a": __vite_glob_0_3, "../voice/nailed-it.m4a": __vite_glob_0_4, "../voice/new-record.m4a": __vite_glob_0_5, "../voice/nicely-done.m4a": __vite_glob_0_6, "../voice/not-bad-at-all.m4a": __vite_glob_0_7, "../voice/outstanding.m4a": __vite_glob_0_8, "../voice/stage-clear.m4a": __vite_glob_0_9, "../voice/that-was-electric.m4a": __vite_glob_0_10, "../voice/well-played.m4a": __vite_glob_0_11, "../voice/you-did-it.m4a": __vite_glob_0_12 });
 const toKey = (words) => words.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 const URLS = new Map(Object.entries(FILES).map(([path, url]) => [toKey(path.replace(/^.*\/|\.\w+$/g, "")), url]));
 class VoiceLines {
   constructor() {
     __publicField(this, "lines", /* @__PURE__ */ new Map());
+    __publicField(this, "pending", []);
     __publicField(this, "loading", false);
-    __publicField(this, "busyUntil", 0);
+    __publicField(this, "freeAt", 0);
   }
   load(context) {
     if (this.loading) return;
@@ -35701,18 +35819,53 @@ class VoiceLines {
       void fetch(url).then((response) => response.arrayBuffer()).then((data) => context.decodeAudioData(data)).then((buffer) => this.lines.set(key, buffer)).catch(() => void 0);
     }
   }
-  // Lines wait for one another, so two asked for together are said one after the other.
+  // Lines never talk over one another: one asked for too early waits for the last to finish.
   say(context, words, delay, volume) {
     const buffer = this.lines.get(toKey(words));
-    if (!buffer) return;
-    const start = Math.max(context.currentTime + delay, this.busyUntil);
+    if (buffer) this.play(context, buffer, delay, volume);
+    return Boolean(buffer);
+  }
+  isSpeaking(now) {
+    return this.pending.some((line) => now >= line.start - 0.06 && now < line.start + line.buffer.duration);
+  }
+  isPending(now) {
+    return now < this.freeAt;
+  }
+  // Brings lines still to come forward to now, for a player who skips the show.
+  hurry(context) {
+    const now = context.currentTime;
+    const waiting = this.pending.filter((line) => line.start > now + 0.05);
+    if (waiting.length === 0) return;
+    this.pending = this.pending.filter((line) => !waiting.includes(line));
+    this.freeAt = Math.max(now, ...this.pending.map((line) => line.start + line.buffer.duration));
+    for (const line of waiting) {
+      line.source.stop();
+      this.play(context, line.buffer, 0, line.gain.gain.value);
+    }
+  }
+  stop(context) {
+    const now = context.currentTime;
+    for (const line of this.pending) {
+      line.gain.gain.setTargetAtTime(0, now, 0.02);
+      line.source.stop(now + 0.1);
+    }
+    this.pending = [];
+    this.freeAt = 0;
+  }
+  play(context, buffer, delay, volume) {
+    const start = Math.max(context.currentTime + delay, this.freeAt);
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
     gain.gain.value = volume;
     source.connect(gain).connect(context.destination);
     source.start(start);
-    this.busyUntil = start + buffer.duration + 0.12;
+    const line = { source, gain, buffer, start };
+    source.onended = () => {
+      this.pending = this.pending.filter((entry) => entry !== line);
+    };
+    this.pending.push(line);
+    this.freeAt = start + buffer.duration;
   }
 }
 const assetUrl = (path) => `${"./"}${path}`;
@@ -35799,6 +35952,9 @@ class GameAudio {
     __publicField(this, "nextRingToneAt", 0);
     __publicField(this, "normalDriveCurve", createDriveCurve(1.45));
     __publicField(this, "sfxMixBoost", 1.75);
+    // Everything else steps back while the announcer speaks.
+    __publicField(this, "voiceDip", 1);
+    __publicField(this, "voiceWatch", 0);
     __publicField(this, "restartMusicLoop", () => {
       const track = this.desiredTrack;
       this.music.currentTime = track.startAt ?? 0;
@@ -35811,6 +35967,18 @@ class GameAudio {
       void this.music.play().then(() => {
         if (this.currentTrackKey === track.key) this.fadeMusicIn(2.4);
       }).catch(() => void 0);
+    });
+    __publicField(this, "watchVoice", () => {
+      var _a;
+      const now = ((_a = this.context) == null ? void 0 : _a.currentTime) ?? 0;
+      const dip = this.voice.isSpeaking(now) ? 0.32 : 1;
+      if (dip !== this.voiceDip) {
+        this.voiceDip = dip;
+        if (!this.music.paused && !this.muted) this.fadeMusicTo(this.targetMusicVolume, dip < 1 ? 0.09 : 0.6);
+      }
+      if (this.voice.isPending(now)) return;
+      window.clearInterval(this.voiceWatch);
+      this.voiceWatch = 0;
     });
     this.volume = volume;
     this.musicVolume = musicVolume;
@@ -35830,6 +35998,7 @@ class GameAudio {
     this.volume = sfxVolume;
     this.musicVolume = musicVolume;
     this.muted = muted;
+    if (muted || sfxVolume <= 0) this.stopVoice();
     cancelAnimationFrame(this.musicFadeFrame);
     if (muted || musicVolume <= 0) {
       this.music.pause();
@@ -35851,11 +36020,13 @@ class GameAudio {
     }
   }
   playMenuMusic() {
+    this.stopVoice();
     this.setMusicMix(1, 0.8);
     this.selectMusic(MENU_TRACK);
   }
   playStageMusic(setting) {
     var _a;
+    this.stopVoice();
     this.setMusicMix(0.7, 0.8);
     const candidates = [
       ...WEATHER_TRACKS.map((track2) => ({ track: track2, weight: track2.weights[setting.weather] })),
@@ -35917,7 +36088,7 @@ class GameAudio {
     if (!this.music.paused && !this.muted) this.fadeMusicTo(this.targetMusicVolume, duration);
   }
   get targetMusicVolume() {
-    return THREE.MathUtils.clamp(this.musicVolume * this.musicMix, 0, 1);
+    return THREE.MathUtils.clamp(this.musicVolume * this.musicMix * this.voiceDip, 0, 1);
   }
   fadeMusicTo(targetVolume, duration) {
     cancelAnimationFrame(this.musicFadeFrame);
@@ -35948,7 +36119,7 @@ class GameAudio {
     const strain = Math.sin(now * 18) * 7e-3;
     const baseFrequency = (38 + speed * 1.25) * pitchLoad * recedePitch * (1 + strain);
     const pulseFrequency = (20 + speed * 0.82) * recedePitch;
-    const activeGain = (0.068 + normalizedSpeed * 0.09) * (boosted ? 1.16 : 1) * mixVolume * recedeGain;
+    const activeGain = (0.068 + normalizedSpeed * 0.09) * (boosted ? 1.16 : 1) * mixVolume * recedeGain * this.voiceDip;
     const targetGain = active ? activeGain : 1e-4;
     this.engineSub.frequency.setTargetAtTime(baseFrequency * 0.5, now, 0.045);
     this.engineLow.frequency.setTargetAtTime(baseFrequency, now, 0.045);
@@ -36277,7 +36448,17 @@ class GameAudio {
   say(words, delay = 0) {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
-    this.voice.say(context, words, delay, this.volume * this.sfxMixBoost);
+    if (!this.voice.say(context, words, delay, Math.min(1, this.volume * 1.2))) return;
+    if (!this.voiceWatch) this.voiceWatch = window.setInterval(this.watchVoice, 40);
+    this.watchVoice();
+  }
+  hurryVoice() {
+    if (this.context) this.voice.hurry(this.context);
+  }
+  stopVoice() {
+    if (!this.context) return;
+    this.voice.stop(this.context);
+    this.watchVoice();
   }
   playClearImpact() {
     const context = this.context;
@@ -36824,6 +37005,7 @@ class Game {
     __publicField(this, "overdriveTime", 0);
     __publicField(this, "boostGraceTime", 0);
     __publicField(this, "landingGuardTime", 0);
+    __publicField(this, "stageClearSaid", false);
     __publicField(this, "magnetTime", 0);
     __publicField(this, "magnetPulseTimer", 0);
     // Boosts in hand, and how far the RINGs have filled the next slot. Trial only.
@@ -37326,7 +37508,7 @@ class Game {
     this.overdriveTime += BOOST_USE_SECONDS;
     this.kickOffBoost();
     this.boostLaunchTime = 0.44;
-    this.player.setBoosted(true);
+    this.player.igniteBoost();
     this.itemBursts.launch(false);
     this.audio.playRampLaunch(true);
     this.message = "BOOST ON";
@@ -37482,7 +37664,7 @@ class Game {
       this.overdriveTime = OVERDRIVE_DURATION;
       this.kickOffBoost();
       this.addScore(200, "pickup");
-      this.player.setBoosted(true);
+      this.player.igniteBoost();
       this.audio.playPickup("overdrive");
       this.message = "BOOST ON";
       this.messageTime = 1.2;
@@ -37750,8 +37932,9 @@ class Game {
     this.message = "STAGE CLEAR";
     this.messageTime = Number.POSITIVE_INFINITY;
     this.audio.playClearImpact();
-    this.audio.say("STAGE CLEAR");
     this.audio.raiseMusicForClear();
+    this.stageClearSaid = !this.stageClearSaid && Math.random() < 0.3;
+    if (this.stageClearSaid) this.audio.say("STAGE CLEAR");
     this.publishSnapshot();
   }
   getExpectedClearExitDistance(startSpeed) {
@@ -37903,10 +38086,17 @@ class Game {
     if (!newRecord) return;
     const stampDelay = getResultRecordStampDelayMs(count) / 1e3;
     this.audio.playNewRecordStamp(stampDelay);
-    this.audio.say("NEW RECORD", stampDelay);
   }
-  announceResult(words, delay) {
-    this.audio.say(words, delay);
+  // A new record is the one time two lines run on: "Clear!", then "New record!".
+  announceResult(praise, newRecord, delay) {
+    if (!newRecord) this.audio.playResultStamp(delay, 0.9);
+    if (newRecord) {
+      if (!this.stageClearSaid) this.audio.say("CLEAR");
+      this.audio.say("NEW RECORD", delay);
+    } else if (!this.stageClearSaid) this.audio.say(praise, delay);
+  }
+  hurryResult() {
+    this.audio.hurryVoice();
   }
   setCovered(covered) {
     this.covered = covered;
@@ -38122,9 +38312,13 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(count, newRecord);
     },
-    announceResult: (words, delay) => {
+    announceResult: (praise, newRecord, delay) => {
       var _a;
-      return (_a = gameRef.current) == null ? void 0 : _a.announceResult(words, delay);
+      return (_a = gameRef.current) == null ? void 0 : _a.announceResult(praise, newRecord, delay);
+    },
+    hurryResult: () => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.hurryResult();
     },
     playUi: (kind) => {
       var _a;
@@ -38617,9 +38811,13 @@ function App() {
   const recordedClearStage = reactExports.useRef(0);
   const settledRingRun = reactExports.useRef(false);
   const trialBestScore = reactExports.useRef(0);
-  const announceResult = reactExports.useCallback((words, delay) => {
+  const announceResult = reactExports.useCallback((praise, newRecord, delay) => {
     var _a;
-    return (_a = gameRef.current) == null ? void 0 : _a.announceResult(words, delay);
+    return (_a = gameRef.current) == null ? void 0 : _a.announceResult(praise, newRecord, delay);
+  }, []);
+  const hurryResult = reactExports.useCallback(() => {
+    var _a;
+    return (_a = gameRef.current) == null ? void 0 : _a.hurryResult();
   }, []);
   const handleSnapshot = reactExports.useCallback((next) => {
     var _a, _b;
@@ -38807,6 +39005,7 @@ function App() {
           return (_a = gameRef.current) == null ? void 0 : _a.useBoost();
         },
         onAnnounce: announceResult,
+        onHurry: hurryResult,
         onExit: () => navigate(returnToMenu),
         onRetry: () => navigate(retryStage),
         onNextStage: () => navigate(playNextStage)
