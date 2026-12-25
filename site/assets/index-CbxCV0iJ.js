@@ -15696,9 +15696,10 @@ const LAMP = {
   z: 3.9,
   // Where the light comes from: the lens at the end of the arm.
   lateral: KERB$1 + 0.55 - 2.35,
-  height: 7.33
+  height: 7.33,
+  pitch: ROADSIDE_ROW_SPACING * 2
 };
-const PITCH = ROADSIDE_ROW_SPACING * 2;
+const PITCH = LAMP.pitch;
 const FRONT$1 = 9.4;
 const nightUniforms = {
   // 0 by day and in every other biome.
@@ -15732,7 +15733,7 @@ vec3 atShopTone( vec2 shop ) {
 }
 `
 );
-const DECLARE_GLSL = (
+const DECLARE_LAMPS_GLSL = (
   /* glsl */
   `
 uniform float uAtNight;
@@ -15741,13 +15742,19 @@ uniform vec3 uAtLampLight;
 uniform vec4 uAtBeam;
 uniform vec3 uAtBeamLight;
 ${ROUTE_VERTEX_GLSL}
-vec3 atWorldOf( vec3 viewVector ) { return ( vec4( viewVector, 0.0 ) * viewMatrix ).xyz; }
 vec3 atLampNear( float side, float z ) {
     float first = uAtLampZ + ( side > 0.0 ? ${(PITCH / 2).toFixed(2)} : 0.0 );
     float at = first + ${PITCH.toFixed(2)} * floor( ( z - first ) / ${PITCH.toFixed(2)} + 0.5 );
     vec2 road = atRoadAt( at );
     return vec3( road.x + side * ${LAMP.lateral.toFixed(3)}, road.y + ${LAMP.height.toFixed(2)}, at );
 }
+`
+);
+const DECLARE_GLSL = (
+  /* glsl */
+  `
+${DECLARE_LAMPS_GLSL}
+vec3 atWorldOf( vec3 viewVector ) { return ( vec4( viewVector, 0.0 ) * viewMatrix ).xyz; }
 `
 );
 const LIGHT_GLSL = (
@@ -23647,6 +23654,159 @@ class MeshBuilder {
     target.add(caster);
   }
 }
+const rainUniforms = {
+  // Seconds, wrapped; amount of rain, 0 when dry.
+  uAtRain: { value: new THREE.Vector2() }
+};
+const CLOCK_PERIOD = 64;
+function updateRain(seconds, raining) {
+  rainUniforms.uAtRain.value.set(seconds % CLOCK_PERIOD, raining ? 1 : 0);
+}
+const RIPPLE_GLSL = (
+  /* glsl */
+  `
+uniform vec2 uAtRain;
+vec3 atHash33( vec3 p ) {
+    p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) );
+    p += dot( p, p.yxz + 33.33 );
+    return fract( ( p.xxy + p.yxx ) * p.zyx );
+}
+vec3 atRipple( vec2 p, float scale, float beats ) {
+    vec2 grid = p * scale;
+    vec2 cell = floor( grid );
+    cell.y = mod( cell.y, 2048.0 * scale );
+    float clock = uAtRain.x * beats + atHash33( vec3( cell, 7.0 ) ).z;
+    vec3 drop = atHash33( vec3( cell, 17.0 + floor( clock ) ) );
+    float age = fract( clock );
+    float reach = 0.3 + 0.12 * drop.z;
+    vec2 from = fract( grid ) - mix( vec2( reach ), vec2( 1.0 - reach ), drop.xy );
+    float away = length( from );
+    // A short train of waves behind the front, dying as it spreads.
+    float behind = ( age * reach - away ) / 0.05;
+    float train = exp( - behind * behind * 0.22 ) * sin( behind * 2.1 );
+    float fade = ( 1.0 - age ) * ( 1.0 - age ) * smoothstep( 0.0, 0.08, age );
+    return vec3( from / max( away, 0.001 ) * train, smoothstep( 3.2, 0.6, abs( behind ) ) ) * fade;
+}
+`
+);
+const SPLASHES = 900;
+const REACH = 64;
+function createSplashes() {
+  const plane = new THREE.PlaneGeometry(1, 1);
+  const geometry = new THREE.InstancedBufferGeometry();
+  geometry.index = plane.index;
+  geometry.setAttribute("position", plane.getAttribute("position"));
+  geometry.setAttribute("aOrder", new THREE.InstancedBufferAttribute(Float32Array.from({ length: SPLASHES }, (_, index) => index), 1));
+  geometry.instanceCount = SPLASHES;
+  const material = new THREE.ShaderMaterial({
+    name: "aftertrace_rain_splashes",
+    uniforms: {
+      ...nightUniforms,
+      ...rainUniforms,
+      uAtRouteDistance: routeUniforms.uAtRouteDistance,
+      uAtRoad: routeUniforms.uAtRoad,
+      uAtGap: routeUniforms.uAtGap,
+      // Light from the open sky.
+      uSky: { value: new THREE.Color() }
+    },
+    vertexShader: (
+      /* glsl */
+      `
+            attribute float aOrder;
+            uniform vec2 uAtGap;
+            uniform vec2 uAtRain;
+            uniform vec3 uSky;
+            ${DECLARE_LAMPS_GLSL}
+            varying vec2 vAt;
+            varying float vAge;
+            varying float vSeed;
+            varying vec3 vLight;
+            float random( float n ) { return fract( sin( n * 12.9898 + aOrder * 78.233 ) * 43758.5453 ); }
+            void main() {
+                float clock = uAtRain.x * 2.0 + random( 1.0 );
+                float beat = floor( clock );
+                // The splash itself is over well before the next drop.
+                vAge = fract( clock ) / 0.52;
+                float along = random( beat + 3.0 ) * ${REACH.toFixed(1)};
+                float z = 6.0 - mod( along + 6.0 - uAtRouteDistance, ${REACH.toFixed(1)} );
+                float lateral = ( random( beat + 5.0 ) - 0.5 ) * ${(ROAD_WIDTH + 6).toFixed(2)};
+                vec2 road = atRoadAt( z );
+                float kerb = step( ${(ROAD_WIDTH / 2 + 0.1).toFixed(2)}, abs( lateral ) ) * 0.09;
+                vec3 here = vec3( road.x + lateral, road.y + kerb + 0.02, z );
+                vSeed = random( beat + 9.0 );
+                float size = 0.16 + 0.16 * vSeed * vSeed;
+                vAt = vec2( position.x * 2.0, position.y + 0.28 );
+                vec4 at = viewMatrix * vec4( here + vec3( 0.0, ( position.y + 0.28 ) * size, 0.0 ), 1.0 );
+                at.x += position.x * size * 1.7;
+                float depth = - at.z;
+                gl_Position = projectionMatrix * at;
+
+                vLight = uSky;
+                if ( uAtNight > 0.0 ) {
+                    for ( int i = 0; i < 2; i ++ ) {
+                        vec3 to = atLampNear( i == 0 ? - 1.0 : 1.0, z ) - here;
+                        float cell = to.z / ${(LAMP.pitch / 2).toFixed(2)};
+                        cell = max( 0.0, 1.0 - cell * cell );
+                        vLight += uAtLampLight * cell * cell / ( dot( to, to ) + 6.0 ) * 0.34;
+                    }
+                    vec3 beam = uAtBeam.xyz - here;
+                    float across = ( beam.x + uAtBeam.w * beam.z ) / max( beam.z, 0.6 ) / 0.24;
+                    vLight += uAtBeamLight * exp( - across * across ) * smoothstep( 1.0, 7.0, beam.z ) * ( 1.0 - smoothstep( 22.0, 48.0, beam.z ) ) * 0.16;
+                }
+                vLight *= smoothstep( 1.5, 5.0, depth ) * ( 1.0 - smoothstep( 26.0, 54.0, depth ) );
+                float row = uAtRouteDistance - z;
+                if ( vAge >= 1.0 || uAtRain.y <= 0.0 || ( row >= uAtGap.x && row <= uAtGap.y ) ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+            }
+        `
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+            varying vec2 vAt;
+            varying float vAge;
+            varying float vSeed;
+            varying vec3 vLight;
+            void main() {
+                // Flecks on their own arcs, drawn out along the way they fly.
+                float water = 0.0;
+                for ( int i = 0; i < 9; i ++ ) {
+                    float n = float( i );
+                    float a = fract( vSeed * 7.31 + n * 0.618 );
+                    float b = fract( vSeed * 3.17 + n * 0.414 );
+                    float aside = ( ( n + 0.5 ) / 4.5 - 1.0 ) * ( 0.5 + 0.45 * a );
+                    float rise = 0.4 + 0.5 * b * b;
+                    float t = vAge * ( 0.8 + 0.5 * a );
+                    vec2 fleck = vec2( aside * ( 0.2 + 0.8 * t ), rise * 4.0 * t * ( 1.0 - t ) );
+                    vec2 way = normalize( vec2( aside * 0.8, rise * 4.0 * ( 1.0 - 2.0 * t ) ) + vec2( 0.0, 0.001 ) );
+                    vec2 off = vAt - fleck;
+                    vec2 lie = vec2( dot( off, way ) * mix( 0.8, 0.4, vAge ), dot( off, vec2( way.y, - way.x ) ) );
+                    water += smoothstep( 0.032 + 0.014 * b, 0.0, length( lie ) ) * step( 0.0, fleck.y ) * ( 0.45 + 0.55 * a );
+                }
+                water *= smoothstep( 0.1, 0.3, vAge );
+                // The crown: a thin flaring lip, gone within a few frames, and the spray it leaves.
+                float open = 0.12 + vAge * 0.8;
+                float tall = 0.42 * sin( min( vAge * 2.4, 1.0 ) * 3.14159 );
+                float flare = open * ( 0.7 + 0.5 * vAt.y / max( tall, 0.02 ) );
+                float lip = step( 0.0, vAt.y ) * smoothstep( 0.1, 0.0, abs( abs( vAt.x ) - flare ) ) * smoothstep( tall, tall * 0.5, vAt.y );
+                vec2 puff = vAt / vec2( 0.3 + 0.4 * vAge, vAt.y < 0.0 ? 0.1 : 0.2 + 0.25 * vAge );
+                float spray = exp( - dot( puff, puff ) * 2.0 );
+                float alpha = ( min( 1.0, water ) * 0.9 + lip * 0.3 + spray * 0.3 ) * ( 1.0 - vAge * vAge ) * smoothstep( 1.0, 0.8, abs( vAt.x ) );
+                gl_FragColor = vec4( vLight * alpha, 1.0 );
+            }
+        `
+    ),
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = "aftertrace_rain_splashes";
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  mesh.visible = false;
+  plane.dispose();
+  return mesh;
+}
 const manager = new THREE.LoadingManager();
 const loader = new THREE.TextureLoader(manager);
 const cityTexturesReady = new Promise((resolve) => {
@@ -23713,6 +23873,7 @@ function createGroundMaterial(set, options) {
       uAtRoad: routeUniforms.uAtRoad,
       uAtRoadParams: params,
       uAtWet: wetness,
+      uAtRain: rainUniforms.uAtRain,
       uAtMap: { value: set.map },
       uAtNormal: { value: set.normal },
       uAtSurface: { value: set.surface }
@@ -23743,8 +23904,10 @@ varying float vAtDepth;`).replace(
                 vec3 atSurface;
                 vec3 atNormalTexel;
                 float atPuddle;
+                float atCrest;
                 ${ROUTE_NOISE_GLSL}
                 ${NIGHT_HASH_GLSL}
+                ${RIPPLE_GLSL}
                 ${options.road ? ROAD_DETAIL_GLSL + MARKINGS_GLSL : ""}`
     ).replace(
       "#include <map_fragment>",
@@ -23783,6 +23946,17 @@ varying float vAtDepth;`).replace(
                 atColor *= 1.0 - 0.42 * uAtWet - 0.12 * atPuddle;
                 atSurface.g = mix( atSurface.g, mix( ${options.road ? "0.36" : "0.5"}, 0.05, atPuddle ), uAtWet );
                 atNormalTexel.xy *= mix( 1.0, 0.08, atPuddle );
+                // Drops ring out in the water, plainest where it stands deepest.
+                atCrest = 0.0;
+                float atNear = uAtRain.y * ( 1.0 - smoothstep( 12.0, 30.0, vAtDepth ) );
+                if ( atNear > 0.0 ) {
+                    vec3 atRing = atRipple( vAtRoute.xy, 1.25, 1.5 ) + atRipple( vAtRoute.xy + 0.37, 2.0, 2.0 ) * 0.8;
+                    // On the bare film each drop makes its own small patch of standing water.
+                    float atFlood = min( 1.0, atRing.z * 1.6 ) * atNear * ( 1.0 - atPuddle );
+                    atSurface.g = mix( atSurface.g, 0.12, atFlood * 0.8 * ( 1.0 - 0.6 * uAtNight ) );
+                    atCrest = max( 0.0, length( atRing.xy ) - 0.12 ) * atNear;
+                    atNormalTexel.xy = atNormalTexel.xy * ( 1.0 - 0.85 * atFlood ) + atRing.xy * atNear * mix( 0.38, 0.5, atPuddle );
+                }
                 diffuseColor.rgb *= atColor;`
     ).replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp( roughness * atSurface.g, 0.03, 1.0 );").replace(
       "#include <normal_fragment_maps>",
@@ -23800,7 +23974,9 @@ varying float vAtDepth;`).replace(
       /* glsl */
       `#include <lights_fragment_end>
                 ${options.vertexColors ? SHOP_SPILL_GLSL : ""}
-                ${WET_NIGHT_GLSL}`
+                ${WET_NIGHT_GLSL}
+                // Under the lamps the crests of the rings glint; the dark sky alone would hide them.
+                reflectedLight.directSpecular += reflectedLight.directDiffuse * atCrest * uAtNight * 3.4;`
     ).replace(
       "#include <aomap_fragment>",
       /* glsl */
@@ -24682,6 +24858,7 @@ class Environment {
     // count, and with it every compiled shader, constant while posts scroll and hide.
     __publicField(this, "lampLights", Array.from({ length: 6 }, () => new THREE.PointLight(16777215, 0, 18, 2)));
     __publicField(this, "lampHalos", createLampHalos());
+    __publicField(this, "splashes", createSplashes());
     __publicField(this, "realistic", false);
     // Realistic and after dark.
     __publicField(this, "litStreet", false);
@@ -24987,6 +25164,7 @@ class Environment {
     scene.add(
       this.skyDome.mesh,
       this.lampHalos,
+      this.splashes,
       this.farSilhouettes.mesh,
       this.farTerrain.mesh,
       this.contactShadows.mesh,
@@ -27095,6 +27273,9 @@ class Environment {
     this.gapVoidMaterial.color.copy(this.gapHazeColor.value);
     this.coastKit.setSkyHorizon(profile.background);
     this.rain.visible = weather === "rain";
+    this.splashes.visible = this.realistic && weather === "rain";
+    updateRain(this.weatherElapsed, this.splashes.visible);
+    this.splashes.material.uniforms.uSky.value.setHex(profile.background).multiplyScalar(this.litStreet ? 0.5 : 0.4);
     this.snow.visible = weather === "snow";
     this.sandstorm.visible = weather === "sandstorm";
     if (this.biome === "coast") this.coastKit.getSunDirection(this.skyBodyDirection);
@@ -27112,7 +27293,7 @@ class Environment {
     const sandstormMaterial = this.sandstorm.material;
     sandstormMaterial.color.setHex(this.theme === "night" ? 12151889 : 14785127);
     sandstormMaterial.opacity = this.theme === "night" ? 0.1 : 0.13;
-    if (weather !== "rain") {
+    if (weather !== "rain" || this.realistic) {
       this.rainRippleAccumulator = 0;
       for (const ripple of this.rainRipples) {
         ripple.life = 0;
@@ -27199,7 +27380,8 @@ class Environment {
         if (this.rainPositions[offset + 4] < -0.5 || this.rainPositions[offset + 2] > 6.5) this.resetRainStreak(index, true);
       }
       this.rain.geometry.getAttribute("position").needsUpdate = true;
-      this.rainRippleAccumulator += delta * RAIN_RIPPLE_RATE;
+      if (this.splashes.visible) updateRain(this.weatherElapsed, true);
+      else this.rainRippleAccumulator += delta * RAIN_RIPPLE_RATE;
       while (this.rainRippleAccumulator >= 1) {
         this.spawnRainRipple();
         this.rainRippleAccumulator -= 1;
@@ -27326,6 +27508,8 @@ class Environment {
     this.starTexture.dispose();
     this.disposeObject(this.lampHalos);
     this.lampHalos.material.dispose();
+    this.disposeObject(this.splashes);
+    this.splashes.material.dispose();
     this.skyDome.dispose();
     this.farSilhouettes.dispose();
     this.farTerrain.dispose();
