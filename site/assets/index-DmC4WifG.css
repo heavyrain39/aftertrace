@@ -408,6 +408,10 @@
     display: none;
   }
 
+  .table {
+    display: table;
+  }
+
   .grow {
     flex-grow: 1;
   }
