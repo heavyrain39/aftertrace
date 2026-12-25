@@ -35792,6 +35792,210 @@ class Player {
     this.thrusterGlowTexture.dispose();
   }
 }
+const ENGINE_LEVEL = 0.142;
+const FLAME_LEVEL = 0.6;
+const FLAME_BURST = 0.5;
+const IGNITION_STEP = 0.3;
+const { clamp, lerp, smoothstep } = THREE.MathUtils;
+class EngineSound {
+  constructor(context, destination) {
+    __publicField(this, "context");
+    __publicField(this, "noise");
+    __publicField(this, "center");
+    __publicField(this, "left");
+    __publicField(this, "right");
+    __publicField(this, "upper");
+    __publicField(this, "upperGain");
+    __publicField(this, "deep");
+    __publicField(this, "deepGain");
+    __publicField(this, "core");
+    __publicField(this, "vowel");
+    __publicField(this, "body");
+    __publicField(this, "growl");
+    __publicField(this, "growlCore");
+    __publicField(this, "growlVowel");
+    __publicField(this, "growlBody");
+    __publicField(this, "airTone");
+    __publicField(this, "airGain");
+    __publicField(this, "flameTone");
+    __publicField(this, "flameGain");
+    __publicField(this, "flameFlutter");
+    __publicField(this, "drive");
+    __publicField(this, "output");
+    __publicField(this, "lastTime", -1);
+    __publicField(this, "lastSpeed", 0);
+    __publicField(this, "lastBoost", 0);
+    __publicField(this, "lastAirborne", 0);
+    __publicField(this, "load", 0.3);
+    // Flare up at an ignition and at a landing, then settle.
+    __publicField(this, "surge", 0);
+    __publicField(this, "slam", 0);
+    this.context = context;
+    this.noise = createNoise(context);
+    this.drive = context.createWaveShaper();
+    this.drive.curve = createDriveCurve(2.1);
+    this.drive.oversample = "2x";
+    this.output = this.gain(0);
+    const floor = this.filter("highpass", 46, 0.8);
+    const weight = this.filter("peaking", 165, 0.6, 6);
+    const room = this.filter("peaking", 2400, 0.8, -5);
+    const squeeze = context.createDynamicsCompressor();
+    squeeze.threshold.value = -16;
+    squeeze.knee.value = 10;
+    squeeze.ratio.value = 3.5;
+    squeeze.attack.value = 0.012;
+    squeeze.release.value = 0.14;
+    this.drive.connect(floor).connect(weight).connect(room).connect(squeeze).connect(this.output).connect(destination);
+    this.center = this.oscillator("sawtooth", 0);
+    this.left = this.oscillator("sawtooth", -13);
+    this.right = this.oscillator("sawtooth", 12);
+    this.upper = this.oscillator("sawtooth", 5);
+    this.upperGain = this.gain(0);
+    this.core = this.filter("lowpass", 400, 3.2);
+    this.vowel = this.filter("peaking", 420, 2.4, 9);
+    this.body = this.gain(0.6);
+    this.center.connect(this.gain(0.42)).connect(this.core);
+    this.left.connect(this.gain(0.5)).connect(this.pan(-0.6)).connect(this.core);
+    this.right.connect(this.gain(0.5)).connect(this.pan(0.6)).connect(this.core);
+    this.upper.connect(this.upperGain).connect(this.core);
+    this.core.connect(this.vowel).connect(this.body).connect(this.drive);
+    this.deep = this.oscillator("sine", 0);
+    this.deepGain = this.gain(0.2);
+    this.deep.connect(this.deepGain).connect(this.drive);
+    this.growl = this.oscillator("sine", 0, 6);
+    this.growlCore = this.gain(0);
+    this.growlVowel = this.gain(0);
+    this.growlBody = this.gain(0);
+    this.growl.connect(this.growlCore).connect(this.core.detune);
+    this.growl.connect(this.growlVowel).connect(this.vowel.frequency);
+    this.growl.connect(this.growlBody).connect(this.body.gain);
+    const air = context.createBufferSource();
+    air.buffer = this.noise;
+    air.loop = true;
+    air.start();
+    this.airTone = this.filter("bandpass", 900, 0.9);
+    this.airGain = this.gain(0);
+    air.connect(this.airTone).connect(this.airGain).connect(this.drive);
+    this.flameTone = this.filter("bandpass", 1500, 0.5);
+    this.flameGain = this.gain(0);
+    this.flameFlutter = this.gain(0);
+    this.growl.connect(this.flameFlutter).connect(this.flameGain.gain);
+    air.connect(this.flameTone).connect(this.flameGain).connect(this.output);
+  }
+  update(state) {
+    const now = this.context.currentTime;
+    const delta = this.lastTime < 0 ? 1 / 60 : clamp(now - this.lastTime, 1e-3, 0.1);
+    const acceleration = (state.speed - this.lastSpeed) / delta;
+    const boost = clamp(state.boost, 0, 1);
+    const airborne = clamp(state.airborne, 0, 1);
+    const turn = clamp(state.steering, 0, 1);
+    const fast = clamp(state.speed / 110, 0, 1.25);
+    this.surge *= Math.exp(-2.6 * delta);
+    this.slam *= Math.exp(-5 * delta);
+    if (state.active && boost - this.lastBoost > IGNITION_STEP) this.ignite();
+    if (this.lastAirborne > 0.02 && airborne <= 1e-3) this.slam = 1;
+    this.load = THREE.MathUtils.damp(this.load, clamp(0.34 + acceleration / 70 + boost * 0.55 - airborne * 0.3, 0, 1), 9, delta);
+    this.lastTime = now;
+    this.lastSpeed = state.speed;
+    this.lastBoost = boost;
+    this.lastAirborne = airborne;
+    const { load, surge, slam } = this;
+    const drift = Math.sin(now * 7.3) * 0.5 + Math.sin(now * 11.9 + 1) * 0.3 + Math.sin(now * 2.1) * 0.4;
+    const pitch = (35 + 36 * (1 - Math.exp(-state.speed / 62)) + Math.max(0, state.speed - 90) * 0.2) * (1 + boost * 0.1 + surge * 0.14) * (1 - turn * 0.06) * (1 + airborne * 0.13) * (1 - slam * 0.16) * lerp(1, 0.42, smoothstep(state.exit, 0.2, 1)) * (1 + drift * 4e-3);
+    const glide = (parameter, value, seconds) => parameter.setTargetAtTime(value, now, seconds);
+    glide(this.center.frequency, pitch, 0.05);
+    glide(this.left.frequency, pitch, 0.05);
+    glide(this.right.frequency, pitch, 0.05);
+    glide(this.upper.frequency, pitch * 2, 0.05);
+    glide(this.deep.frequency, pitch, 0.05);
+    glide(this.deepGain.gain, 0.2 - airborne * 0.12 + slam * 0.35, 0.05);
+    glide(this.upperGain.gain, 0.2 + boost * 0.34 + airborne * 0.2, 0.07);
+    glide(this.core.frequency, 320 + fast * 440 + load * 460 + boost * 1500 + surge * 2200 + turn * 420 + airborne * 700, 0.05);
+    glide(this.vowel.frequency, 330 + fast * 130 + boost * 260 + turn * 160 + airborne * 300, 0.06);
+    glide(this.growl.frequency, 4.2 + fast * 4.5 + boost * 4, 0.1);
+    glide(this.growlCore.gain, 560 + boost * 200, 0.1);
+    glide(this.growlVowel.gain, 60 + boost * 90, 0.1);
+    glide(this.growlBody.gain, 0.13 + boost * 0.09, 0.1);
+    glide(this.body.gain, 0.72 + load * 0.4 + surge * 0.4, 0.05);
+    glide(this.airGain.gain, 0.03 + fast * 0.05 + boost * 0.09 + turn * 0.05 + airborne * 0.09, 0.06);
+    glide(this.airTone.frequency, 900 + fast * 900 + boost * 900 + airborne * 1200, 0.08);
+    const flame = boost * FLAME_LEVEL + surge * FLAME_BURST;
+    glide(this.flameGain.gain, flame, 0.04);
+    glide(this.flameFlutter.gain, flame * 0.3, 0.04);
+    glide(this.flameTone.frequency, 1400 + boost * 500 + surge * 900, 0.05);
+    const swell = (0.62 + 0.3 * smoothstep(state.speed, 8, 75)) * (1 + boost * 0.28 + surge * 0.5 + slam * 0.25 + turn * 0.06 - airborne * 0.12);
+    const receding = lerp(1, 0.13, smoothstep(state.exit, 0.3, 1)) * clamp(state.tail, 0, 1);
+    glide(this.output.gain, state.active ? swell * receding * state.level * ENGINE_LEVEL : 0, state.active ? 0.05 : 0.03);
+  }
+  // A falling thump with a torn burst on it, driven as hard as the engine itself.
+  ignite() {
+    this.surge = 1;
+    const context = this.context;
+    const now = context.currentTime;
+    const thump = context.createOscillator();
+    const thumpGain = context.createGain();
+    thump.frequency.setValueAtTime(170, now);
+    thump.frequency.exponentialRampToValueAtTime(46, now + 0.22);
+    thumpGain.gain.setValueAtTime(0, now);
+    thumpGain.gain.linearRampToValueAtTime(1.5, now + 6e-3);
+    thumpGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.5);
+    thump.connect(thumpGain).connect(this.drive);
+    thump.start(now);
+    thump.stop(now + 0.52);
+    const burst = context.createBufferSource();
+    const burstTone = this.filter("lowpass", 3200, 0.8);
+    const burstGain = context.createGain();
+    burst.buffer = this.noise;
+    burstTone.frequency.setValueAtTime(3200, now);
+    burstTone.frequency.exponentialRampToValueAtTime(260, now + 0.55);
+    burstGain.gain.setValueAtTime(0, now);
+    burstGain.gain.linearRampToValueAtTime(0.75, now + 0.012);
+    burstGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.6);
+    burst.connect(burstTone).connect(burstGain).connect(this.drive);
+    burst.start(now, 0.3);
+    burst.stop(now + 0.62);
+  }
+  oscillator(type, detune, frequency = 30) {
+    const oscillator = this.context.createOscillator();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    oscillator.detune.value = detune;
+    oscillator.start();
+    return oscillator;
+  }
+  gain(value) {
+    const gain = this.context.createGain();
+    gain.gain.value = value;
+    return gain;
+  }
+  pan(value) {
+    const panner = this.context.createStereoPanner();
+    panner.pan.value = value;
+    return panner;
+  }
+  filter(type, frequency, q, gain = 0) {
+    const filter = this.context.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = frequency;
+    filter.Q.value = q;
+    filter.gain.value = gain;
+    return filter;
+  }
+}
+function createDriveCurve(amount) {
+  const curve = new Float32Array(1025);
+  const normalizer = Math.tanh(amount);
+  for (let index = 0; index < curve.length; index++) curve[index] = Math.tanh((index / 512 - 1) * amount) / normalizer;
+  return curve;
+}
+function createNoise(context) {
+  const buffer = context.createBuffer(2, Math.floor(context.sampleRate * 2.7), context.sampleRate);
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const samples = buffer.getChannelData(channel);
+    for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+  }
+  return buffer;
+}
 const __vite_glob_0_0 = "" + new URL("absolutely-brilliant-DkmxCVwr.m4a", import.meta.url).href;
 const __vite_glob_0_1 = "" + new URL("clear-DY1Jlmfu.m4a", import.meta.url).href;
 const __vite_glob_0_2 = "" + new URL("good-run-DX4SxxKr.m4a", import.meta.url).href;
@@ -35933,27 +36137,12 @@ class GameAudio {
     __publicField(this, "unlocked", false);
     __publicField(this, "voice", new VoiceLines());
     __publicField(this, "recentStageTrackKeys", []);
-    __publicField(this, "engineLow", null);
-    __publicField(this, "engineHigh", null);
-    __publicField(this, "engineSub", null);
-    __publicField(this, "enginePulse", null);
-    __publicField(this, "engineLowGain", null);
-    __publicField(this, "engineHighGain", null);
-    __publicField(this, "engineSubGain", null);
-    __publicField(this, "enginePulseDepth", null);
-    __publicField(this, "engineFilter", null);
-    __publicField(this, "engineNoise", null);
-    __publicField(this, "engineNoiseFilter", null);
-    __publicField(this, "engineNoiseGain", null);
-    __publicField(this, "engineDrive", null);
-    __publicField(this, "engineCompressor", null);
-    __publicField(this, "engineOutput", null);
+    __publicField(this, "engine", null);
     __publicField(this, "debrisNoiseBuffer", null);
     __publicField(this, "debrisRattleCooldownUntil", 0);
     __publicField(this, "ringPitchStep", 0);
     __publicField(this, "lastRingPickupAt", Number.NEGATIVE_INFINITY);
     __publicField(this, "nextRingToneAt", 0);
-    __publicField(this, "normalDriveCurve", createDriveCurve(1.45));
     __publicField(this, "sfxMixBoost", 1.75);
     // Everything else steps back while the announcer speaks.
     __publicField(this, "voiceDip", 1);
@@ -36104,96 +36293,14 @@ class GameAudio {
     };
     this.musicFadeFrame = requestAnimationFrame(tick);
   }
-  updateEngine(speed, boosted, active, steeringLoad = 0, exitProgress = 0, airborneAmount = 0, tailStrength = 1) {
-    const context = this.context;
-    if (!context || context.state !== "running") return;
+  updateEngine(state) {
+    var _a, _b;
+    if (((_a = this.context) == null ? void 0 : _a.state) !== "running") return;
     this.ensureEngine();
-    if (!this.engineLow || !this.engineHigh || !this.engineSub || !this.enginePulse || !this.engineLowGain || !this.engineHighGain || !this.engineSubGain || !this.enginePulseDepth || !this.engineFilter || !this.engineNoiseFilter || !this.engineNoiseGain || !this.engineDrive || !this.engineOutput) return;
-    const now = context.currentTime;
-    const mixVolume = this.muted ? 0 : this.volume * this.sfxMixBoost;
-    const normalizedSpeed = Math.max(0, Math.min(1, speed / 75));
-    const turnLoad = THREE.MathUtils.clamp(Math.abs(steeringLoad), 0, 1);
-    const airborne = THREE.MathUtils.clamp(airborneAmount, 0, 1);
-    const tail = THREE.MathUtils.clamp(tailStrength, 0, 1);
-    const pitchLoad = (1 - turnLoad * 0.085) * (1 + airborne * 0.09);
-    const recede = THREE.MathUtils.smoothstep(exitProgress, 0.2, 1);
-    const recedePitch = THREE.MathUtils.lerp(1, 0.38, recede);
-    const recedeGain = THREE.MathUtils.lerp(1, 0.13, THREE.MathUtils.smoothstep(exitProgress, 0.3, 1)) * tail;
-    const strain = Math.sin(now * 18) * 7e-3;
-    const baseFrequency = (38 + speed * 1.25) * pitchLoad * recedePitch * (1 + strain);
-    const pulseFrequency = (20 + speed * 0.82) * recedePitch;
-    const activeGain = (0.068 + normalizedSpeed * 0.09) * (boosted ? 1.16 : 1) * mixVolume * recedeGain * this.voiceDip;
-    const targetGain = active ? activeGain : 1e-4;
-    this.engineSub.frequency.setTargetAtTime(baseFrequency * 0.5, now, 0.045);
-    this.engineLow.frequency.setTargetAtTime(baseFrequency, now, 0.045);
-    this.engineHigh.frequency.setTargetAtTime(baseFrequency * 1.49, now, 0.045);
-    this.engineSubGain.gain.setTargetAtTime(THREE.MathUtils.lerp(0.56, 0.42, airborne), now, 0.08);
-    this.engineLowGain.gain.setTargetAtTime(THREE.MathUtils.lerp(0.64, 0.53, airborne), now, 0.08);
-    this.engineHigh.detune.setTargetAtTime(9 + airborne * 54 + Math.sin(now * 27) * 3, now, 0.05);
-    this.engineHighGain.gain.setTargetAtTime(0.15 + turnLoad * 0.045 + airborne * 0.1, now, 0.08);
-    this.enginePulse.frequency.setTargetAtTime(pulseFrequency, now, 0.04);
-    this.enginePulseDepth.gain.setTargetAtTime(targetGain * 0.16, now, 0.06);
-    this.engineFilter.frequency.setTargetAtTime((720 + speed * 30 + airborne * 850) * THREE.MathUtils.lerp(1, 0.42, recede), now, 0.08);
-    this.engineNoiseFilter.frequency.setTargetAtTime((820 + speed * 34 + (boosted ? 420 : 0) + airborne * 1900) * THREE.MathUtils.lerp(1, 0.44, recede), now, 0.08);
-    this.engineNoiseGain.gain.setTargetAtTime((0.012 + normalizedSpeed * 0.05 + (boosted ? 0.045 : 0) + turnLoad * 0.02 + airborne * 0.055) * recedeGain, now, 0.08);
-    this.engineOutput.gain.setTargetAtTime(targetGain, now, active ? 0.08 : 0.03);
+    (_b = this.engine) == null ? void 0 : _b.update({ ...state, level: this.muted ? 0 : this.volume * this.sfxMixBoost * this.voiceDip });
   }
   ensureEngine() {
-    const context = this.context;
-    if (!context || this.engineOutput) return;
-    this.engineLow = context.createOscillator();
-    this.engineHigh = context.createOscillator();
-    this.engineSub = context.createOscillator();
-    this.enginePulse = context.createOscillator();
-    this.engineLowGain = context.createGain();
-    this.engineHighGain = context.createGain();
-    this.engineSubGain = context.createGain();
-    this.enginePulseDepth = context.createGain();
-    this.engineFilter = context.createBiquadFilter();
-    this.engineNoiseFilter = context.createBiquadFilter();
-    this.engineNoiseGain = context.createGain();
-    this.engineDrive = context.createWaveShaper();
-    this.engineCompressor = context.createDynamicsCompressor();
-    this.engineOutput = context.createGain();
-    this.engineSub.type = "sine";
-    this.engineLow.type = "triangle";
-    this.engineHigh.type = "sawtooth";
-    this.engineHigh.detune.value = 7;
-    this.enginePulse.type = "sine";
-    this.engineSubGain.gain.value = 0.56;
-    this.engineLowGain.gain.value = 0.64;
-    this.engineHighGain.gain.value = 0.15;
-    this.enginePulseDepth.gain.value = 0;
-    this.engineFilter.type = "lowpass";
-    this.engineFilter.Q.value = 1.55;
-    this.engineNoiseFilter.type = "bandpass";
-    this.engineNoiseFilter.Q.value = 1.15;
-    this.engineNoiseGain.gain.value = 0;
-    this.engineDrive.curve = this.normalDriveCurve;
-    this.engineDrive.oversample = "2x";
-    this.engineCompressor.threshold.value = -18;
-    this.engineCompressor.knee.value = 12;
-    this.engineCompressor.ratio.value = 4;
-    this.engineCompressor.attack.value = 4e-3;
-    this.engineCompressor.release.value = 0.16;
-    this.engineOutput.gain.value = 1e-4;
-    const noiseBuffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
-    const noiseSamples = noiseBuffer.getChannelData(0);
-    for (let index = 0; index < noiseSamples.length; index++) noiseSamples[index] = Math.random() * 2 - 1;
-    this.engineNoise = context.createBufferSource();
-    this.engineNoise.buffer = noiseBuffer;
-    this.engineNoise.loop = true;
-    this.engineSub.connect(this.engineSubGain).connect(this.engineFilter);
-    this.engineLow.connect(this.engineLowGain).connect(this.engineFilter);
-    this.engineHigh.connect(this.engineHighGain).connect(this.engineFilter);
-    this.engineNoise.connect(this.engineNoiseFilter).connect(this.engineNoiseGain).connect(this.engineDrive);
-    this.engineFilter.connect(this.engineDrive).connect(this.engineCompressor).connect(this.engineOutput).connect(context.destination);
-    this.enginePulse.connect(this.enginePulseDepth).connect(this.engineOutput.gain);
-    this.engineSub.start();
-    this.engineLow.start();
-    this.engineHigh.start();
-    this.enginePulse.start();
-    this.engineNoise.start();
+    if (this.context && !this.engine) this.engine = new EngineSound(this.context, this.context.destination);
   }
   // `blast` is for something shot apart: a low blow goes under the crash.
   playSmash(blast = false) {
@@ -36744,33 +36851,10 @@ class GameAudio {
     this.music.load();
     if (this.context) void this.context.close();
     this.context = null;
-    this.engineLow = null;
-    this.engineHigh = null;
-    this.engineSub = null;
-    this.enginePulse = null;
-    this.engineLowGain = null;
-    this.engineHighGain = null;
-    this.engineSubGain = null;
-    this.enginePulseDepth = null;
-    this.engineFilter = null;
-    this.engineNoise = null;
-    this.engineNoiseFilter = null;
-    this.engineNoiseGain = null;
-    this.engineDrive = null;
-    this.engineCompressor = null;
-    this.engineOutput = null;
+    this.engine = null;
     this.debrisNoiseBuffer = null;
     this.debrisRattleCooldownUntil = 0;
   }
-}
-function createDriveCurve(amount) {
-  const curve = new Float32Array(512);
-  const normalizer = Math.tanh(amount);
-  for (let index = 0; index < curve.length; index++) {
-    const input = index / (curve.length - 1) * 2 - 1;
-    curve[index] = Math.tanh(input * amount) / normalizer;
-  }
-  return curve;
 }
 const EMPTY_SCORE_BREAKDOWN = {
   drive: 0,
@@ -37379,7 +37463,15 @@ class Game {
       const clearEngineTailActive = this.status === "cleared" && clearEngineTailStrength > 0;
       const engineActive = this.status !== "gameover" && this.status !== "cleared" || clearEngineTailActive;
       const engineSpeed = clearEngineTailActive ? this.clearEngineTailSpeed : this.currentSpeed;
-      this.audio.updateEngine(engineSpeed, this.overdriveTime > 0 || exitBoost || clearEngineTailActive, engineActive, this.player.getSteeringLoad(), this.clearExitProgress, this.player.getAirborneAmount(), clearEngineTailActive ? clearEngineTailStrength : 1);
+      this.audio.updateEngine({
+        speed: engineSpeed,
+        boost: exitBoost || clearEngineTailActive ? 1 : this.getBoostPush(),
+        active: engineActive,
+        steering: Math.abs(this.player.getSteeringLoad()),
+        exit: this.clearExitProgress,
+        airborne: this.player.getAirborneAmount(),
+        tail: clearEngineTailActive ? clearEngineTailStrength : 1
+      });
       this.itemBursts.update(delta, this.player.mesh.position, this.environment.getRoadElevation(this.player.getZ()));
       this.updateCamera(delta);
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
