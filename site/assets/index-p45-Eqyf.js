@@ -13437,7 +13437,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "title-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", className: "title-ship" }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "title-actions", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(Slab, { "data-first": true, label: canContinue ? "CONTINUE" : "RACE", className: canContinue ? "slab--long" : void 0, onClick: () => navigate(canContinue ? onContinue : requestStart), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Slab, { "data-first": true, label: canContinue ? "CONTINUE" : "RACE", className: canContinue ? "slab--long" : void 0, onClick: canContinue ? () => navigate(onContinue) : requestStart, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
           "STAGE ",
           stage.toString().padStart(2, "0")
@@ -35927,6 +35927,10 @@ class EngineSound {
     const receding = lerp(1, 0.13, smoothstep(state.exit, 0.3, 1)) * clamp(state.tail, 0, 1);
     glide(this.output.gain, state.active ? swell * receding * state.level * ENGINE_LEVEL : 0, state.active ? 0.05 : 0.03);
   }
+  // Holds its last note otherwise, for as long as nobody updates it.
+  hush() {
+    this.output.gain.setTargetAtTime(0, this.context.currentTime, 0.03);
+  }
   // A falling thump with a torn burst on it, driven as hard as the engine itself.
   ignite() {
     this.surge = 1;
@@ -36298,6 +36302,10 @@ class GameAudio {
     if (((_a = this.context) == null ? void 0 : _a.state) !== "running") return;
     this.ensureEngine();
     (_b = this.engine) == null ? void 0 : _b.update({ ...state, level: this.muted ? 0 : this.volume * this.sfxMixBoost * this.voiceDip });
+  }
+  hushEngine() {
+    var _a;
+    (_a = this.engine) == null ? void 0 : _a.hush();
   }
   ensureEngine() {
     if (this.context && !this.engine) this.engine = new EngineSound(this.context, this.context.destination);
@@ -38158,6 +38166,7 @@ class Game {
     this.heldMoveTimer = 0;
     this.obstacleManager.reset(false);
     this.itemBursts.clear();
+    this.audio.hushEngine();
     this.audio.playMenuMusic();
     this.publishSnapshot();
   }
@@ -38204,6 +38213,7 @@ class Game {
   }
   pause() {
     this.isRunning = false;
+    this.audio.hushEngine();
   }
   resume() {
     this.isRunning = true;
