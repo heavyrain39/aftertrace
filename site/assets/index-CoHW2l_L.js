@@ -13926,6 +13926,9 @@ function getResultRecordStampDelayMs(newStarCount) {
   if (newStarCount <= 0) return RESULT_RECORD_WITHOUT_STARS_DELAY_MS;
   return getResultStarRevealDelayMs(newStarCount - 1) + RESULT_STAR_ANIMATION_DURATION_MS + RESULT_RECORD_GAP_MS;
 }
+function isNewRecord(score, previousBest) {
+  return previousBest > 0 && score > previousBest;
+}
 const CLEAR_MESSAGES = {
   1: ["YOU DID IT!", "GOOD RUN!", "NOT BAD AT ALL!"],
   2: ["NICELY DONE!", "GREAT RUN!", "WELL PLAYED!"],
@@ -13950,7 +13953,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
   const [skipped, setSkipped] = reactExports.useState(false);
   const [clearMessage] = reactExports.useState(() => getRandomClearMessage(snapshot.earnedStars));
   const skippedRef = reactExports.useRef(false);
-  const isNewRecord = isCleared && snapshot.score > previousBestScore;
+  const isRecord = isCleared && isNewRecord(snapshot.score, previousBestScore);
   const newStarCount = Math.max(0, snapshot.earnedStars - previousBestStars);
   const recordStampDelay = getResultRecordStampDelayMs(newStarCount);
   const resultStyle = { ...worldStyle(snapshot.stage), "--record-stamp-delay": `${recordStampDelay}ms` };
@@ -13958,9 +13961,9 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
   reactExports.useEffect(() => {
     if (!isCleared || announced.current) return;
     announced.current = true;
-    if (!isNewRecord) lastClearMessage = clearMessage;
-    onAnnounce(clearMessage, isNewRecord, recordStampDelay / 1e3);
-  }, [isCleared, clearMessage, isNewRecord, recordStampDelay, onAnnounce]);
+    if (!isRecord) lastClearMessage = clearMessage;
+    onAnnounce(clearMessage, isRecord, recordStampDelay / 1e3);
+  }, [isCleared, clearMessage, isRecord, recordStampDelay, onAnnounce]);
   reactExports.useEffect(() => {
     if (!isCleared || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const startedAt = performance.now();
@@ -14061,7 +14064,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "section",
     {
-      className: cx("ui result", isNewRecord && "result--record", skipped && "result--skipped", tallyProgress >= 1 && "result--settled"),
+      className: cx("ui result", isRecord && "result--record", skipped && "result--skipped", tallyProgress >= 1 && "result--settled"),
       style: resultStyle,
       onPointerDown: completeReveal,
       "aria-label": `Stage ${snapshot.stage} result, ${snapshot.earnedStars} stars, score ${snapshot.score}`,
@@ -14096,7 +14099,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
             }
           ),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column result-figures", "aria-hidden": "true", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "result-praise", children: isNewRecord ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "result-praise", children: isRecord ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "result-wave", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
@@ -38829,7 +38832,7 @@ function App() {
     const shouldRecordClear = !isTrial && next.status === "cleared" && recordedClearStage.current !== next.stage;
     if (isTrial && isTerminal) {
       if (shouldSettleRings && next.status === "cleared") {
-        (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(next.earnedStars, next.score > previousBestScoreRef.current);
+        (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(next.earnedStars, isNewRecord(next.score, previousBestScoreRef.current));
         trialBestScore.current = Math.max(trialBestScore.current, next.score);
       }
     } else if (next.status === "cleared") {
@@ -38839,7 +38842,7 @@ function App() {
         recordedClearStage.current = next.stage;
         (_b = gameRef.current) == null ? void 0 : _b.playResultStamps(
           Math.max(0, next.earnedStars - previousBestStarsRef.current),
-          next.score > previousBestScoreRef.current
+          isNewRecord(next.score, previousBestScoreRef.current)
         );
       }
     }
