@@ -31608,16 +31608,18 @@ void main() {
     float light;
     float heat;
     if ( vLook.x > 0.5 ) {
+        // Edge pixels are read a hair outside the quad, and a power of a negative number is NaN
+        // on real graphics cards, which the bloom then spreads over the whole picture.
         float along = vAt.y * 0.5 + 0.5;
         float width = 0.07 + 0.5 * along * ( 1.0 - along ) * ( 1.0 - along );
         float across = abs( vAt.x ) / width;
-        light = exp( - across * across * 2.0 ) * smoothstep( 0.0, 0.05, along ) * pow( 1.0 - along, 1.4 );
+        light = exp( - across * across * 2.0 ) * smoothstep( 0.0, 0.05, along ) * pow( max( 0.0, 1.0 - along ), 1.4 );
         heat = light * light;
     } else {
         float reach = length( vAt );
-        float angle = atan( vAt.y, vAt.x );
+        float angle = reach > 0.0001 ? atan( vAt.y, vAt.x ) : 0.0;
         // Six needles, no two alike, over a tight core; a thin level streak like a lens gives.
-        float needle = pow( abs( cos( angle * 3.0 + vLook.z ) ), 22.0 ) * ( 0.45 + 0.55 * sin( angle * 2.0 + vLook.z * 5.0 ) );
+        float needle = pow( max( 0.0001, abs( cos( angle * 3.0 + vLook.z ) ) ), 22.0 ) * ( 0.45 + 0.55 * sin( angle * 2.0 + vLook.z * 5.0 ) );
         float edge = smoothstep( 1.0, 0.55, reach );
         heat = exp( - reach * reach * 34.0 );
         light = heat + edge * ( max( 0.0, needle ) * exp( - reach * 3.4 ) * 0.85 + exp( - reach * 5.0 ) * 0.34 )
