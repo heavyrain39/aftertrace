@@ -22670,7 +22670,7 @@ const WEATHER_HAZE = {
 const GLOW_NONE = 0;
 const GLOW_WINDOW = 0.5;
 const GLOW_BEACON = 1;
-function createRandom(seed) {
+function createRandom$1(seed) {
   let state = seed * 2654435761 >>> 0 || 1;
   return () => {
     state = state * 1664525 + 1013904223 >>> 0;
@@ -22869,18 +22869,18 @@ class SilhouetteBuilder {
     return geometry;
   }
 }
-const DEG = Math.PI / 180;
-const SPAN = 118 * DEG;
+const DEG$1 = Math.PI / 180;
+const SPAN$1 = 118 * DEG$1;
 function scatter(random2, minStep, maxStep, visit) {
-  let azimuth = -SPAN + random2() * minStep;
+  let azimuth = -SPAN$1 + random2() * minStep;
   let index = 0;
-  while (azimuth < SPAN) {
+  while (azimuth < SPAN$1) {
     visit(azimuth, index);
-    azimuth += (minStep + random2() * (maxStep - minStep)) * DEG;
+    azimuth += (minStep + random2() * (maxStep - minStep)) * DEG$1;
     index += 1;
   }
 }
-const centerDamp = (azimuth) => THREE.MathUtils.lerp(0.62, 1, THREE.MathUtils.smoothstep(Math.abs(azimuth), 3 * DEG, 14 * DEG));
+const centerDamp = (azimuth) => THREE.MathUtils.lerp(0.62, 1, THREE.MathUtils.smoothstep(Math.abs(azimuth), 3 * DEG$1, 14 * DEG$1));
 function buildCity(builder, random2) {
   scatter(random2, 3.2, 5.6, (azimuth) => {
     const radius = 178 + random2() * 8;
@@ -22902,7 +22902,7 @@ function buildCity(builder, random2) {
     builder.style(tone, 0.62).windows(width * 0.86, 3, height - 1, depth / 2, 4, 3.4, 0.42, random2);
   });
   scatter(random2, 7, 13, (azimuth) => {
-    if (Math.abs(azimuth) < 9 * DEG) return;
+    if (Math.abs(azimuth) < 9 * DEG$1) return;
     const radius = 146 + random2() * 12;
     builder.place(azimuth, radius);
     const width = 11 + random2() * 9;
@@ -22929,7 +22929,7 @@ function buildFactory(builder, random2) {
     if (random2() < 0.5) builder.style(tone, 0.6).windows(14, 2, height - 1, 7, 5, 2.6, 0.35, random2);
   });
   scatter(random2, 9, 17, (azimuth, index) => {
-    if (Math.abs(azimuth) < 4 * DEG) return;
+    if (Math.abs(azimuth) < 4 * DEG$1) return;
     const radius = 150 + random2() * 30;
     const haze = radius > 168 ? 0.6 : 0.5;
     builder.place(azimuth, radius);
@@ -22977,7 +22977,7 @@ function buildDesert(builder, random2) {
     builder.style(tone + 0.1, 0.68).box(width * 0.66, 19, height * 0.8 - 0.2, height, 0.97);
   });
   scatter(random2, 14, 26, (azimuth) => {
-    if (Math.abs(azimuth) < 6 * DEG) return;
+    if (Math.abs(azimuth) < 6 * DEG$1) return;
     const radius = 150 + random2() * 14;
     builder.place(azimuth, radius);
     const tone = 0.3 + random2() * 0.5;
@@ -23011,7 +23011,7 @@ function buildRuin(builder, random2) {
     if (random2() < 0.12) builder.style(tone, 0.55).windows(width * 0.8, 3, height * 0.6, depth / 2, 3, 3.4, 0.08, random2);
   });
   scatter(random2, 9, 16, (azimuth) => {
-    if (Math.abs(azimuth) < 8 * DEG) return;
+    if (Math.abs(azimuth) < 8 * DEG$1) return;
     builder.place(azimuth, 148 + random2() * 12);
     const tone = 0.3 + random2() * 0.6;
     const height = 18 + random2() * 18;
@@ -23029,8 +23029,8 @@ function buildRuin(builder, random2) {
 }
 function buildCoast(builder, random2, seaSide) {
   const sea = -2.2 - 4.2;
-  let azimuth = 6 * DEG + random2() * 4 * DEG;
-  while (azimuth < SPAN) {
+  let azimuth = 6 * DEG$1 + random2() * 4 * DEG$1;
+  while (azimuth < SPAN$1) {
     const radius = 150 + random2() * 34;
     builder.place(seaSide * azimuth, radius);
     const width = 40 + random2() * 80;
@@ -23044,11 +23044,11 @@ function buildCoast(builder, random2, seaSide) {
       const cliff = v > 0.2 ? 1 - (v - 0.2) * 0.4 : 1;
       return ridge * crest * cliff * (height + 4.2);
     });
-    azimuth += width / radius + (6 + random2() * 16) * DEG;
+    azimuth += width / radius + (6 + random2() * 16) * DEG$1;
   }
   for (const [radius, haze, minH, maxH] of [[180, 0.64, 18, 32], [152, 0.52, 10, 20]]) {
-    let landAzimuth = (radius > 170 ? 2 : 10) * DEG;
-    while (landAzimuth < SPAN) {
+    let landAzimuth = (radius > 170 ? 2 : 10) * DEG$1;
+    while (landAzimuth < SPAN$1) {
       const width = 60 + random2() * 70;
       builder.place(-seaSide * landAzimuth, radius + random2() * 6);
       const height = minH + random2() * (maxH - minH);
@@ -23154,7 +23154,7 @@ class FarSilhouettes {
     const key = `${biome}:${stage}:${coastSeaSide}`;
     if (key === this.key) return;
     this.key = key;
-    const random2 = createRandom(stage * 97 + biome.length * 13 + (coastSeaSide > 0 ? 7 : 0));
+    const random2 = createRandom$1(stage * 97 + biome.length * 13 + (coastSeaSide > 0 ? 7 : 0));
     const builder = new SilhouetteBuilder();
     if (biome === "city") buildCity(builder, random2);
     else if (biome === "factory") buildFactory(builder, random2);
@@ -24793,6 +24793,306 @@ class RealCityKit {
     return group;
   }
 }
+const DEG = Math.PI / 180;
+const SPAN = 118 * DEG;
+const WALL = 0;
+const ROOF = 1;
+const CROWN = 2;
+const BEACON = 3;
+const LOOKS = {
+  day: { low: 9412011, high: 12895942, glass: 5533836, light: 0.55, windows: 0, clear: 0.6, air: 10467791 },
+  night: { low: 1712168, high: 3159357, glass: 1053982, light: 0.5, windows: 1, clear: 0.8, air: 2766151 }
+};
+const WEATHER_CLEARNESS = { clear: 1, overcast: 0.55, rain: 0.34, snow: 0.3, sandstorm: 0.25 };
+function createRandom(seed) {
+  let state = seed * 2654435761 >>> 0 || 1;
+  return () => {
+    state = state * 1664525 + 1013904223 >>> 0;
+    return state / 4294967295;
+  };
+}
+class SkylineBuilder {
+  constructor() {
+    __publicField(this, "positions", []);
+    __publicField(this, "normals", []);
+    // bays along the face, floors up it
+    __publicField(this, "cells", []);
+    // seed, depth clearness, part
+    __publicField(this, "styles", []);
+    __publicField(this, "x", 0);
+    __publicField(this, "z", 0);
+    __publicField(this, "yaw", 0);
+    __publicField(this, "seed", 0);
+    __publicField(this, "clear", 1);
+    __publicField(this, "floor", 2);
+  }
+  place(azimuth, radius, turn, seed, clear, floor) {
+    this.x = Math.sin(azimuth) * radius;
+    this.z = -Math.cos(azimuth) * radius;
+    this.yaw = turn - azimuth;
+    this.seed = seed;
+    this.clear = clear;
+    this.floor = floor;
+  }
+  vertex(x, y, z, nx, ny, nz, u, v, part) {
+    const cos = Math.cos(this.yaw);
+    const sin = Math.sin(this.yaw);
+    this.positions.push(this.x + x * cos + z * sin, y, this.z - x * sin + z * cos);
+    this.normals.push(nx * cos + nz * sin, ny, -nx * sin + nz * cos);
+    this.cells.push(u, v);
+    this.styles.push(this.seed, this.clear, part);
+  }
+  // Upright prism on a rectangle whose corners may be cut; closed on top, open below.
+  prism(width, depth, y0, y1, part = WALL, cut = 0, x = 0, z = 0, taper = 1) {
+    const w = width / 2;
+    const d = depth / 2;
+    const c = Math.min(w, d) * cut;
+    const outline = c > 0 ? [[-w + c, d], [w - c, d], [w, d - c], [w, -d + c], [w - c, -d], [-w + c, -d], [-w, -d + c], [-w, d - c]] : [[-w, d], [w, d], [w, -d], [-w, -d]];
+    const bay = this.floor * 0.8;
+    let start = 0;
+    outline.forEach(([ax, az], index) => {
+      const [bx, bz] = outline[(index + 1) % outline.length];
+      const length = Math.hypot(bx - ax, bz - az);
+      const nx = (bz - az) / -length;
+      const nz = (bx - ax) / length;
+      const bays = Math.max(1, Math.round(length / bay));
+      const corner = (px, pz, top, u) => {
+        const scale = top ? taper : 1;
+        this.vertex(x + px * scale, top ? y1 : y0, z + pz * scale, nx, 0, nz, start + u, (top ? y1 : y0) / this.floor, part);
+      };
+      corner(ax, az, false, 0);
+      corner(bx, bz, false, bays);
+      corner(bx, bz, true, bays);
+      corner(ax, az, false, 0);
+      corner(bx, bz, true, bays);
+      corner(ax, az, true, 0);
+      start += bays + 7;
+    });
+    for (let index = 1; index < outline.length - 1; index++) {
+      for (const [px, pz] of [outline[0], outline[index], outline[index + 1]]) {
+        this.vertex(x + px * taper, y1, z + pz * taper, 0, 1, 0, 0, 0, part === WALL ? ROOF : part);
+      }
+    }
+  }
+  build() {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(this.positions, 3));
+    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(this.normals, 3));
+    geometry.setAttribute("cell", new THREE.Float32BufferAttribute(this.cells, 2));
+    geometry.setAttribute("style", new THREE.Float32BufferAttribute(this.styles, 3));
+    return geometry;
+  }
+}
+function buildSkyline(stage) {
+  const random2 = createRandom(stage * 131 + 17);
+  const builder = new SkylineBuilder();
+  const phase = random2() * Math.PI * 2;
+  const cluster = (azimuth) => 0.5 + 0.5 * Math.sin(azimuth * 5.3 + phase) * Math.cos(azimuth * 2.1 - phase);
+  const opening = (azimuth) => THREE.MathUtils.smoothstep(Math.abs(azimuth), 2.5 * DEG, 17 * DEG);
+  const tower = (azimuth, radius, base, rise, clear, floor) => {
+    const open = opening(azimuth);
+    const height = (base + rise * (0.3 + 0.7 * cluster(azimuth)) * (0.2 + 1.1 * random2() ** 1.7)) * THREE.MathUtils.lerp(0.5, 1, open);
+    const slim = height > 34 ? 0.82 : 1.15;
+    const width = (5.5 + random2() * 6) * slim;
+    const depth = (5.5 + random2() * 5) * slim;
+    const turn = (random2() < 0.5 ? -1 : 1) * (12 + random2() * 26) * DEG;
+    builder.place(azimuth, radius, turn, random2(), clear * THREE.MathUtils.lerp(0.7, 1, open), floor * (0.92 + random2() * 0.2));
+    const kind = random2();
+    let top = height;
+    let w = width;
+    let d = depth;
+    if (height > 26 && kind < 0.45) {
+      const first = height * (0.5 + random2() * 0.18);
+      const second = first + (height - first) * (0.55 + random2() * 0.2);
+      builder.prism(w, d, -2, first);
+      builder.prism(w * 0.8, d * 0.8, first, second);
+      w *= 0.58;
+      d *= 0.58;
+      builder.prism(w, d, second, height);
+    } else if (height > 26 && kind < 0.68) {
+      builder.prism(w, d, -2, height - 1.5, WALL, 0.42);
+      builder.prism(w * 0.9, d * 0.9, height - 1.5, height, CROWN, 0.42);
+    } else if (height > 30 && kind < 0.8) {
+      builder.prism(w * 1.25, d * 1.15, -2, height * 0.3);
+      builder.prism(w * 0.62, d * 0.9, height * 0.3, height, WALL, 0, -w * 0.26);
+      builder.prism(w * 0.46, d * 0.74, height * 0.3, height * (0.66 + random2() * 0.2), WALL, 0, w * 0.32);
+      w *= 0.5;
+    } else {
+      builder.prism(w, d, -2, height);
+    }
+    const plant = 0.7 + random2() * 1.1;
+    const shift = kind >= 0.68 && kind < 0.8 && height > 30 ? -width * 0.26 : 0;
+    builder.prism(w * (0.34 + random2() * 0.24), d * 0.5, height, height + plant, ROOF, 0, shift + (random2() - 0.5) * w * 0.3);
+    top += plant;
+    if (height > 34 && random2() < 0.6) {
+      const mast = 4 + random2() * 7;
+      builder.prism(0.42, 0.42, top, top + mast, ROOF, 0, shift, 0, 0.3);
+      builder.prism(0.62, 0.62, top + mast, top + mast + 0.62, BEACON, 0, shift);
+    }
+  };
+  const ring = (step, visit) => {
+    for (let azimuth = -SPAN + random2() * step * DEG; azimuth < SPAN; azimuth += step * (0.7 + random2() * 0.7) * DEG) visit(azimuth);
+  };
+  ring(2.5, (azimuth) => tower(azimuth, 178 + random2() * 5, 15, 56, 0.55, 1.15));
+  ring(4.4, (azimuth) => tower(azimuth, 164 + random2() * 6, 13, 50, 0.75, 1.35));
+  ring(8, (azimuth) => {
+    if (Math.abs(azimuth) > 8 * DEG) tower(azimuth, 148 + random2() * 8, 16, 40, 0.95, 1.6);
+  });
+  return builder.build();
+}
+class CitySkyline {
+  constructor() {
+    __publicField(this, "mesh");
+    __publicField(this, "material");
+    __publicField(this, "stage", -1);
+    __publicField(this, "elevation", 0);
+    this.material = new THREE.ShaderMaterial({
+      name: "aftertrace_city_skyline",
+      uniforms: THREE.UniformsUtils.merge([
+        THREE.UniformsLib.fog,
+        {
+          uLow: { value: new THREE.Color() },
+          uHigh: { value: new THREE.Color() },
+          uGlass: { value: new THREE.Color() },
+          // direct light, lit windows, clearness
+          uLook: { value: new THREE.Vector3() },
+          uAir: { value: new THREE.Color() },
+          uLight: { value: SUN_DIRECTION.clone() }
+        }
+      ]),
+      vertexShader: (
+        /* glsl */
+        `
+                attribute vec2 cell;
+                attribute vec3 style;
+                varying vec2 vCell;
+                varying vec3 vNormalFixed;
+                varying float vHeight;
+                flat varying vec3 vStyle;
+                void main() {
+                    vCell = cell;
+                    vStyle = style;
+                    vNormalFixed = normal;
+                    vHeight = position.y;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+                }
+            `
+      ),
+      fragmentShader: (
+        /* glsl */
+        `
+                #include <common>
+                #include <fog_pars_fragment>
+                uniform vec3 uLow;
+                uniform vec3 uHigh;
+                uniform vec3 uGlass;
+                uniform vec3 uLook;
+                uniform vec3 uAir;
+                uniform vec3 uLight;
+                varying vec2 vCell;
+                varying vec3 vNormalFixed;
+                varying float vHeight;
+                flat varying vec3 vStyle;
+
+                float hash( vec2 p ) {
+                    vec3 q = fract( vec3( p.xyx ) * 0.1031 );
+                    q += dot( q, q.yzx + 33.33 );
+                    return fract( ( q.x + q.y ) * q.z );
+                }
+                // Share of a pixel that falls between lo and hi of a repeating unit.
+                float band( float x, float lo, float hi, float w ) {
+                    float f = fract( x );
+                    return clamp( ( f - lo ) / w + 0.5, 0.0, 1.0 ) * clamp( ( hi - f ) / w + 0.5, 0.0, 1.0 );
+                }
+
+                void main() {
+                    float seed = vStyle.x;
+                    vec3 wall = mix( uLow, uHigh, fract( seed * 7.3 ) );
+                    float lit = max( dot( normalize( vNormalFixed ), uLight ), 0.0 );
+                    float shade = 0.72 + uLook.x * lit;
+                    vec3 color = wall * shade;
+                    vec3 light = vec3( 0.0 );
+
+                    if ( vStyle.z < 0.5 ) {
+                        vec2 w = max( fwidth( vCell ), vec2( 1e-4 ) );
+                        // Ribbon glazing, punched windows or tall piers.
+                        float type = fract( seed * 13.7 );
+                        vec2 inset = type < 0.35 ? vec2( 0.03, 0.27 ) : type < 0.72 ? vec2( 0.2, 0.24 ) : vec2( 0.24, 0.1 );
+                        float pane = band( vCell.x, inset.x, 1.0 - inset.x, w.x ) * band( vCell.y, inset.y, 1.0 - inset.y, w.y );
+                        float average = ( 1.0 - 2.0 * inset.x ) * ( 1.0 - 2.0 * inset.y );
+                        float fine = smoothstep( 0.6, 1.4, max( w.x, w.y ) );
+                        pane = mix( pane, average, fine );
+                        color = mix( color, uGlass * ( 0.8 + 0.5 * lit * uLook.x ), pane * 0.8 );
+
+                        if ( uLook.y > 0.0 ) {
+                            vec2 id = floor( vCell ) + floor( seed * 977.0 );
+                            // Rooms run over a few bays; some floors are left on, most go dark.
+                            float room = hash( vec2( floor( id.x / ( type < 0.35 ? 4.0 : 2.0 ) ), id.y ) );
+                            float storey = hash( vec2( id.y, 5.0 + floor( seed * 91.0 ) ) );
+                            float share = 0.14 + 0.36 * fract( seed * 3.1 ) + ( storey > 0.86 ? 0.45 : 0.0 );
+                            float on = step( room, share );
+                            float level = 0.25 + 0.75 * hash( id + 17.0 );
+                            float hue = hash( vec2( floor( id.x * 0.5 ), id.y + 40.0 ) );
+                            vec3 lamp = hue < 0.62 ? vec3( 1.0, 0.66, 0.34 ) : hue < 0.88 ? vec3( 1.0, 0.84, 0.62 ) : vec3( 0.66, 0.82, 1.0 );
+                            light = mix( lamp * on * level, vec3( 1.0, 0.74, 0.46 ) * share * 0.6, fine ) * pane * 1.05;
+                        }
+                    } else if ( vStyle.z > 2.5 ) {
+                        light = vec3( 1.0, 0.16, 0.1 ) * uLook.y;
+                    } else if ( vStyle.z > 1.5 ) {
+                        light = ( seed > 0.5 ? vec3( 1.0, 0.72, 0.42 ) : vec3( 0.55, 0.76, 1.0 ) ) * 0.34 * uLook.y;
+                    }
+
+                    gl_FragColor = vec4( color + light, 1.0 );
+                    #include <tonemapping_fragment>
+                    #include <colorspace_fragment>
+                    #ifdef USE_FOG
+                        // The street's own haze is solid at this distance; the towers clear it
+                        // with height, and each ring further back clears it less.
+                        float clear = smoothstep( 6.0, 42.0, vHeight ) * vStyle.y * uLook.z;
+                        vec3 haze = mix( fogColor, uAir, smoothstep( 6.0, 34.0, vHeight ) );
+                        gl_FragColor.rgb = mix( haze, gl_FragColor.rgb, clear );
+                    #endif
+                }
+            `
+      ),
+      fog: true
+    });
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
+    this.mesh.name = "aftertrace_city_skyline";
+    this.mesh.renderOrder = -90;
+    this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+  }
+  build(stage) {
+    if (stage === this.stage) return;
+    this.stage = stage;
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = buildSkyline(stage);
+  }
+  setLook(theme, weather, fog) {
+    const look2 = LOOKS[theme === "night" ? "night" : "day"];
+    const uniforms = this.material.uniforms;
+    uniforms.uLow.value.setHex(look2.low);
+    uniforms.uHigh.value.setHex(look2.high);
+    uniforms.uGlass.value.setHex(look2.glass);
+    uniforms.uAir.value.setHex(weather === "clear" ? look2.air : fog);
+    uniforms.uLook.value.set(look2.light, look2.windows, look2.clear * WEATHER_CLEARNESS[weather]);
+  }
+  // Turns with the sky, sits at the level of the road ahead.
+  update(delta, yaw, roadLevel) {
+    this.elevation = THREE.MathUtils.damp(this.elevation, roadLevel, 1.6, delta);
+    this.mesh.rotation.y = yaw;
+    this.mesh.position.y = this.elevation;
+  }
+  anchor(position) {
+    this.mesh.position.set(position.x, this.elevation, position.z);
+  }
+  dispose() {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    this.material.dispose();
+  }
+}
 const RAIN_STREAK_COUNT = 220;
 const SNOW_PARTICLE_COUNT = 220;
 const SANDSTORM_PARTICLE_COUNT = 240;
@@ -25054,6 +25354,7 @@ class Environment {
     __publicField(this, "skyDome", new SkyDome());
     __publicField(this, "skyBodyDirection", new THREE.Vector3());
     __publicField(this, "farSilhouettes", new FarSilhouettes());
+    __publicField(this, "citySkyline", new CitySkyline());
     __publicField(this, "skyYaw", 0);
     __publicField(this, "roadDetail");
     // Route-space heightfield beyond the roadside rows (environment/farTerrain.ts).
@@ -25317,6 +25618,7 @@ class Environment {
       this.lampHalos,
       this.splashes,
       this.farSilhouettes.mesh,
+      this.citySkyline.mesh,
       this.farTerrain.mesh,
       this.contactShadows.mesh,
       this.stars,
@@ -27435,6 +27737,12 @@ class Environment {
     this.skyDome.setRealistic(this.realistic, weather, this.litStreet);
     this.skyDome.setLook(this.biome, this.theme, weather, profile.background, this.skyBodyDirection);
     this.farSilhouettes.setLook(this.biome, this.theme, weather, this.skyBodyDirection);
+    this.farSilhouettes.mesh.visible = !this.realistic;
+    this.citySkyline.mesh.visible = this.realistic;
+    if (this.realistic) {
+      this.citySkyline.build(this.stage);
+      this.citySkyline.setLook(this.theme, weather, profile.background);
+    }
     this.farTerrain.setLook(this.biome, this.theme, weather);
     this.contactShadows.setLook(this.biome, this.theme, weather);
     this.stars.visible = this.theme === "night" && weather === "clear";
@@ -27472,6 +27780,7 @@ class Environment {
     );
     this.skyDome.setYaw(this.skyYaw);
     this.farSilhouettes.update(delta, this.skyYaw, this.getRoadElevation(-150), null);
+    this.citySkyline.update(delta, this.skyYaw, this.getRoadElevation(-150));
     this.farTerrain.update(this.distance - this.roadsideOrigin);
     if (this.biome === "coast") this.coastKit.setSunYaw(this.skyYaw);
     this.updateRoadDeck();
@@ -27637,6 +27946,7 @@ class Environment {
   anchorSky(position) {
     this.skyDome.mesh.position.copy(position);
     this.farSilhouettes.anchor(position);
+    this.citySkyline.anchor(position);
     this.stars.position.copy(position);
     const starsMaterial = this.stars.material;
     starsMaterial.uniforms.pointScale.value = Math.min(window.innerHeight, 1200) * Math.min(window.devicePixelRatio, 2) * 0.72;
@@ -27663,6 +27973,7 @@ class Environment {
     this.splashes.material.dispose();
     this.skyDome.dispose();
     this.farSilhouettes.dispose();
+    this.citySkyline.dispose();
     this.farTerrain.dispose();
     this.contactShadows.dispose();
     this.rain.material.dispose();
