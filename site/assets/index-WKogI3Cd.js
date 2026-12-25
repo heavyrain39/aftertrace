@@ -15442,6 +15442,155 @@ const ROADSIDE_GROUND_LENGTH = ROADSIDE_ROW_SPACING + 0.36;
 const ROADSIDE_STRIP_LENGTH = ROADSIDE_ROW_SPACING + 0.24;
 const ROADSIDE_GROUND_UNDERCUT = 0.35;
 const oppositeSide = (side) => side === 1 ? -1 : 1;
+const SAMPLES = 33;
+const START_Z = 6;
+const STEP$1 = 4;
+const HALF_SHOT = 2.3;
+const POOL = 2.4;
+const GLOW_END = 14;
+const GLOW = 0.95;
+const REST_HEIGHT = 0.6;
+const COLOUR$1 = new THREE.Color().setRGB(0.12, 0.8, 1);
+const beamLightUniforms = {
+  // Black while nothing is in the air.
+  uAtShotLight: { value: new THREE.Color(0, 0, 0) },
+  // World x of the left and the right line of shots, and how much shot is there on each.
+  uAtShots: { value: Array.from({ length: SAMPLES }, () => new THREE.Vector4()) },
+  // The glow of the whole burst: middle x, height, strength, z of its far end.
+  uAtShotGlow: { value: new THREE.Vector4(0, REST_HEIGHT, 0, 0) }
+};
+const DECLARE_GLSL$1 = (
+  /* glsl */
+  `
+uniform vec3 uAtShotLight;
+uniform vec4 uAtShots[ ${SAMPLES} ];
+uniform vec4 uAtShotGlow;
+vec4 atShotAt( float z ) {
+    float t = clamp( ( ${START_Z.toFixed(1)} - z ) / ${STEP$1.toFixed(1)}, 0.0, ${(SAMPLES - 1.001).toFixed(3)} );
+    int index = int( floor( t ) );
+    return mix( uAtShots[ index ], uAtShots[ index + 1 ], t - float( index ) );
+}
+// A bright line overhead: it fades with distance, not with its square.
+float atShotFacing( vec2 to, vec3 normal, float near ) {
+    float reach = dot( to, to );
+    return max( 0.0, dot( normal.xy, to ) ) / ( sqrt( reach + 0.02 ) * ( 1.0 + near * reach ) );
+}
+// What stands across the road catches some of the glow head on.
+vec3 atShotGlow( vec3 here, vec3 normal ) {
+    vec4 shot = atShotAt( here.z );
+    vec2 to = uAtShotGlow.xy - here.xy;
+    float pools = shot.z * atShotFacing( to + vec2( shot.x - uAtShotGlow.x, 0.0 ), normal, 1.1 )
+        + shot.w * atShotFacing( to + vec2( shot.y - uAtShotGlow.x, 0.0 ), normal, 1.1 );
+    float glow = atShotFacing( to, normal, 0.05 ) + 0.3 * max( 0.0, normal.z ) / ( 1.0 + 0.05 * dot( to, to ) );
+    // It starts at the barrels and dies out past the furthest shot.
+    glow *= smoothstep( uAtShotGlow.w - ${GLOW_END.toFixed(1)}, uAtShotGlow.w, here.z ) * ( 1.0 - smoothstep( - 3.0, 4.5, here.z ) );
+    return uAtShotLight * ( pools + glow * uAtShotGlow.z );
+}
+`
+);
+const LIT_GLSL = (
+  /* glsl */
+  `
+if ( uAtShotLight.g > 0.0 ) {
+    vec3 atShotHere = ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+    vec3 atShotNormal = ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz;
+    reflectedLight.directDiffuse += atShotGlow( atShotHere, atShotNormal ) * diffuseColor.rgb;
+}
+`
+);
+const WET_GLSL = (
+  /* glsl */
+  `
+if ( uAtShotLight.g * uAtWet > 0.0 ) {
+    vec3 atShotHere = ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+    vec3 atShotRay = ( vec4( reflect( - geometryViewDir, normal ), 0.0 ) * viewMatrix ).xyz;
+    float atShotFar = min( 60.0, max( 0.0, uAtShotGlow.y - atShotHere.y ) / max( atShotRay.y, 0.02 ) );
+    vec3 atShotHit = atShotHere + atShotRay * atShotFar;
+    vec4 atShotOver = atShotAt( atShotHit.z );
+    float atShotSize = 0.09 + 0.5 * roughnessFactor;
+    vec2 atShotMiss = ( atShotOver.xy - atShotHit.x ) / atShotSize;
+    float atShotMirror = 0.05 + 0.95 * pow( 1.0 - saturate( dot( normal, geometryViewDir ) ), 5.0 );
+    reflectedLight.directSpecular += uAtShotLight * dot( exp( - atShotMiss * atShotMiss ), atShotOver.zw )
+        * atShotMirror * ( 0.3 + 0.7 * atPuddle ) * uAtWet * 1.6 / ( atShotSize + 0.2 );
+}
+`
+);
+function addBeamLight(shader, lit) {
+  Object.assign(shader.uniforms, beamLightUniforms);
+  if (lit) {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
+${DECLARE_GLSL$1}`).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+${LIT_GLSL}
+${shader.fragmentShader.includes("uAtWet") ? WET_GLSL : ""}`);
+    return;
+  }
+  shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAtShotHere;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvAtShotHere = atWorld.xyz;");
+  shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vAtShotHere;
+${DECLARE_GLSL$1}`).replace("#include <opaque_fragment>", `
+if ( uAtShotLight.g > 0.0 ) outgoingLight += atShotGlow( vAtShotHere, vec3( 0.0, 1.0, 0.0 ) ) * diffuseColor.rgb;
+#include <opaque_fragment>`);
+}
+class BeamLight {
+  constructor() {
+    __publicField(this, "strength", 1);
+  }
+  setStrength(strength) {
+    this.strength = strength;
+  }
+  // `power` is the beam upgrade's share, 1 for the starting beam.
+  update(delta, shots, power) {
+    const glow = beamLightUniforms.uAtShotGlow.value;
+    if (shots.length === 0 && glow.z < 4e-3) {
+      this.clear();
+      return;
+    }
+    for (let index = 0; index < SAMPLES; index++) {
+      const sample = beamLightUniforms.uAtShots.value[index];
+      const z = START_Z - index * STEP$1;
+      let [left, leftX, leftSay, right, rightX, rightSay] = [0, 0, 0, 0, 0, 0];
+      for (const { object, age, side } of shots) {
+        const away = (object.position.z + HALF_SHOT * Math.min(1, age / 0.055) - z) ** 2;
+        const pool = Math.exp(-away / (POOL * POOL));
+        const say = pool + 1e-4 / (1 + away);
+        if (side < 0) {
+          left += pool;
+          leftX += object.position.x * say;
+          leftSay += say;
+        } else {
+          right += pool;
+          rightX += object.position.x * say;
+          rightSay += say;
+        }
+      }
+      if (leftSay > 0) sample.x = leftX / leftSay;
+      if (rightSay > 0) sample.y = rightX / rightSay;
+      sample.z = left;
+      sample.w = right;
+    }
+    beamLightUniforms.uAtShots.value[SAMPLES - 1].z = beamLightUniforms.uAtShots.value[SAMPLES - 1].w = 0;
+    if (shots.length > 0) {
+      let [x, y, end] = [0, 0, 0];
+      for (const { object: { position } } of shots) {
+        x += position.x;
+        y += position.y;
+        end = Math.min(end, position.z);
+      }
+      x /= shots.length;
+      y /= shots.length;
+      const fresh = glow.z < 4e-3;
+      glow.x = fresh ? x : THREE.MathUtils.damp(glow.x, x, 10, delta);
+      glow.y = fresh ? y : THREE.MathUtils.damp(glow.y, y, 10, delta);
+      glow.w = fresh ? end : THREE.MathUtils.damp(glow.w, end, 6, delta);
+    }
+    glow.z = THREE.MathUtils.damp(glow.z, shots.length > 0 ? GLOW : 0, shots.length > 0 ? 14 : 8, delta);
+    beamLightUniforms.uAtShotLight.value.copy(COLOUR$1).multiplyScalar(this.strength * power);
+  }
+  clear() {
+    beamLightUniforms.uAtShotLight.value.setRGB(0, 0, 0);
+    beamLightUniforms.uAtShotGlow.value.set(0, REST_HEIGHT, 0, 0);
+  }
+}
 const ROUTE_PERIOD = 2048;
 const ROUTE_SAMPLE_COUNT = 36;
 const ROUTE_SAMPLE_START_Z = 16;
@@ -15656,6 +15805,7 @@ function applySurfaceDetail(material, options) {
         ].join("\n") : ""
       ].join("\n")
     );
+    addBeamLight(shader, lit);
   };
   material.customProgramCacheKey = () => `aftertrace-route-${features}`;
   material.userData.atSurfaceDetail = handle;
@@ -15801,6 +15951,7 @@ function litByStreet(material) {
     Object.assign(shader.uniforms, nightUniforms, { uAtRouteDistance: routeUniforms.uAtRouteDistance, uAtRoad: routeUniforms.uAtRoad });
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
 ${DECLARE_GLSL}`).replace("#include <lights_fragment_begin>", LIGHT_GLSL);
+    addBeamLight(shader, true);
   };
   material.customProgramCacheKey = () => `${key}+street`;
   material.needsUpdate = true;
@@ -27993,7 +28144,7 @@ class ItemBursts {
 const PUFFS = 90;
 const MARKS$1 = 20;
 const SHEET = 256;
-const vertexShader$1 = (
+const vertexShader$2 = (
   /* glsl */
   `
 attribute vec4 aPlace; // centre, size
@@ -28024,7 +28175,7 @@ void main() {
 }
 `
 );
-const fragmentShader$1 = (
+const fragmentShader$2 = (
   /* glsl */
   `
 uniform sampler2D uSheet;
@@ -28131,7 +28282,7 @@ class BlastEffects {
     geometry.setAttribute("aLook", this.look);
     geometry.setAttribute("aFire", this.fire);
     geometry.instanceCount = 0;
-    this.smoke = new THREE.Mesh(geometry, this.createMaterial(vertexShader$1, fragmentShader$1));
+    this.smoke = new THREE.Mesh(geometry, this.createMaterial(vertexShader$2, fragmentShader$2));
     this.smoke.name = "blast_smoke";
     this.smoke.renderOrder = 3;
     const flat = plane.clone();
@@ -31276,7 +31427,7 @@ class ImpactFlashes {
       to: 0,
       life: 0,
       maxLife: 1,
-      roadOffsetX: null
+      roadOffsetX: 0
     })));
     __publicField(this, "matrix", new THREE.Matrix4());
     __publicField(this, "rotation", new THREE.Quaternion());
@@ -31304,10 +31455,6 @@ class ImpactFlashes {
     this.colour.set(colour).multiplyScalar(1.3);
     this.light(this.stars, position, size * 0.6, size, 0.14, roadOffsetX);
   }
-  muzzle(position) {
-    this.colour.setRGB(0.3, 1.7, 2.2);
-    this.light(this.stars, position, 0.5, 0.18, 0.045, null);
-  }
   light(list, position, from, to, life, roadOffsetX) {
     const flash = this.pool.pop();
     if (!flash) return;
@@ -31328,10 +31475,8 @@ class ImpactFlashes {
     for (let index = list.length - 1; index >= 0; index--) {
       const flash = list[index];
       flash.life -= delta;
-      if (flash.roadOffsetX !== null) {
-        flash.position.z += speed * delta;
-        flash.position.x = roadOffset(flash.position.z) + flash.roadOffsetX;
-      }
+      flash.position.z += speed * delta;
+      flash.position.x = roadOffset(flash.position.z) + flash.roadOffsetX;
       if (flash.life <= 0 || flash.position.z > 4) {
         this.pool.push(flash);
         list.splice(index, 1);
@@ -31422,6 +31567,131 @@ function drawRing(context, size) {
   band.addColorStop(1, "rgba(255,255,255,0)");
   context.fillStyle = band;
   context.fillRect(0, 0, size, size);
+}
+const BARRELS = 2;
+const QUADS = BARRELS * 2;
+const LIFE = 0.07;
+const vertexShader$1 = (
+  /* glsl */
+  `
+attribute vec3 aAt;
+attribute vec3 aAhead;
+attribute vec4 aLook; // blade or flare, size, roll, how far gone
+varying vec2 vAt;
+varying vec4 vLook;
+void main() {
+    vLook = aLook;
+    vAt = position.xy * 2.0;
+    vec4 seen;
+    if ( aLook.x > 0.5 ) {
+        // Along the shot, turned about it to face the camera.
+        vec3 side = normalize( cross( aAhead, cameraPosition - aAt ) );
+        float reach = aLook.y * mix( 1.5, 2.9, aLook.w );
+        seen = viewMatrix * vec4( aAt + aAhead * ( ( position.y + 0.5 ) * reach - 0.08 ) + side * position.x * aLook.y * 0.5, 1.0 );
+    } else {
+        seen = viewMatrix * vec4( aAt, 1.0 );
+        seen.xy += position.xy * aLook.y * mix( 1.0, 1.7, sqrt( aLook.w ) );
+        // Clear of the barrel it comes from.
+        seen.z += 0.12;
+    }
+    gl_Position = projectionMatrix * seen;
+}
+`
+);
+const fragmentShader$1 = (
+  /* glsl */
+  `
+varying vec2 vAt;
+varying vec4 vLook;
+void main() {
+    float left = 1.0 - vLook.w;
+    float light;
+    float heat;
+    if ( vLook.x > 0.5 ) {
+        float along = vAt.y * 0.5 + 0.5;
+        float width = 0.07 + 0.5 * along * ( 1.0 - along ) * ( 1.0 - along );
+        float across = abs( vAt.x ) / width;
+        light = exp( - across * across * 2.0 ) * smoothstep( 0.0, 0.05, along ) * pow( 1.0 - along, 1.4 );
+        heat = light * light;
+    } else {
+        float reach = length( vAt );
+        float angle = atan( vAt.y, vAt.x );
+        // Six needles, no two alike, over a tight core; a thin level streak like a lens gives.
+        float needle = pow( abs( cos( angle * 3.0 + vLook.z ) ), 22.0 ) * ( 0.45 + 0.55 * sin( angle * 2.0 + vLook.z * 5.0 ) );
+        float edge = smoothstep( 1.0, 0.55, reach );
+        heat = exp( - reach * reach * 34.0 );
+        light = heat + edge * ( max( 0.0, needle ) * exp( - reach * 3.4 ) * 0.85 + exp( - reach * 5.0 ) * 0.34 )
+            + exp( - vAt.y * vAt.y * 2600.0 ) * exp( - abs( vAt.x ) * 3.2 ) * smoothstep( 1.0, 0.6, abs( vAt.x ) ) * 0.8;
+    }
+    vec3 colour = mix( vec3( 0.03, 0.85, 1.25 ), vec3( 2.0, 2.7, 2.9 ), clamp( heat, 0.0, 1.0 ) );
+    gl_FragColor = vec4( colour * light * left * left * 1.5, 1.0 );
+}
+`
+);
+class MuzzleFlash {
+  constructor(scene) {
+    __publicField(this, "mesh");
+    __publicField(this, "flashes", Array.from({ length: BARRELS }, () => ({ offset: new THREE.Vector3(), ahead: new THREE.Vector3(0, 0, -1), roll: 0, size: 0, life: 0 })));
+    __publicField(this, "at", new THREE.InstancedBufferAttribute(new Float32Array(QUADS * 3), 3));
+    __publicField(this, "ahead", new THREE.InstancedBufferAttribute(new Float32Array(QUADS * 3), 3));
+    __publicField(this, "look", new THREE.InstancedBufferAttribute(new Float32Array(QUADS * 4), 4));
+    const plane = new THREE.PlaneGeometry(1, 1);
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = plane.index;
+    geometry.setAttribute("position", plane.getAttribute("position"));
+    geometry.setAttribute("aAt", this.at.setUsage(THREE.DynamicDrawUsage));
+    geometry.setAttribute("aAhead", this.ahead.setUsage(THREE.DynamicDrawUsage));
+    geometry.setAttribute("aLook", this.look.setUsage(THREE.DynamicDrawUsage));
+    geometry.instanceCount = 0;
+    this.mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+      name: "aftertrace_muzzle_flash",
+      vertexShader: vertexShader$1,
+      fragmentShader: fragmentShader$1,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+      side: THREE.DoubleSide
+    }));
+    this.mesh.name = "muzzle_flash";
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 4;
+    scene.add(this.mesh);
+  }
+  // `power` is the beam upgrade's share, 1 for the starting beam.
+  fire(side, origin, ahead, car, power) {
+    const flash = this.flashes[side === -1 ? 0 : 1];
+    flash.offset.subVectors(origin, car);
+    flash.ahead.copy(ahead);
+    flash.roll = Math.random() * 6.28;
+    flash.size = (0.92 + Math.random() * 0.22) * power;
+    flash.life = LIFE;
+  }
+  update(delta, car) {
+    let count = 0;
+    for (const flash of this.flashes) {
+      if (flash.life <= 0) continue;
+      const gone = 1 - flash.life / LIFE;
+      flash.life -= delta;
+      for (const blade of [0, 1]) {
+        this.at.setXYZ(count, car.x + flash.offset.x, car.y + flash.offset.y, car.z + flash.offset.z);
+        this.ahead.setXYZ(count, flash.ahead.x, flash.ahead.y, flash.ahead.z);
+        this.look.setXYZW(count, blade, flash.size, flash.roll, gone);
+        count++;
+      }
+    }
+    this.mesh.geometry.instanceCount = count;
+    if (count) this.at.needsUpdate = this.ahead.needsUpdate = this.look.needsUpdate = true;
+  }
+  clear() {
+    for (const flash of this.flashes) flash.life = 0;
+    this.mesh.geometry.instanceCount = 0;
+  }
+  dispose() {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+  }
 }
 const COUNT$2 = 320;
 class ImpactSparks {
@@ -31826,6 +32096,10 @@ class ObstacleManager {
     __publicField(this, "eye", new THREE.Vector3(0, 3.55, 6.3));
     __publicField(this, "sparks");
     __publicField(this, "flashes");
+    __publicField(this, "muzzleFlash");
+    __publicField(this, "beamLight", new BeamLight());
+    // The beam upgrade's share of its light, 1 for the starting beam.
+    __publicField(this, "firePower", 1);
     __publicField(this, "chips");
     __publicField(this, "blasts");
     __publicField(this, "signs");
@@ -31851,6 +32125,7 @@ class ObstacleManager {
     this.scene = scene;
     this.sparks = new ImpactSparks(scene);
     this.flashes = new ImpactFlashes(scene);
+    this.muzzleFlash = new MuzzleFlash(scene);
     this.chips = new DebrisChips(scene);
     this.blasts = new BlastEffects(scene);
     this.roadOffset = roadOffset;
@@ -31985,6 +32260,7 @@ class ObstacleManager {
   }
   // How bright the realistic look's day is, or null under the flat look.
   setDaylight(light) {
+    this.beamLight.setStrength(light === null ? 0.7 : 1);
     this.blasts.setDaylight(light);
     this.chips.setRagged(light !== null);
   }
@@ -32443,7 +32719,7 @@ class ObstacleManager {
     this.entities.push(entity);
     return entity;
   }
-  fireWeapon(resolvePose, damage = 1.5, speed = 96, maxDistance = 62) {
+  fireWeapon(resolvePose, car, damage = 1.5, speed = 96, maxDistance = 62, power = 0) {
     const side = this.nextFireSide;
     this.nextFireSide = side === -1 ? 1 : -1;
     const { origin, direction } = resolvePose(side);
@@ -32455,10 +32731,12 @@ class ObstacleManager {
     trail.scale.z = 0.04;
     object.position.copy(origin);
     object.rotation.y = heading;
-    this.flashes.muzzle(origin);
+    this.firePower = 1 + power * 0.1;
+    this.muzzleFlash.fire(side, origin, forward, car, this.firePower);
     this.scene.add(object);
     this.projectiles.push({
       object,
+      side,
       velocity: forward.multiplyScalar(speed),
       speed,
       distance: 0,
@@ -32467,6 +32745,12 @@ class ObstacleManager {
       damage
     });
     return side;
+  }
+  // Light from the guns, once everything has moved: the flash at the barrels and what the
+  // shots throw on the scenery.
+  updateBeamLight(delta, car) {
+    this.muzzleFlash.update(delta, car);
+    this.beamLight.update(delta, this.projectiles, this.firePower);
   }
   updateProjectiles(delta, scoreMultiplier) {
     const events = [];
@@ -33825,6 +34109,8 @@ class ObstacleManager {
     this.shards = [];
     this.sparks.clear();
     this.flashes.clear();
+    this.muzzleFlash.clear();
+    this.beamLight.clear();
     this.chips.clear();
     this.blasts.clear();
     this.signs.clear();
@@ -33865,6 +34151,7 @@ class ObstacleManager {
     this.reset(false);
     this.sparks.dispose();
     this.flashes.dispose();
+    this.muzzleFlash.dispose();
     this.chips.dispose();
     this.blasts.dispose();
     this.signs.dispose();
@@ -36184,6 +36471,97 @@ function createNoise(context) {
   }
   return buffer;
 }
+const TAKES = 5;
+const SECONDS = 0.17;
+const OVERSAMPLE = 2;
+const TAU = Math.PI * 2;
+const SETTLED = 0.7;
+const SETTLE_SHOTS = 5;
+const BURST_GAP = 0.25;
+const HIT_SECONDS = 0.12;
+const HIT_DIP = 0.68;
+class LaserShots {
+  constructor(context, output) {
+    __publicField(this, "context");
+    __publicField(this, "output");
+    __publicField(this, "takes");
+    __publicField(this, "lastTake", 0);
+    __publicField(this, "lastShotAt", Number.NEGATIVE_INFINITY);
+    __publicField(this, "shotsInBurst", 0);
+    __publicField(this, "hitUntil", 0);
+    this.context = context;
+    this.output = output;
+    this.takes = [renderTake(context, 0)];
+    const next = () => {
+      this.takes.push(renderTake(context, this.takes.length));
+      if (this.takes.length < TAKES) window.setTimeout(next, 80);
+    };
+    window.setTimeout(next, 80);
+  }
+  landed() {
+    this.hitUntil = this.context.currentTime + HIT_SECONDS;
+  }
+  // `power` is the beam upgrade, 0 to 3: heavier, a little lower and a little louder.
+  fire(side, level, power) {
+    const now = this.context.currentTime;
+    this.shotsInBurst = now - this.lastShotAt > BURST_GAP ? 0 : this.shotsInBurst + 1;
+    this.lastShotAt = now;
+    this.lastTake = (this.lastTake + 1 + Math.floor(Math.random() * Math.max(1, this.takes.length - 1))) % this.takes.length;
+    const source = this.context.createBufferSource();
+    const gain = this.context.createGain();
+    const panner = this.context.createStereoPanner();
+    source.buffer = this.takes[this.lastTake];
+    source.playbackRate.value = (side < 0 ? 0.965 : 1.035) * (1 - power * 0.045) * (0.985 + Math.random() * 0.03);
+    const settled = 1 - (1 - SETTLED) * Math.min(1, this.shotsInBurst / SETTLE_SHOTS);
+    gain.gain.value = level * settled * (1 + power * 0.07) * (now < this.hitUntil ? HIT_DIP : 1);
+    panner.pan.value = side * 0.24;
+    source.connect(gain).connect(panner).connect(this.output);
+    source.start(now);
+  }
+}
+function renderTake(context, take) {
+  const rate = context.sampleRate;
+  const length = Math.ceil(rate * SECONDS);
+  const buffer = context.createBuffer(1, length, rate);
+  const samples = buffer.getChannelData(0);
+  const spread = take / (TAKES - 1) - 0.5;
+  const step = 1 / (rate * OVERSAMPLE);
+  const top = 3300 * (1 + spread * 0.16);
+  const floor = 210 * (1 - spread * 0.1);
+  const ratio = [1.5, 1.41, 2.01, 1.5, 1.73][take];
+  const smooth = 1 - Math.exp(-TAU * 7500 * step);
+  let carrier = 0;
+  let modulator = 0;
+  let punch = 0;
+  let hiss = 0;
+  let soft = 0;
+  let softer = 0;
+  for (let index = 0; index < length; index++) {
+    let sum = 0;
+    for (let sub = 0; sub < OVERSAMPLE; sub++) {
+      const t = (index * OVERSAMPLE + sub) * step;
+      const frequency = floor + (top - floor) * (0.72 * Math.exp(-t / 0.011) + 0.28 * Math.exp(-t / 0.045));
+      carrier += TAU * frequency * step;
+      modulator += TAU * frequency * ratio * step;
+      punch += TAU * (62 + 150 * Math.exp(-t / 0.016)) * step;
+      const attack = Math.min(1, t / 7e-4);
+      const tone = Math.sin(carrier + (0.5 + 2.3 * Math.exp(-t / 0.03)) * Math.sin(modulator));
+      const chop = t < 0.05 ? 1 : 0.5 + 0.5 * Math.cos(TAU * (t - 0.05) / 0.014);
+      const body = Math.tanh(tone * 2.1 * Math.exp(-t / 0.034)) * (0.35 + 0.65 * chop);
+      const white = Math.random() * 2 - 1;
+      hiss += (white - hiss) * 0.35;
+      const crack = (white - hiss) * Math.exp(-t / 45e-4);
+      const low = Math.sin(punch) * Math.exp(-t / 0.03);
+      const mixed = attack * (0.62 * body + 0.32 * crack + 0.42 * low);
+      soft += (mixed - soft) * smooth;
+      softer += (soft - softer) * smooth;
+      sum += softer;
+    }
+    const fade = Math.min(1, (length - 1 - index) / (rate * 0.03));
+    samples[index] = sum / OVERSAMPLE * fade;
+  }
+  return buffer;
+}
 const __vite_glob_0_0 = "" + new URL("absolutely-brilliant-DkmxCVwr.m4a", import.meta.url).href;
 const __vite_glob_0_1 = "" + new URL("clear-DY1Jlmfu.m4a", import.meta.url).href;
 const __vite_glob_0_2 = "" + new URL("game-over-BRBikhCP.m4a", import.meta.url).href;
@@ -36311,6 +36689,7 @@ const getEphemeraWeight = ({ weather, biome, theme }) => EPHEMERA_WEIGHTS[biome]
 const RING_VOLUME = 1.6;
 const RING_SCALE = [0, 3, 7, 10, 12, 15, 17, 19, 22];
 const RING_FIGURE = [4, 5, 7, 5, 6, 4, 5, 3];
+const LASER_LEVEL = 0.26;
 class GameAudio {
   constructor(volume = 0.7, musicVolume = 0.7, muted = true) {
     __publicField(this, "lastSmashAt", Number.NEGATIVE_INFINITY);
@@ -36327,6 +36706,7 @@ class GameAudio {
     __publicField(this, "voice", new VoiceLines());
     __publicField(this, "recentStageTrackKeys", []);
     __publicField(this, "engine", null);
+    __publicField(this, "laser", null);
     __publicField(this, "debrisNoiseBuffer", null);
     __publicField(this, "debrisRattleCooldownUntil", 0);
     __publicField(this, "ringPitchStep", 0);
@@ -36372,7 +36752,7 @@ class GameAudio {
     if (this.context.state === "suspended") await this.context.resume();
     this.unlocked = true;
     this.voice.load(this.context);
-    this.ensureEngine();
+    this.ensureInstruments();
     void this.startDesiredMusic();
   }
   setVolumes(sfxVolume, musicVolume, muted) {
@@ -36485,15 +36865,16 @@ class GameAudio {
   updateEngine(state) {
     var _a, _b;
     if (((_a = this.context) == null ? void 0 : _a.state) !== "running") return;
-    this.ensureEngine();
+    this.ensureInstruments();
     (_b = this.engine) == null ? void 0 : _b.update({ ...state, level: this.muted ? 0 : this.volume * this.sfxMixBoost * this.voiceDip });
   }
   hushEngine() {
     var _a;
     (_a = this.engine) == null ? void 0 : _a.hush();
   }
-  ensureEngine() {
+  ensureInstruments() {
     if (this.context && !this.engine) this.engine = new EngineSound(this.context, this.context.destination);
+    if (this.context && !this.laser) this.laser = new LaserShots(this.context, this.context.destination);
   }
   // `blast` is for something shot apart: a low blow goes under the crash.
   playSmash(blast = false) {
@@ -36685,38 +37066,18 @@ class GameAudio {
     strike.start(start);
     strike.stop(start + 0.03);
   }
-  playWeaponShot(side) {
+  playWeaponShot(side, power = 0) {
+    var _a;
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
-    const now = context.currentTime;
-    const panner = context.createStereoPanner();
-    panner.pan.value = side * 0.24;
-    panner.connect(context.destination);
-    const tick = context.createOscillator();
-    const tickGain = context.createGain();
-    tick.type = "square";
-    tick.frequency.setValueAtTime(1800 + (Math.random() - 0.5) * 300, now);
-    tick.frequency.exponentialRampToValueAtTime(150, now + 0.025);
-    tickGain.gain.setValueAtTime(0.02 * this.volume * this.sfxMixBoost, now);
-    tickGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.025);
-    tick.connect(tickGain).connect(panner);
-    tick.start(now);
-    tick.stop(now + 0.025);
-    const laser = context.createOscillator();
-    const laserGain = context.createGain();
-    laser.type = "triangle";
-    laser.frequency.setValueAtTime(800 + (Math.random() - 0.5) * 80, now);
-    laser.frequency.exponentialRampToValueAtTime(300, now + 0.12);
-    laserGain.gain.setValueAtTime(0.05 * this.volume * this.sfxMixBoost, now);
-    laserGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.12);
-    laser.connect(laserGain).connect(panner);
-    laser.start(now);
-    laser.stop(now + 0.12);
+    (_a = this.laser) == null ? void 0 : _a.fire(side, LASER_LEVEL * this.volume * this.sfxMixBoost, power);
   }
   // Rings higher and harder the closer the target is to breaking.
   playWeaponHit(wear = 0) {
+    var _a;
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    (_a = this.laser) == null ? void 0 : _a.landed();
     const now = context.currentTime;
     const mixVolume = this.volume * this.sfxMixBoost;
     const body = context.createOscillator();
@@ -37529,11 +37890,13 @@ class Game {
           if (this.weaponFireTimer <= 0) {
             const side = this.obstacleManager.fireWeapon(
               (fireSide) => this.player.getWeaponPose(fireSide),
+              this.player.mesh.position,
               BEAM_DAMAGE[this.upgrades.weaponPower],
               BEAM_VELOCITIES[this.upgrades.weaponVelocity],
-              BEAM_RANGES[this.upgrades.weaponRange]
+              BEAM_RANGES[this.upgrades.weaponRange],
+              this.upgrades.weaponPower
             );
-            this.audio.playWeaponShot(side);
+            this.audio.playWeaponShot(side, this.upgrades.weaponPower);
             this.weaponFireTimer += BEAM_FIRE_INTERVAL;
           }
         }
@@ -37667,6 +38030,7 @@ class Game {
         tail: clearEngineTailActive ? clearEngineTailStrength : 1
       });
       this.itemBursts.update(delta, this.player.mesh.position, this.environment.getRoadElevation(this.player.getZ()));
+      this.obstacleManager.updateBeamLight(delta, this.player.mesh.position);
       this.updateCamera(delta);
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
       const car = this.player.mesh;
