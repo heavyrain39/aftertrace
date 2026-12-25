@@ -28311,10 +28311,6 @@ class ItemBursts {
     this.raise(colour, 14, 1.8);
     if (pickedUp) this.show("overdrive");
   }
-  // One beat of the magnet: a hoop on the road closing in on the car.
-  draw(wide) {
-    this.addHoop(ITEM_COLOURS.magnet, wide ? 7.5 : 4.6, 0.9, 0.46, false);
-  }
   // Down from a big jump, and about to break whatever is there.
   land() {
     this.addHoop(14678783, 0.8, 5.4, 0.36, false);
@@ -28450,6 +28446,222 @@ class ItemBursts {
       child.material.dispose();
       if (child instanceof THREE.InstancedMesh) child.dispose();
     });
+  }
+}
+const SPUTTER_SECONDS = 2.2;
+const STRIKE_SECONDS = 0.3;
+const SEGMENTS = 48;
+const FIELD = 0;
+const CURRENT = 1;
+const POLE = 2;
+const STRANDS = [
+  [FIELD, 0, 0],
+  [FIELD, 1, 0],
+  [FIELD, 2, 0],
+  [CURRENT, 0, 0],
+  [CURRENT, 0, 1],
+  [CURRENT, 1, 0],
+  [CURRENT, 1, 1],
+  [CURRENT, 2, 0],
+  [CURRENT, 2, 1],
+  [POLE, 0, 0],
+  [POLE, 1, 0]
+].flat();
+const vertexShader$3 = (
+  /* glsl */
+  `
+attribute vec3 aStrand;
+uniform vec3 uLeft;
+uniform vec3 uRight;
+uniform vec3 uAhead;
+uniform vec3 uUp;
+uniform float uTime;
+uniform float uCharge; // 1 while the magnet holds, down to 0 as it dies
+uniform float uStrike; // 1 as it comes on, gone a moment later
+varying vec2 vAt;
+varying vec4 vLook; // kind, power, seed, how much of it is a hot thread
+float pick( float n ) { return fract( sin( n * 12.9898 + 4.1 ) * 43758.5453 ); }
+// Straight from one random height to the next: current kinks, it does not wave.
+float kink( float at, float seed ) {
+    float cell = floor( at );
+    return mix( pick( cell + seed ), pick( cell + 1.0 + seed ), at - cell ) * 2.0 - 1.0;
+}
+vec3 arc( float t, float which, float swell ) {
+    float turn = ( 1.0 - t ) * 3.14159265;
+    float rise = sin( turn );
+    vec3 across = uRight - uLeft;
+    float gap = length( across );
+    // Each line leans further up and reaches further out than the one inside it.
+    float lean = 0.42 + which * 0.27;
+    vec3 out_ = uAhead * cos( lean ) + uUp * sin( lean );
+    float reach = gap * ( 0.36 + which * 0.2 ) * swell;
+    return ( uLeft + uRight ) * 0.5 + across * 0.5 * cos( turn ) * ( 1.0 + ( 0.1 + which * 0.13 ) * rise ) + out_ * reach * pow( max( rise, 0.0 ), 0.86 );
+}
+void main() {
+    float kind = aStrand.x;
+    float which = aStrand.y;
+    float t = position.y;
+    float weak = 1.0 - uCharge;
+    vAt = vec2( position.x, t );
+
+    if ( kind > 1.5 ) {
+        vec4 seen = viewMatrix * vec4( which < 0.5 ? uLeft : uRight, 1.0 );
+        float beat = floor( uTime * 21.0 ) + which * 37.0;
+        float size = ( 0.27 + 0.07 * pick( beat ) + uStrike * 0.4 ) * mix( 0.5, 1.0, uCharge );
+        seen.xy += vec2( position.x, t * 2.0 - 1.0 ) * size;
+        seen.z += 0.25;
+        vLook = vec4( kind, ( 0.75 + 0.45 * pick( beat + 3.0 ) ) * smoothstep( 0.0, 0.25, uCharge ) * ( pick( beat + 9.0 ) < 1.0 - weak * 0.6 ? 1.0 : 0.25 ), 0.0, 0.0 );
+        gl_Position = projectionMatrix * seen;
+        return;
+    }
+
+    // Every strand strikes anew on its own clock, now sooner, now later.
+    float strand = which * 2.0 + aStrand.z;
+    float clock = uTime * ( 9.0 + strand * 1.3 ) + strand * 5.7;
+    float beat = floor( clock );
+    float since = clock - beat;
+    float seed = beat * 7.13 + strand * 31.0;
+    float swell = mix( 0.62, 1.0, uCharge ) * ( 1.0 + 0.035 * sin( uTime * 5.0 + which * 2.1 ) ) + uStrike * 0.18;
+    float power;
+    vec3 at = arc( t, which, swell );
+    vec3 along = arc( min( t + 0.01, 1.0 ), which, swell ) - arc( max( t - 0.01, 0.0 ), which, swell );
+    // The outer lines give out first.
+    float held = smoothstep( which * 0.2, which * 0.2 + 0.3, uCharge );
+    // As it dies the current misses more and more beats.
+    float strikes = pick( seed + 2.0 ) < 1.0 - weak * 0.75 ? 1.0 : 0.0;
+    float width;
+    if ( kind < 0.5 ) {
+        float flicker = 0.8 + 0.2 * pick( floor( uTime * 26.0 ) + which * 11.0 );
+        width = 0.2 - which * 0.02;
+        power = ( 0.62 - which * 0.1 ) * flicker * held * mix( pick( floor( uTime * 17.0 ) + which * 5.0 ), 1.0, uCharge );
+        vLook = vec4( kind, power, which * 0.37, 0.0 );
+    } else {
+        vec3 aside = normalize( cross( along, uAhead + uUp ) + vec3( 0.0, 1e-4, 0.0 ) );
+        vec3 off = normalize( cross( aside, along ) + vec3( 0.0, 0.0, 1e-4 ) );
+        // It stays tied to both poles, and wanders in between.
+        float loose = smoothstep( 0.0, 0.14, t ) * smoothstep( 0.0, 0.14, 1.0 - t );
+        float wander = ( aStrand.z > 0.5 ? 0.2 : 0.11 ) * ( 1.0 + since * 0.35 );
+        float a = kink( t * 6.0, seed ) * 0.6 + kink( t * 14.0, seed + 40.0 ) * 0.35 + kink( t * 29.0, seed + 80.0 ) * 0.2;
+        float b = kink( t * 7.0, seed + 120.0 ) * 0.6 + kink( t * 17.0, seed + 160.0 ) * 0.4;
+        at += ( off * a + aside * b * 0.7 ) * wander * loose;
+        width = aStrand.z > 0.5 ? 0.058 : 0.095;
+        power = ( aStrand.z > 0.5 ? 0.8 : 1.25 ) * mix( 1.0, 0.45, since ) * strikes * held * mix( 0.6, 1.0, uCharge );
+        vLook = vec4( kind, power, pick( seed + 5.0 ), 1.0 );
+    }
+    vLook.y *= 1.0 + uStrike * 1.1;
+    vec4 seen = viewMatrix * vec4( at, 1.0 );
+    vec3 way = mat3( viewMatrix ) * along;
+    vec3 side = normalize( cross( way, - seen.xyz ) + vec3( 1e-5, 0.0, 0.0 ) );
+    // Never thinner than a hair on a small screen.
+    seen.xyz += side * position.x * max( width, - seen.z * 0.0085 );
+    gl_Position = projectionMatrix * seen;
+}
+`
+);
+const fragmentShader$3 = (
+  /* glsl */
+  `
+uniform float uTime;
+uniform vec3 uGlow;
+uniform vec3 uHot;
+varying vec2 vAt;
+varying vec4 vLook;
+void main() {
+    // Edge pixels are read a hair outside the ribbon.
+    float across = clamp( abs( vAt.x ), 0.0, 1.0 );
+    float t = clamp( vAt.y, 0.0, 1.0 );
+    float glow;
+    float hot;
+    if ( vLook.x > 1.5 ) {
+        float soft = max( 0.0, 1.0 - length( vec2( across, t * 2.0 - 1.0 ) ) );
+        glow = soft * soft;
+        hot = soft * soft * soft * soft * 2.2;
+    } else {
+        float skirt = 1.0 - across * across;
+        skirt *= skirt;
+        // Light runs from one pole to the other.
+        float run = fract( t * 1.5 - uTime * 1.9 + vLook.z );
+        float pulse = run * run * run * smoothstep( 1.0, 0.92, run );
+        if ( vLook.x < 0.5 ) {
+            glow = skirt * ( 0.4 + 0.5 * exp( - across * across * 60.0 ) + 0.5 * pulse );
+            hot = exp( - across * across * 160.0 ) * ( 0.16 + 0.5 * pulse );
+        } else {
+            glow = skirt * ( 0.75 + 0.5 * pulse );
+            hot = exp( - across * across * 20.0 ) * ( 0.85 + 0.7 * pulse );
+        }
+    }
+    float power = max( 0.0, vLook.y );
+    // Covers some of what is behind it, so it holds on a bright road as well as at night.
+    float cover = clamp( ( glow * 0.85 + hot ) * power, 0.0, 1.0 ) * 0.92;
+    gl_FragColor = vec4( ( uGlow * glow + uHot * hot ) * power, cover );
+}
+`
+);
+class MagnetArcs {
+  constructor(scene) {
+    __publicField(this, "mesh");
+    __publicField(this, "left", 0);
+    __publicField(this, "uniforms", {
+      uLeft: { value: new THREE.Vector3() },
+      uRight: { value: new THREE.Vector3() },
+      uAhead: { value: new THREE.Vector3(0, 0, -1) },
+      uUp: { value: new THREE.Vector3(0, 1, 0) },
+      uTime: { value: 0 },
+      uCharge: { value: 1 },
+      uStrike: { value: 0 },
+      uGlow: { value: new THREE.Color(16732678).multiplyScalar(1.9) },
+      uHot: { value: new THREE.Color(16767392).multiplyScalar(1.9) }
+    });
+    const geometry = new THREE.InstancedBufferGeometry();
+    const position = [];
+    const index = [];
+    for (let step = 0; step <= SEGMENTS; step++) {
+      position.push(-1, step / SEGMENTS, 0, 1, step / SEGMENTS, 0);
+      if (step < SEGMENTS) index.push(step * 2, step * 2 + 1, step * 2 + 2, step * 2 + 1, step * 2 + 3, step * 2 + 2);
+    }
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+    geometry.setAttribute("aStrand", new THREE.InstancedBufferAttribute(new Float32Array(STRANDS), 3));
+    geometry.setIndex(index);
+    geometry.instanceCount = STRANDS.length / 3;
+    this.mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+      name: "aftertrace_magnet_arcs",
+      uniforms: this.uniforms,
+      vertexShader: vertexShader$3,
+      fragmentShader: fragmentShader$3,
+      transparent: true,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+      depthWrite: false,
+      toneMapped: false,
+      side: THREE.DoubleSide
+    }));
+    this.mesh.name = "magnet_arcs";
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 6;
+    this.mesh.visible = false;
+    scene.add(this.mesh);
+  }
+  // `left` is how long the magnet still has.
+  update(delta, left, player) {
+    const { uLeft, uRight, uAhead, uUp, uTime, uCharge, uStrike } = this.uniforms;
+    if (left > this.left) uStrike.value = 1;
+    this.left = left;
+    this.mesh.visible = left > 0;
+    if (left <= 0) return;
+    const poles = player.getMagnetPoles();
+    uTime.value = (uTime.value + delta) % 60;
+    uStrike.value = Math.max(0, uStrike.value - delta / STRIKE_SECONDS);
+    uCharge.value = Math.min(1, left / SPUTTER_SECONDS);
+    uLeft.value.copy(poles[0]);
+    uRight.value.copy(poles[1]);
+    uAhead.value.set(0, 0, -1).transformDirection(player.mesh.matrixWorld);
+    uUp.value.set(0, 1, 0).transformDirection(player.mesh.matrixWorld);
+  }
+  dispose() {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
   }
 }
 const PUFFS = 90;
@@ -35724,6 +35936,9 @@ class Player {
     __publicField(this, "thrusterJet");
     __publicField(this, "thrusterSockets", []);
     __publicField(this, "weaponSockets", []);
+    // The front end of each rail, in the space of the part it belongs to.
+    __publicField(this, "magnetPoles", []);
+    __publicField(this, "magnetPolePositions", [new THREE.Vector3(), new THREE.Vector3()]);
     __publicField(this, "thrusterLights", []);
     __publicField(this, "thrusterGlows", []);
     __publicField(this, "thrusterGlowTexture");
@@ -36007,6 +36222,7 @@ class Player {
       this.railUp.set(0, 0, -1);
       this.captureRailHomes();
       this.weaponSockets = this.findWeaponSockets(importedRoot);
+      this.magnetPoles = [];
       this.thrusterMaterials = thrusters;
       this.thrusterSockets = [
         importedRoot.getObjectByName("left_thruster_socket"),
@@ -36401,6 +36617,33 @@ class Player {
     const direction = this.weaponDirection.set(0, 0, -1).applyQuaternion(this.mesh.getWorldQuaternion(this.weaponQuaternion)).setY(0).normalize();
     const socket = this.weaponSockets[side === -1 ? 0 : 1] ?? this.mesh;
     return { origin: socket.getWorldPosition(this.weaponOrigin), direction };
+  }
+  // Where the magnet's arcs spring from. A model can say so with `left_magnet_socket` and
+  // `right_magnet_socket`; otherwise it is the middle of each rail's front face.
+  getMagnetPoles() {
+    this.mesh.updateWorldMatrix(true, true);
+    if (this.magnetPoles.length === 0) {
+      this.magnetPoles = [this.leftRail, this.rightRail].map((rail, index) => {
+        const socket = this.vehicleRoot.getObjectByName(index === 0 ? "left_magnet_socket" : "right_magnet_socket");
+        return socket ? { part: socket, tip: new THREE.Vector3() } : { part: rail, tip: this.findFrontFace(rail) };
+      });
+    }
+    this.magnetPoles.forEach(({ part, tip }, index) => part.localToWorld(this.magnetPolePositions[index].copy(tip)));
+    return this.magnetPolePositions;
+  }
+  findFrontFace(part) {
+    const toCar = new THREE.Matrix4().copy(this.mesh.matrixWorld).invert();
+    const points = [];
+    part.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      const position = child.geometry.getAttribute("position");
+      const matrix = new THREE.Matrix4().multiplyMatrices(toCar, child.matrixWorld);
+      for (let index = 0; index < position.count; index++) points.push(new THREE.Vector3().fromBufferAttribute(position, index).applyMatrix4(matrix));
+    });
+    const front = points.reduce((nearest, point) => Math.min(nearest, point.z), Infinity);
+    const face = new THREE.Box3().setFromPoints(points.filter((point) => point.z < front + 0.05));
+    const tip = face.isEmpty() ? part.getWorldPosition(new THREE.Vector3()).applyMatrix4(toCar) : face.getCenter(new THREE.Vector3());
+    return part.worldToLocal(this.mesh.localToWorld(tip));
   }
   getSteeringLoad() {
     return THREE.MathUtils.clamp(Math.abs(this.dynamics.lateralVelocity) / 8, 0, 1);
@@ -37842,7 +38085,6 @@ const BOOST_GRACE_SECONDS = 0.5;
 const LANDING_GUARD_SECONDS = 1.2;
 const HOP_LANDING_GUARD_SECONDS = 0.5;
 const MAGNET_DURATION = 8;
-const MAGNET_PULSE_SECONDS = 0.34;
 const BEAM_RANGES = [62, 80, 98, 116];
 const BEAM_DAMAGE = [1.5, 2, 3, 6];
 const BEAM_VELOCITIES = [96, 112, 128, 144];
@@ -37979,6 +38221,7 @@ class Game {
     __publicField(this, "environment");
     __publicField(this, "obstacleManager");
     __publicField(this, "itemBursts");
+    __publicField(this, "magnetArcs");
     __publicField(this, "audio");
     __publicField(this, "isRunning", true);
     __publicField(this, "animationId", 0);
@@ -38008,7 +38251,6 @@ class Game {
     __publicField(this, "landingGuardTime", 0);
     __publicField(this, "stageClearSaid", false);
     __publicField(this, "magnetTime", 0);
-    __publicField(this, "magnetPulseTimer", 0);
     // Boosts in hand, and how far the RINGs have filled the next slot. Trial only.
     __publicField(this, "boostStock", 0);
     __publicField(this, "boostCharge", 0);
@@ -38389,6 +38631,7 @@ class Game {
         tail: clearEngineTailActive ? clearEngineTailStrength : 1
       });
       this.itemBursts.update(delta, this.player.mesh.position, this.environment.getRoadElevation(this.player.getZ()));
+      this.magnetArcs.update(delta, this.status === "running" ? this.magnetTime : 0, this.player);
       this.obstacleManager.updateBeamLight(delta, this.player.mesh.position);
       this.updateCamera(delta);
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
@@ -38455,6 +38698,7 @@ class Game {
     this.player = new Player(this.scene);
     this.environment = new Environment(this.scene);
     this.itemBursts = new ItemBursts(this.scene);
+    this.magnetArcs = new MagnetArcs(this.scene);
     this.obstacleManager = new ObstacleManager(
       this.scene,
       this.environment.getRoadOffset,
@@ -38554,11 +38798,6 @@ class Game {
   updateMagnet(delta) {
     this.magnetTime = Math.max(0, this.magnetTime - delta);
     this.obstacleManager.setMagnet(this.magnetTime > 0 ? MAGNET_FIELDS[this.upgrades.magnet] : null, this.player.getJumpHeight());
-    if (this.magnetTime <= 0) return;
-    this.magnetPulseTimer -= delta;
-    if (this.magnetPulseTimer > 0) return;
-    this.magnetPulseTimer = MAGNET_PULSE_SECONDS;
-    this.itemBursts.draw(this.upgrades.magnet > 0);
   }
   gainBoostCharge(slots) {
     if (this.boostStock >= BOOST_STOCK_MAX) return;
@@ -38695,7 +38934,6 @@ class Game {
     if (event === "magnet") {
       this.itemBursts.collect("magnet");
       this.magnetTime = MAGNET_DURATION;
-      this.magnetPulseTimer = 0;
       this.addScore(200, "pickup");
       this.audio.playPickup("magnet");
       this.message = "MAGNET";
@@ -39296,6 +39534,7 @@ class Game {
     this.player.dispose();
     this.obstacleManager.dispose();
     this.itemBursts.dispose();
+    this.magnetArcs.dispose();
     this.environment.dispose();
     this.audio.dispose();
     this.bloomPass.dispose();
