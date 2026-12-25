@@ -36002,18 +36002,19 @@ function createNoise(context) {
 }
 const __vite_glob_0_0 = "" + new URL("absolutely-brilliant-DkmxCVwr.m4a", import.meta.url).href;
 const __vite_glob_0_1 = "" + new URL("clear-DY1Jlmfu.m4a", import.meta.url).href;
-const __vite_glob_0_2 = "" + new URL("good-run-DX4SxxKr.m4a", import.meta.url).href;
-const __vite_glob_0_3 = "" + new URL("great-run-C_dp_UfX.m4a", import.meta.url).href;
-const __vite_glob_0_4 = "" + new URL("nailed-it-Dz6Bepc2.m4a", import.meta.url).href;
-const __vite_glob_0_5 = "" + new URL("new-record-Dwi86UCN.m4a", import.meta.url).href;
-const __vite_glob_0_6 = "" + new URL("nicely-done-b_oo-5AB.m4a", import.meta.url).href;
-const __vite_glob_0_7 = "" + new URL("not-bad-at-all-CgBZLqLv.m4a", import.meta.url).href;
-const __vite_glob_0_8 = "" + new URL("outstanding-CybCONtp.m4a", import.meta.url).href;
-const __vite_glob_0_9 = "" + new URL("stage-clear-DKcn8Ovk.m4a", import.meta.url).href;
-const __vite_glob_0_10 = "" + new URL("that-was-electric-CFWPUm0h.m4a", import.meta.url).href;
-const __vite_glob_0_11 = "" + new URL("well-played-BhXmaO04.m4a", import.meta.url).href;
-const __vite_glob_0_12 = "" + new URL("you-did-it-DPmd6Ui2.m4a", import.meta.url).href;
-const FILES = /* @__PURE__ */ Object.assign({ "../voice/absolutely-brilliant.m4a": __vite_glob_0_0, "../voice/clear.m4a": __vite_glob_0_1, "../voice/good-run.m4a": __vite_glob_0_2, "../voice/great-run.m4a": __vite_glob_0_3, "../voice/nailed-it.m4a": __vite_glob_0_4, "../voice/new-record.m4a": __vite_glob_0_5, "../voice/nicely-done.m4a": __vite_glob_0_6, "../voice/not-bad-at-all.m4a": __vite_glob_0_7, "../voice/outstanding.m4a": __vite_glob_0_8, "../voice/stage-clear.m4a": __vite_glob_0_9, "../voice/that-was-electric.m4a": __vite_glob_0_10, "../voice/well-played.m4a": __vite_glob_0_11, "../voice/you-did-it.m4a": __vite_glob_0_12 });
+const __vite_glob_0_2 = "" + new URL("game-over-BRBikhCP.m4a", import.meta.url).href;
+const __vite_glob_0_3 = "" + new URL("good-run-DX4SxxKr.m4a", import.meta.url).href;
+const __vite_glob_0_4 = "" + new URL("great-run-C_dp_UfX.m4a", import.meta.url).href;
+const __vite_glob_0_5 = "" + new URL("nailed-it-Dz6Bepc2.m4a", import.meta.url).href;
+const __vite_glob_0_6 = "" + new URL("new-record-Dwi86UCN.m4a", import.meta.url).href;
+const __vite_glob_0_7 = "" + new URL("nicely-done-b_oo-5AB.m4a", import.meta.url).href;
+const __vite_glob_0_8 = "" + new URL("not-bad-at-all-CgBZLqLv.m4a", import.meta.url).href;
+const __vite_glob_0_9 = "" + new URL("outstanding-CybCONtp.m4a", import.meta.url).href;
+const __vite_glob_0_10 = "" + new URL("stage-clear-DKcn8Ovk.m4a", import.meta.url).href;
+const __vite_glob_0_11 = "" + new URL("that-was-electric-CFWPUm0h.m4a", import.meta.url).href;
+const __vite_glob_0_12 = "" + new URL("well-played-BhXmaO04.m4a", import.meta.url).href;
+const __vite_glob_0_13 = "" + new URL("you-did-it-DPmd6Ui2.m4a", import.meta.url).href;
+const FILES = /* @__PURE__ */ Object.assign({ "../voice/absolutely-brilliant.m4a": __vite_glob_0_0, "../voice/clear.m4a": __vite_glob_0_1, "../voice/game-over.m4a": __vite_glob_0_2, "../voice/good-run.m4a": __vite_glob_0_3, "../voice/great-run.m4a": __vite_glob_0_4, "../voice/nailed-it.m4a": __vite_glob_0_5, "../voice/new-record.m4a": __vite_glob_0_6, "../voice/nicely-done.m4a": __vite_glob_0_7, "../voice/not-bad-at-all.m4a": __vite_glob_0_8, "../voice/outstanding.m4a": __vite_glob_0_9, "../voice/stage-clear.m4a": __vite_glob_0_10, "../voice/that-was-electric.m4a": __vite_glob_0_11, "../voice/well-played.m4a": __vite_glob_0_12, "../voice/you-did-it.m4a": __vite_glob_0_13 });
 const toKey = (words) => words.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 const URLS = new Map(Object.entries(FILES).map(([path, url]) => [toKey(path.replace(/^.*\/|\.\w+$/g, "")), url]));
 class VoiceLines {
@@ -36921,6 +36922,7 @@ const INITIAL_GAME_SNAPSHOT = {
 const AIRTIME_SCORE_PER_SECOND = 1500;
 const RAMP_SPEED_MULTIPLIER = 1.5;
 const GAP_FALL_DURATION = 0.9;
+const GAME_OVER_VOICE_DELAY = 0.55;
 const OVERDRIVE_DURATION = 5;
 const WEAPON_DURATION = 7;
 const SCORE_MULTIPLIER_DURATION = 10;
@@ -37985,6 +37987,7 @@ class Game {
       if (this.hp <= 0) this.player.wreck();
       this.clearEngineTailTime = 0;
       this.clearEngineTailSpeed = 0;
+      this.audio.say("GAME OVER", GAME_OVER_VOICE_DELAY);
     }
     this.obstacleManager.setSpawning(false);
     this.message = status === "cleared" ? "STAGE CLEAR" : "RUN TERMINATED";
@@ -38201,6 +38204,10 @@ class Game {
   }
   hurryResult() {
     this.audio.hurryVoice();
+  }
+  // Off the game over screen: the words stop at the press, not when the next screen is up.
+  leaveGameOver() {
+    if (this.status === "gameover") this.audio.stopVoice();
   }
   setCovered(covered) {
     this.covered = covered;
@@ -38424,6 +38431,10 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     hurryResult: () => {
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.hurryResult();
+    },
+    leaveGameOver: () => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.leaveGameOver();
     },
     playUi: (kind) => {
       var _a;
@@ -38924,6 +38935,11 @@ function App() {
     var _a;
     return (_a = gameRef.current) == null ? void 0 : _a.hurryResult();
   }, []);
+  const leaveRun = reactExports.useCallback((action) => {
+    var _a;
+    (_a = gameRef.current) == null ? void 0 : _a.leaveGameOver();
+    navigate(action);
+  }, [navigate]);
   const handleSnapshot = reactExports.useCallback((next) => {
     var _a, _b;
     latestSnapshot.current = next;
@@ -39043,11 +39059,11 @@ function App() {
   reactExports.useEffect(() => {
     if (screen !== "game") return;
     const handleEscape = (event) => {
-      if (event.key === "Escape") navigate(returnToMenu);
+      if (event.key === "Escape") leaveRun(returnToMenu);
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, [navigate, returnToMenu, screen]);
+  }, [leaveRun, returnToMenu, screen]);
   const previewStage = (savedRun == null ? void 0 : savedRun.stage) ?? (profile.unlockedStage > 1 ? profile.unlockedStage : 1);
   const previewWeather = plannedWeather;
   const isFinished = snapshot.status === "cleared" || snapshot.status === "gameover";
@@ -39111,8 +39127,8 @@ function App() {
         },
         onAnnounce: announceResult,
         onHurry: hurryResult,
-        onExit: () => navigate(returnToMenu),
-        onRetry: () => navigate(retryStage),
+        onExit: () => leaveRun(returnToMenu),
+        onRetry: () => leaveRun(retryStage),
         onNextStage: () => navigate(playNextStage)
       }
     ) : /* @__PURE__ */ jsxRuntimeExports.jsx(StageSelect, { profile, navigate, onSelect: beginStage, onMenu: returnToMenu }),
