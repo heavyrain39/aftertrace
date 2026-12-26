@@ -12640,7 +12640,7 @@ function wearPaint(root, paint, picture, keepFactory = false) {
   if (!keepFactory) for (const texture of replaced) texture.dispose();
 }
 const SHIP_SPECS = {
-  // TWINBURN: nothing weak, and the longest beam.
+  // TWIN BURN: nothing weak and nothing that stands out.
   "AT-01": {
     hull: 3,
     sideThrust: 100,
@@ -12657,57 +12657,57 @@ const SHIP_SPECS = {
     beamDamage: [1.5, 2, 3, 6],
     beamVelocity: [96, 112, 128, 144]
   },
-  // APEX WEDGE: takes a hit and drives on, but moves over later and boosts slower.
+  // BARBAROI: takes a hit and drives on, and shoots farther. Only a shade quicker than AT-01.
   "AT-02": {
     hull: 4,
-    sideThrust: 92,
-    crashKeep: 0.74,
-    hitGuardSeconds: 2.4,
-    launchSpeed: [8, 10, 12, 14],
-    recovery: [1.2, 1.5, 1.8, 2.1],
-    acceleration: [2.4, 2.9, 3.4, 3.9],
-    boostAcceleration: [3.6, 4.1, 4.6, 5.1],
-    boostKick: 11,
-    boostSpeed: [0.9, 1.05, 1.2, 1.35],
-    boostSeconds: [5, 5, 5, 5],
-    beamRange: [60, 78, 96, 113],
+    sideThrust: 104,
+    crashKeep: 0.78,
+    hitGuardSeconds: 2.6,
+    launchSpeed: [9, 11, 13, 15],
+    recovery: [1.3, 1.6, 1.9, 2.2],
+    acceleration: [3, 3.6, 4.2, 4.75],
+    boostAcceleration: [4.5, 5.1, 5.7, 6.25],
+    boostKick: 15,
+    boostSpeed: [1.05, 1.25, 1.45, 1.65],
+    boostSeconds: [5.5, 5.5, 5.5, 5.5],
+    beamRange: [78, 96, 114, 128],
     beamDamage: [1.5, 2, 3, 6],
-    beamVelocity: [96, 112, 128, 144]
+    beamVelocity: [102, 118, 134, 150]
   },
-  // CATAMARAN EVO: quickest to the side, boosts hardest and longest, and breaks soonest.
+  // CORSESCA: moves over quickly, boosts far harder and longer. Takes no more than AT-01 does.
   "AT-03": {
-    hull: 2,
-    sideThrust: 126,
-    crashKeep: 0.5,
-    hitGuardSeconds: 1.8,
-    launchSpeed: [9, 12, 15, 18],
-    recovery: [0.66, 0.9, 1.14, 1.38],
-    acceleration: [3.1, 3.7, 4.3, 4.9],
-    boostAcceleration: [5.2, 5.9, 6.6, 7.3],
-    boostKick: 18,
-    boostSpeed: [1.1, 1.3, 1.5, 1.75],
-    boostSeconds: [6, 6.5, 7, 7.5],
-    beamRange: [58, 76, 95, 114],
+    hull: 3,
+    sideThrust: 128,
+    crashKeep: 0.6,
+    hitGuardSeconds: 1.9,
+    launchSpeed: [10, 13, 16, 19],
+    recovery: [0.85, 1.1, 1.35, 1.6],
+    acceleration: [3.5, 4.15, 4.8, 5.4],
+    boostAcceleration: [5.6, 6.3, 7, 7.7],
+    boostKick: 19,
+    boostSpeed: [1.15, 1.35, 1.55, 1.8],
+    boostSeconds: [7, 7.5, 8, 8.5],
+    beamRange: [72, 90, 108, 122],
     beamDamage: [1.5, 2, 3, 6],
-    beamVelocity: [100, 118, 136, 154]
+    beamVelocity: [104, 122, 140, 158]
   },
-  // INTERCEPTOR FANG: jumps up to speed at once and is back there soonest after a hit, but it is
-  // as fragile as AT-03, has a lower top speed under boost and has to come closest to shoot.
+  // TRACE O: ahead of all of them in every line, at every level, and nothing on the road stops it.
   "AT-X": {
-    hull: 2,
-    sideThrust: 118,
-    crashKeep: 0.46,
-    hitGuardSeconds: 1.8,
-    launchSpeed: [11, 15, 19, 23],
-    recovery: [1.2, 1.5, 1.8, 2.1],
-    acceleration: [4.2, 5, 5.8, 6.6],
-    boostAcceleration: [7, 8, 9, 10],
-    boostKick: 24,
-    boostSpeed: [1, 1.2, 1.4, 1.6],
-    boostSeconds: [5, 5, 5, 5],
-    beamRange: [56, 74, 92, 110],
-    beamDamage: [1.5, 2, 3, 6],
-    beamVelocity: [104, 124, 144, 164]
+    hull: 6,
+    sideThrust: 140,
+    crashKeep: 0.94,
+    hitGuardSeconds: 3.6,
+    ploughs: true,
+    launchSpeed: [13, 17, 21, 25],
+    recovery: [2.4, 2.8, 3.2, 3.6],
+    acceleration: [4.6, 5.4, 6.2, 7],
+    boostAcceleration: [7.5, 8.5, 9.5, 10.5],
+    boostKick: 26,
+    boostSpeed: [1.35, 1.55, 1.75, 2],
+    boostSeconds: [8, 8.5, 9, 9.5],
+    beamRange: [92, 110, 126, 140],
+    beamDamage: [3, 6, 12, 18],
+    beamVelocity: [120, 140, 160, 180]
   }
 };
 const SHIP_OFFERS = {
@@ -12874,7 +12874,8 @@ function measure(id, upgrades) {
     steer: blink ? BLINK_STEER : spec.sideThrust,
     accel: spec.acceleration[upgrades.drive],
     boost: spec.boostSpeed[upgrades.boost] * spec.boostSeconds[upgrades.boost],
-    beam: spec.beamRange[upgrades.weaponRange]
+    // Reach first; the power of a shot counts for half as much.
+    beam: spec.beamRange[upgrades.weaponRange] * Math.sqrt(spec.beamDamage[upgrades.weaponPower])
   };
 }
 const SHORTEST_BAR = 0.34;
@@ -17260,6 +17261,7 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
 }
 const OBSTACLE_POINTS = 6;
 const hitsToBreak = (damage) => {
+  if (damage > OBSTACLE_POINTS) return `${Math.floor(damage / OBSTACLE_POINTS)} IN A ROW`;
   const hits = Math.ceil(OBSTACLE_POINTS / damage);
   return `${hits} ${hits === 1 ? "HIT" : "HITS"}`;
 };
@@ -17297,7 +17299,7 @@ function listUpgrades(spec) {
       title: "BEAM POWER",
       category: "TWIN FIRE",
       metric: "STANDARD BREAK",
-      summary: "Cuts the hits needed to destroy a standard obstacle.",
+      summary: spec.beamDamage[3] > OBSTACLE_POINTS ? "Breaks an obstacle in fewer hits, then goes through several with one." : "Cuts the hits needed to destroy a standard obstacle.",
       levels: spec.beamDamage.map(hitsToBreak),
       prices: [300, 750, 1400]
     },
@@ -18128,6 +18130,7 @@ function readCue(message) {
   if (!message) return null;
   if (message === "BOOST ON") return { text: "BOOST!", tone: "boost", size: "banner" };
   if (message === "BOOST LAUNCH") return { text: message, tone: "boost", size: "banner" };
+  if (message === "BREAK THROUGH") return { text: message, tone: "boost", size: "banner" };
   if (message === "TWIN FIRE") return { text: message, tone: "energy", size: "banner" };
   if (message === "SCORE x2") return { text: "SCORE ×2", tone: "double", size: "banner" };
   if (message === "MAGNET") return { text: "MAGNET!", tone: "magnet", size: "banner" };
@@ -34331,6 +34334,8 @@ class ObstacleManager {
     __publicField(this, "impactSide", 0);
     // Where the last thing shot to pieces stood.
     __publicField(this, "breakPoint", new THREE.Vector3());
+    /** Set for a vehicle that bursts what it hits even without a boost. */
+    __publicField(this, "ploughs", false);
     __publicField(this, "scrapeSpot", new THREE.Vector3());
     __publicField(this, "buffetSide", 0);
     // How far gone the last obstacle struck was, 0 to 1.
@@ -34585,8 +34590,9 @@ class ObstacleManager {
           const offset = entity.object.position.x - playerX;
           this.impactSide = Math.abs(offset) < 0.3 ? 0 : Math.sign(offset);
           events.push(canSmash ? "smash" : "hit");
-          if (canSmash && showScorePopups) this.createScorePopup(entity.object.position, 350 * scoreMultiplier);
-          this.shatter(entity.object, canSmash ? 2416108 : 16731780, canSmash);
+          const bursts = canSmash || this.ploughs;
+          if (bursts && showScorePopups) this.createScorePopup(entity.object.position, 350 * scoreMultiplier);
+          this.shatter(entity.object, bursts ? 2416108 : 16731780, bursts);
         } else {
           events.push(entity.kind);
           if (entity.line !== null && this.collectLineRing(entity.line)) events.push("lineBonus");
@@ -34996,6 +35002,7 @@ class ObstacleManager {
         const projectileX = THREE.MathUtils.lerp(previousX, projectile.object.position.x, progress);
         const obstacleX = THREE.MathUtils.lerp(entity.previousX, entity.object.position.x, progress);
         if (Math.abs(projectileX - obstacleX) > PROJECTILE_OBSTACLE_HIT_RADIUS) continue;
+        const left = projectile.damage - entity.hp;
         entity.hp -= projectile.damage;
         const impactPosition = new THREE.Vector3(obstacleX, entity.object.position.y, THREE.MathUtils.lerp(entity.previousZ, entity.object.position.z, progress));
         if (entity.hp <= 0) {
@@ -35004,13 +35011,14 @@ class ObstacleManager {
           this.shatter(entity.object, BEAM_COLOR, true, true);
           this.removeEntity(entityIndex);
           events.push("shotSmash");
+          projectile.damage = left;
         } else {
           impactPosition.set(projectileX, projectile.object.position.y, impactPosition.z + hitDepth);
           this.strike(entity, impactPosition);
           events.push("shotHit");
         }
-        hit = true;
-        break;
+        hit = left <= 0;
+        if (hit) break;
       }
       if (!hit) {
         const roadsideHit = this.hitRoadside(previousPosition, projectile.object.position);
@@ -39914,6 +39922,10 @@ class GameAudio {
     this.playImpact(true, 0.9);
     this.playThump(92, 31, 0.3, 0.28);
   }
+  // On top of the smash itself, when a hit costs hull but does not stop the car.
+  playPloughOn() {
+    this.playThump(150, 30, 0.42, 0.42);
+  }
   // The jump key: a short breath of the thrusters and a light knock coming down.
   playHop() {
     this.playHopTone(210, 620, 0.13, 0.17);
@@ -40654,9 +40666,10 @@ class Game {
         this.speedRecoveryTime = Math.max(0, this.speedRecoveryTime - delta);
         this.damageFlashTime = Math.max(0, this.damageFlashTime - delta);
         this.messageTime = Math.max(0, this.messageTime - delta);
-        this.player.setInvulnerable(this.invulnerableTime > 0);
+        const ploughTime = this.spec.ploughs ? this.invulnerableTime : 0;
+        this.player.setInvulnerable(this.invulnerableTime > ploughTime);
         this.player.setBoosted(this.overdriveTime > 0, this.getBoostGlow(delta));
-        this.player.setGuard(this.landingGuardTime);
+        this.player.setGuard(Math.max(this.landingGuardTime, ploughTime));
         this.updateHeldInput(delta);
         this.updateHop(delta);
         const jumpWasActive = this.player.isJumpActive() && !this.player.isHopping();
@@ -40722,7 +40735,8 @@ class Game {
         const scoreMultiplier = this.scoreMultiplierTime > 0 ? 2 : 1;
         if (this.course === "route") this.obstacleManager.setRouteState(this.boostStock >= BOOST_STOCK_MAX, this.overdriveTime > 0, this.camera.position);
         this.updateMagnet(delta);
-        const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0;
+        this.obstacleManager.ploughs = this.spec.ploughs === true;
+        const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0 || ploughTime > 0;
         for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), breaksThrough, this.hp < this.spec.hull, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
           this.handleEvent(event);
         }
@@ -41120,9 +41134,25 @@ class Game {
     this.heldPointerDirection = 0;
     this.heldPointerTimer = 0;
   }
+  // What a hit is to a vehicle that ploughs: one point of hull, and a few seconds in which
+  // nothing else on the road can touch it.
+  ploughOn() {
+    this.invulnerableTime = this.spec.hitGuardSeconds;
+    this.handleEvent("smash");
+    this.currentSpeed *= this.spec.crashKeep;
+    this.hitStopTime = 0.06;
+    this.cameraShakeTime = 0.24;
+    this.message = "BREAK THROUGH";
+    this.messageTime = 0.9;
+    this.audio.playPloughOn();
+  }
   handleEvent(event) {
     if (event === "hit") {
       this.impacts++;
+      if (this.invulnerableTime > 0 && this.spec.ploughs) {
+        this.handleEvent("smash");
+        return;
+      }
       if (this.invulnerableTime > 0) {
         this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.1);
         this.message = "OUCH";
@@ -41131,6 +41161,10 @@ class Game {
         return;
       }
       this.hp--;
+      if (this.spec.ploughs && this.hp > 0) {
+        this.ploughOn();
+        return;
+      }
       this.invulnerableTime = this.spec.hitGuardSeconds;
       this.damageFlashTime = 0.24;
       this.cameraShakeTime = 0.42;
