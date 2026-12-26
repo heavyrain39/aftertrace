@@ -1829,11 +1829,20 @@ button:disabled {
 .ships-swatch {
   height: calc(var(--u) * 8.4);
   padding: calc(var(--u) * .8);
-  transform: skewX(var(--slant));
-  cursor: pointer;
-  background: none;
+  background: var(--ink);
   border: 0;
   position: relative;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .ships-swatch {
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+.ships-swatch {
+  transform: skewX(var(--slant));
+  cursor: pointer;
 }
 
 .ships-swatch:before {
