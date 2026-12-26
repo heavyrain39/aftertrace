@@ -413,6 +413,10 @@
     display: table;
   }
 
+  .h-9 {
+    height: calc(var(--spacing) * 9);
+  }
+
   .grow {
     flex-grow: 1;
   }
@@ -1684,19 +1688,17 @@ button:disabled {
   width: 82%;
 }
 
+.hangar-bay b {
+  white-space: nowrap;
+}
+
 .hangar-bay .ship-echo {
   display: none;
 }
 
-.hangar-bay:not(.hangar-bay--active) .ship-body {
+.hangar-bay--hidden .ship-body {
   filter: brightness(0);
   opacity: .45;
-}
-
-.hangar-unknown {
-  font-size: calc(var(--u) * 9);
-  opacity: .45;
-  line-height: 1;
 }
 
 .hangar-bay--active {

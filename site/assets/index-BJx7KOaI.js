@@ -13158,6 +13158,24 @@ const SHIP_SPECS = {
     beamRange: [58, 76, 95, 114],
     beamDamage: [1.5, 2, 3, 6],
     beamVelocity: [100, 118, 136, 154]
+  },
+  // INTERCEPTOR FANG: jumps up to speed at once and is back there soonest after a hit, but it is
+  // as fragile as AT-03, has a lower top speed under boost and has to come closest to shoot.
+  "AT-X": {
+    hull: 2,
+    sideThrust: 118,
+    crashKeep: 0.46,
+    hitGuardSeconds: 1.8,
+    launchSpeed: [11, 15, 19, 23],
+    recovery: [1.2, 1.5, 1.8, 2.1],
+    acceleration: [4.2, 5, 5.8, 6.6],
+    boostAcceleration: [7, 8, 9, 10],
+    boostKick: 24,
+    boostSpeed: [1, 1.2, 1.4, 1.6],
+    boostSeconds: [5, 5, 5, 5],
+    beamRange: [56, 74, 92, 110],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [104, 124, 144, 164]
   }
 };
 const SHIP_OFFERS = {
@@ -13195,7 +13213,7 @@ function CollectionPanel({ profile, stage, onBack }) {
     { id: "AT-01", model: "ship" },
     { id: "AT-02", model: "ship-at02" },
     { id: "AT-03", model: "ship-at03" },
-    { id: "AT-X", model: null }
+    { id: "AT-X", model: "ship-atx" }
   ];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen badges", style: worldStyle(stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars: totalStars, rings: profile.walletRings }),
@@ -13245,8 +13263,8 @@ function CollectionPanel({ profile, stage, onBack }) {
     }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "hangar", children: vehicles.map(({ id, model }) => {
       const { price, stars } = SHIP_OFFERS[id];
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("hangar-bay", price === 0 && "hangar-bay--active"), children: [
-        model ? /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", model }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hangar-unknown", "aria-hidden": "true", children: "?" }),
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("hangar-bay", price === 0 && "hangar-bay--active", totalStars < stars && "hangar-bay--hidden"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", model }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
         price === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "TWINBURN" }),
         price > 0 && totalStars < stars && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
@@ -13292,6 +13310,13 @@ const SHIPS = {
     liftPools: [[-0.6, 0.48, -1.75, -0.25], [0.6, 0.48, -1.75, -0.25], [-0.42, 0.4, 0, 0.95], [0.42, 0.4, 0, 0.95]],
     boostLight: [0.56, 0.24, 0.35],
     scan: { y: 0.1, step: 0.11, front: -1.9, rear: 1.6 }
+  },
+  "AT-X": {
+    file: "models/interceptor_fang.glb?v=1.0",
+    root: "interceptor_fang",
+    liftPools: [[-0.64, 0.4, -1.5, -0.7], [0.64, 0.4, -1.5, -0.7], [-0.55, 0.44, 0.38, 1.22], [0.55, 0.44, 0.38, 1.22]],
+    boostLight: [0.58, 0.24, 0.35],
+    scan: { y: 0.1, step: 0.11, front: -1.85, rear: 1.65 }
   }
 };
 function currentShip() {
@@ -37133,7 +37158,7 @@ class Player {
         for (const material of materials) {
           if (material instanceof THREE.MeshStandardMaterial) {
             for (const texture of [material.map, material.roughnessMap]) if (texture) texture.anisotropy = 8;
-            material.emissiveMap = material.map;
+            material.emissiveMap ?? (material.emissiveMap = material.map);
             if (material.name === "thruster_orange" || material.name === "thruster_hot") {
               thrusters.push(material);
             }
