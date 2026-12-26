@@ -552,30 +552,30 @@ function requireScheduler_production() {
   if (hasRequiredScheduler_production) return scheduler_production;
   hasRequiredScheduler_production = 1;
   (function(exports$1) {
-    function push(heap, node) {
-      var index = heap.length;
-      heap.push(node);
+    function push(heap2, node) {
+      var index = heap2.length;
+      heap2.push(node);
       a: for (; 0 < index; ) {
-        var parentIndex = index - 1 >>> 1, parent = heap[parentIndex];
+        var parentIndex = index - 1 >>> 1, parent = heap2[parentIndex];
         if (0 < compare(parent, node))
-          heap[parentIndex] = node, heap[index] = parent, index = parentIndex;
+          heap2[parentIndex] = node, heap2[index] = parent, index = parentIndex;
         else break a;
       }
     }
-    function peek(heap) {
-      return 0 === heap.length ? null : heap[0];
+    function peek(heap2) {
+      return 0 === heap2.length ? null : heap2[0];
     }
-    function pop(heap) {
-      if (0 === heap.length) return null;
-      var first = heap[0], last = heap.pop();
+    function pop(heap2) {
+      if (0 === heap2.length) return null;
+      var first = heap2[0], last = heap2.pop();
       if (last !== first) {
-        heap[0] = last;
-        a: for (var index = 0, length = heap.length, halfLength = length >>> 1; index < halfLength; ) {
-          var leftIndex = 2 * (index + 1) - 1, left = heap[leftIndex], rightIndex = leftIndex + 1, right = heap[rightIndex];
+        heap2[0] = last;
+        a: for (var index = 0, length = heap2.length, halfLength = length >>> 1; index < halfLength; ) {
+          var leftIndex = 2 * (index + 1) - 1, left = heap2[leftIndex], rightIndex = leftIndex + 1, right = heap2[rightIndex];
           if (0 > compare(left, last))
-            rightIndex < length && 0 > compare(right, left) ? (heap[index] = right, heap[rightIndex] = last, index = rightIndex) : (heap[index] = left, heap[leftIndex] = last, index = leftIndex);
+            rightIndex < length && 0 > compare(right, left) ? (heap2[index] = right, heap2[rightIndex] = last, index = rightIndex) : (heap2[index] = left, heap2[leftIndex] = last, index = leftIndex);
           else if (rightIndex < length && 0 > compare(right, last))
-            heap[index] = right, heap[rightIndex] = last, index = rightIndex;
+            heap2[index] = right, heap2[rightIndex] = last, index = rightIndex;
           else break a;
         }
       }
@@ -872,11 +872,11 @@ function requireReactDom_production() {
       return "use-credentials" === input ? input : "";
   }
   reactDom_production.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-  reactDom_production.createPortal = function(children, container) {
+  reactDom_production.createPortal = function(children, container2) {
     var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-    if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType)
+    if (!container2 || 1 !== container2.nodeType && 9 !== container2.nodeType && 11 !== container2.nodeType)
       throw Error(formatProdErrorMessage(299));
-    return createPortal$1(children, container, null, key);
+    return createPortal$1(children, container2, null, key);
   };
   reactDom_production.flushSync = function(fn) {
     var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
@@ -5376,9 +5376,9 @@ function requireReactDomClient_production() {
     null !== inst && "function" === typeof inst.componentDidCatch && (update.callback = function() {
       logCaughtError(root2, fiber, errorInfo);
       "function" !== typeof getDerivedStateFromError && (null === legacyErrorBoundariesThatAlreadyFailed ? legacyErrorBoundariesThatAlreadyFailed = /* @__PURE__ */ new Set([this]) : legacyErrorBoundariesThatAlreadyFailed.add(this));
-      var stack = errorInfo.stack;
+      var stack2 = errorInfo.stack;
       this.componentDidCatch(errorInfo.value, {
-        componentStack: null !== stack ? stack : ""
+        componentStack: null !== stack2 ? stack2 : ""
       });
     });
   }
@@ -9870,8 +9870,8 @@ function requireReactDomClient_production() {
         if (null === targetInst$jscomp$0) return;
         var nodeTag = targetInst$jscomp$0.tag;
         if (3 === nodeTag || 4 === nodeTag) {
-          var container = targetInst$jscomp$0.stateNode.containerInfo;
-          if (container === targetContainer) break;
+          var container2 = targetInst$jscomp$0.stateNode.containerInfo;
+          if (container2 === targetContainer) break;
           if (4 === nodeTag)
             for (nodeTag = targetInst$jscomp$0.return; null !== nodeTag; ) {
               var grandTag = nodeTag.tag;
@@ -9879,15 +9879,15 @@ function requireReactDomClient_production() {
                 return;
               nodeTag = nodeTag.return;
             }
-          for (; null !== container; ) {
-            nodeTag = getClosestInstanceFromNode(container);
+          for (; null !== container2; ) {
+            nodeTag = getClosestInstanceFromNode(container2);
             if (null === nodeTag) return;
             grandTag = nodeTag.tag;
             if (5 === grandTag || 6 === grandTag || 26 === grandTag || 27 === grandTag) {
               targetInst$jscomp$0 = ancestorInst = nodeTag;
               continue a;
             }
-            container = container.parentNode;
+            container2 = container2.parentNode;
           }
         }
         targetInst$jscomp$0 = targetInst$jscomp$0.return;
@@ -11125,8 +11125,8 @@ function requireReactDomClient_production() {
       node = nextNode;
     } while (node);
   }
-  function clearContainerSparingly(container) {
-    var nextNode = container.firstChild;
+  function clearContainerSparingly(container2) {
+    var nextNode = container2.firstChild;
     nextNode && 10 === nextNode.nodeType && (nextNode = nextNode.nextSibling);
     for (; nextNode; ) {
       var node = nextNode;
@@ -11144,7 +11144,7 @@ function requireReactDomClient_production() {
         case "LINK":
           if ("stylesheet" === node.rel.toLowerCase()) continue;
       }
-      container.removeChild(node);
+      container2.removeChild(node);
     }
   }
   function canHydrateInstance(instance, type, props, inRootOrSingleton) {
@@ -11295,8 +11295,8 @@ function requireReactDomClient_production() {
     detachDeletedInstance(instance);
   }
   var preloadPropsMap = /* @__PURE__ */ new Map(), preconnectsSet = /* @__PURE__ */ new Set();
-  function getHoistableRoot(container) {
-    return "function" === typeof container.getRootNode ? container.getRootNode() : 9 === container.nodeType ? container : container.ownerDocument;
+  function getHoistableRoot(container2) {
+    return "function" === typeof container2.getRootNode ? container2.getRootNode() : 9 === container2.nodeType ? container2 : container2.ownerDocument;
   }
   var previousDispatcher = ReactDOMSharedInternals.d;
   ReactDOMSharedInternals.d = {
@@ -11871,14 +11871,14 @@ function requireReactDomClient_production() {
     parentComponent = emptyContextObject;
     return parentComponent;
   }
-  function updateContainerImpl(rootFiber, lane, element, container, parentComponent, callback) {
+  function updateContainerImpl(rootFiber, lane, element, container2, parentComponent, callback) {
     parentComponent = getContextForSubtree(parentComponent);
-    null === container.context ? container.context = parentComponent : container.pendingContext = parentComponent;
-    container = createUpdate(lane);
-    container.payload = { element };
+    null === container2.context ? container2.context = parentComponent : container2.pendingContext = parentComponent;
+    container2 = createUpdate(lane);
+    container2.payload = { element };
     callback = void 0 === callback ? null : callback;
-    null !== callback && (container.callback = callback);
-    element = enqueueUpdate(rootFiber, container, lane);
+    null !== callback && (container2.callback = callback);
+    element = enqueueUpdate(rootFiber, container2, lane);
     null !== element && (scheduleUpdateOnFiber(element, rootFiber, lane), entangleTransitions(element, rootFiber, lane));
   }
   function markRetryLaneImpl(fiber, retryLane) {
@@ -11909,22 +11909,22 @@ function requireReactDomClient_production() {
     }
   }
   var _enabled = true;
-  function dispatchDiscreteEvent(domEventName, eventSystemFlags, container, nativeEvent) {
+  function dispatchDiscreteEvent(domEventName, eventSystemFlags, container2, nativeEvent) {
     var prevTransition = ReactSharedInternals.T;
     ReactSharedInternals.T = null;
     var previousPriority = ReactDOMSharedInternals.p;
     try {
-      ReactDOMSharedInternals.p = 2, dispatchEvent(domEventName, eventSystemFlags, container, nativeEvent);
+      ReactDOMSharedInternals.p = 2, dispatchEvent(domEventName, eventSystemFlags, container2, nativeEvent);
     } finally {
       ReactDOMSharedInternals.p = previousPriority, ReactSharedInternals.T = prevTransition;
     }
   }
-  function dispatchContinuousEvent(domEventName, eventSystemFlags, container, nativeEvent) {
+  function dispatchContinuousEvent(domEventName, eventSystemFlags, container2, nativeEvent) {
     var prevTransition = ReactSharedInternals.T;
     ReactSharedInternals.T = null;
     var previousPriority = ReactDOMSharedInternals.p;
     try {
-      ReactDOMSharedInternals.p = 8, dispatchEvent(domEventName, eventSystemFlags, container, nativeEvent);
+      ReactDOMSharedInternals.p = 8, dispatchEvent(domEventName, eventSystemFlags, container2, nativeEvent);
     } finally {
       ReactDOMSharedInternals.p = previousPriority, ReactSharedInternals.T = prevTransition;
     }
@@ -12400,10 +12400,10 @@ function requireReactDomClient_production() {
     var root2 = this._internalRoot;
     if (null !== root2) {
       this._internalRoot = null;
-      var container = root2.containerInfo;
+      var container2 = root2.containerInfo;
       updateContainerImpl(root2.current, 2, null, root2, null, null);
       flushSyncWork$1();
-      container[internalContainerInstanceKey] = null;
+      container2[internalContainerInstanceKey] = null;
     }
   };
   function ReactDOMHydrationRoot(internalRoot) {
@@ -12457,12 +12457,12 @@ function requireReactDomClient_production() {
       } catch (err) {
       }
   }
-  reactDomClient_production.createRoot = function(container, options2) {
-    if (!isValidContainer(container)) throw Error(formatProdErrorMessage(299));
+  reactDomClient_production.createRoot = function(container2, options2) {
+    if (!isValidContainer(container2)) throw Error(formatProdErrorMessage(299));
     var isStrictMode = false, identifierPrefix = "", onUncaughtError = defaultOnUncaughtError, onCaughtError = defaultOnCaughtError, onRecoverableError = defaultOnRecoverableError;
     null !== options2 && void 0 !== options2 && (true === options2.unstable_strictMode && (isStrictMode = true), void 0 !== options2.identifierPrefix && (identifierPrefix = options2.identifierPrefix), void 0 !== options2.onUncaughtError && (onUncaughtError = options2.onUncaughtError), void 0 !== options2.onCaughtError && (onCaughtError = options2.onCaughtError), void 0 !== options2.onRecoverableError && (onRecoverableError = options2.onRecoverableError));
     options2 = createFiberRoot(
-      container,
+      container2,
       1,
       false,
       null,
@@ -12475,16 +12475,16 @@ function requireReactDomClient_production() {
       onRecoverableError,
       defaultOnDefaultTransitionIndicator
     );
-    container[internalContainerInstanceKey] = options2.current;
-    listenToAllSupportedEvents(container);
+    container2[internalContainerInstanceKey] = options2.current;
+    listenToAllSupportedEvents(container2);
     return new ReactDOMRoot(options2);
   };
-  reactDomClient_production.hydrateRoot = function(container, initialChildren, options2) {
-    if (!isValidContainer(container)) throw Error(formatProdErrorMessage(299));
+  reactDomClient_production.hydrateRoot = function(container2, initialChildren, options2) {
+    if (!isValidContainer(container2)) throw Error(formatProdErrorMessage(299));
     var isStrictMode = false, identifierPrefix = "", onUncaughtError = defaultOnUncaughtError, onCaughtError = defaultOnCaughtError, onRecoverableError = defaultOnRecoverableError, formState = null;
     null !== options2 && void 0 !== options2 && (true === options2.unstable_strictMode && (isStrictMode = true), void 0 !== options2.identifierPrefix && (identifierPrefix = options2.identifierPrefix), void 0 !== options2.onUncaughtError && (onUncaughtError = options2.onUncaughtError), void 0 !== options2.onCaughtError && (onCaughtError = options2.onCaughtError), void 0 !== options2.onRecoverableError && (onRecoverableError = options2.onRecoverableError), void 0 !== options2.formState && (formState = options2.formState));
     initialChildren = createFiberRoot(
-      container,
+      container2,
       1,
       true,
       initialChildren,
@@ -12508,8 +12508,8 @@ function requireReactDomClient_production() {
     initialChildren.current.lanes = options2;
     markRootUpdated$1(initialChildren, options2);
     ensureRootIsScheduled(initialChildren);
-    container[internalContainerInstanceKey] = initialChildren.current;
-    listenToAllSupportedEvents(container);
+    container2[internalContainerInstanceKey] = initialChildren.current;
+    listenToAllSupportedEvents(container2);
     return new ReactDOMHydrationRoot(initialChildren);
   };
   reactDomClient_production.version = "19.2.4";
@@ -20268,16 +20268,17 @@ class UnrealBloomPass extends Pass {
 UnrealBloomPass.BlurDirectionX = new Vector2(1, 0);
 UnrealBloomPass.BlurDirectionY = new Vector2(0, 1);
 function usesRealisticLook(biome, theme) {
-  return biome === "city" && theme !== "sunset";
+  return biome === "city" && theme !== "sunset" || biome === "factory" && theme === "sunset";
 }
 const SUN_AZIMUTH = THREE.MathUtils.degToRad(146);
 const SUN_ELEVATION = THREE.MathUtils.degToRad(50);
 const REALISTIC_RECYCLE_Z = 27;
-const SUN_DIRECTION = new THREE.Vector3(
-  -Math.sin(SUN_AZIMUTH) * Math.cos(SUN_ELEVATION),
-  Math.sin(SUN_ELEVATION),
-  -Math.cos(SUN_AZIMUTH) * Math.cos(SUN_ELEVATION)
-);
+const towards = (azimuth, elevation) => new THREE.Vector3(-Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation));
+const FACTORY_SUN = towards(THREE.MathUtils.degToRad(102), THREE.MathUtils.degToRad(27));
+const FACTORY_DISC = towards(THREE.MathUtils.degToRad(12), THREE.MathUtils.degToRad(9));
+const CITY_SUN = towards(SUN_AZIMUTH, SUN_ELEVATION);
+const SUN_DIRECTION = CITY_SUN.clone();
+const aimSun = (biome) => SUN_DIRECTION.copy(biome === "factory" ? FACTORY_SUN : CITY_SUN);
 const MOON_DIRECTION = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 17), THREE.MathUtils.degToRad(180 + 5));
 const DAY = {
   clear: { sun: 6.4, sunColor: 16768952, ambient: 1.3, wetness: 0, exposure: 0.88, daylight: 1.25, sky: { color: 10274047, intensity: 0.55 } },
@@ -20293,7 +20294,14 @@ const NIGHT = {
   snow: { sun: 0.22, sunColor: 11846360, ambient: 1.25, wetness: 0.45, exposure: 1.08, daylight: 0.34, sky: { color: 8228004, intensity: 0.55 } },
   sandstorm: { sun: 0.16, sunColor: 10925256, ambient: 1.2, wetness: 0, exposure: 1.08, daylight: 0.26, sky: { color: 7043986, intensity: 0.46 } }
 };
-const realisticWeather = (theme, weather) => (theme === "night" ? NIGHT : DAY)[weather];
+const FACTORY_SUNSET = {
+  clear: { sun: 6.6, sunColor: 16757882, ambient: 1.2, wetness: 0, exposure: 0.92, daylight: 0.95, sky: { color: 9347814, intensity: 0.95 } },
+  overcast: { sun: 1.5, sunColor: 16761232, ambient: 1.75, wetness: 0.15, exposure: 1.08, daylight: 0.62, sky: { color: 11774148, intensity: 0.6 } },
+  rain: { sun: 0.8, sunColor: 16760724, ambient: 1.75, wetness: 1, exposure: 1.1, daylight: 0.5, sky: { color: 10985400, intensity: 0.5 } },
+  snow: { sun: 1.1, sunColor: 16764840, ambient: 1.4, wetness: 0.35, exposure: 1.06, daylight: 0.7, sky: { color: 12629708, intensity: 0.6 } },
+  sandstorm: { sun: 1.4, sunColor: 16758903, ambient: 1.3, wetness: 0, exposure: 0.98, daylight: 0.66, sky: { color: 13150348, intensity: 0.6 } }
+};
+const realisticWeather = (biome, theme, weather) => (biome === "factory" ? FACTORY_SUNSET : theme === "night" ? NIGHT : DAY)[weather];
 const SAMPLES = 33;
 const START_Z = 6;
 const STEP = 4;
@@ -20741,12 +20749,12 @@ function applyDepthHaze(material, haze) {
   material.customProgramCacheKey = () => "aftertrace-depth-haze";
   material.needsUpdate = true;
 }
-const KERB$1 = ROAD_WIDTH / 2 + 0.18;
+const KERB$2 = ROAD_WIDTH / 2 + 0.18;
 const LAMP = {
   // Local z of a post in its roadside row; posts take every other row, sides alternating.
   z: 3.9,
   // Where the light comes from: the lens at the end of the arm.
-  lateral: KERB$1 + 0.55 - 2.35,
+  lateral: KERB$2 + 0.55 - 2.35,
   height: 7.33,
   pitch: ROADSIDE_ROW_SPACING * 2
 };
@@ -21035,25 +21043,23 @@ const showProxies = (visible) => {
 };
 class SunShadow {
   constructor(light, scene, size) {
-    __publicField(this, "texelStep");
+    __publicField(this, "texelStep", 1);
+    __publicField(this, "aimed", new THREE.Vector3());
+    __publicField(this, "size");
     __publicField(this, "light");
     this.light = light;
-    const half = (NEAR_Z - FAR_Z) / 2;
+    this.size = size;
     light.shadow.mapSize.set(size, size);
     light.shadow.bias = -6e-4;
     light.shadow.normalBias = 0.05;
     light.shadow.radius = 2.2;
     const camera = light.shadow.camera;
     camera.up.set(0, 0, 1);
-    const along = Math.sqrt(1 - SUN_DIRECTION.z ** 2);
-    camera.top = half * along + 6;
-    camera.bottom = -camera.top;
     camera.right = HALF_WIDTH;
     camera.left = -HALF_WIDTH;
     camera.near = 1;
     camera.far = 190;
-    camera.updateProjectionMatrix();
-    this.texelStep = (camera.top - camera.bottom) / size / along;
+    this.aim();
     scene.add(light.target);
     scene.onBeforeRender = () => showProxies(false);
     const { shadow } = light;
@@ -21063,11 +21069,22 @@ class SunShadow {
       updateMatrices(source);
     };
   }
+  // Fits the map to the present sun.
+  aim() {
+    this.aimed.copy(SUN_DIRECTION);
+    const { camera } = this.light.shadow;
+    const along = Math.sqrt(1 - SUN_DIRECTION.z ** 2);
+    camera.top = (NEAR_Z - FAR_Z) / 2 * along + 6;
+    camera.bottom = -camera.top;
+    camera.updateProjectionMatrix();
+    this.texelStep = (camera.top - camera.bottom) / this.size / along;
+  }
   setEnabled(enabled) {
     this.light.castShadow = enabled;
   }
   update(distance, roadY) {
     if (!this.light.castShadow) return;
+    if (!this.aimed.equals(SUN_DIRECTION)) this.aim();
     const z = (NEAR_Z + FAR_Z) / 2 + distance % this.texelStep;
     this.light.target.position.set(0, roadY, z);
     this.light.position.copy(this.light.target.position).addScaledVector(SUN_DIRECTION, 95);
@@ -21264,7 +21281,7 @@ function applyBiomeLighting(rig, biome, theme, weather) {
   const sandstorm = weather === "sandstorm";
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   if (usesRealisticLook(biome, theme)) {
-    const settings = realisticWeather(theme, weather);
+    const settings = realisticWeather(biome, theme, weather);
     hemisphere.color.setHex(((_a = settings.sky) == null ? void 0 : _a.color) ?? 13623538);
     hemisphere.groundColor.setHex(night ? 5917244 : 7038300);
     hemisphere.intensity = ((_b = settings.sky) == null ? void 0 : _b.intensity) ?? 0.28;
@@ -21426,7 +21443,7 @@ const SERVICE_LANE_TOP_Y = 0.02;
 const DEBRIS_INNER_LIMIT = ROAD_EDGE$1 + 0.36;
 const BACKDROP_INNER = ROAD_EDGE$1 + 18;
 const BACKDROP_MAX_HEIGHT = 13;
-const hash$1 = (a, b) => {
+const hash$2 = (a, b) => {
   const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return value - Math.floor(value);
 };
@@ -21613,8 +21630,8 @@ class AbandonedCityEnvironmentKit {
     );
     const litterSeed = row * 3.7 + layoutVariant * 11.3 + (side > 0 ? 5.1 : 0);
     const damageBias = occupied ? 0.2 : 0;
-    if (hash$1(litterSeed, 71.6) < 0.16 + damageBias) {
-      const apronSlot = hash$1(litterSeed, 72.4);
+    if (hash$2(litterSeed, 71.6) < 0.16 + damageBias) {
+      const apronSlot = hash$2(litterSeed, 72.4);
       this.addBox(
         group,
         3.4,
@@ -21627,14 +21644,14 @@ class AbandonedCityEnvironmentKit {
       );
     }
     const heaves = [];
-    if (hash$1(litterSeed, 0.1) < 0.2 + damageBias) {
-      const heaveCount = hash$1(litterSeed, 1.1) > 0.72 ? 2 : 1;
+    if (hash$2(litterSeed, 0.1) < 0.2 + damageBias) {
+      const heaveCount = hash$2(litterSeed, 1.1) > 0.72 ? 2 : 1;
       for (let index = 0; index < heaveCount; index++) {
-        const slot = hash$1(litterSeed, index * 1.7 + 0.3);
+        const slot = hash$2(litterSeed, index * 1.7 + 0.3);
         heaves.push({
           x: side * (SIDEWALK_CENTER - 0.3 + slot * 0.5),
           y: SIDEWALK_TOP_Y + 0.05,
-          z: -3.3 + (index + hash$1(litterSeed, index + 4.2)) * (5.8 / heaveCount),
+          z: -3.3 + (index + hash$2(litterSeed, index + 4.2)) * (5.8 / heaveCount),
           sx: 1.5 + slot * 0.5,
           sy: 0.11,
           sz: 1.7 + slot * 0.7,
@@ -21645,10 +21662,10 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, heaves, this.sidewalk);
     const cracks = [];
-    if (hash$1(litterSeed, 8.3) < 0.3 + damageBias) {
-      const crackCount = 2 + (hash$1(litterSeed, 8.7) > 0.66 ? 1 : 0);
+    if (hash$2(litterSeed, 8.3) < 0.3 + damageBias) {
+      const crackCount = 2 + (hash$2(litterSeed, 8.7) > 0.66 ? 1 : 0);
       for (let index = 0; index < crackCount; index++) {
-        const slot = hash$1(litterSeed, index * 2.3 + 9.1);
+        const slot = hash$2(litterSeed, index * 2.3 + 9.1);
         const onLane = index % 2 === 1;
         cracks.push({
           x: side * ((onLane ? SERVICE_LANE_CENTER : SIDEWALK_CENTER) + (slot - 0.5) * 1.4),
@@ -21663,11 +21680,11 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, cracks, this.concreteDark);
     const grit = [];
-    const gritDrifts = hash$1(litterSeed, 20.6) < 0.08 + damageBias ? occupied && hash$1(litterSeed, 20.9) > 0.72 ? 2 : 1 : 0;
+    const gritDrifts = hash$2(litterSeed, 20.6) < 0.08 + damageBias ? occupied && hash$2(litterSeed, 20.9) > 0.72 ? 2 : 1 : 0;
     for (let drift = 0; drift < gritDrifts; drift++) {
-      const driftZ = -4.1 + (drift + hash$1(litterSeed, drift * 3.1 + 21.7)) * 2.9;
+      const driftZ = -4.1 + (drift + hash$2(litterSeed, drift * 3.1 + 21.7)) * 2.9;
       for (let index = 0; index < 3; index++) {
-        const slot = hash$1(litterSeed, drift * 5.3 + index * 1.9 + 33.4);
+        const slot = hash$2(litterSeed, drift * 5.3 + index * 1.9 + 33.4);
         grit.push({
           x: side * (DEBRIS_INNER_LIMIT + 0.18 + slot * 0.8),
           y: SIDEWALK_TOP_Y + 0.05,
@@ -21681,14 +21698,14 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, grit, this.rubble);
     const weeds = [];
-    const weedClumps = hash$1(litterSeed, 46.2) < 0.22 + damageBias ? occupied && hash$1(litterSeed, 46.8) > 0.58 ? 2 : 1 : 0;
+    const weedClumps = hash$2(litterSeed, 46.2) < 0.22 + damageBias ? occupied && hash$2(litterSeed, 46.8) > 0.58 ? 2 : 1 : 0;
     for (let clump = 0; clump < weedClumps; clump++) {
-      const slot = hash$1(litterSeed, clump * 4.1 + 47.9);
+      const slot = hash$2(litterSeed, clump * 4.1 + 47.9);
       const onLane = (clump + variant) % 2 === 1;
       const seam = onLane ? SERVICE_LANE_CENTER + SERVICE_LANE_WIDTH / 2 + 0.08 : SIDEWALK_CENTER + SIDEWALK_WIDTH / 2 + 0.06;
       const clumpZ = -4.2 + (clump + slot) * 2.9;
       for (let index = 0; index < 3; index++) {
-        const blade = hash$1(litterSeed, clump * 7.7 + index * 2.1 + 61.3);
+        const blade = hash$2(litterSeed, clump * 7.7 + index * 2.1 + 61.3);
         const height = 0.3 + blade * 0.26;
         weeds.push({
           x: side * (seam + (blade - 0.5) * 0.3),
@@ -21712,7 +21729,7 @@ class AbandonedCityEnvironmentKit {
   addBackdropSkyline(group, side, row, layoutVariant) {
     const parity = row + layoutVariant + (side > 0 ? 1 : 0);
     const rowSeed = row + layoutVariant * 19.7;
-    if (hash$1(rowSeed, 90.1) < 0.28 || hash$1(rowSeed, side > 0 ? 91.3 : 92.7) < 0.2) return;
+    if (hash$2(rowSeed, 90.1) < 0.28 || hash$2(rowSeed, side > 0 ? 91.3 : 92.7) < 0.2) return;
     const specs = [
       { lateral: 0, depth: 6.6, height: 11.4, z: -1.2 },
       { lateral: 3.4, depth: 7.2, height: 12.8, z: 0 },
@@ -21797,8 +21814,8 @@ class AbandonedCityEnvironmentKit {
     const columns = 5;
     for (let floor = 0; floor < floors; floor++) {
       const y = 1.55 + floor * ((height - 2.05) / (floors - 1));
-      for (let column = 0; column < columns; column++) {
-        const z = -frontage * 0.38 + column * (frontage * 0.76 / (columns - 1));
+      for (let column2 = 0; column2 < columns; column2++) {
+        const z = -frontage * 0.38 + column2 * (frontage * 0.76 / (columns - 1));
         const opening = {
           x: shaftFacadeX,
           y,
@@ -21807,7 +21824,7 @@ class AbandonedCityEnvironmentKit {
           sy: floor === 0 ? 0.88 : 0.72,
           sz: 0.72
         };
-        if (floor === 0 || wrapIndex$1(floor + column + variant, 7) === 0) boarded.push(opening);
+        if (floor === 0 || wrapIndex$1(floor + column2 + variant, 7) === 0) boarded.push(opening);
         else openings.push(opening);
       }
       if (floor > 0 && wrapIndex$1(floor + variant, 2) === 0) {
@@ -21825,7 +21842,7 @@ class AbandonedCityEnvironmentKit {
     this.addInstancedBoxes(group, boarded, this.boarding);
     this.addInstancedBoxes(group, ledges, this.concreteDark);
     const canopyZ = variant === 2 ? 1.8 : -1.75;
-    const canopy = this.addBox(
+    const canopy2 = this.addBox(
       group,
       0.92,
       0.12,
@@ -21835,7 +21852,7 @@ class AbandonedCityEnvironmentKit {
       1.18,
       canopyZ
     );
-    canopy.rotation.z = side * (variant === 1 ? -0.08 : 0.06);
+    canopy2.rotation.z = side * (variant === 1 ? -0.08 : 0.06);
     this.addBox(group, 0.08, 1.26, 0.82, this.rust, podiumFrontX - side * 0.75, 0.54, canopyZ + 1.1);
     const treeLateral = SERVICE_LANE_CENTER + 2.72 + variant * 0.18;
     const treeZ = variant === 0 ? 2.75 : -2.55;
@@ -22276,8 +22293,8 @@ class AbandonedCityEnvironmentKit {
     car.rotation.y = side * 0.05;
     group.add(car);
     const bogieZ = variant === 0 ? 3.7 : -3.8;
-    const bogie = this.addBox(group, 1.9, 0.42, 1.5, this.steel, side * (carLateral - 0.9), GROUND_SURFACE_Y + 0.34, bogieZ);
-    bogie.rotation.y = side * 0.32;
+    const bogie2 = this.addBox(group, 1.9, 0.42, 1.5, this.steel, side * (carLateral - 0.9), GROUND_SURFACE_Y + 0.34, bogieZ);
+    bogie2.rotation.y = side * 0.32;
     for (const wheelOffset of [-0.52, 0.52]) {
       const wheel = this.addCylinder(
         group,
@@ -22391,8 +22408,8 @@ class AbandonedCityEnvironmentKit {
     const columns = 4;
     for (let floor = 0; floor < floors; floor++) {
       const y = 1.25 + floor * ((height - 2) / (floors - 1));
-      for (let column = 0; column < columns; column++) {
-        const z = -frontage * 0.27 + column * (frontage * 0.43 / (columns - 1));
+      for (let column2 = 0; column2 < columns; column2++) {
+        const z = -frontage * 0.27 + column2 * (frontage * 0.43 / (columns - 1));
         const opening = {
           x: facadeX,
           y,
@@ -22401,7 +22418,7 @@ class AbandonedCityEnvironmentKit {
           sy: 0.82,
           sz: 0.82
         };
-        if (floor === 0 || wrapIndex$1(floor * 3 + column + variant, 11) === 0) boards.push(opening);
+        if (floor === 0 || wrapIndex$1(floor * 3 + column2 + variant, 11) === 0) boards.push(opening);
         else windows.push(opening);
       }
       if (floor > 0) {
@@ -22507,16 +22524,16 @@ class AbandonedCityEnvironmentKit {
     const boards = [];
     for (let floor = 0; floor < floors; floor++) {
       const y = baseY + floor * (topY - baseY) / Math.max(1, floors - 1);
-      for (let column = 0; column < columns; column++) {
+      for (let column2 = 0; column2 < columns; column2++) {
         const transform = {
           x: facadeX - side * 0.03,
           y,
-          z: z + (column - (columns - 1) / 2) * (span / columns),
+          z: z + (column2 - (columns - 1) / 2) * (span / columns),
           sx: 0.08,
           sy: 0.72,
           sz: Math.min(0.62, span / (columns + 0.6))
         };
-        if ((floor + column + variant) % 4 === 0 || floor === 0) boards.push(transform);
+        if ((floor + column2 + variant) % 4 === 0 || floor === 0) boards.push(transform);
         else voids.push(transform);
       }
     }
@@ -22871,13 +22888,13 @@ class AbandonedCityEnvironmentKit {
     return bench;
   }
   createCargoStack(side, lateral, z, variant) {
-    const stack = new THREE.Group();
-    stack.name = "abandoned_city_cargo_stack";
+    const stack2 = new THREE.Group();
+    stack2.name = "abandoned_city_cargo_stack";
     const x = side * lateral;
-    this.addBox(stack, 1.5, 1.15, 1.6, this.rust, x, GROUND_SURFACE_Y + 0.58, z);
-    const upper = this.addBox(stack, 1.35, 1, 1.45, this.boarding, x + side * 0.2, GROUND_SURFACE_Y + 1.62, z + 0.22);
+    this.addBox(stack2, 1.5, 1.15, 1.6, this.rust, x, GROUND_SURFACE_Y + 0.58, z);
+    const upper = this.addBox(stack2, 1.35, 1, 1.45, this.boarding, x + side * 0.2, GROUND_SURFACE_Y + 1.62, z + 0.22);
     upper.rotation.y = side * 0.22;
-    const spilled = this.addBox(stack, 1.2, 0.85, 1.3, this.rust, x - side * 1.1, GROUND_SURFACE_Y + 0.44, z - 1.15);
+    const spilled = this.addBox(stack2, 1.2, 0.85, 1.3, this.rust, x - side * 1.1, GROUND_SURFACE_Y + 0.44, z - 1.15);
     spilled.rotation.z = side * 0.42;
     spilled.rotation.y = side * 0.35;
     const bands = [];
@@ -22892,11 +22909,11 @@ class AbandonedCityEnvironmentKit {
         ry: index === 0 ? 0 : 0.02
       });
     }
-    this.addInstancedBoxes(stack, bands, this.steel);
-    if (variant === 1) this.addBox(stack, 0.3, 0.1, 0.36, this.paint, x - side * 0.78, GROUND_SURFACE_Y + 0.92, z);
-    stack.userData.destructible = true;
-    stack.userData.destroyed = false;
-    return stack;
+    this.addInstancedBoxes(stack2, bands, this.steel);
+    if (variant === 1) this.addBox(stack2, 0.3, 0.1, 0.36, this.paint, x - side * 0.78, GROUND_SURFACE_Y + 0.92, z);
+    stack2.userData.destructible = true;
+    stack2.userData.destroyed = false;
+    return stack2;
   }
   createDeadStreetLamp(side, lateral, z, variant) {
     const lamp = new THREE.Group();
@@ -26882,8 +26899,8 @@ class FactoryEnvironmentKit {
     for (const zOffset of [-0.2, 0, 0.2]) this.addCylinder(group, 0.035, length - 0.35, this.cable, side * center, y + 0.1, z + zOffset, "x", 6);
   }
   addFenceRun(group, side, lateral, halfLength, name = "industrial_safety_fence") {
-    const fence = new THREE.Group();
-    fence.name = name;
+    const fence2 = new THREE.Group();
+    fence2.name = name;
     const posts = [];
     const postCount = Math.max(2, Math.ceil(halfLength * 2 / 1.2) + 1);
     for (let index = 0; index < postCount; index++) {
@@ -26891,12 +26908,12 @@ class FactoryEnvironmentKit {
       const z = THREE.MathUtils.lerp(-halfLength, halfLength, progress);
       posts.push({ x: side * lateral, y: 0.72, z, sx: 0.12, sy: 1.44, sz: 0.12 });
     }
-    this.addInstancedBoxes(fence, posts, this.darkSteel);
-    for (const y of [0.38, 1.08]) this.addBox(fence, 0.08, 0.1, halfLength * 2, this.steel, side * lateral, y, 0);
-    fence.userData.destructible = true;
-    fence.userData.destroyed = false;
-    group.add(fence);
-    return fence;
+    this.addInstancedBoxes(fence2, posts, this.darkSteel);
+    for (const y of [0.38, 1.08]) this.addBox(fence2, 0.08, 0.1, halfLength * 2, this.steel, side * lateral, y, 0);
+    fence2.userData.destructible = true;
+    fence2.userData.destroyed = false;
+    group.add(fence2);
+    return fence2;
   }
   createFallenRobot(side) {
     const robot = new THREE.Group();
@@ -27217,8 +27234,8 @@ class FarTerrain {
         }
       }
       for (let row = 0; row < ROWS_Z.length - 1; row++) {
-        for (let column = 0; column < columns - 1; column++) {
-          const a = base + row * columns + column;
+        for (let column2 = 0; column2 < columns - 1; column2++) {
+          const a = base + row * columns + column2;
           const b = a + 1;
           const c = a + columns;
           const d = c + 1;
@@ -27601,15 +27618,15 @@ class SilhouetteBuilder {
   // front-to-back [-1, 1]. The outer ring of vertices sits at `base`, which keeps
   // the mass closed against the haze.
   landform(width, depth, base, columns, rows, height) {
-    const point = (column, row) => {
-      const u = column / columns * 2 - 1;
-      const v = row / rows * 2 - 1;
-      const edge = column === 0 || row === 0 || column === columns || row === rows;
-      return [u * width / 2, edge ? base : base + Math.max(0, height(u, v)), v * depth / 2];
+    const point = (column2, row) => {
+      const u = column2 / columns * 2 - 1;
+      const v2 = row / rows * 2 - 1;
+      const edge = column2 === 0 || row === 0 || column2 === columns || row === rows;
+      return [u * width / 2, edge ? base : base + Math.max(0, height(u, v2)), v2 * depth / 2];
     };
     for (let row = 0; row < rows; row++) {
-      for (let column = 0; column < columns; column++) {
-        this.quad([point(column, row), point(column + 1, row), point(column + 1, row + 1), point(column, row + 1)], base - 1e3);
+      for (let column2 = 0; column2 < columns; column2++) {
+        this.quad([point(column2, row), point(column2 + 1, row), point(column2 + 1, row + 1), point(column2, row + 1)], base - 1e3);
       }
     }
   }
@@ -27619,9 +27636,9 @@ class SilhouetteBuilder {
     this.glow = GLOW_WINDOW;
     const cell = width / columns;
     for (let y = y0 + spacing * 0.6; y < y1 - spacing * 0.4; y += spacing) {
-      for (let column = 0; column < columns; column++) {
+      for (let column2 = 0; column2 < columns; column2++) {
         if (random2() > litRatio) continue;
-        const x = offsetX - width / 2 + cell * (column + 0.5);
+        const x = offsetX - width / 2 + cell * (column2 + 0.5);
         const hw = cell * 0.3;
         const hh = spacing * 0.28;
         const z = faceZ + 0.15;
@@ -27713,8 +27730,8 @@ function buildFactory(builder, random2) {
     const kind = index % 4;
     if (kind === 0 || kind === 2) {
       const count2 = 1 + Math.floor(random2() * 3);
-      for (let stack = 0; stack < count2; stack++) {
-        const offset = (stack - (count2 - 1) / 2) * 6.5;
+      for (let stack2 = 0; stack2 < count2; stack2++) {
+        const offset = (stack2 - (count2 - 1) / 2) * 6.5;
         const height = (34 + random2() * 22) * centerDamp(azimuth);
         const radiusBottom = 1.5 + random2() * 1.2;
         builder.style(tone, haze);
@@ -27794,13 +27811,13 @@ function buildRuin(builder, random2) {
     const width = 12 + random2() * 8;
     builder.style(tone, 0.52);
     builder.box(width, 10, -2, height * 0.5);
-    for (let column = 0; column < 4; column++) {
+    for (let column2 = 0; column2 < 4; column2++) {
       if (random2() < 0.3) continue;
-      const x = -width / 2 + width * (column / 3);
+      const x = -width / 2 + width * (column2 / 3);
       builder.box(0.9, 0.9, height * 0.5, height * (0.62 + random2() * 0.38), 1, x);
     }
     builder.box(width, 0.7, height * 0.72, height * 0.72 + 0.7, 1, 0, 0, 0.02);
-    builder.style(0.95, 0.56).landform(width * 2.2, 22, -2, 6, 3, (u, v) => (1 - u * u) * (1 - v * v) * 6);
+    builder.style(0.95, 0.56).landform(width * 2.2, 22, -2, 6, 3, (u, v2) => (1 - u * u) * (1 - v2 * v2) * 6);
   });
 }
 function buildCoast(builder, random2, seaSide) {
@@ -27814,10 +27831,10 @@ function buildCoast(builder, random2, seaSide) {
     const peaks = 1 + Math.floor(random2() * 3);
     const phase = random2() * Math.PI * 2;
     builder.style(0.3 + random2() * 0.5, radius > 170 ? 0.66 : 0.52);
-    builder.landform(width, 34, sea, 10, 4, (u, v) => {
-      const ridge = Math.pow(Math.max(0, 1 - u * u), 0.7) * (1 - v * v);
+    builder.landform(width, 34, sea, 10, 4, (u, v2) => {
+      const ridge = Math.pow(Math.max(0, 1 - u * u), 0.7) * (1 - v2 * v2);
       const crest = 0.72 + 0.28 * Math.sin(u * Math.PI * peaks + phase);
-      const cliff = v > 0.2 ? 1 - (v - 0.2) * 0.4 : 1;
+      const cliff = v2 > 0.2 ? 1 - (v2 - 0.2) * 0.4 : 1;
       return ridge * crest * cliff * (height + 4.2);
     });
     azimuth += width / radius + (6 + random2() * 16) * DEG$1;
@@ -27830,8 +27847,8 @@ function buildCoast(builder, random2, seaSide) {
       const height = minH + random2() * (maxH - minH);
       const phase = random2() * Math.PI * 2;
       builder.style(random2() * 0.6, haze);
-      builder.landform(width, 40, -2.4, 12, 4, (u, v) => {
-        const body = Math.pow(Math.max(0, 1 - u * u), 0.55) * (1 - v * v * 0.8);
+      builder.landform(width, 40, -2.4, 12, 4, (u, v2) => {
+        const body = Math.pow(Math.max(0, 1 - u * u), 0.55) * (1 - v2 * v2 * 0.8);
         return body * height * (0.8 + 0.2 * Math.sin(u * 5 + phase));
       });
       landAzimuth += width * 0.8 / radius;
@@ -28146,7 +28163,10 @@ class SkyDome {
         uCumulus: { value: new THREE.Vector4() },
         uCumulusMap: { value: null },
         // white by day; what is left of it by moonlight
-        uCumulusLight: { value: new THREE.Color(1, 1, 1) }
+        uCumulusLight: { value: new THREE.Color(1, 1, 1) },
+        uCumulusShade: { value: new THREE.Vector3() },
+        uCumulusLit: { value: new THREE.Vector3() },
+        uCumulusScale: { value: new THREE.Vector2() }
       }
     ]);
     uniforms.uCloudMap.value = this.cloudTexture;
@@ -28188,6 +28208,9 @@ class SkyDome {
                 uniform vec4 uCumulus;
                 uniform sampler2D uCumulusMap;
                 uniform vec3 uCumulusLight;
+                uniform vec3 uCumulusShade;
+                uniform vec3 uCumulusLit;
+                uniform vec2 uCumulusScale;
                 varying vec3 vSkyDirection;
 
                 void main() {
@@ -28247,7 +28270,7 @@ class SkyDome {
                     // Broken cumulus on a flat layer overhead. A second read stepped towards
                     // the sun gives each cloud a bright rim and a grey, dense underside.
                     if ( uCumulus.y > 0.0 && elevation > 0.0 ) {
-                        vec2 plane = direction.xz / ( elevation + 0.09 ) * 0.085 + uCumulus.zw;
+                        vec2 plane = direction.xz / ( elevation + 0.09 ) * uCumulusScale + uCumulus.zw;
                         float broad = texture2D( uCumulusMap, plane ).r;
                         float fine = texture2D( uCumulusMap, plane * 3.7 + 0.31 ).r;
                         float density = broad * 0.74 + fine * 0.26;
@@ -28255,7 +28278,7 @@ class SkyDome {
                         float cover = smoothstep( uCumulus.x, uCumulus.x + 0.13, density );
                         float thick = smoothstep( uCumulus.x + 0.04, uCumulus.x + 0.34, density );
                         float rim = clamp( ( density - towardSun ) * 5.0 + 0.62 - thick * 0.34, 0.0, 1.0 );
-                        vec3 cumulus = mix( vec3( 0.42, 0.47, 0.55 ), vec3( 1.18, 1.14, 1.08 ), rim ) * uCumulusLight;
+                        vec3 cumulus = mix( uCumulusShade, uCumulusLit, rim ) * uCumulusLight;
                         sky = mix( sky, cumulus, cover * uCumulus.y * smoothstep( 0.02, 0.16, elevation ) );
                     }
 
@@ -28294,6 +28317,18 @@ class SkyDome {
         lookValues.aureole = 0.1;
         lookValues.disc = 1.15;
         lookValues.discRadius = 1.45;
+      } else if (weather === "clear" && theme === "sunset") {
+        lookValues.zenith = 1851292;
+        lookValues.mid = 15895640;
+        lookValues.midHeight = 9;
+        lookValues.power = 0.4;
+        lookValues.glow = 0.9;
+        lookValues.glowPower = 60;
+        lookValues.aureole = 0.42;
+        lookValues.aureolePower = 5;
+        lookValues.disc = 3.4;
+        lookValues.discRadius = 1.9;
+        lookValues.hazeTop = 3;
       } else if (weather === "clear") {
         lookValues.zenith = 2187436;
         lookValues.mid = 10337240;
@@ -28345,12 +28380,19 @@ class SkyDome {
     uniforms.uCloudLit.value.setHex(lookValues.body).multiplyScalar(0.98);
   }
   // Volumetric-looking cloud cover for the realistic biomes. Call before setLook.
-  setRealistic(realistic, weather, night) {
+  setRealistic(realistic, weather, theme) {
+    const night = theme === "night";
     this.realistic = realistic;
     const cumulus = this.material.uniforms.uCumulus.value;
     cumulus.x = weather === "clear" ? night ? 0.54 : 0.47 : 0.3;
     cumulus.y = !realistic || weather === "sandstorm" ? 0 : weather === "clear" ? night ? 0.8 : 0.94 : 0.35;
-    this.material.uniforms.uCumulusLight.value.set(night ? 4674411 : 16777215);
+    const { uCumulusLight, uCumulusShade, uCumulusLit, uCumulusScale } = this.material.uniforms;
+    uCumulusLight.value.set(night ? 4674411 : 16777215);
+    const dusk = theme === "sunset";
+    if (dusk) cumulus.x = weather === "clear" ? 0.5 : 0.3;
+    uCumulusShade.value.set(...dusk ? [0.36, 0.27, 0.38] : [0.42, 0.47, 0.55]);
+    uCumulusLit.value.set(...dusk ? [1.75, 0.74, 0.42] : [1.18, 1.14, 1.08]);
+    uCumulusScale.value.set(...dusk ? [0.05, 0.13] : [0.085, 0.085]);
   }
   setClouds(amount) {
     this.material.uniforms.uCloud.value.x = amount;
@@ -28430,155 +28472,6 @@ class SkyDome {
     texture.magFilter = THREE.LinearFilter;
     texture.generateMipmaps = false;
     return texture;
-  }
-}
-class Paint {
-  constructor(hex, roughness, metalness = 0, grain = 0.35, glow = 0) {
-    __publicField(this, "color");
-    __publicField(this, "roughness");
-    __publicField(this, "metalness");
-    // How strongly the shared mineral grain shows.
-    __publicField(this, "grain");
-    // How brightly it shines after dark, in whole steps.
-    __publicField(this, "glow");
-    this.color = new THREE.Color(hex);
-    this.roughness = roughness;
-    this.metalness = metalness;
-    this.grain = grain;
-    this.glow = glow;
-  }
-}
-const WHITE$1 = { r: 1, g: 1, b: 1 };
-class MeshBuilder {
-  // `ground` is where contact shade gathers; `uncast` lists surfaces with no shadow.
-  constructor(painted, uncast, ground) {
-    __publicField(this, "buffers", /* @__PURE__ */ new Map());
-    __publicField(this, "shadow", []);
-    // Parts added while this is off are drawn but left out of the shadow proxy.
-    __publicField(this, "casting", true);
-    // Multiplies the vertex colour of what is added next.
-    __publicField(this, "tint", WHITE$1);
-    // How dark the foot of the next part gets; tall parts have no vertex near the ground
-    // to stop the gradient, so box() eases it off for them.
-    __publicField(this, "contact", 0.42);
-    __publicField(this, "painted");
-    __publicField(this, "uncast");
-    __publicField(this, "ground");
-    this.painted = painted;
-    this.uncast = uncast;
-    this.ground = ground;
-  }
-  get(surface) {
-    const material = surface instanceof Paint ? this.painted : surface;
-    let buffer = this.buffers.get(material);
-    if (!buffer) {
-      buffer = { position: [], normal: [], uv: [], color: [], finish: [], index: [] };
-      this.buffers.set(material, buffer);
-    }
-    return buffer;
-  }
-  // Light fades towards the foot of anything that stands on the ground.
-  shade(buffer, surface, y, scale = [1, 1, 1]) {
-    const near = THREE.MathUtils.clamp((y - this.ground) / 0.9, 0, 1);
-    const contact = 1 - this.contact * (1 - near * (2 - near));
-    const color = surface instanceof Paint ? surface.color : WHITE$1;
-    buffer.color.push(color.r * this.tint.r * contact * scale[0], color.g * this.tint.g * contact * scale[1], color.b * this.tint.b * contact * scale[2]);
-    if (surface instanceof Paint) buffer.finish.push(surface.roughness + 2 * surface.glow, surface.metalness, surface.grain);
-  }
-  cast(surface, buffer, from) {
-    if (!this.casting || this.uncast.has(surface)) return;
-    for (let index = from; index < buffer.index.length; index++) {
-      const vertex = buffer.index[index] * 3;
-      this.shadow.push(buffer.position[vertex], buffer.position[vertex + 1], buffer.position[vertex + 2]);
-    }
-  }
-  quad(material, corners, normal, uvs) {
-    const buffer = this.get(material);
-    const base = buffer.position.length / 3;
-    for (let index = 0; index < 4; index++) {
-      buffer.position.push(...corners[index]);
-      buffer.normal.push(...normal);
-      buffer.uv.push(...uvs[index]);
-      this.shade(buffer, material, corners[index][1]);
-    }
-    const from = buffer.index.length;
-    buffer.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    this.cast(material, buffer, from);
-  }
-  // Axis-aligned box given by its centre-bottom. Side faces map u along the wall and v
-  // up from `y + vOffset`; `skip` drops faces nobody can see (any of "xXyYzZ").
-  box(material, x, y, z, sx, sy, sz, options = {}) {
-    const { tile = 4, skip = "y", u = 0, v = 0 } = options;
-    const vTile = tile * (options.vScale ?? 1);
-    this.contact = 0.42 * THREE.MathUtils.clamp(1.6 / sy, 0.1, 1);
-    const [x0, x1, y0, y1, z0, z1] = [x - sx / 2, x + sx / 2, y, y + sy, z - sz / 2, z + sz / 2];
-    const v0 = v;
-    const v1 = v + sy / vTile;
-    const uz = sz / tile;
-    const ux = sx / tile;
-    if (!skip.includes("X")) this.quad(material, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], [[u, v0], [u + uz, v0], [u + uz, v1], [u, v1]]);
-    if (!skip.includes("x")) this.quad(material, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], [[u, v0], [u + uz, v0], [u + uz, v1], [u, v1]]);
-    if (!skip.includes("Z")) this.quad(material, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], [[u, v0], [u + ux, v0], [u + ux, v1], [u, v1]]);
-    if (!skip.includes("z")) this.quad(material, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1], [[u, v0], [u + ux, v0], [u + ux, v1], [u, v1]]);
-    if (!skip.includes("Y")) this.quad(material, [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], [[0, 0], [ux, 0], [ux, uz], [0, uz]]);
-    if (!skip.includes("y")) this.quad(material, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[0, 0], [ux, 0], [ux, uz], [0, uz]]);
-    this.contact = 0.42;
-  }
-  // Level ground from x0 to x1 with its own shade at either edge.
-  strip(material, x0, x1, y, length, shade0, shade1) {
-    const [near, far, a, b] = x0 < x1 ? [x0, x1, shade0, shade1] : [x1, x0, shade1, shade0];
-    const buffer = this.get(material);
-    const base = buffer.position.length / 3;
-    for (const [x, z, shade2] of [[near, 0.5, a], [far, 0.5, b], [far, -0.5, b], [near, -0.5, a]]) {
-      buffer.position.push(x, y, z * length);
-      buffer.normal.push(0, 1, 0);
-      buffer.uv.push(0, 0);
-      buffer.color.push(shade2, shade2, shade2);
-    }
-    buffer.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  }
-  geometry(material, source, matrix) {
-    const geometry = source.clone().applyMatrix4(matrix);
-    const buffer = this.get(material);
-    const base = buffer.position.length / 3;
-    const push = (target, name) => {
-      const array = geometry.getAttribute(name).array;
-      for (let index = 0; index < array.length; index++) target.push(array[index]);
-    };
-    push(buffer.position, "position");
-    push(buffer.normal, "normal");
-    push(buffer.uv, "uv");
-    const position = geometry.getAttribute("position");
-    const own = geometry.getAttribute("color");
-    for (let index = 0; index < position.count; index++) {
-      this.shade(buffer, material, position.getY(index), own ? [own.getX(index), own.getY(index), own.getZ(index)] : void 0);
-    }
-    const from = buffer.index.length;
-    if (geometry.index) for (let index = 0; index < geometry.index.count; index++) buffer.index.push(base + geometry.index.getX(index));
-    else for (let index = 0; index < geometry.getAttribute("position").count; index++) buffer.index.push(base + index);
-    this.cast(material, buffer, from);
-    geometry.dispose();
-  }
-  // One mesh per material, plus one position-only proxy that carries the block's shadow.
-  build(target, shadowMaterial) {
-    for (const [material, buffer] of this.buffers) {
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.Float32BufferAttribute(buffer.position, 3));
-      geometry.setAttribute("normal", new THREE.Float32BufferAttribute(buffer.normal, 3));
-      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(buffer.uv, 2));
-      if (material.vertexColors) geometry.setAttribute("color", new THREE.Float32BufferAttribute(buffer.color, 3));
-      if (material === this.painted) geometry.setAttribute("atFinish", new THREE.Float32BufferAttribute(buffer.finish, 3));
-      geometry.setIndex(buffer.index);
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.receiveShadow = true;
-      mesh.castShadow = material.alphaTest > 0;
-      target.add(mesh);
-    }
-    const proxy = new THREE.BufferGeometry();
-    proxy.setAttribute("position", new THREE.Float32BufferAttribute(this.shadow, 3));
-    const caster = new THREE.Mesh(proxy, shadowMaterial);
-    caster.castShadow = true;
-    target.add(caster);
   }
 }
 const rainUniforms = {
@@ -28736,12 +28629,16 @@ function createSplashes() {
 }
 const manager = new THREE.LoadingManager();
 const loader = new THREE.TextureLoader(manager);
-const cityTexturesReady = new Promise((resolve) => {
-  manager.onLoad = resolve;
-});
+let arrived = Promise.resolve();
+manager.onStart = () => {
+  arrived = new Promise((resolve) => {
+    manager.onLoad = resolve;
+  });
+};
+const realisticTexturesReady = () => arrived;
 const cache = /* @__PURE__ */ new Map();
 function loadTexture(name, srgb) {
-  const texture = loader.load(`${"./"}textures/city/${name}.webp`);
+  const texture = loader.load(`${"./"}textures/${name.includes("/") ? name : `city/${name}`}.webp`);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   texture.anisotropy = 8;
@@ -29026,6 +28923,1628 @@ function createLeafMaterial(map) {
   material.customProgramCacheKey = () => "aftertrace-real-leaves";
   return litByStreet(material);
 }
+const plantGlow = { value: 1 };
+const plumeTime = { value: 0 };
+const plumeLit = { value: new THREE.Color(1.15, 0.72, 0.5) };
+const plumeShade = { value: new THREE.Color(0.3, 0.24, 0.31) };
+function createPlantSheet(name) {
+  const material = createSheetMaterial(`factory/${name}`);
+  material.normalScale.setScalar(name === "cladding" ? 1.1 : 0.9);
+  material.customProgramCacheKey = () => "aftertrace-real-plant-sheet";
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uAtDamp = wetness;
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uAtDamp;").replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - 0.45 * uAtDamp;\ndiffuseColor.rgb *= 1.0 - 0.22 * uAtDamp;");
+  };
+  return litByStreet(material);
+}
+function createLitSheet(name) {
+  const material = createSheetMaterial(`factory/${name}`);
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uAtGlow = plantGlow;
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+uniform float uAtGlow;
+${NIGHT_HASH_GLSL}`).replace(
+      "#include <emissivemap_fragment>",
+      /* glsl */
+      `
+                float atPane = 1.0 - smoothstep( 0.12, 0.3, roughnessFactor );
+                float atWarm = smoothstep( 0.02, 0.2, sampledDiffuseColor.r - sampledDiffuseColor.b );
+                totalEmissiveRadiance += sampledDiffuseColor.rgb * vec3( 1.0, 0.86, 0.7 ) * atPane * atWarm * uAtGlow * 3.2;`
+    );
+  };
+  material.customProgramCacheKey = () => "aftertrace-real-lit-sheet";
+  return litByStreet(material);
+}
+function createPlantPaint() {
+  const material = createPaintedMaterial();
+  const compile = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    compile(shader, renderer);
+    shader.uniforms.uAtGlow = plantGlow;
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uAtGlow;").replace("diffuseColor.rgb * atGlow * uAtNight", "diffuseColor.rgb * atGlow * uAtGlow");
+  };
+  material.customProgramCacheKey = () => "aftertrace-real-plant-paint";
+  return material;
+}
+let plumeNoise = null;
+function createPlumeMaterial() {
+  const material = new THREE.ShaderMaterial({
+    name: "aftertrace_plume",
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uNoise: { value: plumeNoise ?? (plumeNoise = createCumulusNoise()) }, uTime: plumeTime, uLit: plumeLit, uShade: plumeShade },
+    vertexShader: (
+      /* glsl */
+      `
+            #include <fog_pars_vertex>
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+                gl_Position = projectionMatrix * mvPosition;
+                #include <fog_vertex>
+            }`
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+            #include <common>
+            #include <fog_pars_fragment>
+            uniform sampler2D uNoise;
+            uniform float uTime;
+            uniform vec3 uLit;
+            uniform vec3 uShade;
+            varying vec2 vUv;
+            void main() {
+                float across = ( fract( vUv.x ) - 0.5 ) * 2.04;
+                float seed = floor( vUv.x );
+                float along = clamp( vUv.y, 0.0, 1.0 );
+                vec2 flow = vec2( across * 0.13 + seed * 0.37, along * 0.5 - uTime * 0.03 );
+                float broad = texture2D( uNoise, flow ).r;
+                float fine = texture2D( uNoise, flow * 2.7 + vec2( broad * 0.12, uTime * -0.03 ) ).r;
+                float body = 1.0 - abs( across + ( broad - 0.5 ) * 0.9 * along );
+                float density = smoothstep( 0.02, 0.36, body - ( 1.0 - fine ) * 0.5 * ( 0.3 + along ) );
+                density *= smoothstep( 0.0, 0.03, along ) * ( 1.0 - smoothstep( 0.25, 1.0, along ) );
+                float light = clamp( 0.45 - across * 0.55 + ( fine - 0.5 ) * 1.3, 0.0, 1.0 );
+                gl_FragColor = vec4( mix( uShade, uLit, light ), density * 0.86 );
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+                #ifdef USE_FOG
+                    gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, smoothstep( fogNear, fogFar, vFogDepth ) * 0.55 );
+                #endif
+            }`
+    ),
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: true
+  });
+  return material;
+}
+const v = (p) => new THREE.Vector3(p[0], p[1], p[2]);
+const UP$1 = new THREE.Vector3(0, 1, 0);
+const ALONG = new THREE.Vector3(0, 0, 1);
+class Forms {
+  constructor(builder) {
+    __publicField(this, "builder");
+    this.builder = builder;
+  }
+  // Draws `parts` without a shadow: anything thinner than a shadow texel.
+  fine(parts) {
+    const casting = this.builder.casting;
+    this.builder.casting = false;
+    parts();
+    this.builder.casting = casting;
+  }
+  tinted(hex, parts) {
+    const previous = this.builder.tint;
+    this.builder.tint = new THREE.Color(hex);
+    parts();
+    this.builder.tint = previous;
+  }
+  // Box with chamfered edges, by its centre-bottom. The chamfer is what catches the light.
+  block(surface, x, y, z, sx, sy, sz, options = {}) {
+    const { tile = 4, yaw = 0, base = false, u: u0 = 0, v: v0 = 0, pitch = 0 } = options;
+    const bevel = Math.min(options.bevel ?? 0.06, sx / 2.2, sy / 2.2, sz / 2.2);
+    const [hx, hz] = [sx / 2, sz / 2];
+    const position = [];
+    const normal = [];
+    const uv = [];
+    const index = [];
+    const turn = new THREE.Matrix4().makeRotationY(yaw).multiply(new THREE.Matrix4().makeRotationX(pitch));
+    const p = new THREE.Vector3();
+    const n = new THREE.Vector3();
+    const face = (corners, out, map) => {
+      const start = position.length / 3;
+      n.set(out[0], out[1], out[2]).normalize().transformDirection(turn);
+      for (const corner of corners) {
+        p.set(corner[0], corner[1], corner[2]).applyMatrix4(turn);
+        position.push(x + p.x, y + p.y, z + p.z);
+        normal.push(n.x, n.y, n.z);
+        const [a, b2] = map(corner);
+        uv.push(u0 + a / tile, v0 + b2 / tile);
+      }
+      for (let i = 1; i < corners.length - 1; i++) index.push(start, start + i, start + i + 1);
+    };
+    const b = bevel;
+    const low = base ? b : 0;
+    const side = (c) => [c[2], c[1]];
+    const front = (c) => [c[0], c[1]];
+    const flat = (c) => [c[0], c[2]];
+    for (const s of [-1, 1]) {
+      face([[s * hx, low, -hz + b], [s * hx, low, hz - b], [s * hx, sy - b, hz - b], [s * hx, sy - b, -hz + b]], [s, 0, 0], side);
+      face([[-hx + b, low, s * hz], [hx - b, low, s * hz], [hx - b, sy - b, s * hz], [-hx + b, sy - b, s * hz]], [0, 0, s], front);
+      face([[s * hx, sy - b, -hz + b], [s * hx, sy - b, hz - b], [s * (hx - b), sy, hz - b], [s * (hx - b), sy, -hz + b]], [s, 1, 0], side);
+      face([[-hx + b, sy - b, s * hz], [hx - b, sy - b, s * hz], [hx - b, sy, s * (hz - b)], [-hx + b, sy, s * (hz - b)]], [0, 1, s], front);
+      if (base) {
+        face([[s * hx, b, -hz + b], [s * hx, b, hz - b], [s * (hx - b), 0, hz - b], [s * (hx - b), 0, -hz + b]], [s, -1, 0], side);
+        face([[-hx + b, b, s * hz], [hx - b, b, s * hz], [hx - b, 0, s * (hz - b)], [-hx + b, 0, s * (hz - b)]], [0, -1, s], front);
+      }
+      for (const t of [-1, 1]) {
+        face([[s * hx, low, t * (hz - b)], [s * (hx - b), low, t * hz], [s * (hx - b), sy - b, t * hz], [s * hx, sy - b, t * (hz - b)]], [s, 0, t], side);
+        face([[s * hx, sy - b, t * (hz - b)], [s * (hx - b), sy - b, t * hz], [s * (hx - b), sy, t * (hz - b)]], [s, 1, t], side);
+      }
+    }
+    face([[-hx + b, sy, -hz + b], [hx - b, sy, -hz + b], [hx - b, sy, hz - b], [-hx + b, sy, hz - b]], [0, 1, 0], flat);
+    if (base) face([[-hx + b, 0, -hz + b], [hx - b, 0, -hz + b], [hx - b, 0, hz - b], [-hx + b, 0, hz - b]], [0, -1, 0], flat);
+    this.builder.raw(surface, position, normal, uv, index);
+  }
+  // Turned shell about an upright axis: tanks, stacks, domes, furnaces, cooling towers.
+  // Corners sharper than `crease` degrees stay sharp.
+  turned(surface, x, z, profile, options = {}) {
+    const { segments = 20, tile = 4, crease = 40, from = 0, to = Math.PI * 2, inside = false } = options;
+    const position = [];
+    const normal = [];
+    const uv = [];
+    const index = [];
+    const slopes = profile.slice(1).map(([r, y], i) => {
+      const length = Math.hypot(r - profile[i][0], y - profile[i][1]) || 1;
+      return [(y - profile[i][1]) / length, -(r - profile[i][0]) / length];
+    });
+    const widest = Math.max(...profile.map(([r]) => r));
+    const turns = Math.max(1, Math.round(widest * (to - from) / tile * 2)) / 2;
+    let climb = profile[0][1];
+    const limit = Math.cos(THREE.MathUtils.degToRad(crease));
+    const flip = inside ? -1 : 1;
+    for (let i = 0; i < slopes.length; i++) {
+      const start = position.length / 3;
+      const blend = (other) => {
+        const own = slopes[i];
+        if (!other || own[0] * other[0] + own[1] * other[1] < limit) return own;
+        const length = Math.hypot(own[0] + other[0], own[1] + other[1]);
+        return [(own[0] + other[0]) / length, (own[1] + other[1]) / length];
+      };
+      const ends = [blend(slopes[i - 1]), blend(slopes[i + 1])];
+      const rise = Math.hypot(profile[i + 1][0] - profile[i][0], profile[i + 1][1] - profile[i][1]);
+      for (let s = 0; s <= segments; s++) {
+        const angle = from + (to - from) * s / segments;
+        const [c, d] = [Math.cos(angle), Math.sin(angle)];
+        for (const end of [0, 1]) {
+          const [r, y] = profile[i + end];
+          position.push(x + c * r, y, z + d * r);
+          normal.push(c * ends[end][0] * flip, ends[end][1] * flip, d * ends[end][0] * flip);
+          uv.push(s / segments * turns, (climb + rise * end) / tile);
+        }
+        if (s < segments) index.push(start + s * 2, start + s * 2 + 1, start + s * 2 + 2, start + s * 2 + 2, start + s * 2 + 1, start + s * 2 + 3);
+      }
+      climb += rise;
+    }
+    this.builder.raw(surface, position, normal, uv, index);
+  }
+  // Straight round bar or shell from one point to another.
+  tube(surface, from, to, radius, options = {}) {
+    const { segments = 10, end = radius, caps = false, tile = 4 } = options;
+    const [a, b] = [v(from), v(to)];
+    const axis = new THREE.Vector3().subVectors(b, a);
+    const length = axis.length();
+    axis.normalize();
+    const side = new THREE.Vector3().crossVectors(Math.abs(axis.y) > 0.9 ? ALONG : UP$1, axis).normalize();
+    const other = new THREE.Vector3().crossVectors(axis, side);
+    const position = [];
+    const normal = [];
+    const uv = [];
+    const index = [];
+    const turns = Math.max(0.25, Math.round(radius * Math.PI * 8 / tile) / 4);
+    for (let s = 0; s <= segments; s++) {
+      const angle = s / segments * Math.PI * 2;
+      const n = side.clone().multiplyScalar(Math.cos(angle)).addScaledVector(other, Math.sin(angle));
+      for (const [at, r, t] of [[a, radius, 0], [b, end, length]]) {
+        position.push(at.x + n.x * r, at.y + n.y * r, at.z + n.z * r);
+        normal.push(n.x, n.y, n.z);
+        uv.push(s / segments * turns, t / tile);
+      }
+      if (s < segments) index.push(s * 2, s * 2 + 1, s * 2 + 2, s * 2 + 2, s * 2 + 1, s * 2 + 3);
+    }
+    if (caps) for (const [at, r, sign] of [[a, radius, -1], [b, end, 1]]) {
+      const start = position.length / 3;
+      for (let s = 0; s < segments; s++) {
+        const angle = s / segments * Math.PI * 2;
+        const n = side.clone().multiplyScalar(Math.cos(angle)).addScaledVector(other, Math.sin(angle));
+        position.push(at.x + n.x * r, at.y + n.y * r, at.z + n.z * r);
+        normal.push(axis.x * sign, axis.y * sign, axis.z * sign);
+        uv.push(Math.cos(angle) * r / tile, Math.sin(angle) * r / tile);
+        if (s > 1) index.push(start, start + s - 1, start + s);
+      }
+    }
+    this.builder.raw(surface, position, normal, uv, index);
+  }
+  // Pipe run through several points with rolled bends.
+  pipe(surface, points, radius, options = {}) {
+    const { segments = 9, bend = radius * 3, steps = 4, tile = 4 } = options;
+    const path = [];
+    const ways = [];
+    const nodes = points.map(v);
+    for (let i = 0; i < nodes.length; i++) {
+      if (i === 0 || i === nodes.length - 1) {
+        path.push(nodes[i]);
+        ways.push(new THREE.Vector3().subVectors(nodes[Math.max(1, i)], nodes[Math.max(1, i) - 1]).normalize());
+        continue;
+      }
+      const back = new THREE.Vector3().subVectors(nodes[i - 1], nodes[i]);
+      const ahead = new THREE.Vector3().subVectors(nodes[i + 1], nodes[i]);
+      const reach = Math.min(bend, back.length() * 0.49, ahead.length() * 0.49);
+      back.normalize();
+      ahead.normalize();
+      const [p0, p2] = [nodes[i].clone().addScaledVector(back, reach), nodes[i].clone().addScaledVector(ahead, reach)];
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        path.push(p0.clone().multiplyScalar((1 - t) ** 2).addScaledVector(nodes[i], 2 * t * (1 - t)).addScaledVector(p2, t * t));
+        ways.push(back.clone().multiplyScalar(-(1 - t)).addScaledVector(ahead, t).normalize());
+      }
+    }
+    const position = [];
+    const normal = [];
+    const uv = [];
+    const index = [];
+    const side = new THREE.Vector3().crossVectors(Math.abs(ways[0].y) > 0.9 ? ALONG : UP$1, ways[0]).normalize();
+    const other = new THREE.Vector3();
+    let travelled = 0;
+    path.forEach((point, ring) => {
+      if (ring > 0) travelled += point.distanceTo(path[ring - 1]);
+      side.addScaledVector(ways[ring], -side.dot(ways[ring])).normalize();
+      other.crossVectors(ways[ring], side);
+      for (let s = 0; s <= segments; s++) {
+        const angle = s / segments * Math.PI * 2;
+        const [c, d] = [Math.cos(angle), Math.sin(angle)];
+        const n = [side.x * c + other.x * d, side.y * c + other.y * d, side.z * c + other.z * d];
+        position.push(point.x + n[0] * radius, point.y + n[1] * radius, point.z + n[2] * radius);
+        normal.push(...n);
+        uv.push(s / segments * Math.max(0.25, Math.round(radius * 25 / tile) / 4), travelled / tile);
+        if (ring < path.length - 1 && s < segments) {
+          const at = ring * (segments + 1) + s;
+          index.push(at, at + segments + 1, at + 1, at + 1, at + segments + 1, at + segments + 2);
+        }
+      }
+    });
+    this.builder.raw(surface, position, normal, uv, index);
+  }
+  // Flat bar of any section between two points; `h` stands upright, `w` across.
+  bar(surface, from, to, w, h = w) {
+    this.section(surface, from, to, [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]);
+  }
+  // Rolled I-section, standing on its web.
+  beam(surface, from, to, w, h, flange = 0.06) {
+    const [x, y, f, t] = [w / 2, h / 2, Math.min(flange, h / 4), Math.min(flange * 0.7, w / 4)];
+    this.section(surface, from, to, [[-x, -y], [x, -y], [x, -y + f], [t / 2, -y + f], [t / 2, y - f], [x, y - f], [x, y], [-x, y], [-x, y - f], [-t / 2, y - f], [-t / 2, -y + f], [-x, -y + f]]);
+  }
+  section(surface, from, to, outline) {
+    const [a, b] = [v(from), v(to)];
+    const axis = new THREE.Vector3().subVectors(b, a);
+    const length = axis.length();
+    axis.normalize();
+    const right = new THREE.Vector3().crossVectors(Math.abs(axis.y) > 0.95 ? ALONG : UP$1, axis).normalize();
+    const up = new THREE.Vector3().crossVectors(axis, right);
+    const position = [];
+    const normal = [];
+    const uv = [];
+    const index = [];
+    const at = (origin, [x, y]) => [origin.x + right.x * x + up.x * y, origin.y + right.y * x + up.y * y, origin.z + right.z * x + up.z * y];
+    outline.forEach((p, i) => {
+      const q = outline[(i + 1) % outline.length];
+      const reach = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const [nx, ny] = [(q[1] - p[1]) / reach, -(q[0] - p[0]) / reach];
+      const start = position.length / 3;
+      for (const [origin, point, t, s] of [[a, p, 0, 0], [a, q, 0, reach], [b, q, length, reach], [b, p, length, 0]]) {
+        position.push(...at(origin, point));
+        normal.push(right.x * nx + up.x * ny, right.y * nx + up.y * ny, right.z * nx + up.z * ny);
+        uv.push(s / 4, t / 4);
+      }
+      index.push(start, start + 1, start + 2, start, start + 2, start + 3);
+    });
+    this.builder.raw(surface, position, normal, uv, index);
+  }
+  // Cross-section in x and y (counter-clockwise or not) drawn out along z: roofs, bunds,
+  // heaps, canopies. `ends` closes the near and far faces of convex sections.
+  extruded(surface, outline, z0, z1, options = {}) {
+    const { tile = 4, open = false, ends = false, u: u0 = 0 } = options;
+    const [cx2, cy] = [outline.reduce((sum, p) => sum + p[0], 0) / outline.length, outline.reduce((sum, p) => sum + p[1], 0) / outline.length];
+    const position = [];
+    const normal = [];
+    const uv = [];
+    const index = [];
+    let climb = 0;
+    for (let i = 0; i < outline.length - (open ? 1 : 0); i++) {
+      const [p, q] = [outline[i], outline[(i + 1) % outline.length]];
+      const reach = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      let [nx, ny] = [(q[1] - p[1]) / reach, -(q[0] - p[0]) / reach];
+      if (nx * ((p[0] + q[0]) / 2 - cx2) + ny * ((p[1] + q[1]) / 2 - cy) < 0) [nx, ny] = [-nx, -ny];
+      const start = position.length / 3;
+      for (const [point, z, s] of [[p, z0, climb], [q, z0, climb + reach], [q, z1, climb + reach], [p, z1, climb]]) {
+        position.push(point[0], point[1], z);
+        normal.push(nx, ny, 0);
+        uv.push(u0 + (z - z0) / tile, s / tile);
+      }
+      index.push(start, start + 1, start + 2, start, start + 2, start + 3);
+      climb += reach;
+    }
+    if (ends) for (const [z, sign] of [[z0, -1], [z1, 1]]) {
+      const start = position.length / 3;
+      outline.forEach(([x, y], i) => {
+        position.push(x, y, z);
+        normal.push(0, 0, sign);
+        uv.push(u0 + x / tile, y / tile);
+        if (i > 1) index.push(start, start + i - 1, start + i);
+      });
+    }
+    this.builder.raw(surface, position, normal, uv, index);
+  }
+  // Four-cornered panel with its own texture coordinates in tiles.
+  panel(surface, corners, facing, uvs, tile = 4) {
+    const [w, h] = [v(corners[0]).distanceTo(v(corners[1])) / tile, v(corners[1]).distanceTo(v(corners[2])) / tile];
+    const n = v(facing).normalize();
+    this.builder.raw(surface, corners.flat(), [n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z], (uvs ?? [[0, 0], [w, 0], [w, h], [0, h]]).flat(), [0, 1, 2, 0, 2, 3]);
+  }
+  // Lattice girder between two points: chords and zigzag web in the upright plane, doubled
+  // across `width`.
+  truss(surface, from, to, depth, width, bays, bar = 0.12) {
+    const [a, b] = [v(from), v(to)];
+    const axis = new THREE.Vector3().subVectors(b, a).normalize();
+    const across = new THREE.Vector3().crossVectors(axis, UP$1).normalize();
+    const up = new THREE.Vector3().crossVectors(across, axis).normalize();
+    const at = (t, side, high) => {
+      const p = a.clone().lerp(b, t).addScaledVector(across, side * width / 2).addScaledVector(up, high * depth);
+      return [p.x, p.y, p.z];
+    };
+    for (const side of width > 0 ? [-1, 1] : [0]) {
+      for (const high of [0, 1]) this.bar(surface, at(0, side, high), at(1, side, high), bar * 1.3);
+      for (let bay = 0; bay < bays; bay++) {
+        this.bar(surface, at(bay / bays, side, bay % 2), at((bay + 1) / bays, side, (bay + 1) % 2), bar * 0.8);
+        this.bar(surface, at(bay / bays, side, 0), at(bay / bays, side, 1), bar * 0.8);
+      }
+      this.bar(surface, at(1, side, 0), at(1, side, 1), bar * 0.8);
+    }
+    if (width > 0) for (let bay = 0; bay <= bays; bay += 2) for (const high of [0, 1]) this.bar(surface, at(bay / bays, -1, high), at(bay / bays, 1, high), bar * 0.8);
+  }
+  // Handrail: posts, a top rail and a knee rail along a polyline at foot level.
+  rail(surface, points, height = 1.05, spacing = 1.5, thickness = 0.05) {
+    this.fine(() => {
+      for (let i = 0; i < points.length - 1; i++) {
+        const [p, q] = [points[i], points[i + 1]];
+        for (const level of [1, 0.52]) this.bar(surface, [p[0], p[1] + height * level, p[2]], [q[0], q[1] + height * level, q[2]], thickness);
+        const length = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+        const posts = Math.max(1, Math.round(length / spacing));
+        for (let post = i === 0 ? 0 : 1; post <= posts; post++) {
+          const t = post / posts;
+          const [x, y, z] = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+          this.bar(surface, [x, y, z], [x, y + height, z], thickness);
+        }
+      }
+    });
+  }
+  // Grating walkway round an upright shell, on brackets, with its handrail.
+  gallery(deck, rail, x, z, y, inner, outer, from = 0, to = Math.PI * 2, segments = 12) {
+    this.turned(deck, x, z, [[inner, y], [outer, y], [outer, y + 0.12], [inner, y + 0.12]], { segments, from, to, crease: 10 });
+    const points = [];
+    for (let s = 0; s <= segments; s++) {
+      const angle = from + (to - from) * s / segments;
+      points.push([x + Math.cos(angle) * (outer - 0.05), y + 0.12, z + Math.sin(angle) * (outer - 0.05)]);
+    }
+    this.rail(rail, points, 1.05, 9);
+  }
+  // Vertical ladder with safety hoops, standing off a wall; `out` points away from it.
+  ladder(surface, x, z, y0, y1, out, cage = true) {
+    this.fine(() => {
+      const [ox, oz] = out;
+      const [sx, sz] = [-oz * 0.24, ox * 0.24];
+      for (const s of [-1, 1]) this.bar(surface, [x + sx * s, y0, z + sz * s], [x + sx * s, y1 + 0.9, z + sz * s], 0.05);
+      for (let y = y0 + 0.3; y < y1; y += 0.62) this.bar(surface, [x - sx, y, z - sz], [x + sx, y, z + sz], 0.03);
+      if (!cage) return;
+      for (let y = y0 + 2.4; y < y1 + 0.8; y += 1.25) {
+        const hoop = [[x + sx * 1.3, y, z + sz * 1.3], [x + sx * 1.3 + ox * 0.62, y, z + sz * 1.3 + oz * 0.62], [x - sx * 1.3 + ox * 0.62, y, z - sz * 1.3 + oz * 0.62], [x - sx * 1.3, y, z - sz * 1.3]];
+        for (let i = 0; i < 3; i++) this.bar(surface, hoop[i], hoop[i + 1], 0.04);
+      }
+      for (const s of [-1.3, 1.3]) this.bar(surface, [x + sx * s + ox * 0.62, y0 + 2.4, z + sz * s + oz * 0.62], [x + sx * s + ox * 0.62, y1 + 0.6, z + sz * s + oz * 0.62], 0.04);
+    });
+  }
+  // Open steel stair flight in the plane from one landing to the next.
+  stair(surface, rail, from, to, width) {
+    const [a, b] = [v(from), v(to)];
+    const flat = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize();
+    const across = new THREE.Vector3(-flat.z, 0, flat.x).multiplyScalar(width / 2);
+    for (const s of [-1, 1]) this.bar(surface, [a.x + across.x * s, a.y, a.z + across.z * s], [b.x + across.x * s, b.y, b.z + across.z * s], 0.06, 0.24);
+    const steps = Math.max(2, Math.round((b.y - a.y) / 0.26));
+    this.fine(() => {
+      for (let i = 1; i < steps; i++) {
+        const p = a.clone().lerp(b, i / steps);
+        this.bar(surface, [p.x - across.x, p.y, p.z - across.z], [p.x + across.x, p.y, p.z + across.z], 0.24, 0.04);
+      }
+    });
+    for (const s of [-1, 1]) this.rail(rail, [[a.x + across.x * s, a.y + 0.1, a.z + across.z * s], [b.x + across.x * s, b.y + 0.1, b.z + across.z * s]], 1, 1.6);
+  }
+}
+const ROW = ROADSIDE_ROW_SPACING;
+const HALF$1 = ROW / 2;
+const YARD_TOP = 0.09;
+const BRIDGE = 12.4;
+class Site {
+  constructor(side, builder, surfaces) {
+    __publicField(this, "side");
+    __publicField(this, "builder");
+    __publicField(this, "f");
+    __publicField(this, "m");
+    // Where the ground closes in under a frontage, and whether the verge keeps its rail.
+    __publicField(this, "front", 0);
+    __publicField(this, "rail", true);
+    this.side = side;
+    this.builder = builder;
+    this.f = new Forms(builder);
+    this.m = surfaces;
+  }
+  x(d) {
+    return this.side * d;
+  }
+  p(d, y, z) {
+    return [this.side * d, y, z];
+  }
+  block(surface, d, y, z, sd, sy, sz, options = {}) {
+    this.f.block(surface, this.x(d), y, z, sd, sy, sz, options);
+  }
+  // Upright wall facing the road at distance `d`, in metres of a `tile`-sized sheet.
+  wall(surface, d, y0, y1, z0, z1, tile, u = 0, v2 = 0) {
+    const [far, near] = [Math.min(z0, z1), Math.max(z0, z1)];
+    this.f.panel(
+      surface,
+      [this.p(d, y0, near), this.p(d, y0, far), this.p(d, y1, far), this.p(d, y1, near)],
+      [-this.side, 0, 0],
+      [[u, v2], [u + (near - far) / tile, v2], [u + (near - far) / tile, v2 + (y1 - y0) / tile], [u, v2 + (y1 - y0) / tile]]
+    );
+  }
+  // Upright wall facing back towards the player.
+  gable(surface, d0, d1, y0, y1, z, tile, u = 0, v2 = 0) {
+    const [w, h] = [(d1 - d0) / tile, (y1 - y0) / tile];
+    this.f.panel(surface, [this.p(d0, y0, z), this.p(d1, y0, z), this.p(d1, y1, z), this.p(d0, y1, z)], [0, 0, 1], [[u, v2], [u + w, v2], [u + w, v2 + h], [u, v2 + h]]);
+  }
+  roof(surface, d0, y0, d1, y1, z0, z1, tile = 8) {
+    const run = Math.hypot(d1 - d0, y1 - y0);
+    const tilt = [-this.side * (y1 - y0) / run, (d1 - d0) / run, 0];
+    this.f.panel(surface, [this.p(d0, y0, z0), this.p(d0, y0, z1), this.p(d1, y1, z1), this.p(d1, y1, z0)], tilt, [[0, 0], [Math.abs(z1 - z0) / tile, 0], [Math.abs(z1 - z0) / tile, run / tile], [0, run / tile]]);
+  }
+  lampHead(d, y, z, size = 0.3) {
+    this.f.fine(() => {
+      this.block(this.m.dark, d, y, z, size * 1.5, size * 0.5, size, { bevel: 0.03 });
+      this.block(this.m.lamp, d, y - 0.05, z, size * 1.2, 0.06, size * 0.75, { bevel: 0.01, base: true });
+    });
+  }
+}
+function pipeSupport(s, d0, d1, levels, z = 0) {
+  const { f, m } = s;
+  const top = levels[levels.length - 1];
+  for (const d of [d0, d1]) {
+    s.block(m.concrete, d, YARD_TOP - 0.02, z, 0.7, 0.38, 0.7, { bevel: 0.05 });
+    f.beam(m.steel, s.p(d, 0.4, z), s.p(d, top + 0.12, z), 0.3, 0.3, 0.05);
+  }
+  for (const y of levels) f.beam(m.steel, s.p(d0 - 0.25, y - 0.14, z), s.p(d1 + 0.25, y - 0.14, z), 0.22, 0.28, 0.04);
+  f.fine(() => {
+    const low = levels[0];
+    f.bar(m.steel, s.p(d0, low - 1.5, z), s.p(d0 + 1.3, low - 0.2, z), 0.12);
+    f.bar(m.steel, s.p(d1, low - 1.5, z), s.p(d1 - 1.3, low - 0.2, z), 0.12);
+  });
+}
+function rack(s, d, options = {}) {
+  const { f, m } = s;
+  const levels = options.high ? [4.5, 6.5, 8.3] : [4.5, 6.3];
+  const width = 3.9;
+  pipeSupport(s, d, d + width, levels, HALF$1 - 0.6);
+  for (const y of levels) for (const at of [d, d + width]) f.beam(m.steel, s.p(at, y - 0.4, HALF$1), s.p(at, y - 0.4, -HALF$1), 0.16, 0.26, 0.04);
+  const run = (surface, at, y, radius, flange = 0) => {
+    f.tube(surface, s.p(at, y + radius, HALF$1 + 0.01), s.p(at, y + radius, -HALF$1 - 0.01), radius, { segments: radius > 0.25 ? 10 : 7 });
+    if (flange) f.fine(() => {
+      for (const z of [flange, flange - 0.16]) f.tube(m.steel, s.p(at, y + radius, z), s.p(at, y + radius, z - 0.09), radius * 1.45, { segments: 9, caps: true });
+    });
+  };
+  f.tinted(14276043, () => run(m.plate, d + 0.6, levels[0], 0.36, 1.2));
+  run(m.white, d + 1.4, levels[0], 0.17);
+  run(m.green, d + 1.95, levels[0], 0.2, -2);
+  run(m.white, d + 2.6, levels[0], 0.26);
+  run(m.rust, d + 3.3, levels[0], 0.15);
+  run(m.yellow, d + 0.5, levels[1], 0.14);
+  f.tinted(12172986, () => run(m.plate, d + 1.35, levels[1], 0.42, -0.8));
+  run(m.rust, d + 2.3, levels[1], 0.2);
+  run(m.white, d + 3.05, levels[1], 0.24, 2.4);
+  if (options.high) {
+    run(m.white, d + 0.8, levels[2], 0.3);
+    s.block(m.galvanised, d + 2.5, levels[2], 0, 1, 0.12, ROW, { bevel: 0.02 });
+    run(m.green, d + 3.5, levels[2], 0.16);
+  }
+  if (options.valve) {
+    f.pipe(m.white, [s.p(d + 1.4, levels[0] + 0.17, -1.2), s.p(d - 0.55, levels[0] + 0.17, -1.2), s.p(d - 0.55, 0.9, -1.2), s.p(d - 0.55, 0.9, 1.6)], 0.15, { segments: 7, steps: 3 });
+    f.fine(() => {
+      f.tube(m.steel, s.p(d - 0.55, 0.9, 0.5), s.p(d - 0.55, 0.9, 0.05), 0.27, { segments: 8, caps: true });
+      f.tube(m.red, s.p(d - 0.55, 1.42, 0.28), s.p(d - 0.55, 1.48, 0.28), 0.3, { segments: 10, caps: true });
+      f.tube(m.steel, s.p(d - 0.55, 1, 0.28), s.p(d - 0.55, 1.45, 0.28), 0.05, { segments: 5 });
+    });
+  }
+}
+function column(s, d, z, radius, height, hex, decks) {
+  const { f, m } = s;
+  const x = s.x(d);
+  f.turned(m.concrete, x, z, [[radius * 1.5, 0], [radius * 1.5, 0.5], [radius * 1.4, 0.6], [0, 0.6]], { segments: 8 });
+  f.tinted(hex, () => f.turned(m.plate, x, z, [
+    [radius * 1.18, 0.6],
+    [radius, 2.8],
+    [radius, height * 0.62],
+    [radius * 0.8, height * 0.67],
+    [radius * 0.8, height - radius * 0.5],
+    [radius * 0.62, height - radius * 0.12],
+    [radius * 0.3, height + radius * 0.06],
+    [0, height + radius * 0.1]
+  ], { segments: 16, tile: 8, crease: 34 }));
+  f.fine(() => {
+    for (const y of [height * 0.2, height * 0.45]) f.turned(m.steel, x, z, [[radius + 0.02, y], [radius + 0.07, y], [radius + 0.07, y + 0.16], [radius + 0.02, y + 0.16]], { segments: 16 });
+  });
+  const facing = s.side === 1 ? Math.PI : 0;
+  decks.forEach((y, index) => {
+    const inner = y > height * 0.64 ? radius * 0.8 : radius;
+    const start = facing - 1.9 + index % 2 * 0.9;
+    f.gallery(m.grating, m.yellow, x, z, y, inner, radius + 1.05, start, start + 3.4, 7);
+    f.fine(() => {
+      for (const a of [start + 0.5, start + 1.7, start + 2.9]) f.bar(m.steel, [x + Math.cos(a) * inner, y - 1.1, z + Math.sin(a) * inner], [x + Math.cos(a) * (radius + 0.95), y, z + Math.sin(a) * (radius + 0.95)], 0.1);
+    });
+  });
+  const out = [Math.cos(facing + 0.75), Math.sin(facing + 0.75)];
+  f.ladder(m.yellow, x + out[0] * (radius + 0.25), z + out[1] * (radius + 0.25), 1, decks[decks.length - 1], out, height < 16);
+  const back = facing + 2.3;
+  const [bx, bz] = [x + Math.cos(back) * (radius + 0.5), z + Math.sin(back) * (radius + 0.5)];
+  f.pipe(m.white, [[x, height, z], [x, height + 1.3, z], [bx, height + 1.3, bz], [bx, 3, bz]], radius * 0.2, { segments: 8, bend: 0.9, steps: 3 });
+  s.f.fine(() => s.f.tube(m.beacon, [x, height + 1.5, z + 0.4], [x, height + 1.8, z + 0.4], 0.12, { segments: 6, caps: true }));
+}
+function drum(s, d, y, z, radius, length, hex) {
+  const { f, m } = s;
+  const half = length / 2;
+  f.tinted(hex, () => {
+    const rings = [[-half - radius * 0.42, radius * 0.45], [-half - radius * 0.2, radius * 0.85], [-half, radius], [half, radius], [half + radius * 0.2, radius * 0.85], [half + radius * 0.42, radius * 0.45]];
+    for (let i = 0; i < rings.length - 1; i++) f.tube(m.plate, s.p(d, y, z + rings[i][0]), s.p(d, y, z + rings[i + 1][0]), rings[i][1], { end: rings[i + 1][1], segments: 14, caps: i === 0 || i === 4 });
+  });
+  for (const at of [-half * 0.6, half * 0.6]) {
+    s.block(m.concrete, d, YARD_TOP - 0.02, z + at, radius * 1.7, y - radius * 0.8, 0.5, { bevel: 0.05 });
+    f.fine(() => f.tube(m.steel, s.p(d, y, z + at - 0.1), s.p(d, y, z + at + 0.1), radius + 0.04, { segments: 14, caps: true }));
+  }
+  f.fine(() => {
+    for (const at of [-half * 0.3, half * 0.35]) f.tube(m.steel, s.p(d, y + radius * 0.9, z + at), s.p(d, y + radius + 0.35, z + at), 0.16, { segments: 7, caps: true });
+  });
+}
+function bollards(s, d, zs) {
+  for (const z of zs) {
+    s.f.turned(s.m.yellow, s.x(d), z, [[0.11, 0], [0.11, 0.95], [0.07, 1.03], [0, 1.05]], { segments: 7, crease: 60 });
+    s.f.fine(() => s.f.turned(s.m.dark, s.x(d), z, [[0.118, 0.62], [0.118, 0.78]], { segments: 7 }));
+  }
+}
+function fence(s, d) {
+  const { f, m } = s;
+  s.wall(m.fence, d, 0.2, 2.5, HALF$1, -HALF$1, 1);
+  f.fine(() => {
+    for (const z of [HALF$1 - 0.02, HALF$1 - 3.2, HALF$1 - 6.4]) {
+      f.tube(m.galvanised, s.p(d, 0, z), s.p(d, 2.55, z), 0.045, { segments: 5 });
+      f.bar(m.galvanised, s.p(d, 2.5, z), s.p(d - 0.32, 2.86, z), 0.05);
+    }
+    for (const y of [0.2, 2.5]) f.bar(m.galvanised, s.p(d, y, HALF$1), s.p(d, y, -HALF$1), 0.05);
+    for (const t of [0.35, 0.68, 1]) f.bar(m.galvanised, s.p(d - 0.32 * t, 2.5 + 0.36 * t, HALF$1), s.p(d - 0.32 * t, 2.5 + 0.36 * t, -HALF$1), 0.02);
+  });
+}
+function brickStack(s, d, z, height, foot) {
+  const { f, m } = s;
+  const x = s.x(d);
+  const top = foot * 0.62;
+  s.block(m.brick, d, 0, z, foot * 2.7, 3.4, foot * 2.7, { bevel: 0.12, tile: 6 });
+  f.turned(m.brick, x, z, [[foot, 3.4], [top, height - 1.6], [top * 1.22, height - 1.1], [top * 1.22, height - 0.3], [top * 1.06, height], [top * 0.78, height], [top * 0.74, height - 1.4]], { segments: 14, tile: 6, crease: 30 });
+  f.fine(() => {
+    for (const t of [0.3, 0.5, 0.7]) {
+      const r = foot + (top - foot) * t;
+      f.turned(m.dark, x, z, [[r + 0.05, height * t], [r + 0.05, height * t + 0.14]], { segments: 14 });
+    }
+  });
+  f.ladder(m.dark, x - s.side * (foot * 1.02), z, 4, height * 0.9, [-s.side, 0], false);
+}
+function steelStack(s, d, z, y0, height, radius, hex = 12104876) {
+  const { f, m } = s;
+  f.tinted(hex, () => f.turned(m.plate, s.x(d), z, [[radius * 1.4, y0], [radius, y0 + 3], [radius, height - 0.4], [radius * 1.12, height - 0.35], [radius * 1.12, height], [radius * 0.8, height], [radius * 0.8, height - 1]], { segments: 12, tile: 8, crease: 30 }));
+  f.fine(() => {
+    for (const y of [height - 2.6, height - 5.4]) f.turned(m.red, s.x(d), z, [[radius + 0.015, y], [radius + 0.015, y + 1.3]], { segments: 12 });
+  });
+  f.fine(() => f.tube(m.beacon, s.p(d - radius * 1.1, height - 3.1, z), s.p(d - radius * 1.1, height - 2.8, z), 0.14, { segments: 6, caps: true }));
+}
+function scrub(s, seed, d, count2 = 4) {
+  for (let i = 0; i < count2; i++) s.m.addWeed(s, d + (seed * 7.3 + i * 3.7) % 1 * 1.4, -HALF$1 + (i + 0.5) / count2 * ROW, seed + i * 1.7, 0.6 + (seed * 3.1 + i) % 1 * 0.6);
+}
+function pipeBridge(s, foot) {
+  const { f, m } = s;
+  const span = foot + 1;
+  for (const t of [-1, 1]) for (const z of [-1.3, 1.3]) {
+    s.block(m.concrete, t * foot, YARD_TOP - 0.02, z, 0.8, 0.5, 0.8, { bevel: 0.06 });
+    f.beam(m.steel, s.p(t * foot, 0.5, z), s.p(t * foot, BRIDGE, z), 0.32, 0.36, 0.05);
+  }
+  for (const t of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const [a, b] = [0.6 + i * 3.9, 0.6 + (i + 1) * 3.9];
+    f.bar(m.steel, s.p(t * foot, a, -1.3), s.p(t * foot, b, 1.3), 0.12);
+    f.bar(m.steel, s.p(t * foot, a, 1.3), s.p(t * foot, b, -1.3), 0.12);
+    f.bar(m.steel, s.p(t * foot, b, -1.3), s.p(t * foot, b, 1.3), 0.16);
+  }
+  f.truss(m.steel, s.p(-span, BRIDGE, 0), s.p(span, BRIDGE, 0), 2.2, 2.7, 10, 0.16);
+  for (const [z, y, r, surface] of [[-0.8, 0.45, 0.34, m.white], [-0.05, 0.36, 0.22, m.rust], [0.6, 0.42, 0.3, m.green]]) f.tube(surface, s.p(-span - 0.6, BRIDGE + y, z), s.p(span + 0.6, BRIDGE + y, z), r, { segments: 9, caps: true });
+  f.fine(() => {
+    s.block(m.grating, 0, BRIDGE + 2.35, 0, span * 2, 0.08, 1.2, { bevel: 0.02, base: true });
+    f.rail(m.yellow, [s.p(-span, BRIDGE + 2.4, 0.62), s.p(span, BRIDGE + 2.4, 0.62)], 1.05, 2.4);
+    for (const d of [-2.6, 2.6]) s.lampHead(d, BRIDGE - 0.3, 1.2, 0.5);
+    s.block(m.hazard, 0, BRIDGE - 0.05, 1.5, 9, 0.5, 0.06, { bevel: 0.01, tile: 1.6 });
+  });
+}
+const rackRow = (options = {}, extra) => (s) => {
+  s.front = 14;
+  rack(s, 9.2, options);
+  extra == null ? void 0 : extra(s);
+};
+const REFINERY = {
+  [-1]: [
+    [rackRow({ valve: true }, (s) => drum(s, 17, 2.1, 0, 1.05, 5.4, 13619916)), rackRow({}, (s) => column(s, 25, 0, 1.5, 25, 14209990, [7, 14.5, 20])), rackRow({ valve: true }, (s) => {
+      drum(s, 17, 2, 0, 0.9, 5, 11779254);
+      drum(s, 17, 4.2, 0, 0.9, 5, 13223096);
+    })],
+    [(s) => {
+      s.front = 9;
+      fence(s, 7.4);
+      scrub(s, 2.1, 6);
+      column(s, 27, -1, 1.2, 19, 12174525, [6, 12.5]);
+    }, (s) => {
+      fence(s, 7.4);
+      drum(s, 13, 1.9, 0, 0.95, 5.6, 14078146);
+      storageTank(s, 30, 0, 6.4, 9.6, 14275264, s.m.red);
+      pipeBridge(s, 8.6);
+    }],
+    [rackRow({ high: true }), rackRow({ high: true, valve: true }, (s) => steelStack(s, 24, 0, 0, 27, 0.85)), rackRow({ high: true }, (s) => drum(s, 18, 2.4, 0, 1.2, 6, 13159878))],
+    [(s) => {
+      fence(s, 7.4);
+      scrub(s, 5.3, 8.6);
+      s.m.addTree(s, 11, 1, 4);
+      drum(s, 19, 2, 0, 1, 5, 12568256);
+      storageTank(s, 32, 0, 6.8, 11, 12831682, s.m.yellow);
+    }]
+  ],
+  [1]: [
+    [
+      (s) => {
+        s.front = 13;
+        column(s, 15.2, 0, 1.65, 27, 14867661, [6.5, 13, 21]);
+        drum(s, 10.2, 1.7, 0.6, 0.75, 4.6, 11450545);
+      },
+      (s) => {
+        s.front = 13;
+        column(s, 16, 1.6, 1.15, 18, 12043710, [5.6, 11.5]);
+        column(s, 19.6, -2.6, 1.4, 31, 14274491, [9, 18, 26]);
+        fence(s, 7.6);
+      }
+    ],
+    [
+      // Fired heater: refractory box on legs, convection bank and stack.
+      (s) => {
+        const { f, m } = s;
+        s.front = 10;
+        for (const d of [11.2, 16.8]) for (const z of [-3.2, 0, 3.2]) f.beam(m.steel, s.p(d, 0, z), s.p(d, 10, z), 0.3, 0.3, 0.05);
+        f.tinted(12562074, () => {
+          s.block(m.plate, 14, 2.2, 0, 5.2, 7.4, 7.4, { bevel: 0.12, base: true, tile: 8 });
+          f.turned(m.plate, s.x(14), 0, [[3.3, 9.6], [1.5, 12.2], [1.5, 14.6]], { segments: 4, tile: 8, from: Math.PI / 4, to: Math.PI * 2.25, crease: 10 });
+        });
+        f.fine(() => {
+          for (const y of [2.5, 6, 9.2]) f.beam(m.steel, s.p(11.3, y, 3.7), s.p(11.3, y, -3.7), 0.2, 0.26);
+          for (const z of [-2.2, -0.7, 0.8, 2.3]) f.tube(m.hot, s.p(11.38, 3.5, z), s.p(11.3, 3.5, z), 0.17, { segments: 8, caps: true });
+        });
+        steelStack(s, 14, 0, 14.4, 30, 0.9);
+        f.gallery(m.grating, m.yellow, s.x(14), 0, 14.4, 1.2, 2.2, 0, Math.PI * 2, 8);
+        f.stair(m.steel, m.yellow, s.p(10.2, 0.1, 3.4), s.p(10.2, 5.8, -2.4), 0.9);
+      },
+      (s) => {
+        s.front = 12;
+        rack(s, 12, { valve: true });
+        drum(s, 8.9, 1.5, -0.4, 0.62, 3.8, 12896707);
+      }
+    ],
+    [rackRow({ high: true, valve: true }, (s) => column(s, 18.5, 0, 1.3, 22, 13617076, [8, 15])), rackRow({ high: true }, (s) => {
+      drum(s, 17.5, 2, 0, 1, 5.4, 12765892);
+      drum(s, 17.5, 4.4, 0, 1, 5.4, 14012095);
+    })]
+  ]
+};
+function bund(s, d) {
+  s.f.extruded(s.m.concrete, [[s.x(d), 0], [s.x(d + 0.12), 1.15], [s.x(d + 0.4), 1.15], [s.x(d + 0.55), 0]], -HALF$1, HALF$1, { open: true });
+  s.f.fine(() => {
+    for (const z of [-HALF$1, 0]) s.f.bar(s.m.dark, s.p(d + 0.02, 0.05, z), s.p(d + 0.11, 1.12, z), 0.05);
+  });
+}
+function storageTank(s, d, z, radius, height, hex, band) {
+  const { f, m } = s;
+  const x = s.x(d);
+  f.turned(m.concrete, x, z, [[radius + 0.6, 0], [radius + 0.5, 0.35], [radius, 0.35]], { segments: 26 });
+  f.tinted(hex, () => f.turned(m.plate, x, z, [[radius, 0.35], [radius, height], [radius + 0.08, height + 0.04], [radius * 0.5, height + radius * 0.1], [0, height + radius * 0.14]], { segments: 32, tile: 8, crease: 25 }));
+  f.fine(() => {
+    for (const y of [height * 0.72, height - 0.12]) f.turned(m.steel, x, z, [[radius, y], [radius + 0.26, y], [radius + 0.26, y + 0.12], [radius, y + 0.12]], { segments: 26, crease: 10 });
+    f.turned(band, x, z, [[radius + 0.02, height * 0.8], [radius + 0.02, height * 0.92]], { segments: 32 });
+  });
+  const facing = s.side === 1 ? Math.PI : 0;
+  const turn = Math.min(2.3, height * 1.5 / radius);
+  const start = facing + s.side * turn * 0.5;
+  const steps = 22;
+  const at = (t, r, lift) => {
+    const a = start - s.side * turn * t;
+    return [x + Math.cos(a) * r, 0.4 + (height - 0.4) * t + lift, z + Math.sin(a) * r];
+  };
+  f.fine(() => {
+    for (let i = 0; i < steps; i++) f.bar(m.galvanised, at((i + 0.5) / steps, radius, 0), at((i + 0.5) / steps, radius + 0.95, 0), 0.34, 0.05);
+    for (let i = 0; i < 9; i++) {
+      const [a, b] = [i / 9, (i + 1) / 9];
+      f.bar(m.yellow, at(a, radius + 0.95, 0), at(b, radius + 0.95, 0), 0.05, 0.22);
+      f.bar(m.yellow, at(a, radius + 0.95, 1.05), at(b, radius + 0.95, 1.05), 0.05);
+      f.bar(m.yellow, at(b, radius + 0.95, 0), at(b, radius + 0.95, 1.05), 0.05);
+    }
+    const rail = [];
+    for (let i = 0; i <= 14; i++) {
+      const a = facing - 1.7 + i / 14 * 3.4;
+      rail.push([x + Math.cos(a) * (radius - 0.05), height + 0.05, z + Math.sin(a) * (radius - 0.05)]);
+    }
+    f.rail(m.yellow, rail, 1.05, 3);
+  });
+}
+function sphereTank(s, d, z, radius) {
+  const { f, m } = s;
+  const x = s.x(d);
+  const y = radius + 3;
+  const arc = [];
+  for (let i = 0; i <= 10; i++) {
+    const a = -Math.PI / 2 + i / 10 * Math.PI;
+    arc.push([Math.max(0, Math.cos(a) * radius), y + Math.sin(a) * radius]);
+  }
+  f.tinted(15328472, () => f.turned(m.plate, x, z, arc, { segments: 22, tile: 8, crease: 60 }));
+  f.fine(() => f.turned(m.steel, x, z, [[radius * 1.005, y - 0.09], [radius * 1.03, y], [radius * 1.005, y + 0.09]], { segments: 22 }));
+  const legs = 8;
+  for (let i = 0; i < legs; i++) {
+    const [a, b] = [(i + 0.5) / legs * Math.PI * 2, (i + 1.5) / legs * Math.PI * 2];
+    const foot = (angle, h) => [x + Math.cos(angle) * radius * 0.98, h, z + Math.sin(angle) * radius * 0.98];
+    f.tube(m.white, foot(a, 0), foot(a, y), 0.24, { segments: 8 });
+    f.fine(() => {
+      f.bar(m.steel, foot(a, 0.6), foot(b, y - 1.6), 0.08);
+      f.bar(m.steel, foot(b, 0.6), foot(a, y - 1.6), 0.08);
+    });
+  }
+  f.gallery(m.grating, m.yellow, x, z, y + radius * 0.93, 0.2, radius * 0.42, 0, Math.PI * 2, 8);
+  const near = x - s.side * (radius + 0.7);
+  f.stair(m.galvanised, m.yellow, [near, 0.1, z + 5.2], [near, y, z - 1.2], 0.85);
+  f.stair(m.galvanised, m.yellow, [near, y, z - 1.2], [x - s.side * radius * 0.3, y + radius * 0.95, z - 1.2], 0.85);
+}
+function silo(s, d, z, radius, height, hex) {
+  const { f, m } = s;
+  const x = s.x(d);
+  f.tinted(hex, () => f.turned(m.cladding, x, z, [[radius * 0.3, 1.8], [radius, 4], [radius, height], [radius * 0.25, height + radius * 0.5], [0, height + radius * 0.5]], { segments: 18, tile: 8, crease: 25 }));
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 4 + i * Math.PI / 2;
+    f.beam(m.steel, [x + Math.cos(a) * radius * 0.95, 0, z + Math.sin(a) * radius * 0.95], [x + Math.cos(a) * radius * 0.95, 4.3, z + Math.sin(a) * radius * 0.95], 0.24, 0.24);
+  }
+  f.ladder(m.yellow, x - s.side * (radius + 0.2), z, 0.4, height, [-s.side, 0]);
+}
+const TANKS = {
+  [-1]: [
+    [(s) => {
+      s.front = 30;
+      bund(s, 7.6);
+      scrub(s, 1.3, 6);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.6);
+      storageTank(s, 20, 0, 8.2, 10.5, 15788506, s.m.red);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.6);
+      s.f.pipe(s.m.green, [s.p(15, 0.6, 2), s.p(9.6, 0.6, 2), s.p(9.6, 0.6, -4.8)], 0.22, { segments: 8 });
+    }],
+    [(s) => {
+      bund(s, 7.6);
+    }, (s) => {
+      bund(s, 7.6);
+      sphereTank(s, 17.5, 0, 5);
+    }, (s) => {
+      bund(s, 7.6);
+      s.m.addTree(s, 13, 0, 7);
+    }],
+    [(s) => {
+      fence(s, 7.4);
+      s.m.addTree(s, 10.4, 2.2, 3);
+      s.m.addTree(s, 12.4, -2.6, 9);
+      scrub(s, 4.1, 8.4, 5);
+    }]
+  ],
+  [1]: [
+    [(s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      s.f.pipe(s.m.white, [s.p(16, 0.7, 0.5), s.p(10, 0.7, 0.5), s.p(10, 0.7, -5)], 0.26, { segments: 8 });
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      storageTank(s, 20.5, 0, 9, 13, 15196886, s.m.green);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      s.f.tube(s.m.white, s.p(10, 0.7, 5), s.p(10, 0.7, -5), 0.26, { segments: 8 });
+    }],
+    [(s) => {
+      s.front = 14;
+      silo(s, 12.6, 2.4, 2.2, 13, 13489874);
+      silo(s, 12.6, -2.4, 2.2, 13, 14208438);
+      s.f.fine(() => {
+        s.block(s.m.grating, 12.6, 14.2, 0, 1.4, 0.12, 9.4, { bevel: 0.02, base: true });
+        s.f.rail(s.m.yellow, [s.p(11.9, 14.3, 4.7), s.p(11.9, 14.3, -4.7)]);
+      });
+      fence(s, 8.2);
+    }, (s) => {
+      s.front = 14;
+      silo(s, 12.6, 2.4, 2.2, 13, 12832715);
+      silo(s, 12.6, -2.4, 2.2, 13, 13489874);
+      fence(s, 8.2);
+    }],
+    [(s) => {
+      bund(s, 7.8);
+    }, (s) => {
+      bund(s, 7.8);
+      sphereTank(s, 18, 0, 5.6);
+    }, (s) => {
+      bund(s, 7.8);
+    }],
+    [(s) => {
+      s.front = 30;
+      bund(s, 7.8);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      storageTank(s, 19.5, 0, 8, 9, 12175298, s.m.yellow);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      pipeBridge(s, 7.2);
+    }]
+  ]
+};
+function hall(s, row, d, options = {}) {
+  const { f, m } = s;
+  const height = options.storeys === 2 ? 12.8 : 6.4;
+  const depth = 16;
+  s.front = d;
+  const u = row * 0.75;
+  s.wall(m.works, d, 0, height, HALF$1, -HALF$1, 12.8, u);
+  for (let bay = 0; bay < 3; bay++) s.block(m.brick, d - 0.12, 0, HALF$1 - bay * 3.2, 0.42, height + 0.25, 0.62, { bevel: 0.05, tile: 6 });
+  s.block(m.concrete, d - 0.1, 0, 0, 0.36, 0.7, ROW, { bevel: 0.05 });
+  if (height > 7) s.block(m.concrete, d - 0.08, 6.3, 0, 0.3, 0.24, ROW, { bevel: 0.05, base: true });
+  s.block(m.concrete, d - 0.02, height, 0, 0.7, 0.34, ROW + 0.02, { bevel: 0.07, base: true });
+  const pitch = ROW / 2;
+  for (const z of [HALF$1, 0]) {
+    const [y0, y1] = [height + 0.3, height + 3.5];
+    s.gable(m.lights, d + 0.4, d + depth, y0 + 0.2, y1, z - 0.12, 6.4, row * 0.25);
+    f.tinted(8227462, () => f.panel(m.cladding, [s.p(d + 0.4, y1 + 0.12, z), s.p(d + depth, y1 + 0.12, z), s.p(d + depth, y0, z - pitch), s.p(d + 0.4, y0, z - pitch)], [0, 0.82, -0.57], [[0, 0], [depth / 8, 0], [depth / 8, 0.72], [0, 0.72]]));
+    const cheek = s.x(d + 0.12);
+    s.builder.raw(m.brick, [cheek, y0, z, cheek, y0, z - pitch, cheek, y1 + 0.1, z], [-s.side, 0, 0, -s.side, 0, 0, -s.side, 0, 0], [0, 0, pitch / 6, 0, 0, 0.55], [0, 1, 2]);
+    f.bar(m.concrete, s.p(d + 0.06, y1 + 0.22, z + 0.05), s.p(d + 0.06, y0 + 0.1, z - pitch + 0.02), 0.5, 0.16);
+    s.block(m.steel, d + depth / 2, y1 + 0.05, z - 0.02, depth - 0.4, 0.2, 0.36, { bevel: 0.04, base: true });
+    f.fine(() => {
+      for (let i = 1; i < 5; i++) f.bar(m.steel, s.p(d + 0.4 + i * 3.1, y0, z - 0.06), s.p(d + 0.4 + i * 3.1, y1, z - 0.06), 0.12);
+    });
+  }
+  f.fine(() => {
+    f.pipe(m.dark, [s.p(d + 0.1, height + 0.15, 1.3), s.p(d - 0.42, height - 0.2, 1.3), s.p(d - 0.42, 0.2, 1.3)], 0.09, { segments: 6, steps: 2 });
+    f.bar(m.dark, s.p(d - 0.3, 5.9, HALF$1), s.p(d - 0.3, 5.9, -HALF$1), 0.06);
+    for (const z of [-3.2, 3.2]) {
+      f.bar(m.dark, s.p(d - 0.2, 5.75, z), s.p(d - 1, 5.85, z), 0.07);
+      s.lampHead(d - 1.1, 5.7, z, 0.34);
+    }
+  });
+  if (options.door) {
+    s.block(m.steel, d - 0.12, 0, -1.6, 0.3, 4.9, 3.5, { bevel: 0.05 });
+    f.tinted(6258808, () => s.block(m.cladding, d - 0.2, 0, -1.6, 0.24, 4.5, 2.9, { bevel: 0.02, tile: 8 }));
+    s.block(m.hazard, d - 0.24, 4.55, -1.6, 0.24, 0.28, 3.1, { bevel: 0.02, tile: 1.6 });
+    canopy(s, d, 5.1, -1.6, 4.6, 2.4);
+  }
+}
+function canopy(s, d, y, z, length, reach) {
+  const { f, m } = s;
+  f.tinted(5533803, () => s.block(m.cladding, d - reach / 2, y, z, reach, 0.14, length, { bevel: 0.03, base: true, tile: 8 }));
+  s.block(m.steel, d - reach + 0.05, y - 0.1, z, 0.12, 0.3, length + 0.06, { bevel: 0.03, base: true });
+  f.fine(() => {
+    for (const end of [-length / 2 + 0.3, length / 2 - 0.3]) {
+      f.bar(m.steel, s.p(d - 0.05, y + 1.3, z + end), s.p(d - reach + 0.2, y + 0.12, z + end), 0.07);
+      f.beam(m.steel, s.p(d, y - 0.08, z + end), s.p(d - reach, y - 0.08, z + end), 0.12, 0.16);
+    }
+  });
+}
+function shed(s, d, hex, options = {}) {
+  const { f, m } = s;
+  const [eaves, ridge, depth] = [8.2, 11.4, 18];
+  s.front = d;
+  f.tinted(hex, () => {
+    s.wall(m.cladding, d, 1.5, eaves, HALF$1, -HALF$1, 8);
+    s.roof(m.cladding, d - 0.35, eaves + 0.05, d + depth / 2, ridge, HALF$1, -HALF$1);
+    if (options.end) {
+      s.gable(m.cladding, d, d + depth, 0, eaves, HALF$1, 8);
+      s.builder.raw(m.cladding, [s.x(d), eaves, HALF$1, s.x(d + depth), eaves, HALF$1, s.x(d + depth / 2), ridge, HALF$1], [0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 0, 2.2, 0, 1.1, 0.4], [0, 1, 2]);
+    }
+  });
+  s.wall(m.concrete, d - 0.06, 0, 1.5, HALF$1, -HALF$1, 4);
+  s.wall(m.lights, d - 0.03, 5.9, 7.3, HALF$1, -HALF$1, 6.4, 0, 0.01);
+  f.fine(() => {
+    for (const y of [5.85, 7.32]) s.block(m.steel, d - 0.08, y, 0, 0.14, 0.12, ROW, { bevel: 0.02, base: true });
+  });
+  s.block(m.galvanised, d - 0.42, eaves - 0.16, 0, 0.3, 0.26, ROW + 0.02, { bevel: 0.05, base: true });
+  for (const z of [HALF$1, 0]) s.block(m.steel, d - 0.06, 0, z, 0.24, eaves, 0.34, { bevel: 0.04 });
+  f.turned(m.galvanised, s.x(d + 5.4), 0, [[0.55, 9.6], [0.55, 10.9], [0.95, 11], [0.95, 11.3], [0, 11.75]], { segments: 10 });
+  f.fine(() => f.tube(m.galvanised, s.p(d - 0.2, 0.2, 0.42), s.p(d - 0.2, eaves - 0.1, 0.42), 0.09, { segments: 6 }));
+  if (!options.docks) return;
+  s.block(m.concrete, d - 1.3, 0, 0, 2.6, 1.15, ROW, { bevel: 0.05 });
+  f.fine(() => s.block(m.hazard, d - 2.62, 0.86, 0, 0.05, 0.28, ROW, { bevel: 0.01, tile: 1.6 }));
+  for (const z of [-2.4, 2.4]) {
+    s.block(m.dark, d - 0.1, 1.15, z, 0.36, 3.3, 3.3, { bevel: 0.05 });
+    f.tinted(14209730, () => s.block(m.cladding, d - 0.2, 1.15, z, 0.24, 2.95, 2.7, { bevel: 0.02, tile: 8 }));
+    f.fine(() => {
+      for (const end of [-1.5, 1.5]) s.block(m.dark, d - 2.66, 0.45, z + end, 0.16, 0.5, 0.26, { bevel: 0.03 });
+      s.lampHead(d - 0.7, 4.75, z, 0.32);
+    });
+  }
+  canopy(s, d, 5.05, 0, ROW - 0.2, 3);
+  if (options.trailer !== void 0) trailer(s, d - 2.75, options.trailer === 1 ? 2.4 : -2.4);
+}
+function trailer(s, back, z) {
+  const { f, m } = s;
+  const length = Math.min(back - 5.6, 7.2);
+  const mid = back - length / 2;
+  f.tinted(15130834, () => s.block(m.cladding, mid, 1.15, z, length, 2.75, 2.5, { bevel: 0.07, base: true, tile: 8 }));
+  f.fine(() => {
+    for (const y of [1.12, 3.82]) for (const e of [-1.26, 1.26]) f.bar(m.galvanised, s.p(back, y, z + e), s.p(back - length, y, z + e), 0.1);
+  });
+  s.block(m.dark, mid, 0.85, z, length * 0.94, 0.3, 1.1, { bevel: 0.04, base: true });
+  for (const at of [0.9, 2.05]) for (const e of [-1, 1]) f.tube(m.rubber, s.p(back - at, 0.52, z + e * 0.78), s.p(back - at, 0.52, z + e * 1.2), 0.5, { segments: 12, caps: true });
+  f.fine(() => {
+    for (const e of [-0.7, 0.7]) f.bar(m.steel, s.p(back - length + 1.2, 0.1, z + e), s.p(back - length + 1.2, 0.95, z + e), 0.13);
+  });
+}
+function pallets(s, d, z, count2) {
+  const { f, m } = s;
+  for (let i = 0; i < count2; i++) {
+    const y = 0.09 + i * 0.16;
+    f.fine(() => {
+      for (const o of [-0.5, -0.25, 0, 0.25, 0.5]) s.block(m.wood, d + o, y + 0.1, z, 0.16, 0.03, 1.15, { bevel: 5e-3 });
+      for (const o of [-0.5, 0, 0.5]) s.block(m.wood, d, y, z + o, 1.15, 0.1, 0.1, { bevel: 5e-3 });
+    });
+  }
+  s.builder.shadowBox(s.x(d), 0.1, z, 1.2, count2 * 0.16, 1.2);
+}
+function drums(s, d, z) {
+  const { f, m } = s;
+  for (const [o, e, surface] of [[0, 0, m.green], [0.66, 0.1, m.green], [0.3, 0.62, m.red], [0.98, 0.7, m.green]]) {
+    f.turned(surface, s.x(d + o), z + e, [[0.29, 0.09], [0.29, 0.38], [0.31, 0.4], [0.29, 0.42], [0.29, 0.66], [0.31, 0.68], [0.29, 0.7], [0.29, 0.96], [0.25, 0.95], [0, 0.95]], { segments: 10, crease: 30 });
+  }
+}
+function waterTower(s, d, z) {
+  const { f, m } = s;
+  const x = s.x(d);
+  const leg = (i, y) => {
+    const a = Math.PI / 4 + i * Math.PI / 2;
+    const r = 3.1 - y * 0.055;
+    return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
+  };
+  for (let i = 0; i < 4; i++) {
+    f.beam(m.steel, leg(i, 0), leg(i, 16), 0.3, 0.3);
+    for (const [a, b] of [[0.4, 8], [8, 15.6]]) {
+      f.bar(m.steel, leg(i, a), leg(i + 1, b), 0.09);
+      f.bar(m.steel, leg(i + 1, a), leg(i, b), 0.09);
+      f.bar(m.steel, leg(i, b), leg(i + 1, b), 0.16);
+    }
+  }
+  f.tinted(11912381, () => f.turned(m.plate, x, z, [[0, 15.2], [1.6, 15.6], [2.9, 17], [3.1, 17.6], [3.1, 21], [3.3, 21], [1.4, 22.9], [0.3, 23.5], [0, 23.6]], { segments: 18, tile: 8, crease: 30 }));
+  f.gallery(m.grating, m.yellow, x, z, 17.2, 3, 3.9, 0, Math.PI * 2, 10);
+  f.tube(m.white, [x, 0, z], [x, 15.4, z], 0.22, { segments: 8 });
+}
+function passage(s, foot, hex) {
+  const { f, m } = s;
+  for (const t of [-1, 1]) for (const z of [-1.4, 1.4]) f.beam(m.steel, s.p(t * foot, 0, z), s.p(t * foot, BRIDGE, z), 0.34, 0.34, 0.05);
+  for (const t of [-1, 1]) for (const y of [4, 8]) {
+    f.bar(m.steel, s.p(t * foot, y, -1.4), s.p(t * foot, y, 1.4), 0.18);
+    f.bar(m.steel, s.p(t * foot, y - 3.8, -1.4), s.p(t * foot, y, 1.4), 0.11);
+  }
+  const width = foot * 2 + 7;
+  f.beam(m.steel, s.p(-width / 2, BRIDGE, 1.45), s.p(width / 2, BRIDGE, 1.45), 0.3, 0.6, 0.06);
+  f.beam(m.steel, s.p(-width / 2, BRIDGE, -1.45), s.p(width / 2, BRIDGE, -1.45), 0.3, 0.6, 0.06);
+  f.tinted(hex, () => s.block(m.cladding, 0, BRIDGE + 0.3, 0, width, 3, 3.1, { bevel: 0.12, base: true, tile: 8 }));
+  s.gable(m.lights, -width / 2 + 0.6, width / 2 - 0.6, BRIDGE + 1.35, BRIDGE + 2.6, 1.58, 6.4, 0, 0.02);
+  f.fine(() => {
+    for (const y of [1.3, 2.62]) f.bar(m.steel, s.p(-width / 2, BRIDGE + y, 1.6), s.p(width / 2, BRIDGE + y, 1.6), 0.1);
+    for (const d of [-2.4, 2.4]) s.lampHead(d, BRIDGE - 0.5, 1.4, 0.5);
+  });
+}
+const HALLS = {
+  [-1]: [
+    [0, 1, 2].map((row) => (s) => {
+      hall(s, row, 12.4, { door: row === 1 });
+      if (row === 0) pallets(s, 9.4, 1, 6);
+      if (row === 2) drums(s, 9.6, -1.5);
+    }),
+    [(s) => {
+      fence(s, 7.4);
+      brickStack(s, 17, 0, 27, 1.7);
+      s.m.addTree(s, 10.4, 2.6, 5);
+    }, (s) => {
+      fence(s, 7.4);
+      scrub(s, 3.3, 8.6);
+      waterTower(s, 20, 0);
+    }],
+    [(s) => shed(s, 14.5, 7312268, { docks: true, trailer: 0, end: true }), (s) => shed(s, 14.5, 7312268, { docks: true }), (s) => {
+      shed(s, 14.5, 7312268);
+      s.rail = true;
+      pallets(s, 10, -2, 8);
+      pallets(s, 10, -0.6, 5);
+      passage(s, 8.4, 5996410);
+    }]
+  ],
+  [1]: [
+    [0, 1, 2, 3].map((row) => (s) => {
+      hall(s, row, 11.6, { door: row === 2, storeys: 2 });
+      if (row === 1) drums(s, 9.4, 0);
+    }),
+    [(s) => {
+      s.front = 13;
+      fence(s, 7.6);
+      brickStack(s, 15.5, -0.6, 33, 2);
+      s.block(s.m.brick, 14, 0, 3, 7, 5.2, 3.2, { bevel: 0.08, tile: 6 });
+      s.gable(s.m.works, 10.6, 17.4, 0.4, 4.9, 4.63, 12.8, 0.02, 0.02);
+      s.m.addTree(s, 9.4, -2.5, 6);
+    }],
+    [(s) => shed(s, 13.8, 12019531, { docks: true, trailer: 1, end: true }), (s) => shed(s, 13.8, 12019531, { docks: true, trailer: 0 }), (s) => {
+      shed(s, 13.8, 12019531);
+      pallets(s, 9.6, 1.4, 7);
+      pallets(s, 9.6, 2.8, 4);
+    }]
+  ]
+};
+function blastFurnace(s, d) {
+  const { f, m } = s;
+  const x = s.x(d);
+  f.tinted(10123878, () => f.turned(m.plate, x, 0, [[5, 0.2], [5, 5.4], [4.4, 7], [5, 10], [3.2, 20], [3.2, 23], [2, 25.4], [2, 27.5], [0, 27.8]], { segments: 20, tile: 8, crease: 30 }));
+  const ring = [];
+  for (let i = 0; i <= 14; i++) {
+    const a = i / 14 * Math.PI * 2;
+    ring.push([x + Math.cos(a) * 6.4, 7.6, Math.sin(a) * 6.4]);
+  }
+  f.pipe(m.rust, ring, 0.62, { segments: 8, bend: 0.9, steps: 1 });
+  f.fine(() => {
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2;
+      f.tube(m.steel, [x + Math.cos(a) * 6.2, 7.2, Math.sin(a) * 6.2], [x + Math.cos(a) * 4.9, 5.4, Math.sin(a) * 4.9], 0.2, { segments: 6 });
+      f.tube(m.hot, [x + Math.cos(a) * 5.05, 5.1, Math.sin(a) * 5.05], [x + Math.cos(a) * 4.9, 5.1, Math.sin(a) * 4.9], 0.22, { segments: 7, caps: true });
+    }
+  });
+  for (const y of [11.5, 16.5, 23]) f.gallery(m.grating, m.yellow, x, 0, y, y > 20 ? 3.1 : 3.6, y > 20 ? 4.8 : 6.2, 0, Math.PI * 2, 12);
+  for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) f.beam(m.steel, [x + a * 6.6, 0, b * 6.6], [x + a * 4.6, 28, b * 4.6], 0.5, 0.5, 0.08);
+  for (const y of [9, 16.4, 23]) {
+    const r = 6.6 - y * 0.0714;
+    for (const [a, b, c, e] of [[-1, -1, -1, 1], [-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1]]) {
+      f.beam(m.steel, [x + a * r, y, b * r], [x + c * r, y, e * r], 0.3, 0.36);
+      f.bar(m.steel, [x + a * r, y, b * r], [x + c * (r + 0.5), y - 6.8, e * (r + 0.5)], 0.16);
+    }
+  }
+  f.pipe(m.rust, [[x - s.side * 1.6, 25, 0], [x - s.side * 1.6, 32, 0], [x, 35, 0]], 0.7, { segments: 9 });
+  f.pipe(m.rust, [[x + s.side * 1.6, 25, 0], [x + s.side * 1.6, 32, 0], [x, 35, 0]], 0.7, { segments: 9 });
+  f.pipe(m.rust, [[x, 34.6, 0], [x + s.side * 1, 35.6, -1], [x + s.side * 8, 20, -10]], 1.05, { segments: 10, bend: 2 });
+}
+function castHouse(s, d) {
+  const { f, m } = s;
+  for (const z of [-HALF$1 + 0.3, 0, HALF$1 - 0.3]) f.beam(m.steel, s.p(d, 0, z), s.p(d, 8, z), 0.4, 0.4, 0.06);
+  f.tinted(8153696, () => {
+    s.wall(m.cladding, d - 0.1, 5.4, 8.4, HALF$1, -HALF$1, 8);
+    s.roof(m.cladding, d - 0.5, 8.4, d + 5, 10, HALF$1, -HALF$1);
+  });
+  s.block(m.concrete, d + 2.6, 0, 0, 5, 1.6, ROW, { bevel: 0.08 });
+  f.fine(() => {
+    s.block(m.molten, d + 1.2, 1.58, 0, 0.7, 0.1, ROW, { bevel: 0.02 });
+    s.block(m.molten, d + 0.4, 1.58, -1.4, 1.6, 0.1, 0.5, { bevel: 0.02 });
+    for (const o of [0.65, 1.75]) s.block(m.rust, d + o, 1.55, 0, 0.3, 0.34, ROW, { bevel: 0.05 });
+    f.rail(m.yellow, [s.p(d + 0.15, 1.6, HALF$1), s.p(d + 0.15, 1.6, -HALF$1)]);
+  });
+  s.wall(m.rust, d + 5, 0, 8.4, HALF$1, -HALF$1, 4);
+}
+function hotStoves(s, d, zs) {
+  const { f, m } = s;
+  for (const z of zs) {
+    f.tinted(11114890, () => f.turned(m.plate, s.x(d), z, [[2.35, 0], [2.35, 17], [2.75, 18], [2.75, 19.6], [2.2, 21.4], [1.1, 22.5], [0, 22.8]], { segments: 18, tile: 8, crease: 32 }));
+    f.gallery(m.grating, m.yellow, s.x(d), z, 16.6, 2.35, 3.3, s.side === 1 ? 1.4 : -1.7, s.side === 1 ? 4.9 : 1.8, 7);
+    f.ladder(m.yellow, s.x(d - 2.6), z + 0.3, 0.4, 16.6, [-s.side, 0]);
+    f.pipe(m.rust, [s.p(d - 1.6, 5.4, z), s.p(d - 4, 5.4, z), s.p(d - 4, 5.4, z - 2)], 0.5, { segments: 9 });
+  }
+  f.tube(m.rust, s.p(d - 4, 5.4, HALF$1), s.p(d - 4, 5.4, -HALF$1), 0.75, { segments: 12 });
+  pipeSupport(s, d - 4.9, d - 3.1, [4.75], 0);
+}
+function coolingTower(s, d, height, radius) {
+  const { f, m } = s;
+  const shell = [];
+  for (let i = 0; i <= 9; i++) {
+    const t = i / 9;
+    const k = (t - 0.74) / 0.74;
+    shell.push([radius * Math.sqrt(0.36 + 0.64 * k * k * 0.98), 3 + t * (height - 3)]);
+  }
+  const last = shell[shell.length - 1];
+  shell.push([last[0] + 0.35, height + 0.1], [last[0] - 0.5, height + 0.1], [last[0] - 0.7, height - 3]);
+  f.tinted(13616824, () => f.turned(m.shell, s.x(d), 0, shell, { segments: 28, tile: 8, crease: 30 }));
+  for (let i = 0; i < 14; i++) {
+    const [a, b] = [i / 14 * Math.PI * 2, (i + 1) / 14 * Math.PI * 2];
+    const at = (g, r, y) => [s.x(d) + Math.cos(g) * r, y, Math.sin(g) * r];
+    f.bar(m.concrete, at(a, radius * 1.03, 0), at((a + b) / 2, radius * 0.99, 3.2), 0.45);
+    f.bar(m.concrete, at(b, radius * 1.03, 0), at((a + b) / 2, radius * 0.99, 3.2), 0.45);
+  }
+}
+function mill(s, d) {
+  const { f, m } = s;
+  s.front = d;
+  for (const z of [HALF$1, 0]) {
+    f.beam(m.steel, s.p(d, 0, z), s.p(d, 9, z), 0.5, 0.5, 0.07);
+    s.block(m.concrete, d, 0, z, 0.9, 0.6, 0.9, { bevel: 0.07 });
+  }
+  f.tinted(9149076, () => {
+    s.wall(m.cladding, d - 0.2, 5.2, 9.2, HALF$1, -HALF$1, 8);
+    s.roof(m.cladding, d - 0.5, 9.2, d + 9, 12.2, HALF$1, -HALF$1);
+  });
+  s.wall(m.lights, d - 0.24, 7, 8.4, HALF$1, -HALF$1, 6.4, 0, 0.01);
+  f.beam(m.yellow, s.p(d + 0.6, 4.9, HALF$1), s.p(d + 0.6, 4.9, -HALF$1), 0.4, 0.7, 0.07);
+  s.wall(m.dark, d + 7, 0, 9.2, HALF$1, -HALF$1, 4);
+  s.block(m.concrete, d + 2.6, 0, 0, 3.4, 1, ROW, { bevel: 0.06 });
+  f.fine(() => {
+    s.block(m.molten, d + 2.4, 1.22, 0, 1.5, 0.12, ROW, { bevel: 0.03 });
+    for (let z = -HALF$1 + 0.6; z < HALF$1; z += 1.2) f.tube(m.steel, s.p(d + 1.4, 1.08, z), s.p(d + 3.5, 1.08, z), 0.15, { segments: 7 });
+    f.rail(m.yellow, [s.p(d + 0.3, 0.1, HALF$1 - 0.5), s.p(d + 0.3, 0.1, 0.5)]);
+    f.rail(m.yellow, [s.p(d + 0.3, 0.1, -0.5), s.p(d + 0.3, 0.1, -HALF$1 + 0.5)]);
+  });
+}
+function heap(s, d, z, radius, height, surface) {
+  s.f.turned(surface, s.x(d), z, [[radius, 0], [radius * 0.72, height * 0.34], [radius * 0.34, height * 0.76], [radius * 0.12, height * 0.97], [0, height]], { segments: 13, crease: 70 });
+}
+const STEEL = {
+  [-1]: [
+    [(s) => {
+      s.front = 13;
+      castHouse(s, 13);
+    }, (s) => {
+      castHouse(s, 13);
+      blastFurnace(s, 28);
+    }, (s) => {
+      castHouse(s, 13);
+      fence(s, 7.6);
+    }],
+    [(s) => mill(s, 12), (s) => {
+      mill(s, 12);
+      bollards(s, 9.6, [-3, -1, 1, 3]);
+    }, (s) => mill(s, 12)],
+    [(s) => {
+      fence(s, 7.4);
+      heap(s, 15, 0, 5, 3.6, s.m.ore);
+    }, (s) => {
+      fence(s, 7.4);
+      heap(s, 14, 1, 4.4, 3, s.m.coke);
+      coolingTower(s, 42, 34, 14);
+      passage(s, 8.8, 9202264);
+    }, (s) => {
+      fence(s, 7.4);
+      scrub(s, 6.7, 8.8);
+    }]
+  ],
+  [1]: [
+    [(s) => {
+      s.front = 14;
+      hotStoves(s, 18.5, [0]);
+      fence(s, 8);
+    }, (s) => {
+      s.front = 14;
+      hotStoves(s, 18.5, [0]);
+    }, (s) => {
+      s.front = 14;
+      hotStoves(s, 18.5, [0]);
+      fence(s, 8);
+    }],
+    [(s) => {
+      castHouse(s, 12);
+    }, (s) => {
+      castHouse(s, 12);
+      blastFurnace(s, 26);
+    }, (s) => {
+      castHouse(s, 12);
+      bollards(s, 9.4, [-3, 0, 3]);
+    }],
+    [(s) => mill(s, 11.4), (s) => {
+      mill(s, 11.4);
+    }, (s) => {
+      mill(s, 11.4);
+      steelStack(s, 24, 0, 0, 30, 1.2, 11049612);
+    }],
+    [(s) => {
+      fence(s, 7.6);
+      heap(s, 14, -2, 5, 4, s.m.coke);
+    }, (s) => {
+      fence(s, 7.6);
+      coolingTower(s, 34, 30, 12);
+    }]
+  ]
+};
+const BOXES = [11094063, 3108216, 13209903, 7176058, 9386548, 3364730, 13814715, 6126154];
+function container(s, d, y, z, length, hue) {
+  const { f, m } = s;
+  const [w, h] = [2.44, 2.59];
+  f.tinted(BOXES[hue % BOXES.length], () => {
+    s.block(m.cladding, d, y + 0.08, z, w - 0.12, h - 0.14, length - 0.14, { bevel: 0.02, tile: 8, u: hue * 0.13 });
+    f.fine(() => {
+      for (const e of [-1, 1]) {
+        for (const o of [-1, 1]) f.bar(m.paint, s.p(d + o * w / 2 - o * 0.07, y, z + e * length / 2 - e * 0.07), s.p(d + o * w / 2 - o * 0.07, y + h, z + e * length / 2 - e * 0.07), 0.16);
+        for (const top of [0.08, h - 0.08]) f.bar(m.paint, s.p(d - w / 2, y + top, z + e * length / 2 - e * 0.05), s.p(d + w / 2, y + top, z + e * length / 2 - e * 0.05), 0.14);
+      }
+      for (const top of [0.08, h - 0.07]) f.bar(m.paint, s.p(d - w / 2 + 0.05, y + top, z - length / 2), s.p(d - w / 2 + 0.05, y + top, z + length / 2), 0.13);
+      f.bar(m.paint, s.p(d, y + 0.1, z + length / 2 - 0.05), s.p(d, y + h - 0.1, z + length / 2 - 0.05), 0.09);
+      for (const o of [-0.86, -0.36, 0.36, 0.86]) f.bar(m.galvanised, s.p(d + o, y + 0.14, z + length / 2 + 0.03), s.p(d + o, y + h - 0.14, z + length / 2 + 0.03), 0.05);
+    });
+  });
+}
+function stack(s, d, heights, seed, short = false) {
+  heights.forEach((count2, bay) => {
+    for (let level = 0; level < count2; level++) {
+      const hue = (seed * 5 + bay * 3 + level * 7 + seed * level % 3) % 8;
+      if (short) for (const z of [-2.35, 2.35]) container(s, d + bay * 2.6, YARD_TOP + level * 2.6, z, 4.55, hue + (z > 0 ? 1 : 0));
+      else container(s, d + bay * 2.6, YARD_TOP + level * 2.6, 0, 9.12, hue);
+    }
+  });
+}
+function railBed(s, d) {
+  const { f, m } = s;
+  f.extruded(m.ballast, [[s.x(d - 2), 0.05], [s.x(d - 1.4), 0.34], [s.x(d + 1.4), 0.34], [s.x(d + 2), 0.05]], -HALF$1, HALF$1, { open: true, tile: 3 });
+  f.fine(() => {
+    for (let z = -HALF$1 + 0.4; z < HALF$1; z += 0.8) s.block(m.sleeper, d, 0.3, z, 2.5, 0.12, 0.26, { bevel: 0.02 });
+    for (const o of [-0.75, 0.75]) f.beam(m.rail, s.p(d + o, 0.52, HALF$1), s.p(d + o, 0.52, -HALF$1), 0.12, 0.17, 0.05);
+  });
+}
+function bogie(s, d, z) {
+  for (const e of [-0.9, 0.9]) for (const o of [-1, 1]) s.f.tube(s.m.dark, s.p(d + o * 0.68, 1.02, z + e), s.p(d + o * 0.84, 1.02, z + e), 0.44, { segments: 12, caps: true });
+  for (const o of [-0.98, 0.98]) s.block(s.m.dark, d + o, 0.86, z, 0.16, 0.4, 2.3, { bevel: 0.05, base: true });
+}
+function tankWagon(s, d, hex) {
+  const { f, m } = s;
+  bogie(s, d, 3);
+  bogie(s, d, -3);
+  s.block(m.dark, d, 1.35, 0, 1.6, 0.3, 9.1, { bevel: 0.04, base: true });
+  f.tinted(hex, () => {
+    for (const [a, b, r, q] of [[-4.3, -3.95, 0.8, 1.32], [-3.95, 3.95, 1.32, 1.32], [3.95, 4.3, 1.32, 0.8]]) f.tube(m.plate, s.p(d, 3, a), s.p(d, 3, b), r, { end: q, segments: 16, caps: a !== -3.95 });
+  });
+  f.fine(() => {
+    for (const z of [-2.4, 0, 2.4]) f.tube(m.dark, s.p(d, 3, z), s.p(d, 3, z + 0.1), 1.35, { segments: 16 });
+    f.turned(m.steel, s.x(d), 0, [[0.42, 4.2], [0.42, 4.6], [0.3, 4.72], [0, 4.72]], { segments: 10 });
+    s.block(m.grating, d, 4.34, 0, 0.9, 0.05, 4, { bevel: 0.01, base: true });
+    f.rail(m.yellow, [s.p(d - 0.5, 4.36, 2), s.p(d - 0.5, 4.36, -2)], 0.8, 2);
+    f.ladder(m.yellow, s.x(d - 1.45), 0.9, 1.4, 4.2, [-s.side, 0], false);
+  });
+}
+function flatWagon(s, d, hue) {
+  bogie(s, d, 3);
+  bogie(s, d, -3);
+  s.block(s.m.rust, d, 1.35, 0, 2.5, 0.36, 9.3, { bevel: 0.05, base: true });
+  container(s, d, 1.72, 0, 9.1, hue);
+}
+function gantryLeg(s, d, z, height) {
+  const { f, m } = s;
+  f.tinted(14186796, () => {
+    for (const e of [-1, 1]) f.bar(m.plate, s.p(d, 1.6, z + e * 3.4), s.p(d, height, z + e * 2.2), 0.8, 0.55);
+    s.block(m.plate, d, 1, z, 0.9, 0.8, 9, { bevel: 0.08, base: true, tile: 8 });
+    s.block(m.plate, d, height - 0.9, z, 0.85, 0.9, 5.6, { bevel: 0.08, base: true, tile: 8 });
+  });
+  for (const e of [-3.7, -2.5, 2.5, 3.7]) f.tube(m.dark, s.p(d - 0.22, 0.5, z + e), s.p(d + 0.22, 0.5, z + e), 0.42, { segments: 10, caps: true });
+  f.fine(() => {
+    for (const e of [-3.1, 3.1]) s.block(m.hazard, d, 0.5, z + e, 0.7, 0.6, 2.2, { bevel: 0.05, tile: 1.6 });
+  });
+}
+function gantry(s, near, far) {
+  const { f, m } = s;
+  const height = BRIDGE + 2.4;
+  gantryLeg(s, near, 0, height);
+  gantryLeg(s, -9.2, 0, height);
+  const [a, b] = [-9.2 - 5, near + 5];
+  f.tinted(14186796, () => {
+    for (const z of [-1.5, 1.5]) f.bar(m.plate, s.p(a, height + 0.7, z), s.p(b, height + 0.7, z), 0.7, 1.5);
+  });
+  f.fine(() => {
+    f.rail(m.yellow, [s.p(a, height + 1.5, 1.85), s.p(b, height + 1.5, 1.85)], 1.05, 3);
+  });
+  const t = near - 3.4;
+  s.block(m.steel, t, height + 1.5, 0, 3.4, 1.5, 4, { bevel: 0.1, base: true });
+  s.block(m.white, t - 2.2, height - 1.9, 1.7, 1.7, 1.9, 1.9, { bevel: 0.12, base: true });
+  s.gable(m.lights, t - 2.95, t - 1.45, height - 1.6, height - 0.5, 2.67, 1.6, 0, 0.03);
+  f.fine(() => {
+    for (const o of [-1, 1]) for (const z of [-1, 1]) f.bar(m.dark, s.p(t + o, height + 1.5, z), s.p(t + o, 9.6, z), 0.05);
+    s.block(m.yellow, t, 9.3, 0, 2.4, 0.34, 6, { bevel: 0.05, base: true });
+    for (const d of [-3, 0, 3]) s.lampHead(d, height - 0.35, 1.5, 0.6);
+  });
+}
+function lightMast(s, d, z, height = 22) {
+  const { f, m } = s;
+  s.block(m.concrete, d, 0, z, 1.3, 0.8, 1.3, { bevel: 0.08 });
+  f.tube(m.galvanised, s.p(d, 0.7, z), s.p(d, height, z), 0.3, { end: 0.14, segments: 9 });
+  f.fine(() => {
+    f.turned(m.galvanised, s.x(d), z, [[0.8, height], [1.05, height], [1.05, height + 0.14], [0.8, height + 0.14]], { segments: 10 });
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2;
+      f.block(m.dark, s.x(d) + Math.cos(a) * 1.25, height - 0.25, z + Math.sin(a) * 1.25, 0.6, 0.5, 0.35, { bevel: 0.04, yaw: -a + Math.PI / 2 });
+      f.block(m.lamp, s.x(d) + Math.cos(a) * 1.42, height - 0.22, z + Math.sin(a) * 1.42, 0.5, 0.38, 0.08, { bevel: 0.01, yaw: -a + Math.PI / 2 });
+    }
+  });
+}
+function cabin(s, d, z) {
+  const { f, m } = s;
+  f.tinted(14276297, () => s.block(m.cladding, d, 0.4, z, 2.5, 2.6, 6, { bevel: 0.06, base: true, tile: 8 }));
+  s.wall(m.lights, d - 1.27, 1.3, 2.5, z + 2.4, z - 0.4, 1.6, 0, 0.03);
+  f.fine(() => {
+    s.block(m.dark, d - 1.27, 0.45, z - 1.6, 0.08, 2.1, 0.95, { bevel: 0.02 });
+    s.block(m.galvanised, d, 3, z, 2.7, 0.1, 6.2, { bevel: 0.03, base: true });
+    s.lampHead(d - 1.45, 2.75, z - 1.6, 0.24);
+    s.block(m.steel, d - 1.7, 0.05, z - 1.6, 0.8, 0.3, 1.1, { bevel: 0.03 });
+  });
+  for (const e of [-2.4, 0, 2.4]) s.block(m.concrete, d, 0, z + e, 2.2, 0.42, 0.4, { bevel: 0.03 });
+}
+const YARD = {
+  [-1]: [
+    [(s) => {
+      railBed(s, 9.6);
+      tankWagon(s, 9.6, 5068114);
+      stack(s, 15.6, [2, 3], 1);
+    }, (s) => {
+      railBed(s, 9.6);
+      tankWagon(s, 9.6, 13222836);
+      stack(s, 15.6, [1, 2], 2);
+    }, (s) => {
+      railBed(s, 9.6);
+      flatWagon(s, 9.6, 1);
+      stack(s, 15.6, [2, 2], 4);
+    }],
+    [(s) => {
+      railBed(s, 9.6);
+      lightMast(s, 13.6, 0);
+      s.front = 30;
+      stack(s, 18, [2], 3, true);
+    }, (s) => {
+      railBed(s, 9.6);
+      stack(s, 15.6, [2, 3], 6);
+      gantry(s, 13.4);
+    }],
+    [(s) => {
+      fence(s, 7.4);
+      cabin(s, 10.4, 0);
+      s.m.addTree(s, 15, -2, 8);
+    }]
+  ],
+  [1]: [
+    [(s) => {
+      s.front = 9.8;
+      stack(s, 11.1, [3, 3, 4], 1);
+    }, (s) => {
+      s.front = 9.8;
+      stack(s, 11.1, [2, 4, 4], 2, true);
+    }, (s) => {
+      s.front = 9.8;
+      stack(s, 11.1, [3, 4, 3], 5);
+    }],
+    [(s) => {
+      s.front = 14;
+      stack(s, 13.7, [2, 3], 3);
+      trailer(s, 11.5, 0);
+    }, (s) => {
+      s.front = 9.8;
+      stack(s, 11.1, [4, 4], 7);
+    }],
+    [(s) => {
+      lightMast(s, 9.6, 2.4);
+      stack(s, 13.7, [2, 3], 8, true);
+      bollards(s, 7.4, [-3, -1.4, 0.2]);
+    }, (s) => {
+      s.front = 9.8;
+      stack(s, 11.1, [3, 2, 4], 9);
+    }]
+  ]
+};
+const SECTIONS = { refinery: REFINERY, tanks: TANKS, halls: HALLS, steel: STEEL, yard: YARD };
+class Paint {
+  constructor(hex, roughness, metalness = 0, grain = 0.35, glow = 0) {
+    __publicField(this, "color");
+    __publicField(this, "roughness");
+    __publicField(this, "metalness");
+    // How strongly the shared mineral grain shows.
+    __publicField(this, "grain");
+    // How brightly it shines after dark, in whole steps.
+    __publicField(this, "glow");
+    this.color = new THREE.Color(hex);
+    this.roughness = roughness;
+    this.metalness = metalness;
+    this.grain = grain;
+    this.glow = glow;
+  }
+}
+const WHITE$1 = { r: 1, g: 1, b: 1 };
+class MeshBuilder {
+  // `ground` is where contact shade gathers; `uncast` lists surfaces with no shadow.
+  constructor(painted, uncast, ground) {
+    __publicField(this, "buffers", /* @__PURE__ */ new Map());
+    __publicField(this, "shadow", []);
+    // Parts added while this is off are drawn but left out of the shadow proxy.
+    __publicField(this, "casting", true);
+    // Multiplies the vertex colour of what is added next.
+    __publicField(this, "tint", WHITE$1);
+    // How dark the foot of the next part gets; tall parts have no vertex near the ground
+    // to stop the gradient, so box() eases it off for them.
+    __publicField(this, "contact", 0.42);
+    __publicField(this, "painted");
+    __publicField(this, "uncast");
+    __publicField(this, "ground");
+    this.painted = painted;
+    this.uncast = uncast;
+    this.ground = ground;
+  }
+  get(surface) {
+    const material = surface instanceof Paint ? this.painted : surface;
+    let buffer = this.buffers.get(material);
+    if (!buffer) {
+      buffer = { position: [], normal: [], uv: [], color: [], finish: [], index: [] };
+      this.buffers.set(material, buffer);
+    }
+    return buffer;
+  }
+  // Light fades towards the foot of anything that stands on the ground.
+  shade(buffer, surface, y, scale = [1, 1, 1]) {
+    const near = THREE.MathUtils.clamp((y - this.ground) / 0.9, 0, 1);
+    const contact = 1 - this.contact * (1 - near * (2 - near));
+    const color = surface instanceof Paint ? surface.color : WHITE$1;
+    buffer.color.push(color.r * this.tint.r * contact * scale[0], color.g * this.tint.g * contact * scale[1], color.b * this.tint.b * contact * scale[2]);
+    if (surface instanceof Paint) buffer.finish.push(surface.roughness + 2 * surface.glow, surface.metalness, surface.grain);
+  }
+  cast(surface, buffer, from) {
+    if (!this.casting || this.uncast.has(surface)) return;
+    for (let index = from; index < buffer.index.length; index++) {
+      const vertex = buffer.index[index] * 3;
+      this.shadow.push(buffer.position[vertex], buffer.position[vertex + 1], buffer.position[vertex + 2]);
+    }
+  }
+  quad(material, corners, normal, uvs) {
+    const buffer = this.get(material);
+    const base = buffer.position.length / 3;
+    for (let index = 0; index < 4; index++) {
+      buffer.position.push(...corners[index]);
+      buffer.normal.push(...normal);
+      buffer.uv.push(...uvs[index]);
+      this.shade(buffer, material, corners[index][1]);
+    }
+    const from = buffer.index.length;
+    buffer.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    this.cast(material, buffer, from);
+  }
+  // Axis-aligned box given by its centre-bottom. Side faces map u along the wall and v
+  // up from `y + vOffset`; `skip` drops faces nobody can see (any of "xXyYzZ").
+  box(material, x, y, z, sx, sy, sz, options = {}) {
+    const { tile = 4, skip = "y", u = 0, v: v2 = 0 } = options;
+    const vTile = tile * (options.vScale ?? 1);
+    this.contact = 0.42 * THREE.MathUtils.clamp(1.6 / sy, 0.1, 1);
+    const [x0, x1, y0, y1, z0, z1] = [x - sx / 2, x + sx / 2, y, y + sy, z - sz / 2, z + sz / 2];
+    const v0 = v2;
+    const v1 = v2 + sy / vTile;
+    const uz = sz / tile;
+    const ux = sx / tile;
+    if (!skip.includes("X")) this.quad(material, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], [[u, v0], [u + uz, v0], [u + uz, v1], [u, v1]]);
+    if (!skip.includes("x")) this.quad(material, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], [[u, v0], [u + uz, v0], [u + uz, v1], [u, v1]]);
+    if (!skip.includes("Z")) this.quad(material, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], [[u, v0], [u + ux, v0], [u + ux, v1], [u, v1]]);
+    if (!skip.includes("z")) this.quad(material, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1], [[u, v0], [u + ux, v0], [u + ux, v1], [u, v1]]);
+    if (!skip.includes("Y")) this.quad(material, [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], [[0, 0], [ux, 0], [ux, uz], [0, uz]]);
+    if (!skip.includes("y")) this.quad(material, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[0, 0], [ux, 0], [ux, uz], [0, uz]]);
+    this.contact = 0.42;
+  }
+  // Level ground from x0 to x1 with its own shade at either edge.
+  strip(material, x0, x1, y, length, shade0, shade1) {
+    const [near, far, a, b] = x0 < x1 ? [x0, x1, shade0, shade1] : [x1, x0, shade1, shade0];
+    const buffer = this.get(material);
+    const base = buffer.position.length / 3;
+    for (const [x, z, shade2] of [[near, 0.5, a], [far, 0.5, b], [far, -0.5, b], [near, -0.5, a]]) {
+      buffer.position.push(x, y, z * length);
+      buffer.normal.push(0, 1, 0);
+      buffer.uv.push(0, 0);
+      buffer.color.push(shade2, shade2, shade2);
+    }
+    buffer.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  geometry(material, source, matrix) {
+    const geometry = source.clone().applyMatrix4(matrix);
+    const buffer = this.get(material);
+    const base = buffer.position.length / 3;
+    const push = (target, name) => {
+      const array = geometry.getAttribute(name).array;
+      for (let index = 0; index < array.length; index++) target.push(array[index]);
+    };
+    push(buffer.position, "position");
+    push(buffer.normal, "normal");
+    push(buffer.uv, "uv");
+    const position = geometry.getAttribute("position");
+    const own = geometry.getAttribute("color");
+    for (let index = 0; index < position.count; index++) {
+      this.shade(buffer, material, position.getY(index), own ? [own.getX(index), own.getY(index), own.getZ(index)] : void 0);
+    }
+    const from = buffer.index.length;
+    if (geometry.index) for (let index = 0; index < geometry.index.count; index++) buffer.index.push(base + geometry.index.getX(index));
+    else for (let index = 0; index < geometry.getAttribute("position").count; index++) buffer.index.push(base + index);
+    this.cast(material, buffer, from);
+    geometry.dispose();
+  }
+  // Arbitrary triangles. Winding follows the normals, so callers need not think about it.
+  // `shade` is a brightness per vertex.
+  raw(material, position, normal, uv, index, shade2) {
+    const buffer = this.get(material);
+    const base = buffer.position.length / 3;
+    for (const value of position) buffer.position.push(value);
+    for (const value of normal) buffer.normal.push(value);
+    for (const value of uv) buffer.uv.push(value);
+    let [low, high] = [Infinity, -Infinity];
+    for (let at = 1; at < position.length; at += 3) [low, high] = [Math.min(low, position[at]), Math.max(high, position[at])];
+    this.contact = 0.42 * THREE.MathUtils.clamp(1.6 / Math.max(high - low, 0.01), 0.1, 1);
+    for (let vertex = 0; vertex < position.length / 3; vertex++) {
+      const level = shade2 ? shade2[vertex] : 1;
+      this.shade(buffer, material, position[vertex * 3 + 1], [level, level, level]);
+    }
+    this.contact = 0.42;
+    const from = buffer.index.length;
+    for (let at = 0; at < index.length; at += 3) {
+      const [a, b, c] = [index[at] * 3, index[at + 1] * 3, index[at + 2] * 3];
+      const [ux, uy, uz] = [position[b] - position[a], position[b + 1] - position[a + 1], position[b + 2] - position[a + 2]];
+      const [vx, vy, vz] = [position[c] - position[a], position[c + 1] - position[a + 1], position[c + 2] - position[a + 2]];
+      const facing = (uy * vz - uz * vy) * (normal[a] + normal[b] + normal[c]) + (uz * vx - ux * vz) * (normal[a + 1] + normal[b + 1] + normal[c + 1]) + (ux * vy - uy * vx) * (normal[a + 2] + normal[b + 2] + normal[c + 2]);
+      if (facing >= 0) buffer.index.push(base + index[at], base + index[at + 1], base + index[at + 2]);
+      else buffer.index.push(base + index[at], base + index[at + 2], base + index[at + 1]);
+    }
+    this.cast(material, buffer, from);
+  }
+  // A plain box that only throws a shadow, for parts whose own mesh is too fine to cast.
+  shadowBox(x, y, z, sx, sy, sz) {
+    const [x0, x1, y0, y1, z0, z1] = [x - sx / 2, x + sx / 2, y, y + sy, z - sz / 2, z + sz / 2];
+    const corner = (bits) => [bits & 1 ? x1 : x0, bits & 2 ? y1 : y0, bits & 4 ? z1 : z0];
+    for (const [a, b, c, d] of [[1, 5, 7, 3], [0, 2, 6, 4], [4, 6, 7, 5], [0, 1, 3, 2], [2, 3, 7, 6]]) {
+      for (const bits of [a, b, c, a, c, d]) this.shadow.push(...corner(bits));
+    }
+  }
+  // One mesh per material, plus one position-only proxy that carries the block's shadow.
+  build(target, shadowMaterial) {
+    for (const [material, buffer] of this.buffers) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(buffer.position, 3));
+      geometry.setAttribute("normal", new THREE.Float32BufferAttribute(buffer.normal, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(buffer.uv, 2));
+      if (material.vertexColors) geometry.setAttribute("color", new THREE.Float32BufferAttribute(buffer.color, 3));
+      if (material === this.painted) geometry.setAttribute("atFinish", new THREE.Float32BufferAttribute(buffer.finish, 3));
+      geometry.setIndex(buffer.index);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.receiveShadow = true;
+      mesh.castShadow = material.alphaTest > 0;
+      target.add(mesh);
+    }
+    const proxy = new THREE.BufferGeometry();
+    proxy.setAttribute("position", new THREE.Float32BufferAttribute(this.shadow, 3));
+    const caster = new THREE.Mesh(proxy, shadowMaterial);
+    caster.castShadow = true;
+    target.add(caster);
+  }
+}
 const SPECIES = [
   // Zelkova: a vase that opens over the pavement.
   { trunk: 2.35, radius: 0.15, limbs: 6, reach: 1.7, rise: 2.75, lift: 0.75, leader: 0.55, mass: 0.98, cards: 7, tint: [0.86, 1, 0.72], accent: [1.12, 1.08, 0.62] },
@@ -29214,6 +30733,251 @@ function createTreeModels() {
 }
 function createShrubModels() {
   return [growShrub(3, null), growShrub(11, null), growShrub(5, [1, 0.42, 0.46]), growShrub(8, [1.05, 0.95, 0.8]), growShrub(9, [1.05, 0.72, 0.3])];
+}
+const KERB$1 = ROAD_WIDTH / 2 + 0.47;
+const SECTION_ROWS = 46;
+const ORDER = ["refinery", "halls", "yard", "steel", "tanks"];
+const HALF = ROADSIDE_ROW_SPACING / 2;
+const hash$1 = (seed) => {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+};
+function chainLink() {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  context.strokeStyle = "#ffffff";
+  context.lineWidth = 7;
+  for (let offset = -size; offset <= size * 2; offset += size / 4) {
+    context.beginPath();
+    context.moveTo(offset, 0);
+    context.lineTo(offset + size, size);
+    context.moveTo(offset + size, 0);
+    context.lineTo(offset, size);
+    context.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2, 2);
+  texture.anisotropy = 4;
+  return texture;
+}
+function createSurfaces() {
+  return {
+    // Sheets.
+    cladding: createPlantSheet("cladding"),
+    plate: createPlantSheet("plate"),
+    works: createLitSheet("works"),
+    lights: createLitSheet("lights"),
+    fence: new THREE.MeshStandardMaterial({ color: 11449004, roughness: 0.5, metalness: 0.6, alphaMap: chainLink(), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }),
+    // Finishes.
+    paint: new Paint(16777215, 0.6, 0.1, 0.4),
+    steel: new Paint(5922654, 0.55, 0.45, 0.7),
+    dark: new Paint(2500906, 0.55, 0.4, 0.4),
+    galvanised: new Paint(10988713, 0.42, 0.7, 0.5),
+    grating: new Paint(5001552, 0.7, 0.5, 0.6),
+    white: new Paint(14210248, 0.5, 0.15, 0.6),
+    green: new Paint(4160099, 0.5, 0.15, 0.6),
+    red: new Paint(11090472, 0.55, 0.1, 0.6),
+    yellow: new Paint(14262305, 0.55, 0.1, 0.5),
+    rust: new Paint(8210995, 0.85, 0.15, 1),
+    concrete: new Paint(10656654, 0.88, 0, 0.9),
+    shell: new Paint(16777215, 0.9, 0, 1),
+    brick: new Paint(8017224, 0.9, 0, 1),
+    wood: new Paint(10122316, 0.85, 0, 0.9),
+    sleeper: new Paint(5917246, 0.95, 0, 0.9),
+    ballast: new Paint(8353644, 1, 0, 1),
+    rail: new Paint(9275266, 0.3, 0.8, 0.2),
+    rubber: new Paint(1842205, 0.92, 0, 0.3),
+    coke: new Paint(3486255, 1, 0, 1),
+    ore: new Paint(9064248, 1, 0, 1),
+    hazard: new Paint(14722078, 0.55, 0.1, 0.4),
+    // Lights, burning at dusk.
+    lamp: new Paint(16763274, 0.4, 0, 0, 9),
+    beacon: new Paint(16722450, 0.4, 0, 0, 8),
+    hot: new Paint(16742948, 0.6, 0, 0, 7),
+    molten: new Paint(16738844, 0.6, 0, 0.6, 6)
+  };
+}
+class RealFactoryKit {
+  constructor() {
+    __publicField(this, "road", createGroundMaterial(loadTextureSet("asphalt"), { tile: 4, road: true, normalScale: 0.8, gain: 2.2, tint: 15789030 }));
+    __publicField(this, "kerb", new THREE.MeshStandardMaterial({ color: 10722448, roughness: 0.85 }));
+    __publicField(this, "edge", new THREE.MeshStandardMaterial({ color: 14262305, roughness: 0.6 }));
+    __publicField(this, "yard", createGroundMaterial(loadTextureSet("factory/slab"), { tile: 8, normalScale: 0.9, tint: 16051424, vertexColors: true }));
+    __publicField(this, "surfaces", createSurfaces());
+    __publicField(this, "painted", createPlantPaint());
+    __publicField(this, "leaves", createLeafMaterial(loadFoliageTexture()));
+    __publicField(this, "bark", new Paint(6246725, 0.95, 0, 1));
+    __publicField(this, "shadowProxy", shadowProxyMaterial());
+    __publicField(this, "trees", createTreeModels());
+    __publicField(this, "shrubs", createShrubModels());
+    __publicField(this, "uncast", /* @__PURE__ */ new Set([this.yard, this.leaves, this.surfaces.fence]));
+    __publicField(this, "blocks", /* @__PURE__ */ new Map());
+    __publicField(this, "idle", /* @__PURE__ */ new Map());
+    __publicField(this, "route", { [-1]: [], [1]: [] });
+    // Holds one of each block, out of sight, so that the stage's first draw uploads them.
+    __publicField(this, "library", new THREE.Group());
+    litByStreet(this.surfaces.fence);
+    this.library.name = "factory_library";
+    this.library.visible = false;
+  }
+  setWetness(amount) {
+    wetness.value = amount;
+    this.kerb.roughness = THREE.MathUtils.lerp(0.85, 0.3, amount);
+    this.kerb.color.setHex(amount > 0.5 ? 7301729 : 10722448);
+    this.edge.roughness = THREE.MathUtils.lerp(0.6, 0.25, amount);
+  }
+  get ready() {
+    return this.blocks.size > 0;
+  }
+  // Lays out the road of a stage. The same number of rows on either side make a section,
+  // filled with its plots in a shuffled order and evened out with open ground.
+  lay(stage) {
+    if (!this.ready) this.buildAll();
+    const shift = (stage - 1) % ORDER.length;
+    for (const side of [-1, 1]) {
+      const rows = [];
+      ORDER.forEach((_, leg) => {
+        const name = ORDER[(leg + shift) % ORDER.length];
+        const plots = SECTIONS[name][side];
+        const end = (leg + 1) * SECTION_ROWS;
+        let last = -1;
+        for (let turn = 0; rows.length < end; turn++) {
+          const room = end - rows.length;
+          const seed = stage * 31 + leg * 17 + turn * 5 + side;
+          let pick = -1;
+          for (let tries = 0; tries < plots.length && pick < 0; tries++) {
+            const candidate = (Math.floor(hash$1(seed) * plots.length) + tries) % plots.length;
+            if (plots[candidate].length <= room - 1 && (candidate !== last || plots.length === 1)) pick = candidate;
+          }
+          if (pick < 0) rows.push(`open/${side}/${rows.length % 2}`);
+          else plots[pick].forEach((_2, row) => rows.push(`${name}/${side}/${pick}/${row}`));
+          last = pick;
+        }
+      });
+      this.route[side] = rows;
+    }
+  }
+  // Swaps the contents of a roadside row for what the route has at `index`.
+  dress(row, index) {
+    this.strip(row);
+    for (const side of [-1, 1]) {
+      const rows = this.route[side];
+      const key = rows[(index % rows.length + rows.length) % rows.length];
+      const lamp = index % 4 === (side === 1 ? 0 : 2);
+      for (const id of lamp ? [key, `lamp/${side}`] : [key]) row.add(this.take(id));
+    }
+  }
+  strip(row) {
+    for (const block of [...row.children]) {
+      row.remove(block);
+      const id = block.userData.block;
+      const waiting = this.idle.get(id);
+      if (waiting) waiting.push(block);
+      else this.idle.set(id, [block]);
+    }
+  }
+  take(id) {
+    var _a;
+    return ((_a = this.idle.get(id)) == null ? void 0 : _a.pop()) ?? this.copy(id);
+  }
+  copy(id) {
+    const copy = this.blocks.get(id).clone();
+    copy.userData.block = id;
+    return copy;
+  }
+  buildAll() {
+    for (const name of ORDER) for (const side of [-1, 1]) {
+      SECTIONS[name][side].forEach((plot, index) => plot.forEach((draw, row) => this.build(`${name}/${side}/${index}/${row}`, side, draw)));
+    }
+    for (const side of [-1, 1]) {
+      for (const kind of [0, 1]) this.build(`open/${side}/${kind}`, side, (site) => {
+        site.front = 34;
+        this.addTree(site, 9.4 + kind, kind ? 1.6 : -2, 3 + kind * 4);
+        this.addTree(site, 13 + kind * 2, kind ? -3 : 2.6, 8 + kind);
+        for (let i = 0; i < 6; i++) this.addWeed(site, 7.4 + hash$1(i + kind * 9) * 4, -HALF + i * 1.6 + 0.8, i + kind * 7, 0.7 + hash$1(i * 3) * 0.5);
+      });
+      this.build(`lamp/${side}`, side, (site) => this.addLamp(site), false);
+    }
+  }
+  build(id, side, draw, ground = true) {
+    const builder = new MeshBuilder(this.painted, this.uncast, YARD_TOP);
+    const site = new Site(side, builder, Object.assign(Object.create(this.surfaces), {
+      addTree: this.addTree.bind(this),
+      addWeed: this.addWeed.bind(this)
+    }));
+    draw(site);
+    if (ground) {
+      const inner = KERB$1 - ROADSIDE_GROUND_UNDERCUT;
+      const front = site.front || 30;
+      builder.strip(this.yard, side * inner, side * Math.max(front - 2.4, inner + 0.5), YARD_TOP, ROADSIDE_GROUND_LENGTH, 1, 1);
+      builder.strip(this.yard, side * Math.max(front - 2.4, inner + 0.5), side * front, YARD_TOP, ROADSIDE_GROUND_LENGTH, 1, 0.72);
+      builder.strip(this.yard, side * front, side * (inner + 40), YARD_TOP, ROADSIDE_GROUND_LENGTH, 0.66, 0.6);
+      if (site.rail) this.addGuardRail(site);
+    }
+    const block = new THREE.Group();
+    block.name = id;
+    block.userData.block = id;
+    builder.build(block, this.shadowProxy);
+    this.blocks.set(id, block);
+    this.library.add(block);
+  }
+  // Rolled W-beam rail along the kerb.
+  addGuardRail(site) {
+    const { f, m } = site;
+    const d = KERB$1 + 0.42;
+    const wave = [[0.04, 0.46], [-0.05, 0.54], [0.03, 0.62], [-0.05, 0.7], [0.04, 0.78]].map(([o, y]) => [site.x(d + o), y]);
+    for (let i = 0; i < wave.length - 1; i++) {
+      const [a, b] = [wave[i], wave[i + 1]];
+      const n = [-(b[1] - a[1]) * site.side, (b[0] - a[0]) * site.side * -1];
+      const facing = [n[0], n[1], 0];
+      for (const back of [1, -1]) f.panel(m.galvanised, [[a[0], a[1], HALF], [a[0], a[1], -HALF], [b[0], b[1], -HALF], [b[0], b[1], HALF]], [facing[0] * back, facing[1] * back, 0], [[0, 0], [2.4, 0], [2.4, 0.1], [0, 0.1]]);
+    }
+    for (const z of [-3.6, -1.2, 1.2, 3.6]) f.beam(m.galvanised, site.p(d + 0.15, 0, z), site.p(d + 0.15, 0.76, z), 0.12, 0.16, 0.02);
+  }
+  addLamp(site) {
+    const { f, m } = site;
+    const d = KERB$1 + 1.05;
+    site.block(m.concrete, d, 0, 0, 0.6, 0.5, 0.6, { bevel: 0.05 });
+    f.pipe(m.galvanised, [site.p(d, 0.4, 0), site.p(d, 9.3, 0), site.p(d - 2.6, 9.9, 0)], 0.1, { segments: 8, bend: 1.6, steps: 4 });
+    site.lampHead(d - 2.8, 9.85, 0, 0.5);
+    f.fine(() => {
+      site.block(m.dark, d - 0.16, 1.1, 0, 0.16, 0.7, 0.34, { bevel: 0.02 });
+    });
+  }
+  addTree(site, d, z, seed) {
+    const species = this.trees[Math.floor(hash$1(seed * 11) * (this.trees.length - 1))];
+    const { wood, twigs, leaves } = species[Math.floor(hash$1(seed * 13) * 2)];
+    const scale = 0.85 + hash$1(seed * 3) * 0.35;
+    const pose = new THREE.Matrix4().compose(new THREE.Vector3(site.x(d), 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$1(seed * 17) * 6.28), new THREE.Vector3(scale, scale, scale));
+    const { builder } = site;
+    builder.geometry(this.bark, wood, pose);
+    builder.casting = false;
+    builder.geometry(this.bark, twigs, pose);
+    builder.casting = true;
+    builder.tint = new THREE.Color(1.02, 0.96, 0.8);
+    builder.geometry(this.leaves, leaves, pose);
+    builder.tint = { r: 1, g: 1, b: 1 };
+  }
+  addWeed(site, d, z, seed, scale) {
+    site.builder.tint = new THREE.Color(1.15, 1, 0.62);
+    site.builder.geometry(this.leaves, this.shrubs[Math.floor(hash$1(seed * 6.1) * 2)], new THREE.Matrix4().compose(
+      new THREE.Vector3(site.x(d), YARD_TOP - 0.04, z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$1(seed * 8.3) * 6.28),
+      new THREE.Vector3(scale, scale * 1.15, scale)
+    ));
+    site.builder.tint = { r: 1, g: 1, b: 1 };
+  }
+  dispose() {
+    var _a;
+    for (const block of this.blocks.values()) for (const mesh of block.children) mesh.geometry.dispose();
+    const sheets = Object.values(this.surfaces).filter((surface) => surface instanceof THREE.Material);
+    for (const material of [this.road, this.kerb, this.edge, this.yard, this.painted, this.leaves, this.shadowProxy, ...sheets]) material.dispose();
+    (_a = this.surfaces.fence.alphaMap) == null ? void 0 : _a.dispose();
+    for (const geometry of [...this.trees.flat().flatMap((tree) => [tree.wood, tree.twigs, tree.leaves]), ...this.shrubs]) geometry.dispose();
+  }
 }
 const hash = (seed) => {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
@@ -29576,6 +31340,7 @@ const ROOF = 1;
 const CROWN = 2;
 const BEACON = 3;
 const LOOKS = {
+  sunset: { low: 4538190, high: 8021089, glass: 2828598, light: 1.1, windows: 0.8, clear: 0.76, air: 14262412 },
   day: { low: 9412011, high: 12895942, glass: 5533836, light: 0.55, windows: 0, clear: 0.6, air: 10467791 },
   night: { low: 1712168, high: 3159357, glass: 1053982, light: 0.5, windows: 1, clear: 0.8, air: 2766151 }
 };
@@ -29588,19 +31353,21 @@ function createRandom(seed) {
   };
 }
 class SkylineBuilder {
-  constructor() {
+  constructor(oneSided = false) {
     __publicField(this, "positions", []);
     __publicField(this, "normals", []);
     // bays along the face, floors up it
     __publicField(this, "cells", []);
     // seed, depth clearness, part
     __publicField(this, "styles", []);
+    __publicField(this, "oneSided");
     __publicField(this, "x", 0);
     __publicField(this, "z", 0);
     __publicField(this, "yaw", 0);
     __publicField(this, "seed", 0);
     __publicField(this, "clear", 1);
     __publicField(this, "floor", 2);
+    this.oneSided = oneSided;
   }
   place(azimuth, radius, turn, seed, clear, floor) {
     this.x = Math.sin(azimuth) * radius;
@@ -29610,12 +31377,19 @@ class SkylineBuilder {
     this.clear = clear;
     this.floor = floor;
   }
-  vertex(x, y, z, nx, ny, nz, u, v, part) {
+  // Is a face with this local normal, at this local spot, seen from the camera?
+  faces(nx, nz, x, z) {
+    const [wx, wz] = this.spot(x, z);
+    const cos = Math.cos(this.yaw);
+    const sin = Math.sin(this.yaw);
+    return (nx * cos + nz * sin) * wx + (-nx * sin + nz * cos) * wz < 0;
+  }
+  vertex(x, y, z, nx, ny, nz, u, v2, part) {
     const cos = Math.cos(this.yaw);
     const sin = Math.sin(this.yaw);
     this.positions.push(this.x + x * cos + z * sin, y, this.z - x * sin + z * cos);
     this.normals.push(nx * cos + nz * sin, ny, -nx * sin + nz * cos);
-    this.cells.push(u, v);
+    this.cells.push(u, v2);
     this.styles.push(this.seed, this.clear, part);
   }
   // Upright prism on a rectangle whose corners may be cut; closed on top, open below.
@@ -29631,6 +31405,7 @@ class SkylineBuilder {
       const length = Math.hypot(bx - ax, bz - az);
       const nx = (bz - az) / -length;
       const nz = (bx - ax) / length;
+      if (this.oneSided && !this.faces(nx, nz, x + (ax + bx) / 2, z + (az + bz) / 2)) return;
       const bays = Math.max(1, Math.round(length / bay));
       const corner = (px, pz, top, u) => {
         const scale = top ? taper : 1;
@@ -29649,6 +31424,34 @@ class SkylineBuilder {
         this.vertex(x + px * taper, y1, z + pz * taper, 0, 1, 0, 0, 0, part === WALL ? ROOF : part);
       }
     }
+  }
+  // Round body from [radius, height] rings, open below and closed on top.
+  turned(profile, part = ROOF, x = 0, z = 0) {
+    const sides = 10;
+    for (let index = 0; index < profile.length - 1; index++) {
+      const [[r0, y0], [r1, y1]] = [profile[index], profile[index + 1]];
+      for (let side = 0; side < sides; side++) {
+        const middle = (side + 0.5) / sides * Math.PI * 2;
+        if (!this.faces(Math.sin(middle), Math.cos(middle), x + Math.sin(middle) * r0, z + Math.cos(middle) * r0)) continue;
+        const corner = (turn, radius2, y2) => {
+          const angle = turn / sides * Math.PI * 2;
+          this.vertex(x + Math.sin(angle) * radius2, y2, z + Math.cos(angle) * radius2, Math.sin(angle), 0, Math.cos(angle), 0, 0, part);
+        };
+        corner(side, r0, y0);
+        corner(side + 1, r0, y0);
+        corner(side + 1, r1, y1);
+        corner(side, r0, y0);
+        corner(side + 1, r1, y1);
+        corner(side, r1, y1);
+      }
+    }
+    const [radius, y] = profile[profile.length - 1];
+    this.prism(radius * 1.6, radius * 1.6, y - 0.4, y, part, 0.5, x, z);
+  }
+  // Where a point of the thing being placed ends up.
+  spot(x, z) {
+    const [cos, sin] = [Math.cos(this.yaw), Math.sin(this.yaw)];
+    return [this.x + x * cos + z * sin, this.z - x * sin + z * cos];
   }
   build() {
     const geometry = new THREE.BufferGeometry();
@@ -29716,11 +31519,125 @@ function buildSkyline(stage) {
   });
   return builder.build();
 }
+function buildPlant(stage) {
+  const random2 = createRandom(stage * 211 + 5);
+  const builder = new SkylineBuilder(true);
+  const plumes = [];
+  const smoke = (azimuth, x, y, z, rise, spread) => {
+    const [wx, wz] = builder.spot(x, z);
+    plumes.push({ x: wx, y, z: wz, azimuth, rise, spread });
+  };
+  const stack2 = (x, z, height, radius) => {
+    builder.turned([[radius * 1.5, -2], [radius * 1.1, height * 0.4], [radius * 0.85, height - 1.6], [radius * 1.05, height - 1.4], [radius * 1.05, height]], ROOF, x, z);
+    for (const level of [0.62, 1]) builder.prism(radius * 2.5, 0.5, height * level - 0.6, height * level - 0.1, BEACON, 0, x, z + radius);
+  };
+  const pieces = [
+    // A row of stacks over a boiler house.
+    (azimuth, scale, open) => {
+      const count2 = 2 + Math.floor(random2() * 3);
+      builder.prism(count2 * 6 * scale, 8 * scale, -2, (9 + random2() * 5) * scale);
+      for (let i = 0; i < count2; i++) {
+        const x = (i - (count2 - 1) / 2) * 5.6 * scale;
+        const height = (30 + random2() * 18) * scale * open;
+        stack2(x, -3, height, (0.95 + random2() * 0.3) * scale);
+        if (random2() < 0.62) smoke(azimuth, x, height, -3, (20 + random2() * 16) * scale, (10 + random2() * 6) * scale);
+      }
+    },
+    // Cooling towers.
+    (azimuth, scale, open) => {
+      for (const x of random2() < 0.6 ? [-9, 9] : [0]) {
+        const h = (25 + random2() * 6) * scale * open;
+        const r = 7.4 * scale;
+        builder.turned([[r, -2], [r * 0.8, h * 0.36], [r * 0.62, h * 0.7], [r * 0.6, h * 0.82], [r * 0.66, h]], ROOF, x * scale, 0);
+        smoke(azimuth, x * scale, h, 0, 30 * scale, 20 * scale);
+      }
+    },
+    // Blast furnace: bell-shaped body in a lattice of floors, downcomer, stoves.
+    (azimuth, scale, open) => {
+      const h = 30 * scale * open;
+      builder.turned([[4.4 * scale, -2], [4.8 * scale, h * 0.35], [3 * scale, h * 0.72], [1.8 * scale, h * 0.86], [1.8 * scale, h]]);
+      for (const level of [0.3, 0.5, 0.7, 0.88]) builder.prism(12 * scale * (1.1 - level * 0.55), 9 * scale * (1.1 - level * 0.5), h * level, h * level + 0.7 * scale, ROOF);
+      for (const x of [-1, 1]) for (const z of [-1, 1]) builder.prism(0.8, 0.8, -2, h * 0.9, ROOF, 0, x * 5 * scale, z * 4 * scale);
+      for (let i = 0; i < 3; i++) builder.turned([[2.2 * scale, -2], [2.2 * scale, h * 0.52], [1.2 * scale, h * 0.6], [0.2, h * 0.64]], ROOF, (10 + i * 5) * scale, 1);
+      stack2(-9 * scale, 0, h * 1.35, 1.1 * scale);
+      smoke(azimuth, -9 * scale, h * 1.35, 0, 28 * scale, 13 * scale);
+      builder.prism(16 * scale, 9 * scale, -2, h * 0.3, WALL, 0, -4 * scale, 4);
+    },
+    // Tank farm and columns.
+    (_azimuth, scale, open) => {
+      for (let i = 0; i < 4; i++) {
+        const r = (3.4 + random2() * 2) * scale;
+        const h = (9 + random2() * 5) * scale * open;
+        builder.turned([[r, -2], [r, h], [r * 0.5, h + 1.2], [0.2, h + 1.5]], ROOF, (i - 1.5) * 10 * scale, random2() * 6);
+      }
+      for (let i = 0; i < 4; i++) {
+        const h = (17 + random2() * 17) * scale * open;
+        const x = (random2() - 0.5) * 34 * scale;
+        builder.turned([[1.1 * scale, -2], [1.1 * scale, h * 0.6], [0.8 * scale, h * 0.64], [0.8 * scale, h]], ROOF, x, -5);
+        for (const level of [0.35, 0.6, 0.95]) builder.prism(3.4 * scale, 3.4 * scale, h * level, h * level + 0.4, ROOF, 0.5, x, -5);
+      }
+    },
+    // Long sheds with a sawtooth or a raised monitor.
+    (_azimuth, scale) => {
+      const width = (26 + random2() * 16) * scale;
+      const h = (10 + random2() * 5) * scale;
+      builder.prism(width, 12 * scale, -2, h);
+      const teeth = Math.round(width / (5.5 * scale));
+      for (let i = 0; i < teeth; i++) builder.prism(width / teeth * 0.96, 11 * scale, h, h + 2.6 * scale, ROOF, 0, ((i + 0.5) / teeth - 0.5) * width, 0, 0.35);
+    }
+  ];
+  let last = -1;
+  const ring = (step, radius, scale, clear, gap) => {
+    for (let azimuth = -SPAN + random2() * step * DEG; azimuth < SPAN; azimuth += step * (0.75 + random2() * 0.5) * DEG) {
+      const open = THREE.MathUtils.smoothstep(Math.abs(azimuth), gap * DEG, (gap + 10) * DEG);
+      if (open <= 0) continue;
+      builder.place(azimuth, radius + random2() * 6, (random2() - 0.5) * 50 * DEG, random2(), clear * THREE.MathUtils.lerp(0.7, 1, open), 1.5);
+      let kind = Math.floor(random2() * pieces.length);
+      if (kind === last) kind = (kind + 1) % pieces.length;
+      last = kind;
+      pieces[kind](azimuth, scale * (0.85 + random2() * 0.4), THREE.MathUtils.lerp(0.6, 1, open));
+    }
+  };
+  ring(7, 176, 1, 0.5, -10);
+  ring(12, 162, 1.1, 0.74, 3);
+  ring(21, 148, 1.2, 0.95, 9);
+  return { buildings: builder.build(), smoke: plumeCards(plumes) };
+}
+function plumeCards(plumes) {
+  const position = [];
+  const uv = [];
+  const index = [];
+  const steps = 6;
+  plumes.forEach(({ x, y, z, azimuth, rise, spread }, order) => {
+    const right = [Math.cos(azimuth), Math.sin(azimuth)];
+    for (let step = 0; step <= steps; step++) {
+      const t = step / steps;
+      const drift = rise * 1.25 * t ** 1.7;
+      const height = y + rise * (t * 1.15 - 0.35 * t * t);
+      const width = spread * (0.12 + 0.88 * Math.sqrt(t)) * 0.62;
+      for (const edge of [0, 1]) {
+        const offset = drift + (edge - 0.5) * 2 * width * 0.8;
+        position.push(x + right[0] * offset, height - (edge - 0.5) * 2 * width * 0.55 * t, z + right[1] * offset);
+        uv.push(order * 3 + 0.01 + edge * 0.98, t);
+      }
+      if (step < steps) {
+        const at = order * (steps + 1) * 2 + step * 2;
+        index.push(at, at + 1, at + 3, at, at + 3, at + 2);
+      }
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  return geometry;
+}
 class CitySkyline {
   constructor() {
     __publicField(this, "mesh");
     __publicField(this, "material");
-    __publicField(this, "stage", -1);
+    __publicField(this, "smoke");
+    __publicField(this, "built", "");
     __publicField(this, "elevation", 0);
     this.material = new THREE.ShaderMaterial({
       name: "aftertrace_city_skyline",
@@ -29838,16 +31755,32 @@ class CitySkyline {
     this.mesh.renderOrder = -90;
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
+    this.smoke = new THREE.Mesh(new THREE.BufferGeometry(), createPlumeMaterial());
+    this.smoke.name = "aftertrace_skyline_smoke";
+    this.smoke.frustumCulled = false;
+    this.smoke.renderOrder = -89;
+    this.mesh.add(this.smoke);
   }
-  build(stage) {
-    if (stage === this.stage) return;
-    this.stage = stage;
+  build(biome, stage) {
+    const wanted = `${biome}/${stage}`;
+    if (wanted === this.built) return;
+    this.built = wanted;
     this.mesh.geometry.dispose();
-    this.mesh.geometry = buildSkyline(stage);
+    this.smoke.geometry.dispose();
+    this.smoke.visible = biome === "factory";
+    if (biome === "factory") {
+      const { buildings, smoke } = buildPlant(stage);
+      this.mesh.geometry = buildings;
+      this.smoke.geometry = smoke;
+    } else {
+      this.mesh.geometry = buildSkyline(stage);
+      this.smoke.geometry = new THREE.BufferGeometry();
+    }
   }
   setLook(theme, weather, fog) {
-    const look2 = LOOKS[theme === "night" ? "night" : "day"];
+    const look2 = LOOKS[theme];
     const uniforms = this.material.uniforms;
+    uniforms.uLight.value.copy(SUN_DIRECTION);
     uniforms.uLow.value.setHex(look2.low);
     uniforms.uHigh.value.setHex(look2.high);
     uniforms.uGlass.value.setHex(look2.glass);
@@ -29867,6 +31800,8 @@ class CitySkyline {
     this.mesh.removeFromParent();
     this.mesh.geometry.dispose();
     this.material.dispose();
+    this.smoke.geometry.dispose();
+    this.smoke.material.dispose();
   }
 }
 const RAIN_STREAK_COUNT = 220;
@@ -29947,6 +31882,13 @@ const REALISTIC_NIGHT_FOG = {
   rain: { background: 2502200, fogNear: 14, fogFar: 78 },
   snow: { background: 4015699, fogNear: 16, fogFar: 78 },
   sandstorm: { background: 2828842, fogNear: 20, fogFar: 84 }
+};
+const REALISTIC_FACTORY_FOG = {
+  clear: { background: 15115652, fogNear: 34, fogFar: 188 },
+  overcast: { background: 10718856, fogNear: 22, fogFar: 98 },
+  rain: { background: 8747644, fogNear: 16, fogFar: 80 },
+  snow: { background: 12891056, fogNear: 18, fogFar: 82 },
+  sandstorm: { background: 12555375, fogNear: 20, fogFar: 86 }
 };
 const LAMP_AIR = {
   clear: [0.8, 0.05, 90],
@@ -30081,6 +32023,8 @@ const getCityLayoutIndex = (stage) => Math.abs(Math.floor(stage) - 1) % CITY_LAY
 class Environment {
   constructor(scene) {
     __publicField(this, "realCity", new RealCityKit());
+    // Made on the first visit, so other biomes never load its sheets.
+    __publicField(this, "realFactoryKit", null);
     // The lamps that actually shine. Lamp posts only mark where; a fixed set keeps the light
     // count, and with it every compiled shader, constant while posts scroll and hide.
     __publicField(this, "lampLights", Array.from({ length: 6 }, () => new THREE.PointLight(16777215, 0, 18, 2)));
@@ -31135,6 +33079,10 @@ class Environment {
   }
   createRoadsideField() {
     this.roadsideOrigin = this.distance;
+    if (this.realistic && this.biome === "factory") {
+      this.createRealFactoryRoadsideField();
+      return;
+    }
     if (this.biome === "factory") {
       this.createFactoryRoadsideField();
       return;
@@ -31166,6 +33114,19 @@ class Environment {
         this.roadsideProps.push({ group, side, shoulder: 0 });
         this.scene.add(group);
       }
+    }
+  }
+  // One group a row, both sides in it; its contents change every time the row comes round.
+  createRealFactoryRoadsideField() {
+    this.realFactory.lay(this.stage);
+    this.scene.add(this.realFactory.library);
+    for (let row = 0; row < this.roadsideRowCount; row++) {
+      const group = new THREE.Group();
+      group.name = `real_factory_row_${row}`;
+      group.position.z = REALISTIC_RECYCLE_Z - 2 - row * this.roadsideSpacing;
+      this.realFactory.dress(group, row);
+      this.roadsideProps.push({ group, side: 1, shoulder: 0, routeRow: row });
+      this.scene.add(group);
     }
   }
   createCityRoadsideField() {
@@ -31454,8 +33415,11 @@ class Environment {
     group.add(light);
     this.streetLights.push(light);
   }
+  get realFactory() {
+    return this.realFactoryKit ?? (this.realFactoryKit = new RealFactoryKit());
+  }
   get texturesReady() {
-    return this.realistic ? cityTexturesReady : Promise.resolve();
+    return this.realistic ? realisticTexturesReady() : Promise.resolve();
   }
   setStageEnvironment(biome, stage, theme) {
     const nextFactoryLayout = biome === "factory" ? getFactoryLayoutIndex(stage) : -1;
@@ -31465,11 +33429,12 @@ class Environment {
     const nextCityLayout = biome === "city" ? getCityLayoutIndex(stage) : -1;
     const realistic = usesRealisticLook(biome, theme);
     const litStreet = realistic && theme === "night";
-    const rebuild = biome !== this.biome || realistic !== this.realistic || litStreet !== this.litStreet || nextFactoryLayout !== this.factoryLayoutIndex || nextDesertLayout !== this.desertLayoutIndex || nextAbandonedCityLayout !== this.abandonedCityLayoutIndex || nextCoastLayout !== this.coastLayoutIndex || nextCityLayout !== this.cityLayoutIndex;
+    const rebuild = biome !== this.biome || realistic !== this.realistic || litStreet !== this.litStreet || nextFactoryLayout !== this.factoryLayoutIndex || realistic && biome === "factory" && stage !== this.stage || nextDesertLayout !== this.desertLayoutIndex || nextAbandonedCityLayout !== this.abandonedCityLayoutIndex || nextCoastLayout !== this.coastLayoutIndex || nextCityLayout !== this.cityLayoutIndex;
     this.realistic = realistic;
     this.litStreet = litStreet;
     this.lampHalos.visible = litStreet;
     setNight(litStreet);
+    aimSun(biome);
     this.biome = biome;
     this.stage = stage;
     this.factoryLayoutIndex = nextFactoryLayout;
@@ -31504,9 +33469,14 @@ class Environment {
     });
   }
   clearRoadsideField() {
+    var _a;
     this.contactShadows.clear();
     for (const pool of this.streetLightPools) pool.material.dispose();
-    for (const prop of this.roadsideProps) this.disposeObject(prop.group);
+    for (const prop of this.roadsideProps) {
+      if (prop.routeRow !== void 0) this.realFactory.strip(prop.group);
+      this.disposeObject(prop.group);
+    }
+    (_a = this.realFactoryKit) == null ? void 0 : _a.library.removeFromParent();
     this.roadsideProps = [];
     this.destructibleProps = [];
     this.streetLights = [];
@@ -31557,11 +33527,11 @@ class Environment {
       group.add(facilityPad);
     }
     if (featureType !== 11) {
-      const fence = this.createRoadsideProp(11, side);
+      const fence2 = this.createRoadsideProp(11, side);
       const fenceZ = featureZ >= 0 ? -2.65 : 2.65;
-      fence.position.set(side * (roadEdge + 2), 0, fenceZ);
-      fence.scale.z = 0.72;
-      group.add(fence);
+      fence2.position.set(side * (roadEdge + 2), 0, fenceZ);
+      fence2.scale.z = 0.72;
+      group.add(fence2);
     }
     const isPlaza = row % 6 === 2;
     if (isPlaza) {
@@ -31700,10 +33670,10 @@ class Environment {
     for (let floor = 0; floor < floorCount; floor++) {
       const y = firstFloorY + floor * floorSpacing;
       const floorBias = (hash01(variant * 13.17 + floor * 7.77) - 0.5) * 0.36;
-      for (let column = 0; column < windowColumns; column++) {
-        const z = -fieldHalfZ + slotSpan * (column + 0.5);
+      for (let column2 = 0; column2 < windowColumns; column2++) {
+        const z = -fieldHalfZ + slotSpan * (column2 + 0.5);
         const matrix = new THREE.Matrix4().makeTranslation(facadeX - side * 0.0155, y, z);
-        const paneRoll = hash01(floor * 5.13 + column * 2.89 + variant * 11.71);
+        const paneRoll = hash01(floor * 5.13 + column2 * 2.89 + variant * 11.71);
         const lit = paneRoll < Math.min(0.85, Math.max(0.15, litRatio + floorBias));
         (lit ? litMatrices : dimMatrices).push(matrix);
       }
@@ -31718,8 +33688,8 @@ class Environment {
       windows.instanceMatrix.needsUpdate = true;
       group.add(windows);
     }
-    for (let column = 0; column <= windowColumns; column++) {
-      const z = -fieldHalfZ + slotSpan * column;
+    for (let column2 = 0; column2 <= windowColumns; column2++) {
+      const z = -fieldHalfZ + slotSpan * column2;
       addBox(0.075, bayTopY - bayBottomY + 0.06, 0.065, this.bodyMaterial, facadeX - side * 0.052, bayCenterY, z);
     }
     for (let floor = 2; floor < floorCount; floor += 3) {
@@ -32390,10 +34360,15 @@ class Environment {
           band.mesh.material = this.realistic ? this.realCity.kerb : this.darkMaterial;
           band.mesh.castShadow = band.mesh.receiveShadow = this.realistic;
         }
+        if (biome === "factory") {
+          const painted = band === bands[1];
+          band.mesh.material = this.realistic ? painted ? this.realFactory.edge : this.realFactory.kerb : painted ? this.shoulderMaterialB : this.shoulderMaterialA;
+          band.mesh.castShadow = band.mesh.receiveShadow = this.realistic;
+        }
       }
     }
     const [deck, trim] = this.roadDeckBands;
-    deck.mesh.material = this.realistic ? this.realCity.road : this.roadSurfaceMaterial;
+    deck.mesh.material = !this.realistic ? this.roadSurfaceMaterial : factory ? this.realFactory.road : this.realCity.road;
     deck.mesh.receiveShadow = this.realistic;
     trim.mesh.visible = !this.realistic;
     this.roadDashes.visible = !this.realistic;
@@ -32489,8 +34464,8 @@ class Environment {
       snow: { background: 14081246, fogNear: 24, fogFar: 84 },
       sandstorm: { background: 12174280, fogNear: 27, fogFar: 88 }
     };
-    const profile = this.realistic ? (this.litStreet ? REALISTIC_NIGHT_FOG : REALISTIC_FOG)[weather] : profiles[weather];
-    this.realCity.setWetness(this.realistic ? realisticWeather(this.theme, weather).wetness : 0);
+    const profile = this.realistic ? (factory ? REALISTIC_FACTORY_FOG : this.litStreet ? REALISTIC_NIGHT_FOG : REALISTIC_FOG)[weather] : profiles[weather];
+    (this.realistic && factory ? this.realFactory : this.realCity).setWetness(this.realistic ? realisticWeather(this.biome, this.theme, weather).wetness : 0);
     this.lampHalos.material.uniforms.uHalo.value.set(...LAMP_AIR[weather]);
     this.scene.background = new THREE.Color(profile.background);
     this.scene.fog = new THREE.Fog(
@@ -32509,14 +34484,14 @@ class Environment {
     this.sandstorm.visible = weather === "sandstorm";
     if (this.biome === "coast") this.coastKit.getSunDirection(this.skyBodyDirection);
     else getSkyBodyDirection(this.biome, this.theme, this.skyBodyDirection);
-    if (this.realistic) this.skyBodyDirection.copy(this.litStreet ? MOON_DIRECTION : SUN_DIRECTION);
-    this.skyDome.setRealistic(this.realistic, weather, this.litStreet);
+    if (this.realistic) this.skyBodyDirection.copy(factory ? FACTORY_DISC : this.litStreet ? MOON_DIRECTION : SUN_DIRECTION);
+    this.skyDome.setRealistic(this.realistic, weather, this.theme);
     this.skyDome.setLook(this.biome, this.theme, weather, profile.background, this.skyBodyDirection);
     this.farSilhouettes.setLook(this.biome, this.theme, weather, this.skyBodyDirection);
     this.farSilhouettes.mesh.visible = !this.realistic;
     this.citySkyline.mesh.visible = this.realistic;
     if (this.realistic) {
-      this.citySkyline.build(this.stage);
+      this.citySkyline.build(this.biome, this.stage);
       this.citySkyline.setLook(this.theme, weather, profile.background);
     }
     this.farTerrain.setLook(this.biome, this.theme, weather);
@@ -32548,6 +34523,7 @@ class Environment {
       ((_b = this.jumpGap) == null ? void 0 : _b.end) ?? null
     );
     this.skyDome.update(delta);
+    plumeTime.value += delta;
     this.skyYaw = THREE.MathUtils.damp(
       this.skyYaw,
       -this.getRoadHeading(FAR_YAW_SAMPLE_Z) * FAR_YAW_FOLLOW,
@@ -32575,6 +34551,7 @@ class Environment {
       prop.group.position.z += speed * delta;
       if (prop.group.position.z > recycleZ) {
         prop.group.position.z -= propWrap;
+        if (prop.routeRow !== void 0) this.realFactory.dress(prop.group, prop.routeRow += this.roadsideRowCount);
         if (prop.lapRole) {
           prop.lap = (prop.lap ?? 0) + 1;
           const landmarkLap = prop.lap % LANDMARK_LAP_PERIOD === 0;
@@ -32735,11 +34712,13 @@ class Environment {
     object.removeFromParent();
   }
   dispose() {
+    var _a;
     for (const band of this.roadDeckBands) this.disposeObject(band.mesh);
     this.disposeObject(this.roadDashes);
     this.disposeObject(this.jumpGapVisual.root);
     this.clearRoadsideField();
     this.realCity.dispose();
+    (_a = this.realFactoryKit) == null ? void 0 : _a.dispose();
     this.disposeObject(this.stars);
     this.stars.material.dispose();
     this.starTexture.dispose();
@@ -33975,15 +35954,15 @@ function paintSheet() {
   const half = SHEET / 2;
   const data = new Uint8Array(SHEET * SHEET * 4);
   for (let row = 0; row < SHEET; row++) {
-    for (let column = 0; column < SHEET; column++) {
-      const tile = (column >= half ? 1 : 0) + (row >= half ? 2 : 0);
-      const [u, v] = [column % half / half * 2 - 1, row % half / half * 2 - 1];
-      const [x, y] = [u * 1.7 + tile * 9 + 5, v * 1.7 + tile * 5 + 5];
+    for (let column2 = 0; column2 < SHEET; column2++) {
+      const tile = (column2 >= half ? 1 : 0) + (row >= half ? 2 : 0);
+      const [u, v2] = [column2 % half / half * 2 - 1, row % half / half * 2 - 1];
+      const [x, y] = [u * 1.7 + tile * 9 + 5, v2 * 1.7 + tile * 5 + 5];
       const lump = billow(x, y);
-      const edge = 1 - Math.hypot(u, v) * 1.06;
+      const edge = 1 - Math.hypot(u, v2) * 1.06;
       const thick = THREE.MathUtils.smoothstep(edge + (lump - 0.62) * 0.9, 0, 0.62) * THREE.MathUtils.smoothstep(edge, -0.02, 0.25);
       const lit = THREE.MathUtils.clamp(0.5 + (lump - billow(x + 0.1, y + 0.16)) * 2.6 + (lump - 0.7) * 0.6, 0, 1);
-      data.set([thick * 255, lit * 255, 0, 255], (row * SHEET + column) * 4);
+      data.set([thick * 255, lit * 255, 0, 255], (row * SHEET + column2) * 4);
     }
   }
   const texture = new THREE.DataTexture(data, SHEET, SHEET);
@@ -34136,21 +36115,38 @@ function tickObstacleLamps(delta) {
   clock.value = (clock.value + delta) % 1e3;
 }
 const SCALE = 1.5;
-const TURRET_PIVOT = 0.18;
-const THINGS = [
-  { variant: 0, name: "shipping_container", part: "container", loose: 4, dusty: false, colours: [10238492, 11682591, 12159573, 4858900, 2386080] },
-  { variant: 1, name: "roadwork_barricade", part: "barricade", loose: 6, dusty: true, colours: [14868438, 14832922, 13279338, 10187844] },
-  { variant: 2, name: "hydraulic_bollards", part: "bollards", loose: 5, dusty: false, colours: [11186354, 2830388, 14722074, 3883333] },
-  { variant: 3, name: "jersey_barrier", part: "jersey", loose: 6, dusty: true, colours: [11906979, 13682872, 9143674, 11906979] },
-  { variant: 4, name: "sentry_turret", part: "turret", loose: 2, dusty: false, colours: [13225416, 2573914, 3883333, 2830388] }
-];
-const ROTOR_LOOSE = 5;
+const SETS = {
+  cityDay: {
+    file: "city_day.glb?v=1",
+    things: [
+      { name: "shipping_container", part: "container", loose: 4, dusty: false, colours: [10238492, 11682591, 12159573, 4858900, 2386080], open: true },
+      { name: "roadwork_barricade", part: "barricade", loose: 6, dusty: true, colours: [14868438, 14832922, 13279338, 10187844] },
+      { name: "hydraulic_bollards", part: "bollards", loose: 5, dusty: false, colours: [11186354, 2830388, 14722074, 3883333] },
+      { name: "jersey_barrier", part: "jersey", loose: 6, dusty: true, colours: [11906979, 13682872, 9143674, 11906979] },
+      { name: "sentry_turret", part: "turret", loose: 2, dusty: false, colours: [13225416, 2573914, 3883333, 2830388], rotor: { part: "rotor", loose: 5, pivot: 0.18 } }
+    ]
+  },
+  factorySunset: {
+    file: "factory_sunset.glb?v=1",
+    things: [
+      { name: "steel_coil", part: "coil", loose: 7, dusty: false, colours: [12173508, 15772696, 10133926, 13028043] },
+      { name: "pipe_bundle", part: "pipes", loose: 5, dusty: false, colours: [10239272, 11843766, 15772696, 15620628] },
+      { name: "pump_set", part: "pump", loose: 7, dusty: false, colours: [3108518, 3112291, 15772696, 4541262] },
+      { name: "caged_tank", part: "tank", loose: 5, dusty: false, colours: [15722968, 14264418, 11843766, 15620628, 11569756] },
+      { name: "robot_arm", part: "robot", loose: 2, dusty: false, colours: [15620628, 2830388, 4541262, 15772696], rotor: { part: "arm", loose: 3, pivot: 0 } }
+    ]
+  }
+};
+function hasObstacleSet(style) {
+  return style in SETS;
+}
 const anatomies = /* @__PURE__ */ new WeakMap();
 function anatomyOf(mesh) {
   return anatomies.get(mesh.geometry);
 }
-async function loadCityObstacles(url) {
-  const gltf = await new GLTFLoader().loadAsync(url);
+async function loadObstacleSet(set, folder) {
+  const { file, things } = SETS[set];
+  const gltf = await new GLTFLoader().loadAsync(`${folder}${file}`);
   gltf.scene.rotation.x = Math.PI / 2;
   gltf.scene.updateMatrixWorld(true);
   const parts = /* @__PURE__ */ new Map();
@@ -34166,12 +36162,12 @@ async function loadCityObstacles(url) {
     parts.set(part, list);
   }
   const materials = /* @__PURE__ */ new Map();
-  const assemble = (part, loose, dusty, colours) => {
+  const assemble = ({ part, loose, dusty, colours, open }) => {
     const list = (parts.get(part) ?? []).sort((a, b) => a.index - b.index);
     const source = list[0].meshes[0].material;
     const map = source.map;
     let material = materials.get(map);
-    if (!material) materials.set(map, material = createObstacleMaterial(source, part === "container"));
+    if (!material) materials.set(map, material = createObstacleMaterial(source, open ?? false));
     const whole = [];
     const pieces = list.map(({ meshes }, order) => {
       const geometry = joinPiece(meshes, order);
@@ -34185,24 +36181,35 @@ async function loadCityObstacles(url) {
     anatomies.set(merged, { pieces, loose, dusty, colours });
     return new THREE.Mesh(merged, material);
   };
-  return THINGS.map(({ variant, name, part, loose, dusty, colours }) => {
+  return things.map((thing, variant) => {
     const group = new THREE.Group();
-    group.name = name;
+    group.name = thing.name;
     group.scale.setScalar(SCALE);
-    group.add(assemble(part, loose, dusty, colours));
-    if (variant === 4) {
+    group.add(assemble(thing));
+    if (thing.rotor) {
       const rotor = new THREE.Group();
       rotor.name = "obstacle_rotor";
-      rotor.position.y = TURRET_PIVOT;
-      rotor.add(assemble("rotor", ROTOR_LOOSE, dusty, colours));
+      rotor.position.y = thing.rotor.pivot;
+      rotor.add(assemble({ ...thing, ...thing.rotor }));
       group.add(rotor);
     }
     return { variant, group };
   });
 }
+function unpacked(source) {
+  const geometry = source.clone();
+  for (const [key, attribute] of Object.entries(source.attributes)) {
+    if (attribute instanceof THREE.BufferAttribute && attribute.array instanceof Float32Array) continue;
+    const { count: count2, itemSize } = attribute;
+    const plain = new Float32Array(count2 * itemSize);
+    for (let index = 0; index < count2; index++) for (let axis = 0; axis < itemSize; axis++) plain[index * itemSize + axis] = attribute.getComponent(index, axis);
+    geometry.setAttribute(key, new THREE.BufferAttribute(plain, itemSize));
+  }
+  return geometry;
+}
 function joinPiece(meshes, order) {
   const geometries = meshes.map((mesh) => {
-    const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+    const geometry = unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld);
     const count2 = geometry.getAttribute("position").count;
     const name = mesh.material.name;
     const role = name.endsWith("_core") ? 1 : name.endsWith("_lamp") ? 2 : 0;
@@ -35248,16 +37255,17 @@ class ObstacleManager {
     this.outlines = new ObstacleOutlines(scene);
     this.ready = this.loadStyleModels();
   }
-  // The realistic day city has obstacles of its own; every other stage goes by its biome.
+  // The realistic looks have obstacle sets of their own; every other stage goes by its biome.
   obstacleStyle(biome = this.stageDefinition.biome) {
-    return biome === "city" && usesRealisticLook(biome, this.stageDefinition.theme) ? "cityDay" : biome;
+    if (!usesRealisticLook(biome, this.stageDefinition.theme)) return biome;
+    return biome === "city" ? "cityDay" : biome === "factory" ? "factorySunset" : biome;
   }
   loadStyleModels() {
     const style = this.obstacleStyle();
-    if (style !== "cityDay" && style !== "city") return Promise.resolve();
+    if (!hasObstacleSet(style) && style !== "city") return Promise.resolve();
     let load = this.modelLoads.get(style);
     if (!load) {
-      load = style === "city" ? this.loadModel("city:0", "city_container", "shipping_container", 10238492) : loadCityObstacles(`${"./"}models/obstacles/city_day.glb?v=1`).then((models) => {
+      load = !hasObstacleSet(style) ? this.loadModel("city:0", "city_container", "shipping_container", 10238492) : loadObstacleSet(style, `${"./"}models/obstacles/`).then((models) => {
         if (this.disposed) return;
         for (const { variant, group } of models) this.adoptTemplate(`${style}:${variant}`, group);
       }, () => void 0);
@@ -36537,10 +38545,10 @@ class ObstacleManager {
           group.add(hub);
         }
       }
-      const cabin = this.solidObstacle(new THREE.BoxGeometry(0.58, 0.42, 0.58), fadedOchre);
-      cabin.position.set(-0.19, 0.16, -0.02);
-      cabin.rotation.z = -0.06;
-      group.add(cabin);
+      const cabin2 = this.solidObstacle(new THREE.BoxGeometry(0.58, 0.42, 0.58), fadedOchre);
+      cabin2.position.set(-0.19, 0.16, -0.02);
+      cabin2.rotation.z = -0.06;
+      group.add(cabin2);
       const windshield = this.solidObstacle(new THREE.BoxGeometry(0.38, 0.18, 0.025), glass);
       windshield.position.set(-0.19, 0.23, 0.285);
       windshield.rotation.z = -0.06;
@@ -37541,7 +39549,7 @@ function createTwinRailVehicle() {
     26
   );
   centralChassis.name = "central_chassis";
-  const canopy = createOutlinedMesh(
+  const canopy2 = createOutlinedMesh(
     createLoftGeometry([
       { z: -0.48, width: 0.1, bottom: 0.23, top: 0.28 },
       { z: -0.29, width: 0.22, bottom: 0.23, top: 0.39 },
@@ -37553,7 +39561,7 @@ function createTwinRailVehicle() {
     canopyEdgeMaterial,
     18
   );
-  canopy.name = "cockpit_capsule";
+  canopy2.name = "cockpit_capsule";
   const leftRail = createRailAssembly(-1, {
     body: bodyMaterial,
     charcoal: charcoalMaterial,
@@ -37568,7 +39576,7 @@ function createTwinRailVehicle() {
     cyan: cyanMaterial,
     orange: rightThrusterMaterial
   });
-  root.add(centralChassis, canopy, leftRail, rightRail);
+  root.add(centralChassis, canopy2, leftRail, rightRail);
   return {
     root,
     leftRail,
@@ -41081,7 +43089,7 @@ const GRADE_SHADER = {
 const ENVIRONMENT_CAPTURE_POSITION = new THREE.Vector3(0, 1.4, -6);
 const SHIP_SWAP_DELAY_MS = 1800;
 class Game {
-  constructor(container, onSnapshot, options) {
+  constructor(container2, onSnapshot, options) {
     __publicField(this, "scene", new THREE.Scene());
     __publicField(this, "camera");
     __publicField(this, "renderer");
@@ -41587,7 +43595,7 @@ class Game {
       }
       if (this.clearedTime < RESULT_COVER_SECONDS) this.renderFrame();
     });
-    this.container = container;
+    this.container = container2;
     this.onSnapshot = onSnapshot;
     this.audio = new GameAudio(options.sfxVolume, options.bgmVolume, options.muted ?? !platform.isAudioEnabled());
     this.upgrades = { ...options.upgrades };
@@ -41599,7 +43607,7 @@ class Game {
     this.maxPixelRatio = Math.min(window.devicePixelRatio, mobileRenderer ? 1.5 : 2);
     this.bloomScale = mobileRenderer ? 0.55 : 1;
     this.scene.background = new THREE.Color(15855336);
-    this.camera = new THREE.PerspectiveCamera(65, container.clientWidth / container.clientHeight, 0.1, 190);
+    this.camera = new THREE.PerspectiveCamera(65, container2.clientWidth / container2.clientHeight, 0.1, 190);
     this.camera.position.copy(this.previewCameraPosition);
     this.camera.lookAt(this.previewCameraTarget);
     this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
@@ -41609,12 +43617,12 @@ class Game {
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
-    container.appendChild(this.renderer.domElement);
+    container2.appendChild(this.renderer.domElement);
     this.composer = new EffectComposer(this.renderer);
     this.composer.renderTarget2.samples = 4;
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(container.clientWidth, container.clientHeight),
+      new THREE.Vector2(container2.clientWidth, container2.clientHeight),
       0.1,
       0.24,
       0.92
@@ -41629,10 +43637,10 @@ class Game {
     this.gradePass = new ShaderPass(GRADE_SHADER);
     this.gradePass.enabled = false;
     this.composer.addPass(this.gradePass);
-    this.frameCamera(container.clientWidth, container.clientHeight);
-    this.resizeRenderer(container.clientWidth, container.clientHeight);
+    this.frameCamera(container2.clientWidth, container2.clientHeight);
+    this.resizeRenderer(container2.clientWidth, container2.clientHeight);
     this.resizeObserver = new ResizeObserver(this.onContainerResize);
-    this.resizeObserver.observe(container);
+    this.resizeObserver.observe(container2);
     this.hemisphereLight = new THREE.HemisphereLight(16777215, 6582658, 2.5);
     this.keyLight = new THREE.DirectionalLight(16777215, 2.1);
     this.keyLight.position.copy(KEY_LIGHT_POSITION);
@@ -41658,7 +43666,7 @@ class Game {
     this.audio.playMenuMusic();
     this.veil.className = "stage-veil stage-veil--shown";
     this.veil.textContent = "LOADING";
-    container.append(this.veil);
+    container2.append(this.veil);
     this.bindEvents();
     this.publishSnapshot();
     this.animate();
@@ -42093,10 +44101,10 @@ class Game {
     this.realistic = realistic;
     this.sunShadow.setEnabled(realistic);
     this.gradePass.enabled = realistic;
-    this.scene.environmentIntensity = realistic ? realisticWeather(this.stageDefinition.theme, weather).ambient : 1;
+    this.scene.environmentIntensity = realistic ? realisticWeather(this.stageDefinition.biome, this.stageDefinition.theme, weather).ambient : 1;
     if (!realistic) this.scene.environment = null;
     this.player.setRealisticLighting(realistic);
-    this.obstacleManager.setDaylight(realistic ? realisticWeather(this.stageDefinition.theme, weather).daylight : null);
+    this.obstacleManager.setDaylight(realistic ? realisticWeather(this.stageDefinition.biome, this.stageDefinition.theme, weather).daylight : null);
   }
   captureEnvironment() {
     const previous = this.environmentTarget;
