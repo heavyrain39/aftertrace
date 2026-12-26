@@ -2050,14 +2050,14 @@ function requireReactDomClient_production() {
     return 3 === nativeEvent.nodeType ? nativeEvent.parentNode : nativeEvent;
   }
   var restoreTarget = null, restoreQueue = null;
-  function restoreStateOfTarget(target) {
-    var internalInstance = getInstanceFromNode(target);
-    if (internalInstance && (target = internalInstance.stateNode)) {
-      var props = target[internalPropsKey] || null;
-      a: switch (target = internalInstance.stateNode, internalInstance.type) {
+  function restoreStateOfTarget(target2) {
+    var internalInstance = getInstanceFromNode(target2);
+    if (internalInstance && (target2 = internalInstance.stateNode)) {
+      var props = target2[internalPropsKey] || null;
+      a: switch (target2 = internalInstance.stateNode, internalInstance.type) {
         case "input":
           updateInput(
-            target,
+            target2,
             props.value,
             props.defaultValue,
             props.defaultValue,
@@ -2068,7 +2068,7 @@ function requireReactDomClient_production() {
           );
           internalInstance = props.name;
           if ("radio" === props.type && null != internalInstance) {
-            for (props = target; props.parentNode; ) props = props.parentNode;
+            for (props = target2; props.parentNode; ) props = props.parentNode;
             props = props.querySelectorAll(
               'input[name="' + escapeSelectorAttributeValueInsideDoubleQuotes(
                 "" + internalInstance
@@ -2076,7 +2076,7 @@ function requireReactDomClient_production() {
             );
             for (internalInstance = 0; internalInstance < props.length; internalInstance++) {
               var otherNode = props[internalInstance];
-              if (otherNode !== target && otherNode.form === target.form) {
+              if (otherNode !== target2 && otherNode.form === target2.form) {
                 var otherProps = otherNode[internalPropsKey] || null;
                 if (!otherProps) throw Error(formatProdErrorMessage(90));
                 updateInput(
@@ -2092,14 +2092,14 @@ function requireReactDomClient_production() {
               }
             }
             for (internalInstance = 0; internalInstance < props.length; internalInstance++)
-              otherNode = props[internalInstance], otherNode.form === target.form && updateValueIfChanged(otherNode);
+              otherNode = props[internalInstance], otherNode.form === target2.form && updateValueIfChanged(otherNode);
           }
           break a;
         case "textarea":
-          updateTextarea(target, props.value, props.defaultValue);
+          updateTextarea(target2, props.value, props.defaultValue);
           break a;
         case "select":
-          internalInstance = props.value, null != internalInstance && updateOptions(target, !!props.multiple, internalInstance, false);
+          internalInstance = props.value, null != internalInstance && updateOptions(target2, !!props.multiple, internalInstance, false);
       }
     }
   }
@@ -2456,15 +2456,15 @@ function requireReactDomClient_production() {
     var nodeName = elem && elem.nodeName && elem.nodeName.toLowerCase();
     return "input" === nodeName ? !!supportedInputTypes[elem.type] : "textarea" === nodeName ? true : false;
   }
-  function createAndAccumulateChangeEvent(dispatchQueue, inst, nativeEvent, target) {
-    restoreTarget ? restoreQueue ? restoreQueue.push(target) : restoreQueue = [target] : restoreTarget = target;
+  function createAndAccumulateChangeEvent(dispatchQueue, inst, nativeEvent, target2) {
+    restoreTarget ? restoreQueue ? restoreQueue.push(target2) : restoreQueue = [target2] : restoreTarget = target2;
     inst = accumulateTwoPhaseListeners(inst, "onChange");
     0 < inst.length && (nativeEvent = new SyntheticEvent(
       "onChange",
       "change",
       null,
       nativeEvent,
-      target
+      target2
     ), dispatchQueue.push({ event: nativeEvent, listeners: inst }));
   }
   var activeElement$1 = null, activeElementInst$1 = null;
@@ -2507,8 +2507,8 @@ function requireReactDomClient_production() {
       batchedUpdates$1(runEventInBatch, dispatchQueue);
     }
   }
-  function handleEventsForInputEventPolyfill(domEventName, target, targetInst) {
-    "focusin" === domEventName ? (stopWatchingForValueChange(), activeElement$1 = target, activeElementInst$1 = targetInst, activeElement$1.attachEvent("onpropertychange", handlePropertyChange)) : "focusout" === domEventName && stopWatchingForValueChange();
+  function handleEventsForInputEventPolyfill(domEventName, target2, targetInst) {
+    "focusin" === domEventName ? (stopWatchingForValueChange(), activeElement$1 = target2, activeElementInst$1 = targetInst, activeElement$1.attachEvent("onpropertychange", handlePropertyChange)) : "focusout" === domEventName && stopWatchingForValueChange();
   }
   function getTargetInstForInputEventPolyfill(domEventName) {
     if ("selectionchange" === domEventName || "keyup" === domEventName || "keydown" === domEventName)
@@ -9816,11 +9816,11 @@ function requireReactDomClient_production() {
     var listenerSetKey = domEventName + "__bubble";
     JSCompiler_inline_result.has(listenerSetKey) || (addTrappedEventListener(targetElement, domEventName, 2, false), JSCompiler_inline_result.add(listenerSetKey));
   }
-  function listenToNativeEvent(domEventName, isCapturePhaseListener, target) {
+  function listenToNativeEvent(domEventName, isCapturePhaseListener, target2) {
     var eventSystemFlags = 0;
     isCapturePhaseListener && (eventSystemFlags |= 4);
     addTrappedEventListener(
-      target,
+      target2,
       domEventName,
       eventSystemFlags,
       isCapturePhaseListener
@@ -10207,17 +10207,17 @@ function requireReactDomClient_production() {
     while (inst && 5 !== inst.tag && 27 !== inst.tag);
     return inst ? inst : null;
   }
-  function accumulateEnterLeaveListenersForEvent(dispatchQueue, event, target, common, inCapturePhase) {
-    for (var registrationName = event._reactName, listeners = []; null !== target && target !== common; ) {
-      var _instance3 = target, alternate = _instance3.alternate, stateNode = _instance3.stateNode;
+  function accumulateEnterLeaveListenersForEvent(dispatchQueue, event, target2, common, inCapturePhase) {
+    for (var registrationName = event._reactName, listeners = []; null !== target2 && target2 !== common; ) {
+      var _instance3 = target2, alternate = _instance3.alternate, stateNode = _instance3.stateNode;
       _instance3 = _instance3.tag;
       if (null !== alternate && alternate === common) break;
-      5 !== _instance3 && 26 !== _instance3 && 27 !== _instance3 || null === stateNode || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), null != stateNode && listeners.unshift(
-        createDispatchListener(target, stateNode, alternate)
-      )) : inCapturePhase || (stateNode = getListener(target, registrationName), null != stateNode && listeners.push(
-        createDispatchListener(target, stateNode, alternate)
+      5 !== _instance3 && 26 !== _instance3 && 27 !== _instance3 || null === stateNode || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target2, registrationName), null != stateNode && listeners.unshift(
+        createDispatchListener(target2, stateNode, alternate)
+      )) : inCapturePhase || (stateNode = getListener(target2, registrationName), null != stateNode && listeners.push(
+        createDispatchListener(target2, stateNode, alternate)
       )));
-      target = target.return;
+      target2 = target2.return;
     }
     0 !== listeners.length && dispatchQueue.push({ event, listeners });
   }
@@ -12409,13 +12409,13 @@ function requireReactDomClient_production() {
   function ReactDOMHydrationRoot(internalRoot) {
     this._internalRoot = internalRoot;
   }
-  ReactDOMHydrationRoot.prototype.unstable_scheduleHydration = function(target) {
-    if (target) {
+  ReactDOMHydrationRoot.prototype.unstable_scheduleHydration = function(target2) {
+    if (target2) {
       var updatePriority = resolveUpdatePriority();
-      target = { blockedOn: null, target, priority: updatePriority };
+      target2 = { blockedOn: null, target: target2, priority: updatePriority };
       for (var i = 0; i < queuedExplicitHydrationTargets.length && 0 !== updatePriority && updatePriority < queuedExplicitHydrationTargets[i].priority; i++) ;
-      queuedExplicitHydrationTargets.splice(i, 0, target);
-      0 === i && attemptExplicitHydrationTarget(target);
+      queuedExplicitHydrationTargets.splice(i, 0, target2);
+      0 === i && attemptExplicitHydrationTarget(target2);
     }
   };
   var isomorphicReactPackageVersion$jscomp$inline_1840 = React.version;
@@ -12947,6 +12947,10 @@ const PAINT_IDS = Object.keys(SHIP_PAINTS);
 const REVISION = "1.0";
 const HULL = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
 const LIGHTS = /* @__PURE__ */ new Set(["emissive_cyan"]);
+const LIGHT_GAIN = 2.6;
+const NEON_GAIN = 1.7;
+const DEEPEN = 1.2;
+const GLOWING = /* @__PURE__ */ new Set([...LIGHTS, "emissive_white"]);
 const CHAMBERS = { thruster_orange: "chamber", thruster_hot: "ring" };
 const paintFile = (ship, paint) => `models/paints/${ship.toLowerCase()}-${paint}.webp?v=${REVISION}`;
 const flameOf = (paint) => SHIP_PAINTS[paint].whiteHot ? FLAMES.whiteHot : FLAMES.factory;
@@ -12965,8 +12969,10 @@ async function loadPaint(ship, paint) {
 }
 const FINISHES = {
   // The menu's lamps would turn a midnight hull royal blue; its model is the one without a light picture.
-  neon: (strength) => `totalEmissiveRadiance += sampledDiffuseColor.rgb * mark * ${strength.toFixed(2)};
-    #ifndef USE_EMISSIVEMAP
+  neon: (strength) => `#ifdef USE_EMISSIVEMAP
+    totalEmissiveRadiance += pow( sampledDiffuseColor.rgb, vec3( ${DEEPEN.toFixed(2)} ) ) * mark * ${(strength * NEON_GAIN).toFixed(2)};
+    #else
+    totalEmissiveRadiance += sampledDiffuseColor.rgb * mark * ${strength.toFixed(2)};
     diffuseColor.rgb *= 0.6;
     #endif`,
   // A metal shows only what it mirrors, so it turns redder where it leans away, as a scarab does, and one
@@ -13010,6 +13016,19 @@ function applyFinish(material, { neon, plated }) {
     ${PLATED_SUN}`);
   };
   material.customProgramCacheKey = () => finish;
+}
+function brightenLights(root) {
+  const lit = /* @__PURE__ */ new Set();
+  root.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    for (const material of [child.material].flat()) {
+      if (!(material instanceof THREE.MeshStandardMaterial) || !GLOWING.has(material.name) || lit.has(material)) continue;
+      lit.add(material);
+      material.emissiveIntensity *= LIGHT_GAIN;
+      const { emissive } = material;
+      emissive.setRGB(emissive.r ** DEEPEN, emissive.g ** DEEPEN, emissive.b ** DEEPEN);
+    }
+  });
 }
 function wearPaint(root, paint, picture, keepFactory = false) {
   const scheme = picture ? SHIP_PAINTS[paint] : SHIP_PAINTS.factory;
@@ -13408,7 +13427,7 @@ const SHIP_TEXT = {
   },
   "AT-02": {
     picture: "ship-at02",
-    code: "OBM-12",
+    code: "ZBM-12",
     name: "BARBAROI",
     role: "TOUGH",
     line: "Built to haul armor, not to race. Takes one more hit and keeps rolling."
@@ -13674,9 +13693,9 @@ function getPatternDefinition(id) {
   if (!pattern) throw new Error(`Unknown stage pattern: ${id}`);
   return pattern;
 }
-function calculateStageStars(score, hp, maxHp, target) {
-  if (score >= Math.round(target * 0.65) && hp === maxHp) return 3;
-  if (score >= Math.round(target * 0.45)) return 2;
+function calculateStageStars(score, hp, maxHp, target2) {
+  if (score >= Math.round(target2 * 0.65) && hp === maxHp) return 3;
+  if (score >= Math.round(target2 * 0.45)) return 2;
   return 1;
 }
 const WORLDS = [
@@ -15643,10 +15662,10 @@ function addMorphTargets(geometry, targets, parser) {
   let hasMorphNormal = false;
   let hasMorphColor = false;
   for (let i = 0, il = targets.length; i < il; i++) {
-    const target = targets[i];
-    if (target.POSITION !== void 0) hasMorphPosition = true;
-    if (target.NORMAL !== void 0) hasMorphNormal = true;
-    if (target.COLOR_0 !== void 0) hasMorphColor = true;
+    const target2 = targets[i];
+    if (target2.POSITION !== void 0) hasMorphPosition = true;
+    if (target2.NORMAL !== void 0) hasMorphNormal = true;
+    if (target2.COLOR_0 !== void 0) hasMorphColor = true;
     if (hasMorphPosition && hasMorphNormal && hasMorphColor) break;
   }
   if (!hasMorphPosition && !hasMorphNormal && !hasMorphColor) return Promise.resolve(geometry);
@@ -15654,17 +15673,17 @@ function addMorphTargets(geometry, targets, parser) {
   const pendingNormalAccessors = [];
   const pendingColorAccessors = [];
   for (let i = 0, il = targets.length; i < il; i++) {
-    const target = targets[i];
+    const target2 = targets[i];
     if (hasMorphPosition) {
-      const pendingAccessor = target.POSITION !== void 0 ? parser.getDependency("accessor", target.POSITION) : geometry.attributes.position;
+      const pendingAccessor = target2.POSITION !== void 0 ? parser.getDependency("accessor", target2.POSITION) : geometry.attributes.position;
       pendingPositionAccessors.push(pendingAccessor);
     }
     if (hasMorphNormal) {
-      const pendingAccessor = target.NORMAL !== void 0 ? parser.getDependency("accessor", target.NORMAL) : geometry.attributes.normal;
+      const pendingAccessor = target2.NORMAL !== void 0 ? parser.getDependency("accessor", target2.NORMAL) : geometry.attributes.normal;
       pendingNormalAccessors.push(pendingAccessor);
     }
     if (hasMorphColor) {
-      const pendingAccessor = target.COLOR_0 !== void 0 ? parser.getDependency("accessor", target.COLOR_0) : geometry.attributes.color;
+      const pendingAccessor = target2.COLOR_0 !== void 0 ? parser.getDependency("accessor", target2.COLOR_0) : geometry.attributes.color;
       pendingColorAccessors.push(pendingAccessor);
     }
   }
@@ -16628,16 +16647,16 @@ class GLTFParser {
     for (let i = 0, il = animationDef.channels.length; i < il; i++) {
       const channel = animationDef.channels[i];
       const sampler = animationDef.samplers[channel.sampler];
-      const target = channel.target;
-      const name = target.node;
+      const target2 = channel.target;
+      const name = target2.node;
       const input = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.input] : sampler.input;
       const output = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.output] : sampler.output;
-      if (target.node === void 0) continue;
+      if (target2.node === void 0) continue;
       pendingNodes.push(this.getDependency("node", name));
       pendingInputAccessors.push(this.getDependency("accessor", input));
       pendingOutputAccessors.push(this.getDependency("accessor", output));
       pendingSamplers.push(sampler);
-      pendingTargets.push(target);
+      pendingTargets.push(target2);
     }
     return Promise.all([
       Promise.all(pendingNodes),
@@ -16657,12 +16676,12 @@ class GLTFParser {
         const inputAccessor = inputAccessors[i];
         const outputAccessor = outputAccessors[i];
         const sampler = samplers[i];
-        const target = targets[i];
+        const target2 = targets[i];
         if (node === void 0) continue;
         if (node.updateMatrix) {
           node.updateMatrix();
         }
-        const createdTracks = parser._createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target);
+        const createdTracks = parser._createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target2);
         if (createdTracks) {
           for (let k = 0; k < createdTracks.length; k++) {
             tracks.push(createdTracks[k]);
@@ -16864,11 +16883,11 @@ class GLTFParser {
       return scene;
     });
   }
-  _createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target) {
+  _createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target2) {
     const tracks = [];
     const targetName = node.name ? node.name : node.uuid;
     const targetNames = [];
-    if (PATH_PROPERTIES[target.path] === PATH_PROPERTIES.weights) {
+    if (PATH_PROPERTIES[target2.path] === PATH_PROPERTIES.weights) {
       node.traverse(function(object) {
         if (object.morphTargetInfluences) {
           targetNames.push(object.name ? object.name : object.uuid);
@@ -16878,7 +16897,7 @@ class GLTFParser {
       targetNames.push(targetName);
     }
     let TypedKeyframeTrack;
-    switch (PATH_PROPERTIES[target.path]) {
+    switch (PATH_PROPERTIES[target2.path]) {
       case PATH_PROPERTIES.weights:
         TypedKeyframeTrack = NumberKeyframeTrack;
         break;
@@ -16906,7 +16925,7 @@ class GLTFParser {
     const outputArray = this._getArrayFromAccessor(outputAccessor);
     for (let j = 0, jl = targetNames.length; j < jl; j++) {
       const track = new TypedKeyframeTrack(
-        targetNames[j] + "." + PATH_PROPERTIES[target.path],
+        targetNames[j] + "." + PATH_PROPERTIES[target2.path],
         inputAccessor.array,
         outputArray,
         interpolation
@@ -16967,9 +16986,9 @@ function computeBounds(geometry, primitiveDef, parser) {
     const maxDisplacement = new Vector3();
     const vector = new Vector3();
     for (let i = 0, il = targets.length; i < il; i++) {
-      const target = targets[i];
-      if (target.POSITION !== void 0) {
-        const accessor = parser.json.accessors[target.POSITION];
+      const target2 = targets[i];
+      if (target2.POSITION !== void 0) {
+        const accessor = parser.json.accessors[target2.POSITION];
         const min = accessor.min;
         const max = accessor.max;
         if (min !== void 0 && max !== void 0) {
@@ -17031,7 +17050,7 @@ const SHIPS = {
     scan: { y: 0.18, step: 0.085, front: -1.55, rear: 1.55 }
   },
   "AT-02": {
-    file: "models/apex_wedge.glb?v=1.2",
+    file: "models/apex_wedge.glb?v=1.3",
     root: "apex_wedge",
     liftPools: [[-0.66, 0.52, -1.58, -0.5], [0.66, 0.52, -1.58, -0.5], [-0.66, 0.52, 0.24, 1.32], [0.66, 0.52, 0.24, 1.32]],
     boostLight: [0.74, 0.24, 0.05],
@@ -17202,6 +17221,112 @@ const platform = {
     }
   }
 };
+const SCALE$1 = 0.25;
+const SPREADS = [{ radius: 6e-3, weight: 0.55 }, { radius: 0.02, weight: 0.45 }];
+const STRENGTH = 0.45;
+const VERTEX = "varying vec2 at; void main() { at = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }";
+const BLUR = `varying vec2 at; uniform sampler2D picture; uniform vec2 stride; uniform float cut;
+void main() {
+    vec3 sum = vec3( 0.0 ); float total = 0.0;
+    for ( int i = -12; i <= 12; i ++ ) {
+        float weight = exp( - float( i * i ) / 32.0 );
+        vec3 light = min( texture2D( picture, at + stride * float( i ) ).rgb, vec3( 3.0 ) );
+        sum += light * weight * mix( 1.0, smoothstep( 0.5, 0.9, max( light.r, max( light.g, light.b ) ) ), cut ); total += weight;
+    }
+    gl_FragColor = vec4( sum / total, 1.0 );
+}`;
+const LAY = `varying vec2 at; uniform sampler2D tight; uniform sampler2D wide;
+void main() {
+    vec3 light = texture2D( tight, at ).rgb * ${SPREADS[0].weight.toFixed(2)} + texture2D( wide, at ).rgb * ${SPREADS[1].weight.toFixed(2)};
+    light = ${STRENGTH.toFixed(2)} * pow( 1.0 - exp( - light ), vec3( 1.0 / 2.2 ) );
+    gl_FragColor = vec4( light, max( light.r, max( light.g, light.b ) ) );
+}`;
+class LightHalo {
+  constructor(renderer, scene, lamps) {
+    __publicField(this, "quad", new THREE.Mesh(new THREE.PlaneGeometry(2, 2)));
+    __publicField(this, "quadCamera", new THREE.Camera());
+    __publicField(this, "lit", target(true));
+    __publicField(this, "passed", target());
+    __publicField(this, "blurred", [target(), target()]);
+    __publicField(this, "blur", new THREE.ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: BLUR,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      uniforms: { picture: { value: null }, stride: { value: new THREE.Vector2() }, cut: { value: 0 } }
+    }));
+    // Screened, so that a lamp gains a halo and does not itself turn white.
+    __publicField(this, "lay", new THREE.ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: LAY,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      transparent: true,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneMinusDstColorFactor,
+      blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.OneFactor,
+      blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+      uniforms: { tight: { value: this.blurred[0].texture }, wide: { value: this.blurred[1].texture } }
+    }));
+    __publicField(this, "renderer");
+    __publicField(this, "scene");
+    __publicField(this, "lamps");
+    this.renderer = renderer;
+    this.scene = scene;
+    this.lamps = lamps;
+  }
+  setSize(width, height) {
+    for (const each of [this.lit, this.passed, ...this.blurred]) each.setSize(Math.max(1, Math.round(width * SCALE$1)), Math.max(1, Math.round(height * SCALE$1)));
+  }
+  /** Gives its pictures back; the next frame makes them again. */
+  release() {
+    for (const each of [this.lit, this.passed, ...this.blurred]) each.dispose();
+  }
+  /** Gets the shaders ready, so that the first frame does not wait for them. */
+  async compile(camera) {
+    this.renderer.setRenderTarget(this.lit);
+    const ready = this.renderer.compileAsync(this.scene, camera);
+    this.renderer.setRenderTarget(null);
+    await ready;
+  }
+  /** `pictureWidth` is the vehicle picture's share of the canvas width. */
+  draw(camera, pictureWidth) {
+    const { renderer, scene, lamps, lit, passed, blur } = this;
+    const { environmentIntensity } = scene;
+    const levels = lamps.map((lamp) => lamp.intensity);
+    scene.environmentIntensity = 0;
+    for (const lamp of lamps) lamp.intensity = 0;
+    renderer.setRenderTarget(lit);
+    renderer.clear();
+    renderer.render(scene, camera);
+    scene.environmentIntensity = environmentIntensity;
+    lamps.forEach((lamp, index) => {
+      lamp.intensity = levels[index];
+    });
+    SPREADS.forEach(({ radius }, index) => {
+      const step = radius * pictureWidth / 4;
+      this.pass(blur, passed, index ? this.blurred[0] : lit, step, 0, index ? 0 : 1);
+      this.pass(blur, this.blurred[index], passed, 0, step * lit.width / lit.height, 0);
+    });
+    this.quad.material = this.lay;
+    renderer.setRenderTarget(null);
+    renderer.render(this.quad, this.quadCamera);
+  }
+  pass(material, to, from, x, y, cut) {
+    material.uniforms.picture.value = from.texture;
+    material.uniforms.stride.value.set(x, y);
+    material.uniforms.cut.value = cut;
+    this.quad.material = material;
+    this.renderer.setRenderTarget(to);
+    this.renderer.render(this.quad, this.quadCamera);
+  }
+}
+function target(depthBuffer = false) {
+  return new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer });
+}
 const PICTURE_EYES = { front: [-4.2, 1.85, -6.6], rear: [3.3, 2.15, 7] };
 const PICTURE_DISTANCE = { "AT-01": 1, "AT-02": 1.15, "AT-03": 1.15, "AT-X": 1.15 };
 const ECHOES = { front: [0.055, -0.06], rear: [-0.055, 0.075] };
@@ -17218,6 +17343,7 @@ class Turntable {
     __publicField(this, "scene", new THREE.Scene());
     __publicField(this, "camera", new THREE.PerspectiveCamera(24, 1, 0.5, 40));
     __publicField(this, "flat", new THREE.MeshBasicMaterial({ blending: THREE.NoBlending, toneMapped: false }));
+    __publicField(this, "halo");
     __publicField(this, "models", /* @__PURE__ */ new Map());
     __publicField(this, "resizeObserver", new ResizeObserver(() => this.resize()));
     __publicField(this, "show", null);
@@ -17255,6 +17381,7 @@ class Turntable {
     const rim = new THREE.DirectionalLight(12047103, 1.7);
     rim.position.set(-5, 3.2, -4);
     scene.add(key, rim);
+    this.halo = new LightHalo(renderer, scene, [key, rim]);
   }
   /** Shows a vehicle in a box until it is closed. A new paint goes on while it turns. */
   open(show) {
@@ -17271,6 +17398,7 @@ class Turntable {
       this.resize();
       this.begin();
       await this.renderer.compileAsync(this.scene, this.camera);
+      await this.halo.compile(this.camera);
       if (this.show !== show) return;
       this.last = 0;
       this.draw();
@@ -17330,6 +17458,7 @@ class Turntable {
     }).catch(() => void 0);
     this.models.clear();
     this.loaded = null;
+    this.halo.release();
   }
   load(ship) {
     const known = this.models.get(ship);
@@ -17370,6 +17499,7 @@ class Turntable {
     if (!clientWidth || !clientHeight) return;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
     this.renderer.setSize(clientWidth, clientHeight);
+    this.halo.setSize(clientWidth, clientHeight);
     this.camera.aspect = clientWidth / clientHeight;
     if (this.loaded) {
       this.fit();
@@ -17456,6 +17586,7 @@ class Turntable {
     scene.overrideMaterial = null;
     renderer.toneMappingExposure = hidden ? HIDDEN_EXPOSURE : EXPOSURE;
     renderer.render(scene, camera);
+    if (!hidden) this.halo.draw(camera, picture.clientWidth / width);
   }
 }
 let turntable;
@@ -17827,8 +17958,8 @@ class Spring {
     this.stiffness = frequency * frequency;
     this.damping = 2 * dampingRatio * frequency;
   }
-  step(target, delta) {
-    this.velocity += ((target - this.value) * this.stiffness - this.velocity * this.damping) * delta;
+  step(target2, delta) {
+    this.velocity += ((target2 - this.value) * this.stiffness - this.velocity * this.damping) * delta;
     this.value += this.velocity * delta;
   }
   reset() {
@@ -18445,7 +18576,7 @@ function StageSelect({ profile, navigate, onSelect, onMenu, initialStage }) {
         );
       }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "world-row", children: WORLD_SLOTS.map((start) => {
-        const target = WORLDS[(start - 1) / STAGES_PER_WORLD % WORLDS.length];
+        const target2 = WORLDS[(start - 1) / STAGES_PER_WORLD % WORLDS.length];
         const locked = start > profile.unlockedStage;
         return /* @__PURE__ */ jsxRuntimeExports.jsx(
           "button",
@@ -18453,10 +18584,10 @@ function StageSelect({ profile, navigate, onSelect, onMenu, initialStage }) {
             type: "button",
             "data-sfx": "move",
             className: cx("world-chip", start === worldStart && "is-selected"),
-            style: { "--chip": target.flood },
+            style: { "--chip": target2.flood },
             disabled: locked,
             "aria-pressed": start === worldStart,
-            "aria-label": `${target.name}, stages ${start} to ${start + STAGES_PER_WORLD - 1}${locked ? ", locked" : ""}`,
+            "aria-label": `${target2.name}, stages ${start} to ${start + STAGES_PER_WORLD - 1}${locked ? ", locked" : ""}`,
             onClick: () => openWorld(start)
           },
           start
@@ -18589,14 +18720,14 @@ class RouteCourse {
     return this.random() < (this.previousRow === "dodge" ? 0.45 : 0.2) ? "hop" : "dodge";
   }
   layLine(end, moves, hopOver, feastFrom, crowned) {
-    let target = this.lineLane;
+    let target2 = this.lineLane;
     let next = 0;
     let hung = false;
     for (; this.nextRingAt < end; this.nextRingAt += RING_STEP$1) {
       const at = this.nextRingAt;
-      while (next < moves.length && at >= moves[next].at) target = moves[next++].lane;
+      while (next < moves.length && at >= moves[next].at) target2 = moves[next++].lane;
       const step = RING_STEP$1 / SLIDE_LENGTH$1;
-      this.lineLane += Math.max(-step, Math.min(step, target - this.lineLane));
+      this.lineLane += Math.max(-step, Math.min(step, target2 - this.lineLane));
       if (hopOver !== null && at > hopOver - HOP_CLEARING && at < hopOver + this.hopLength / 2) {
         if (!hung) this.hangHopRings(hopOver, crowned);
         hung = true;
@@ -18845,9 +18976,9 @@ function ResultPanel({ snapshot, ship, paint, previousBestStars, previousBestSco
       ] })
     ] });
   }
-  const animatedValue = (target, index) => {
+  const animatedValue = (target2, index) => {
     const rowProgress = Math.max(0, Math.min(1, (tallyProgress - index * 0.055) / 0.7));
-    return Math.round(target * rowProgress);
+    return Math.round(target2 * rowProgress);
   };
   const scoreRows = [
     { label: "DRIVE", value: snapshot.scoreBreakdown.drive },
@@ -19055,8 +19186,8 @@ function useTickingNumber(targetValue, oneByOne = false, snapToTarget = false, f
   }, [oneByOne, platformPaused, reducedMotion]);
   return reducedMotion ? roundedTarget : displayValue;
 }
-function TickingNumber({ target, oneByOne = false, snapToTarget = false, fastDropToZero = false, grouped = false }) {
-  const value = useTickingNumber(target, oneByOne, snapToTarget, fastDropToZero);
+function TickingNumber({ target: target2, oneByOne = false, snapToTarget = false, fastDropToZero = false, grouped = false }) {
+  const value = useTickingNumber(target2, oneByOne, snapToTarget, fastDropToZero);
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: grouped ? value.toLocaleString("en-US") : value.toString() });
 }
 function ActionButton({ action, className, label, onAct, children }) {
@@ -21122,9 +21253,9 @@ async function uploadTextures(renderer, scene, isCurrent) {
     }
   }
 }
-function compileScene(renderer, scene, camera, target) {
+function compileScene(renderer, scene, camera, target2) {
   const previousTarget = renderer.getRenderTarget();
-  renderer.setRenderTarget(target);
+  renderer.setRenderTarget(target2);
   const compiled = renderer.compileAsync(scene, camera);
   renderer.setRenderTarget(previousTarget);
   return settle(compiled, 9e3);
@@ -21263,11 +21394,11 @@ const SKY_BODY_ANGLES = {
   desert: { day: [18, 28], sunset: [18, 7], night: [18, 9.5] },
   abandonedCity: { day: [20, 26], sunset: [18, 8], night: [18, 10] }
 };
-function getSkyBodyDirection(biome, theme, target) {
+function getSkyBodyDirection(biome, theme, target2) {
   const [azimuth, elevation] = SKY_BODY_ANGLES[biome][theme];
   const azimuthRadians = THREE.MathUtils.degToRad(azimuth);
   const elevationRadians = THREE.MathUtils.degToRad(elevation);
-  return target.set(
+  return target2.set(
     -Math.sin(azimuthRadians) * Math.cos(elevationRadians),
     Math.sin(elevationRadians),
     -Math.cos(azimuthRadians) * Math.cos(elevationRadians)
@@ -23734,8 +23865,8 @@ class CoastEnvironmentKit {
   }
   // The shared sky dome reads the theme's sun from here, so the disc it draws and
   // the glitter the water reflects always share one direction.
-  getSunDirection(target) {
-    return target.copy(this.sunBaseDirection);
+  getSunDirection(target2) {
+    return target2.copy(this.sunBaseDirection);
   }
   // The dome and the far silhouettes yaw slowly with the road heading. The reflected
   // sun turns with them, otherwise the glitter path would slide off the disc in turns.
@@ -23765,8 +23896,8 @@ class CoastEnvironmentKit {
     if (this.seaTime.value > SEA_TIME_WRAP) this.seaTime.value -= SEA_TIME_WRAP;
     this.seaTravel.value += speed * delta;
     if (this.seaTravel.value > SEA_TRAVEL_WRAP) this.seaTravel.value -= SEA_TRAVEL_WRAP;
-    const target = roadElevation - SEA_DROP;
-    this.seaLevel = target < this.seaLevel ? target : THREE.MathUtils.damp(this.seaLevel, target, 6, delta);
+    const target2 = roadElevation - SEA_DROP;
+    this.seaLevel = target2 < this.seaLevel ? target2 : THREE.MathUtils.damp(this.seaLevel, target2, 6, delta);
     if (this.seaMesh) this.seaMesh.position.y = this.seaLevel;
   }
   createModule(kind, side, row, layoutVariant) {
@@ -27499,11 +27630,11 @@ class SilhouetteBuilder {
     this.placement = { x: Math.sin(azimuth) * radius, z: -Math.cos(azimuth) * radius, yaw: -azimuth };
     return this.placement;
   }
-  toWorld(target, x, y, z) {
+  toWorld(target2, x, y, z) {
     const { yaw } = this.placement;
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
-    return target.set(
+    return target2.set(
       this.placement.x + x * cos + z * sin,
       y,
       this.placement.z - x * sin + z * cos
@@ -28035,46 +28166,46 @@ const SKY_LOOKS = {
 };
 const scratchColor = new THREE.Color();
 const scratchBackground = new THREE.Color();
-function resolveSkyLook(biome, theme, weather, target) {
-  Object.assign(target, SKY_LOOKS[biome][theme]);
+function resolveSkyLook(biome, theme, weather, target2) {
+  Object.assign(target2, SKY_LOOKS[biome][theme]);
   if (weather === "overcast") {
-    target.power = 1.15;
-    target.glow *= 0.22;
-    target.aureole *= 0.5;
-    target.disc = 0;
-    target.clouds = 0;
-    target.hazeTop += 5;
+    target2.power = 1.15;
+    target2.glow *= 0.22;
+    target2.aureole *= 0.5;
+    target2.disc = 0;
+    target2.clouds = 0;
+    target2.hazeTop += 5;
   } else if (weather === "rain") {
-    target.power = 1.35;
-    target.glow *= 0.08;
-    target.aureole *= 0.25;
-    target.disc = 0;
-    target.clouds = 0;
-    target.hazeTop += 7;
+    target2.power = 1.35;
+    target2.glow *= 0.08;
+    target2.aureole *= 0.25;
+    target2.disc = 0;
+    target2.clouds = 0;
+    target2.hazeTop += 7;
   } else if (weather === "snow") {
-    target.power = 1.2;
-    target.glow *= 0.18;
-    target.aureole *= 0.4;
-    target.disc = 0;
-    target.clouds = 0;
-    target.hazeTop += 6;
+    target2.power = 1.2;
+    target2.glow *= 0.18;
+    target2.aureole *= 0.4;
+    target2.disc = 0;
+    target2.clouds = 0;
+    target2.hazeTop += 6;
   } else if (weather === "sandstorm") {
-    target.power = 0.95;
-    target.glow *= 0.6;
-    target.disc *= 0.42;
-    target.discRadius *= 1.7;
-    target.clouds = 0;
-    target.hazeTop += 4;
+    target2.power = 0.95;
+    target2.glow *= 0.6;
+    target2.disc *= 0.42;
+    target2.discRadius *= 1.7;
+    target2.clouds = 0;
+    target2.hazeTop += 4;
   }
-  return target;
+  return target2;
 }
-function resolveZenith(look2, weather, background, target) {
-  target.setHex(look2.zenith);
-  if (weather === "clear") return target;
+function resolveZenith(look2, weather, background, target2) {
+  target2.setHex(look2.zenith);
+  if (weather === "clear") return target2;
   scratchBackground.setHex(background);
   const settings = weather === "overcast" ? [0.86, 0.82] : weather === "rain" ? [0.76, 0.9] : weather === "snow" ? [0.94, 0.85] : [0.82, 0.7];
   scratchColor.copy(scratchBackground).multiplyScalar(settings[0]);
-  return target.lerp(scratchColor, settings[1]);
+  return target2.lerp(scratchColor, settings[1]);
 }
 const SKY_RADIUS = 150;
 const CLOUD_BAND_TOP = 27;
@@ -30470,9 +30601,9 @@ class MeshBuilder {
     const geometry = source.clone().applyMatrix4(matrix);
     const buffer = this.get(material);
     const base = buffer.position.length / 3;
-    const push = (target, name) => {
+    const push = (target2, name) => {
       const array = geometry.getAttribute(name).array;
-      for (let index = 0; index < array.length; index++) target.push(array[index]);
+      for (let index = 0; index < array.length; index++) target2.push(array[index]);
     };
     push(buffer.position, "position");
     push(buffer.normal, "normal");
@@ -30524,7 +30655,7 @@ class MeshBuilder {
     }
   }
   // One mesh per material, plus one position-only proxy that carries the block's shadow.
-  build(target, shadowMaterial) {
+  build(target2, shadowMaterial) {
     for (const [material, buffer] of this.buffers) {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(buffer.position, 3));
@@ -30536,13 +30667,13 @@ class MeshBuilder {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.receiveShadow = true;
       mesh.castShadow = material.alphaTest > 0;
-      target.add(mesh);
+      target2.add(mesh);
     }
     const proxy = new THREE.BufferGeometry();
     proxy.setAttribute("position", new THREE.Float32BufferAttribute(this.shadow, 3));
     const caster = new THREE.Mesh(proxy, shadowMaterial);
     caster.castShadow = true;
-    target.add(caster);
+    target2.add(caster);
   }
 }
 const SPECIES = [
@@ -30587,8 +30718,8 @@ class Buffers {
   }
 }
 const UP = new THREE.Vector3(0, 1, 0);
-function tube(target, points, radii, sides, shade2) {
-  const base = target.position.length / 3;
+function tube(target2, points, radii, sides, shade2) {
+  const base = target2.position.length / 3;
   const along = new THREE.Vector3();
   const side = new THREE.Vector3();
   const other = new THREE.Vector3();
@@ -30603,17 +30734,17 @@ function tube(target, points, radii, sides, shade2) {
       const nx = side.x * Math.cos(angle) + other.x * Math.sin(angle);
       const ny = side.y * Math.cos(angle) + other.y * Math.sin(angle);
       const nz = side.z * Math.cos(angle) + other.z * Math.sin(angle);
-      target.position.push(points[ring].x + nx * radii[ring], points[ring].y + ny * radii[ring], points[ring].z + nz * radii[ring]);
-      target.normal.push(nx, ny, nz);
-      target.uv.push(step / sides * 0.5, length * 0.05);
-      target.color.push(shade2[ring], shade2[ring], shade2[ring]);
+      target2.position.push(points[ring].x + nx * radii[ring], points[ring].y + ny * radii[ring], points[ring].z + nz * radii[ring]);
+      target2.normal.push(nx, ny, nz);
+      target2.uv.push(step / sides * 0.5, length * 0.05);
+      target2.color.push(shade2[ring], shade2[ring], shade2[ring]);
     }
   }
   const stride = sides + 1;
   for (let ring = 0; ring + 1 < points.length; ring++) {
     for (let step = 0; step < sides; step++) {
       const a = base + ring * stride + step;
-      target.index.push(a, a + 1, a + stride + 1, a, a + stride + 1, a + stride);
+      target2.index.push(a, a + 1, a + stride + 1, a, a + stride + 1, a + stride);
     }
   }
 }
@@ -30624,18 +30755,18 @@ const bezier = (a, b, c, t) => new THREE.Vector3(
 );
 const LEAF_CELLS = [[0, 0.5], [0.5, 0.5], [0, 0]];
 const BLOSSOM_CELL = [0.5, 0];
-function pushSpray(target, foot, up, right, size, cell, shadeAt) {
-  const base = target.position.length / 3;
+function pushSpray(target2, foot, up, right, size, cell, shadeAt) {
+  const base = target2.position.length / 3;
   const normal = new THREE.Vector3();
   for (const [r, t] of [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]) {
     const point = foot.clone().addScaledVector(right, r * size).addScaledVector(up, t * size);
     const [red, green, blue] = shadeAt(point, normal);
-    target.position.push(point.x, point.y, point.z);
-    target.normal.push(normal.x, normal.y, normal.z);
-    target.uv.push(cell[0] + (r + 0.5) * 0.5, cell[1] + t * 0.5);
-    target.color.push(red, green, blue);
+    target2.position.push(point.x, point.y, point.z);
+    target2.normal.push(normal.x, normal.y, normal.z);
+    target2.uv.push(cell[0] + (r + 0.5) * 0.5, cell[1] + t * 0.5);
+    target2.color.push(red, green, blue);
   }
-  target.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  target2.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
 }
 function grow$1(species, seed) {
   const next = random(seed);
@@ -30712,21 +30843,21 @@ function grow$1(species, seed) {
 }
 function growShrub(seed, blossom) {
   const next = random(seed);
-  const target = new Buffers();
+  const target2 = new Buffers();
   for (let card = 0; card < 5; card++) {
     const angle = card * 2.39996 + next();
     const up = new THREE.Vector3(Math.cos(angle) * 0.55, 0.85, Math.sin(angle) * 0.55).normalize();
     const right = new THREE.Vector3(-Math.sin(angle), 0.15, Math.cos(angle)).normalize();
     const flower = blossom && card % 2 === 1;
     const tone = 0.85 + next() * 0.25;
-    pushSpray(target, new THREE.Vector3(0, -0.12, 0), up, right, 0.62 + next() * 0.16, flower ? BLOSSOM_CELL : LEAF_CELLS[Math.floor(next() * 3)], (point, normal) => {
+    pushSpray(target2, new THREE.Vector3(0, -0.12, 0), up, right, 0.62 + next() * 0.16, flower ? BLOSSOM_CELL : LEAF_CELLS[Math.floor(next() * 3)], (point, normal) => {
       normal.set(point.x, 0.55 + point.y, point.z).normalize();
       const shade2 = tone * (0.45 + 0.6 * THREE.MathUtils.smoothstep(point.y, -0.1, 0.5));
       const tint = flower ? blossom : [0.8, 0.98, 0.72];
       return [tint[0] * shade2, tint[1] * shade2, tint[2] * shade2];
     });
   }
-  return target.finish();
+  return target2.finish();
 }
 function createTreeModels() {
   return SPECIES.map((species, kind) => [0, 1].map((variant) => grow$1(species, kind * 7 + variant * 31 + 5)));
@@ -32571,13 +32702,13 @@ class Environment {
     const indices = new Uint32Array(quads * 6);
     for (let quad = 0; quad < quads; quad++) {
       const vertex = quad * 4;
-      const target = quad * 6;
-      indices[target] = vertex;
-      indices[target + 1] = vertex + 1;
-      indices[target + 2] = vertex + 2;
-      indices[target + 3] = vertex;
-      indices[target + 4] = vertex + 2;
-      indices[target + 5] = vertex + 3;
+      const target2 = quad * 6;
+      indices[target2] = vertex;
+      indices[target2 + 1] = vertex + 1;
+      indices[target2 + 2] = vertex + 2;
+      indices[target2 + 3] = vertex;
+      indices[target2 + 4] = vertex + 2;
+      indices[target2 + 5] = vertex + 3;
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", position);
@@ -40629,6 +40760,7 @@ class Player {
       const rightRail = gltf.scene.getObjectByName("right_rail_assembly");
       if (!importedRoot || !leftRail || !rightRail) return;
       wearPaint(importedRoot, paint, coat);
+      brightenLights(importedRoot);
       if (coat) this.setFlame(flameOf(paint));
       const thrusters = [];
       importedRoot.traverse((child) => {
@@ -42882,8 +43014,8 @@ class TutorialCourse {
         else this.miss = row.jumpedAhead ? "early" : "hit";
       }
     }
-    const target = hold ? HOLD_PACE : 1;
-    this.pace += (target - this.pace) * (1 - Math.exp(-(hold ? 16 : 12) * delta));
+    const target2 = hold ? HOLD_PACE : 1;
+    this.pace += (target2 - this.pace) * (1 - Math.exp(-(hold ? 16 : 12) * delta));
     if (!hold && this.pace > 0.98) this.pace = 1;
     return this.pace;
   }
@@ -44065,7 +44197,7 @@ class Game {
     await settle(Promise.all([this.player.ready, this.obstacleManager.ready, this.environment.texturesReady, document.fonts.load("italic 900 60px Kanit")]), 1e4);
     if (!isCurrent()) return window.clearTimeout(veilTimer);
     const { renderer, scene, camera } = this;
-    const target = this.composer.renderTarget2;
+    const target2 = this.composer.renderTarget2;
     const warmup = this.obstacleManager.createWarmupObjects();
     if (warmup) {
       warmup.objects.visible = false;
@@ -44076,9 +44208,9 @@ class Game {
     this.sunShadow.update(this.distance, this.cameraRoadElevation);
     await uploadTextures(renderer, scene, isCurrent);
     if (isCurrent()) scene.environment = null;
-    if (isCurrent()) await compileScene(renderer, scene, camera, target);
+    if (isCurrent()) await compileScene(renderer, scene, camera, target2);
     if (isCurrent()) this.captureEnvironment();
-    if (isCurrent()) await compileScene(renderer, scene, camera, target);
+    if (isCurrent()) await compileScene(renderer, scene, camera, target2);
     if (isCurrent()) {
       const distortion = this.speedDistortionPass.enabled;
       this.speedDistortionPass.enabled = this.impactBlur.pass.enabled = true;
@@ -44113,12 +44245,12 @@ class Game {
     this.obstacleManager.setVisible(false);
     this.environment.anchorSky(ENVIRONMENT_CAPTURE_POSITION);
     this.scene.environment = null;
-    const target = this.pmrem.fromScene(this.scene, 0, 0.1, 220, { size: 256, position: ENVIRONMENT_CAPTURE_POSITION });
+    const target2 = this.pmrem.fromScene(this.scene, 0, 0.1, 220, { size: 256, position: ENVIRONMENT_CAPTURE_POSITION });
     this.player.mesh.visible = hidden;
     this.obstacleManager.setVisible(true);
-    this.environmentTarget = target;
-    this.scene.environment = this.realistic ? target.texture : null;
-    this.player.setEnvironmentMap(target.texture);
+    this.environmentTarget = target2;
+    this.scene.environment = this.realistic ? target2.texture : null;
+    this.player.setEnvironmentMap(target2.texture);
     previous == null ? void 0 : previous.dispose();
   }
   finish(status) {
@@ -44441,11 +44573,11 @@ class Game {
     this.composer.render();
   }
   updateSpeedDistortion(delta) {
-    const target = this.status === "running" ? this.getBoostPush() : this.status === "clearing" && (this.overdriveTime > 0 || this.clearTimer > this.clearHoldDuration) ? 1 : 0;
+    const target2 = this.status === "running" ? this.getBoostPush() : this.status === "clearing" && (this.overdriveTime > 0 || this.clearTimer > this.clearHoldDuration) ? 1 : 0;
     this.speedDistortionStrength = THREE.MathUtils.damp(
       this.speedDistortionStrength,
-      target,
-      target > 0 ? 6.5 : 8,
+      target2,
+      target2 > 0 ? 6.5 : 8,
       delta
     );
     const motion = this.gradePass.uniforms.motion.value;
