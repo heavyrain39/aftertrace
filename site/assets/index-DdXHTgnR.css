@@ -1790,12 +1790,18 @@ button:disabled {
 }
 
 .ships-line--blurb {
-  display: none;
+  min-height: 2.5em;
+  margin-block: calc(var(--u) * 1.8) 0;
+  line-height: 1.25;
 }
 
-@container (max-aspect-ratio: 51 / 100) {
+@container (min-aspect-ratio: 51 / 100) and (max-aspect-ratio: 99 / 100) {
+  .ships-title span:first-child {
+    font-size: calc(var(--u) * 11);
+  }
+
   .ships-line--blurb {
-    display: flex;
+    font-size: max(12px, calc(var(--u) * 3.7));
   }
 }
 
@@ -4307,8 +4313,21 @@ button:disabled {
     width: 100%;
   }
 
+  .ships-role {
+    margin-bottom: calc(var(--u) * 1.8);
+  }
+
+  .ships-traits {
+    gap: calc(var(--u) * .8);
+  }
+
+  .ships-line--blurb {
+    margin-top: calc(var(--u) * 1.4);
+    font-size: max(12px, calc(var(--u) * 3.6));
+  }
+
   .ships-paint {
-    margin-block: calc(var(--u) * 2) calc(var(--u) * 2.4);
+    margin-block: calc(var(--u) * 1.4) calc(var(--u) * 1.8);
   }
 
   .ships-bays {
@@ -4316,12 +4335,13 @@ button:disabled {
   }
 
   .ships-bay {
-    min-height: calc(var(--u) * 18);
+    min-height: calc(var(--u) * 16.5);
+    gap: calc(var(--u) * .6);
   }
 
   .ships-act {
-    height: calc(var(--u) * 20);
-    margin-block: calc(var(--u) * 3.6) calc(var(--u) * 5);
+    height: calc(var(--u) * 18);
+    margin-block: calc(var(--u) * 2.6) calc(var(--u) * 4);
     padding-right: calc(var(--u) * 11);
     grid-row: 3;
   }
@@ -4372,6 +4392,10 @@ button:disabled {
     margin-block: 0 calc(var(--u) * 7);
     padding-inline: calc(var(--u) * 5) 0;
     grid-area: 3 / 1;
+  }
+
+  .hangar-bay b {
+    font-size: calc(var(--u) * 3.7);
   }
 
   .ui.hud {

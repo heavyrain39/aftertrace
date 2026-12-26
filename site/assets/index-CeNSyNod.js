@@ -12896,27 +12896,31 @@ function cx(...names) {
 const SHIP_TEXT = {
   "AT-01": {
     picture: "ship",
-    name: ["TWIN", "BURN"],
+    code: "AT-01",
+    name: "TWIN BURN",
     role: "ALL-ROUNDER",
-    line: "No weak spot, and the beam that reaches farthest."
+    line: "The AFTERTRACE original. No tricks, no weak spot."
   },
   "AT-02": {
     picture: "ship-at02",
-    name: ["APEX", "WEDGE"],
+    code: "OBM-12",
+    name: "BARBAROI",
     role: "TOUGH",
-    line: "Takes one more hit and hardly slows down. Its boost is milder."
+    line: "Built to haul armor, not to race. Takes one more hit and keeps rolling."
   },
   "AT-03": {
     picture: "ship-at03",
-    name: ["CATAMARAN", "EVO"],
+    code: "S3314",
+    name: "CORSESCA",
     role: "BOOSTER",
-    line: "The hardest, longest boost and quick lane changes. Two hits end the run."
+    line: "Hand-built for one thing: the straight. Nothing in the catalog boosts harder."
   },
   "AT-X": {
     picture: "ship-atx",
-    name: ["INTERCEPTOR", "FANG"],
+    code: "X000",
+    name: "TRACE O",
     role: "BLINK DRIVE",
-    line: "It is in the next lane before you see it move. Two hits end the run."
+    line: "Never finished, never registered, never seen changing lanes."
   }
 };
 const HIDDEN_NAME = "IN THE SHADOW";
@@ -13575,7 +13579,7 @@ function CollectionPanel({ profile, stage, driving, paint, onShip, onBack }) {
       const status = shipStatus(profile, id, driving);
       return /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: cx("hangar-bay", status === "driving" && "hangar-bay--active", (status === "hidden" || waitsForReveal(profile, id)) && "hangar-bay--hidden"), onClick: () => onShip(id), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id, paint: id === driving ? paint : wornPaint(profile, id) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: SHIP_TEXT[id].code }),
         status === "driving" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "DRIVING" }),
         status === "owned" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "OWNED" }),
         status === "hidden" && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
@@ -16489,21 +16493,21 @@ const SHIPS = {
     scan: { y: 0.18, step: 0.085, front: -1.55, rear: 1.55 }
   },
   "AT-02": {
-    file: "models/apex_wedge.glb?v=1.1",
+    file: "models/apex_wedge.glb?v=1.2",
     root: "apex_wedge",
     liftPools: [[-0.66, 0.52, -1.58, -0.5], [0.66, 0.52, -1.58, -0.5], [-0.66, 0.52, 0.24, 1.32], [0.66, 0.52, 0.24, 1.32]],
     boostLight: [0.74, 0.24, 0.05],
     scan: { y: 0.12, step: 0.11, front: -1.95, rear: 1.55 }
   },
   "AT-03": {
-    file: "models/catamaran_evo.glb?v=1.1",
+    file: "models/catamaran_evo.glb?v=1.2",
     root: "catamaran_evo",
     liftPools: [[-0.6, 0.48, -1.75, -0.25], [0.6, 0.48, -1.75, -0.25], [-0.42, 0.4, 0, 0.95], [0.42, 0.4, 0, 0.95]],
     boostLight: [0.56, 0.24, 0.35],
     scan: { y: 0.1, step: 0.11, front: -1.9, rear: 1.6 }
   },
   "AT-X": {
-    file: "models/interceptor_fang.glb?v=1.0",
+    file: "models/interceptor_fang.glb?v=1.1",
     root: "interceptor_fang",
     liftPools: [[-0.64, 0.4, -1.5, -0.7], [0.64, 0.4, -1.5, -0.7], [-0.55, 0.44, 0.38, 1.22], [0.55, 0.44, 0.38, 1.22]],
     boostLight: [0.58, 0.24, 0.35],
@@ -16996,7 +17000,7 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
   const paintForSale = !paintOwned && profile.ships.includes(selected);
   const text = SHIP_TEXT[selected];
   const offer = SHIP_OFFERS[selected];
-  const name = shadowed ? [selected, HIDDEN_NAME] : text.name;
+  const title = [text.code, shadowed ? HIDDEN_NAME : text.name];
   const bars = shipBars(selected, profile.upgrades);
   const rival = shipBars(driving, profile.upgrades);
   reactExports.useEffect(() => {
@@ -17094,7 +17098,8 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
   const missing = price - profile.walletRings;
   const short = paintForSale ? missing > 0 : status === "short";
   const forSale = !short && (paintForSale || status === "forsale");
-  const [label, description] = bought ? ["SOLD!", `${selected} is yours`] : painted ? ["PAINTED!", `${selected} wears ${scheme.name}`] : paintForSale ? short ? ["LOCKED", `${missing} more rings needed for ${scheme.name}`] : ["PAINT", `Paint ${selected} in ${scheme.name} for ${price} rings`] : status === "driving" ? ["RACE", `Race stage ${stage} in ${selected}`] : status === "owned" ? ["DRIVE IT", `Drive ${selected}`] : shadowed ? ["HIDDEN", `${selected} needs ${offer.stars} stars, you have ${stars}`] : status === "forsale" ? ["BUY", `Buy ${selected} for ${offer.price} rings`] : ["LOCKED", `${missing} more rings needed for ${selected}`];
+  const called = shadowed ? text.code : title.join(" ");
+  const [label, description] = bought ? ["SOLD!", `${called} is yours`] : painted ? ["PAINTED!", `${called} wears ${scheme.name}`] : paintForSale ? short ? ["LOCKED", `${missing} more rings needed for ${scheme.name}`] : ["PAINT", `Paint ${called} in ${scheme.name} for ${price} rings`] : status === "driving" ? ["RACE", `Race stage ${stage} in ${called}`] : status === "owned" ? ["DRIVE IT", `Drive ${called}`] : shadowed ? ["HIDDEN", `${called} needs ${offer.stars} stars, you have ${stars}`] : status === "forsale" ? ["BUY", `Buy ${called} for ${offer.price} rings`] : ["LOCKED", `${missing} more rings needed for ${called}`];
   const idle = shadowed || short;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "main",
@@ -17110,9 +17115,9 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
       },
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars, rings }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: cx("ships-title", direction > 0 ? "enter-right" : "enter-left"), children: name.map((line, index) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { "--letters": line.length }, children: [
-          line,
-          index === 0 && " "
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: cx("ships-title", direction > 0 ? "enter-right" : "enter-left"), children: title.map((line, index) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { "--letters": line.length }, children: [
+          index > 0 && " ",
+          line
         ] }, line)) }, `${selected}-${shadowed}`),
         /* @__PURE__ */ jsxRuntimeExports.jsxs(RoadBand, { world: getWorld(stage), className: "ships-band", children: [
           bought && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ships-rush", "aria-hidden": "true", children: [
@@ -17134,7 +17139,7 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
             /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: shadowed ? `${offer.stars} STARS` : text.role }),
             !shadowed && selected !== driving && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
               "VS ",
-              driving
+              SHIP_TEXT[driving].code
             ] })
           ] }),
           shadowed ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ships-stars", children: [
@@ -17205,7 +17210,7 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
                 onClick: () => select(id),
                 children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id, paint: paintOf(id) }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: SHIP_TEXT[id].code }),
                   bayStatus === "hidden" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
                     /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, {}),
                     " ",
@@ -17386,8 +17391,8 @@ function StorePanel({ profile, stage, ship, paint, onPurchase, onShips, onBack, 
     ] }, upgrade.id),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(RoadBand, { world: getWorld(stage), className: "garage-band", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: model, className: "garage-ship", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TurningShip, { view: "rear", ship, paint }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: "garage-swap", onClick: onShips, "aria-label": `Ships and paint. Driving ${ship}`, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: ship }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: "garage-swap", onClick: onShips, "aria-label": `Ships and paint. Driving ${SHIP_TEXT[ship].code} ${SHIP_TEXT[ship].name}`, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: SHIP_TEXT[ship].code }),
         " SHIP & PAINT"
       ] })
     ] }),
