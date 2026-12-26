@@ -17416,7 +17416,7 @@ function useCount(value) {
 }
 const SHIP_MOMENTS = { bought: 1700, revealed: 1500, painted: 1100, chosen: 520 };
 const REVEAL_DELAY_MS = 520;
-const SWIPE_PX = 36;
+const SWIPE_PX$1 = 36;
 const BAY_NOTES = { driving: "DRIVING", owned: "OWNED" };
 const count = (value) => value.toLocaleString("en-US");
 function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBuy, onChoose, onReveal, onBuyPaint, onWearPaint, onSound, onRace, onBack }) {
@@ -17513,7 +17513,7 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
     swipeStart.current = null;
     if (start === null) return;
     const travel = event.clientX - start;
-    if (Math.abs(travel) >= SWIPE_PX) step(travel < 0 ? 1 : -1);
+    if (Math.abs(travel) >= SWIPE_PX$1) step(travel < 0 ? 1 : -1);
   };
   const act = () => {
     if (playing === "bought" || playing === "revealed" || playing === "painted") return;
@@ -18355,8 +18355,8 @@ const KEYBOARD = {
 };
 const TOUCH = {
   ...KEYBOARD,
-  steer: { keys: ["TAP"], word: "LEFT OR RIGHT", goal: "FOLLOW THE RINGS" },
-  jump: { ...KEYBOARD.jump, keys: ["TAP"] },
+  steer: { ...KEYBOARD.steer, keys: ["TAP", "SWIPE"] },
+  jump: { ...KEYBOARD.jump, keys: ["TAP", "SWIPE UP"] },
   boost: { ...KEYBOARD.boost, keys: ["TAP"] }
 };
 const MISSES = {
@@ -18367,8 +18367,11 @@ function LessonGuide({ lesson, touch }) {
   const { keys, word, goal } = (touch ? TOUCH : KEYBOARD)[lesson.step];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("lesson", lesson.now && "lesson--now"), role: "status", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "lesson-ask", children: [
-        keys.map((key) => /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: key }, key)),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: cx("lesson-ask", touch && keys.length > 1 && "lesson-ask--either"), children: [
+        keys.map((key, index) => /* @__PURE__ */ jsxRuntimeExports.jsxs(reactExports.Fragment, { children: [
+          touch && index > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "OR" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: key })
+        ] }, key)),
         lesson.step === "charge" && /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: word })
       ] }),
@@ -18735,19 +18738,25 @@ function TickingNumber({ target, oneByOne = false, snapToTarget = false, fastDro
   const value = useTickingNumber(target, oneByOne, snapToTarget, fastDropToZero);
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: grouped ? value.toLocaleString("en-US") : value.toString() });
 }
-function ActionButton({ className, label, onAct, children }) {
+function ActionButton({ action, className, label, onAct, children }) {
+  const [pressed, setPressed] = reactExports.useState(false);
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     "button",
     {
       type: "button",
-      className: cx("hud-action", className),
+      className: cx("hud-action", `hud-action--${action}`, pressed && "is-pressed", className),
+      "data-touch": action,
       "aria-label": label,
       tabIndex: -1,
       "data-sfx": "none",
       onPointerDown: (event) => {
         event.preventDefault();
-        onAct();
+        setPressed(true);
+        if (event.pointerType === "mouse") onAct();
       },
+      onPointerUp: () => setPressed(false),
+      onPointerCancel: () => setPressed(false),
+      onPointerLeave: () => setPressed(false),
       onMouseDown: (event) => event.preventDefault(),
       children
     }
@@ -18871,7 +18880,8 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
         (!lesson || lesson.index >= 3) && /* @__PURE__ */ jsxRuntimeExports.jsxs(
           ActionButton,
           {
-            className: cx("hud-action--boost", snapshot.boostStock > 0 && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
+            action: "boost",
+            className: cx(snapshot.boostStock > 0 && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
             label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
             onAct: onBoost,
             children: [
@@ -18880,7 +18890,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
             ]
           }
         ),
-        (!lesson || lesson.index >= 1) && /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { className: cx("hud-action--jump", (lesson == null ? void 0 : lesson.step) === "jump" && lesson.now && "is-asked"), label: "Jump", onAct: onJump, children: [
+        (!lesson || lesson.index >= 1) && /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { action: "jump", className: cx((lesson == null ? void 0 : lesson.step) === "jump" && lesson.now && "is-asked"), label: "Jump", onAct: onJump, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "JUMP" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
         ] })
@@ -38553,6 +38563,13 @@ class Player {
       this.targetX = this.currentLane * this.laneWidth;
     }
   }
+  /** Several lanes at once, in one movement. Returns how many there was room for. */
+  shiftLane(by) {
+    const from = this.currentLane;
+    this.currentLane = THREE.MathUtils.clamp(from + by, -1, 1);
+    this.targetX = this.currentLane * this.laneWidth;
+    return this.currentLane - from;
+  }
   update(delta, roadHeading = 0, roadElevation = 0, propulsionPower = 0, speed = 0) {
     var _a, _b;
     this.elapsedTime += delta;
@@ -40455,6 +40472,171 @@ class GameAudio {
     this.debrisRattleCooldownUntil = 0;
   }
 }
+const TAP_MS = { left: 48, right: 48, jump: 48, boost: 80 };
+const TAP_FRAMES = 2;
+const MOVING_TAP_MS = 120;
+const MOVING_PX = 4;
+const SWIPE_PX = 18;
+const FLICK_PX = 12;
+const DIAGONAL_PX = 34;
+const CLEAR_LEAN = 1.25;
+const TURN_PX = 30;
+const REST_PX = 6;
+const REST_MS = 200;
+const HOLD_SECONDS = 0.16;
+const HOLD_SLACK_PX = 10;
+class TouchGestures {
+  constructor(actions) {
+    __publicField(this, "fingers", /* @__PURE__ */ new Map());
+    __publicField(this, "actions");
+    this.actions = actions;
+  }
+  down(id, spot, x, y, at) {
+    for (const finger of this.fingers.values()) finger.hold = 0;
+    this.fingers.set(id, {
+      spot,
+      state: "open",
+      since: at,
+      frames: 0,
+      x,
+      y,
+      startX: x,
+      startY: y,
+      moved: 0,
+      side: 0,
+      turnX: x,
+      turnY: y,
+      restX: x,
+      restY: y,
+      restSince: at,
+      hold: 0
+    });
+  }
+  move(id, x, y, at) {
+    const finger = this.fingers.get(id);
+    if (!finger) return;
+    this.rest(finger, at);
+    finger.x = x;
+    finger.y = y;
+    if (Math.hypot(x - finger.restX, y - finger.restY) > REST_PX) {
+      finger.restX = x;
+      finger.restY = y;
+      finger.restSince = at;
+    }
+    this.follow(finger, false);
+  }
+  up(id, x, y, at) {
+    const finger = this.fingers.get(id);
+    if (!finger) return;
+    this.move(id, x, y, at);
+    this.follow(finger, true);
+    if (finger.state === "open" && this.travel(finger) < FLICK_PX) this.tap(finger);
+    this.fingers.delete(id);
+  }
+  cancel(id) {
+    this.fingers.delete(id);
+  }
+  clear() {
+    this.fingers.clear();
+  }
+  /** Once a frame. `delta` is the game's own time, which can run slower than the clock. */
+  update(at, delta) {
+    for (const finger of this.fingers.values()) {
+      const travel = this.travel(finger);
+      const wait2 = travel > MOVING_PX ? MOVING_TAP_MS : TAP_MS[finger.spot];
+      finger.frames++;
+      if (finger.state === "open" && travel < SWIPE_PX && finger.frames >= TAP_FRAMES && at - finger.since >= wait2) {
+        this.tap(finger);
+        if (finger.spot === "left" || finger.spot === "right") finger.hold = HOLD_SECONDS - wait2 / 1e3;
+      } else if (finger.hold > 0) {
+        finger.hold -= delta;
+        if (finger.hold <= 0 && travel < HOLD_SLACK_PX && finger.state !== "swiped") finger.moved += this.actions.steer(this.half(finger));
+      }
+      this.rest(finger, at);
+    }
+  }
+  travel(finger) {
+    return Math.hypot(finger.x - finger.startX, finger.y - finger.startY);
+  }
+  half(finger) {
+    return finger.spot === "left" ? -1 : 1;
+  }
+  rest(finger, at) {
+    if (finger.state === "open" || finger.state === "spent" || at - finger.restSince < REST_MS) return;
+    finger.state = "armed";
+    finger.startX = finger.x;
+    finger.startY = finger.y;
+    finger.moved = 0;
+    finger.side = 0;
+  }
+  tap(finger) {
+    this.settleOlder(finger);
+    if (finger.spot === "jump" || finger.spot === "boost") {
+      finger.state = "spent";
+      this.actions[finger.spot]();
+      return;
+    }
+    finger.state = "tapped";
+    finger.moved = this.actions.steer(this.half(finger));
+  }
+  // Two thumbs a moment apart have to count in the order they came down.
+  settleOlder(finger) {
+    for (const other of this.fingers.values()) {
+      if (other === finger) return;
+      if (other.state === "open" && this.travel(other) <= MOVING_PX) this.tap(other);
+    }
+  }
+  follow(finger, last) {
+    if (finger.state === "spent") return;
+    if (finger.state === "swiped") {
+      this.followTurn(finger);
+      return;
+    }
+    const way = this.read(finger, last);
+    if (!way) return;
+    this.settleOlder(finger);
+    finger.state = "swiped";
+    finger.hold = 0;
+    if (way === "up") {
+      if (finger.moved) this.actions.steer(-finger.moved);
+      this.actions.jump();
+    } else if (finger.moved * way <= 0) {
+      this.actions.steer(way - finger.moved);
+    }
+    finger.moved = 0;
+    finger.side = way === "up" ? 0 : way;
+    finger.turnX = finger.x;
+    finger.turnY = finger.y;
+  }
+  // However long, a swipe is one lane, but going back is a swipe of its own.
+  followTurn(finger) {
+    if (finger.side === 0) return;
+    const back = (finger.turnX - finger.x) * finger.side;
+    if (back <= 0) {
+      finger.turnX = finger.x;
+      finger.turnY = finger.y;
+      return;
+    }
+    if (back < TURN_PX || back < Math.abs(finger.y - finger.turnY)) return;
+    finger.side = finger.side === 1 ? -1 : 1;
+    finger.turnX = finger.x;
+    finger.turnY = finger.y;
+    this.actions.steer(finger.side);
+  }
+  read(finger, last) {
+    const travel = this.travel(finger);
+    if (travel < (last && finger.state === "open" ? FLICK_PX : SWIPE_PX)) return null;
+    const across = finger.x - finger.startX;
+    const up = finger.startY - finger.y;
+    const side = across < 0 ? -1 : 1;
+    const reach = Math.abs(across);
+    if (up <= 0 || !this.actions.canJump()) return reach >= Math.abs(up) * 0.6 ? side : null;
+    if (reach >= up * CLEAR_LEAN) return side;
+    if (up >= reach * CLEAR_LEAN) return "up";
+    if (!last && travel < DIAGONAL_PX) return null;
+    return reach >= up ? side : "up";
+  }
+}
 const LESSONS = [
   { step: "steer", goal: 2 },
   { step: "jump", goal: 2 },
@@ -40938,9 +41120,15 @@ class Game {
     __publicField(this, "previewCameraTime", 0);
     __publicField(this, "heldDirection", 0);
     __publicField(this, "heldMoveTimer", 0);
-    __publicField(this, "heldPointerId", null);
-    __publicField(this, "heldPointerDirection", 0);
-    __publicField(this, "heldPointerTimer", 0);
+    __publicField(this, "touches", new TouchGestures({
+      steer: (lanes) => this.player.shiftLane(lanes),
+      jump: () => this.jump(),
+      boost: () => this.useBoost(),
+      canJump: () => {
+        var _a;
+        return this.course === "route" && ((_a = this.lesson) == null ? void 0 : _a.canJump()) !== false;
+      }
+    }));
     __publicField(this, "onSnapshot");
     __publicField(this, "container");
     __publicField(this, "maxPixelRatio");
@@ -40964,25 +41152,34 @@ class Game {
     __publicField(this, "onPointerDown", (event) => {
       void this.audio.unlock();
       if (this.status !== "running") return;
-      if (event.target instanceof Element && event.target.closest("button, a, input")) return;
+      const pressed = event.target instanceof Element ? event.target.closest("button, a, input") : null;
+      const action = pressed == null ? void 0 : pressed.dataset.touch;
+      if (pressed && !action) return;
       const bounds = this.container.getBoundingClientRect();
       const insideGame = event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
       if (!insideGame) return;
       event.preventDefault();
-      const direction = event.clientX < bounds.left + bounds.width / 2 ? -1 : 1;
-      if (direction === -1) this.player.moveLeft();
-      else this.player.moveRight();
-      if (event.pointerType !== "mouse") {
-        this.heldPointerId = event.pointerId;
-        this.heldPointerDirection = direction;
-        this.heldPointerTimer = HELD_LANE_REPEAT_DELAY;
-      }
+      const half = event.clientX < bounds.left + bounds.width / 2 ? "left" : "right";
+      if (event.pointerType !== "mouse") this.touches.down(event.pointerId, action ?? half, event.clientX, event.clientY, performance.now());
+      else if (!action) this.player.shiftLane(half === "left" ? -1 : 1);
     });
-    __publicField(this, "onPointerRelease", (event) => {
-      if (event.pointerId !== this.heldPointerId) return;
-      this.heldPointerId = null;
-      this.heldPointerDirection = 0;
-      this.heldPointerTimer = 0;
+    __publicField(this, "onPointerMove", (event) => {
+      if (this.status === "running") this.touches.move(event.pointerId, event.clientX, event.clientY, performance.now());
+    });
+    __publicField(this, "onPointerUp", (event) => {
+      if (this.status === "running") this.touches.up(event.pointerId, event.clientX, event.clientY, performance.now());
+      else this.touches.cancel(event.pointerId);
+    });
+    __publicField(this, "onPointerCancel", (event) => {
+      this.touches.cancel(event.pointerId);
+    });
+    // Keeps the browser's hands off a swipe during a run: no scrolling, no zooming, no going back
+    // from the edge where the browser lets the page decide. It also makes it report the first few
+    // pixels of a movement, which it otherwise holds back in case of a tap.
+    __publicField(this, "onTouchStart", (event) => {
+      if (this.status === "ready" || this.status === "cleared" || this.status === "gameover") return;
+      if (event.target instanceof Element && event.target.closest("button:not([data-touch]), a, input")) return;
+      if (event.cancelable) event.preventDefault();
     });
     __publicField(this, "onKeyDown", (event) => {
       void this.audio.unlock();
@@ -41035,6 +41232,8 @@ class Game {
       this.hitStopTime = Math.max(0, this.hitStopTime - rawDelta);
       this.wreckStopCooldown = Math.max(0, this.wreckStopCooldown - rawDelta);
       const delta = (this.hitStopTime > 0 ? rawDelta * 0.16 : rawDelta) * this.updateLesson(rawDelta);
+      if (this.status === "running") this.touches.update(performance.now(), delta);
+      else this.touches.clear();
       this.crashTime = Math.max(0, this.crashTime - delta);
       this.cameraShakeTime = Math.max(0, this.cameraShakeTime - delta);
       const previousPlayerX = this.player.getX();
@@ -41413,8 +41612,10 @@ class Game {
     window.addEventListener("keydown", this.onKeyDown);
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("pointerdown", this.onPointerDown);
-    window.addEventListener("pointerup", this.onPointerRelease);
-    window.addEventListener("pointercancel", this.onPointerRelease);
+    window.addEventListener("pointermove", this.onPointerMove);
+    window.addEventListener("pointerup", this.onPointerUp);
+    window.addEventListener("pointercancel", this.onPointerCancel);
+    window.addEventListener("touchstart", this.onTouchStart, { passive: false });
   }
   frameCamera(width, height) {
     if (width <= 0 || height <= 0) return;
@@ -41545,13 +41746,6 @@ class Game {
         this.heldMoveTimer = 0.17;
       }
     }
-    if (this.heldPointerDirection === 0) return;
-    this.heldPointerTimer -= delta;
-    if (this.heldPointerTimer > 0) return;
-    if (this.heldPointerDirection === -1) this.player.moveLeft();
-    else this.player.moveRight();
-    this.heldPointerDirection = 0;
-    this.heldPointerTimer = 0;
   }
   // What a hit is to a vehicle that ploughs: one point of hull, and a few seconds in which
   // nothing else on the road can touch it.
@@ -41860,9 +42054,7 @@ class Game {
   finish(status) {
     this.heldDirection = 0;
     this.heldMoveTimer = 0;
-    this.heldPointerId = null;
-    this.heldPointerDirection = 0;
-    this.heldPointerTimer = 0;
+    this.touches.clear();
     this.speedRecoveryTime = 0;
     this.gapFallTime = 0;
     if (status === "cleared" && this.impacts === 0) {
@@ -41916,9 +42108,7 @@ class Game {
     this.clearCameraAnchorX = this.cameraFollowX;
     this.heldDirection = 0;
     this.heldMoveTimer = 0;
-    this.heldPointerId = null;
-    this.heldPointerDirection = 0;
-    this.heldPointerTimer = 0;
+    this.touches.clear();
     this.clearEngineTailTime = 0;
     this.clearEngineTailSpeed = 0;
     this.damageFlashTime = 0;
@@ -42050,6 +42240,7 @@ class Game {
     this.player.reset();
     this.heldDirection = 0;
     this.heldMoveTimer = 0;
+    this.touches.clear();
     this.obstacleManager.reset(false);
     this.itemBursts.clear();
     this.impactBlur.clear();
@@ -42324,8 +42515,10 @@ class Game {
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener("keyup", this.onKeyUp);
     window.removeEventListener("pointerdown", this.onPointerDown);
-    window.removeEventListener("pointerup", this.onPointerRelease);
-    window.removeEventListener("pointercancel", this.onPointerRelease);
+    window.removeEventListener("pointermove", this.onPointerMove);
+    window.removeEventListener("pointerup", this.onPointerUp);
+    window.removeEventListener("pointercancel", this.onPointerCancel);
+    window.removeEventListener("touchstart", this.onTouchStart);
     window.clearTimeout(this.resizeTimer);
     window.clearTimeout(this.shipTimer);
     cancelAnimationFrame(this.animationId);

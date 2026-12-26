@@ -3,7 +3,7 @@
 AFTERTRACE is a compact vertical 3D hover racing game. Shift the AT-01 TWINBURN between three lanes, read designed hazard patterns, collect systems, and break through a hundred stages across cities, factories, ruins, desert and coast.
 
 - Keyboard: `A` / `D` or arrow keys
-- Mobile: tap the left or right half of the screen
+- Mobile: tap the left or right half of the screen, or swipe left or right
 - Progress: clear stages in sequence and collect up to 300 stars
 - Created by [YACHAWAN](https://heavyrain39.github.io/portfolio/)
 

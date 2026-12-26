@@ -2871,7 +2871,7 @@ button:disabled {
   opacity: .72;
 }
 
-.hud-action:active {
+.hud-action.is-pressed {
   scale: .94;
 }
 
@@ -2970,6 +2970,15 @@ button:disabled {
   padding: .12em .42em .2em;
   font-size: .74em;
   font-weight: 900;
+}
+
+.lesson-ask--either {
+  font-size: calc(var(--u) * 7.2);
+}
+
+.lesson-ask small {
+  letter-spacing: 0;
+  font-size: .56em;
 }
 
 .lesson-goal {
@@ -3598,7 +3607,7 @@ button:disabled {
 }
 
 .result-actions .slab--course .slab-label {
-  font-size: calc(var(--u) * 7.8);
+  font-size: calc(var(--u) * 7.2);
   white-space: nowrap;
 }
 
