@@ -13066,8 +13066,10 @@ const SHIP_SPECS = {
   "AT-01": {
     hull: 3,
     sideThrust: 100,
+    steering: [1, 1.1, 1.2, 1.3],
     crashKeep: 0.58,
-    hitGuardSeconds: 1.8,
+    slideKeep: [0, 0.18, 0.34, 0.5],
+    hitGuardSeconds: [1.8, 2.1, 2.4, 2.7],
     launchSpeed: [8, 10, 12, 14],
     recovery: [0.72, 0.96, 1.2, 1.44],
     acceleration: [2.8, 3.35, 3.9, 4.45],
@@ -13083,8 +13085,10 @@ const SHIP_SPECS = {
   "AT-02": {
     hull: 4,
     sideThrust: 104,
+    steering: [1, 1.1, 1.2, 1.3],
     crashKeep: 0.78,
-    hitGuardSeconds: 2.6,
+    slideKeep: [0, 0.22, 0.4, 0.58],
+    hitGuardSeconds: [2.6, 2.8, 3, 3.2],
     launchSpeed: [9, 11, 13, 15],
     recovery: [1.3, 1.6, 1.9, 2.2],
     acceleration: [3, 3.6, 4.2, 4.75],
@@ -13100,8 +13104,10 @@ const SHIP_SPECS = {
   "AT-03": {
     hull: 3,
     sideThrust: 128,
+    steering: [1, 1.1, 1.2, 1.32],
     crashKeep: 0.6,
-    hitGuardSeconds: 1.9,
+    slideKeep: [0, 0.18, 0.35, 0.52],
+    hitGuardSeconds: [1.9, 2.2, 2.5, 2.8],
     launchSpeed: [10, 13, 16, 19],
     recovery: [0.85, 1.1, 1.35, 1.6],
     acceleration: [3.5, 4.15, 4.8, 5.4],
@@ -13118,8 +13124,10 @@ const SHIP_SPECS = {
   "AT-X": {
     hull: 5,
     sideThrust: 140,
+    steering: [1, 1.2, 1.4, 1.65],
     crashKeep: 0.8,
-    hitGuardSeconds: 2.7,
+    slideKeep: [0, 0.24, 0.43, 0.62],
+    hitGuardSeconds: [2.7, 2.9, 3.1, 3.3],
     launchSpeed: [13, 17, 21, 25],
     recovery: [1.4, 1.7, 2, 2.3],
     acceleration: [4.6, 5.4, 6.2, 7],
@@ -13205,6 +13213,20 @@ const SHIP_HANDLING = {
     blink: 0.075
   }
 };
+function quicken(handling, pace) {
+  const faster = ([frequency, dampingRatio]) => [frequency * pace, dampingRatio];
+  return {
+    ...handling,
+    roll: faster(handling.roll),
+    yaw: faster(handling.yaw),
+    bankThrust: handling.bankThrust / (pace * pace),
+    bankSpeed: handling.bankSpeed / pace,
+    yawSpeed: handling.yawSpeed / pace,
+    capture: handling.capture * pace,
+    cameraLean: handling.cameraLean / pace,
+    blink: handling.blink && handling.blink / pace
+  };
+}
 function handlingOf(ship) {
   var _a;
   const asked = (_a = new URLSearchParams(window.location.search).get("handling")) == null ? void 0 : _a.toUpperCase();
@@ -13220,7 +13242,9 @@ const EMPTY_SCORE_BREAKDOWN = {
 };
 const DEFAULT_PLAYER_UPGRADES = {
   drive: 0,
+  steer: 0,
   boost: 0,
+  armor: 0,
   weaponRange: 0,
   weaponPower: 0,
   weaponVelocity: 0,
@@ -13342,20 +13366,22 @@ function normalizeShips(value) {
   };
 }
 const SHIP_TRAITS = ["armor", "steer", "accel", "boost", "beam"];
-const BLINK_STEER = 160;
+const BLINK_STEER = 230;
 function measure(id, upgrades) {
   const spec = SHIP_SPECS[id];
   const { blink } = SHIP_HANDLING[id];
+  const pace = spec.steering[upgrades.steer];
   return {
-    armor: spec.hull,
-    steer: blink ? BLINK_STEER : spec.sideThrust,
+    // Hits, seconds of safety after one and the speed it leaves, simply added up.
+    armor: spec.hull + spec.hitGuardSeconds[upgrades.armor] + spec.slideKeep[upgrades.armor],
+    steer: blink ? BLINK_STEER * pace : spec.sideThrust * pace * pace,
     accel: spec.acceleration[upgrades.drive],
     boost: spec.boostSpeed[upgrades.boost] * spec.boostSeconds[upgrades.boost],
     // Reach first; the power and the speed of a shot count for half as much each.
     beam: spec.beamRange[upgrades.weaponRange] * Math.sqrt(spec.beamDamage[upgrades.weaponPower] * spec.beamVelocity[upgrades.weaponVelocity])
   };
 }
-const ALL_BOUGHT = { drive: 3, boost: 3, weaponRange: 3, weaponPower: 3, weaponVelocity: 3 };
+const ALL_BOUGHT = { drive: 3, steer: 3, boost: 3, armor: 3, weaponRange: 3, weaponPower: 3, weaponVelocity: 3 };
 const SHORTEST_BAR = 0.3;
 function shipBars(id, upgrades) {
   const least = SHIP_IDS.map((ship) => measure(ship, DEFAULT_PLAYER_UPGRADES));
@@ -13365,7 +13391,7 @@ function shipBars(id, upgrades) {
   for (const trait of SHIP_TRAITS) {
     const low = Math.sqrt(Math.min(...least.map((entry) => entry[trait])));
     const high = Math.sqrt(Math.max(...most.map((entry) => entry[trait])));
-    bars[trait] = trait === "armor" ? own.armor / Math.max(...most.map(({ armor }) => armor)) : SHORTEST_BAR + (1 - SHORTEST_BAR) * (Math.sqrt(own[trait]) - low) / (high - low);
+    bars[trait] = SHORTEST_BAR + (1 - SHORTEST_BAR) * (Math.sqrt(own[trait]) - low) / (high - low);
   }
   return bars;
 }
@@ -17776,13 +17802,223 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
     }
   );
 }
+const LANE_WIDTH = 2.36;
+const ROAD_WIDTH = 8.05;
+const ROAD_DIVIDER_OFFSET = LANE_WIDTH / 2;
+const ROADSIDE_ROW_SPACING = 9.6;
+const ROADSIDE_GROUND_LENGTH = ROADSIDE_ROW_SPACING + 0.36;
+const ROADSIDE_STRIP_LENGTH = ROADSIDE_ROW_SPACING + 0.24;
+const ROADSIDE_GROUND_UNDERCUT = 0.35;
+const oppositeSide = (side) => side === 1 ? -1 : 1;
+const STEP$1 = 1 / 240;
+const SIDE_BRAKE_SHARE = 0.82;
+const SIDE_THRUST_LAG = 0.018;
+const MAX_SURGE = 55;
+const MAX_BLINK_SPEED = 13;
+class Spring {
+  constructor(frequency, dampingRatio) {
+    __publicField(this, "value", 0);
+    __publicField(this, "velocity", 0);
+    __publicField(this, "stiffness", 0);
+    __publicField(this, "damping", 0);
+    this.tune(frequency, dampingRatio);
+  }
+  tune(frequency, dampingRatio) {
+    this.stiffness = frequency * frequency;
+    this.damping = 2 * dampingRatio * frequency;
+  }
+  step(target, delta) {
+    this.velocity += ((target - this.value) * this.stiffness - this.velocity * this.damping) * delta;
+    this.value += this.velocity * delta;
+  }
+  reset() {
+    this.value = 0;
+    this.velocity = 0;
+  }
+}
+class VehicleDynamics {
+  constructor(sideThrust = 100, handling = SHIP_HANDLING["AT-01"]) {
+    __publicField(this, "x", 0);
+    __publicField(this, "lateralVelocity", 0);
+    __publicField(this, "rollSpring");
+    __publicField(this, "yawSpring");
+    __publicField(this, "pitchSpring", new Spring(12, 0.52));
+    __publicField(this, "heaveSpring");
+    __publicField(this, "boosterSprings");
+    __publicField(this, "previousSpeed", 0);
+    __publicField(this, "surge", 0);
+    __publicField(this, "travelled", 0);
+    __publicField(this, "wrecked", false);
+    __publicField(this, "sideThrust");
+    __publicField(this, "handling");
+    __publicField(this, "lane", 0);
+    __publicField(this, "blinkFrom", 0);
+    __publicField(this, "blinkTime", Infinity);
+    this.sideThrust = sideThrust;
+    this.handling = handling;
+    this.rollSpring = new Spring(...handling.roll);
+    this.yawSpring = new Spring(...handling.yaw);
+    this.heaveSpring = new Spring(...handling.heave);
+    this.boosterSprings = [new Spring(...handling.boosters), new Spring(...handling.boosters)];
+  }
+  /** Takes over at once, mid-move too. The springs below roll and yaw stay as they were built. */
+  tune(sideThrust, handling) {
+    this.sideThrust = sideThrust;
+    this.handling = handling;
+    this.rollSpring.tune(...handling.roll);
+    this.yawSpring.tune(...handling.yaw);
+  }
+  get roll() {
+    return this.rollSpring.value;
+  }
+  get yaw() {
+    return this.yawSpring.value;
+  }
+  get pitch() {
+    return this.pitchSpring.value;
+  }
+  get heave() {
+    return this.heaveSpring.value;
+  }
+  // Forward acceleration the body is feeling, for the camera to share.
+  get surgeLoad() {
+    return this.surge / MAX_SURGE;
+  }
+  boosterTravel(side) {
+    return this.boosterSprings[side].value;
+  }
+  update(delta, input) {
+    if (delta <= 0) return;
+    const acceleration = MathUtils.clamp((input.speed - this.previousSpeed) / delta, -MAX_SURGE, MAX_SURGE);
+    this.previousSpeed = input.speed;
+    this.surge = MathUtils.damp(this.surge, acceleration, 14, delta);
+    const steps = Math.max(1, Math.ceil(delta / STEP$1));
+    const step = delta / steps;
+    for (let index = 0; index < steps; index++) this.step(step, input);
+  }
+  // Crosses to the lane in a fixed time, whatever the distance. The position is real all the way:
+  // what stands in between is still hit.
+  blink(step, targetX, duration) {
+    this.blinkTime += step;
+    const progress = Math.min(1, this.blinkTime / duration);
+    const eased = progress * progress * (3 - 2 * progress);
+    const x = MathUtils.lerp(this.blinkFrom, targetX, eased);
+    this.lateralVelocity = MathUtils.clamp((x - this.x) / step, -MAX_BLINK_SPEED, MAX_BLINK_SPEED);
+    this.x = x;
+    if (progress === 1) {
+      this.blinkTime = Infinity;
+      this.lateralVelocity = 0;
+    }
+  }
+  step(step, input) {
+    const { handling } = this;
+    if (handling.blink && input.targetX !== this.lane && !this.wrecked) {
+      this.blinkFrom = this.x;
+      this.blinkTime = 0;
+    }
+    this.lane = input.targetX;
+    const blinking = this.blinkTime < Infinity;
+    if (blinking) this.blink(step, input.targetX, handling.blink ?? 0);
+    const thrust = blinking ? 0 : this.push(step, input.targetX);
+    const braking = thrust * this.lateralVelocity < 0;
+    const bank = MathUtils.clamp(
+      -thrust * handling.bankThrust * (braking ? handling.counterBank : 1) - this.lateralVelocity * handling.bankSpeed,
+      -0.52,
+      0.52
+    );
+    this.rollSpring.step(this.wrecked ? 0.1 : bank, step);
+    this.yawSpring.step(this.wrecked ? this.yawSpring.value : -this.lateralVelocity * handling.yawSpeed, step);
+    this.pitchSpring.step(this.wrecked ? -0.05 : this.surge * 25e-4, step);
+    this.travelled += input.speed * step;
+    const grip = input.airborne || this.wrecked ? 0 : MathUtils.clamp(input.speed / 70, 0, 1.4);
+    const s = this.travelled;
+    const swell = (Math.sin(s * 0.13) + 0.6 * Math.sin(s * 0.37 + 1.3)) * 0.017 * grip;
+    const sideLoad = Math.abs(thrust) / this.sideThrust * handling.dip;
+    this.heaveSpring.step(this.wrecked ? -0.2 : swell - sideLoad, step);
+    const shake = (input.boosted ? 0.016 : 0.01) * grip;
+    const lag = MathUtils.clamp(this.rollSpring.velocity * handling.boosterLag, -0.055, 0.055);
+    this.boosterSprings[0].step(lag + (Math.sin(s * 0.61) + 0.7 * Math.sin(s * 1.27 + 0.4)) * shake, step);
+    this.boosterSprings[1].step(-lag + (Math.sin(s * 0.57 + 2.1) + 0.7 * Math.sin(s * 1.33 + 1.7)) * shake, step);
+  }
+  // Moves the car sideways with the thrust it has and returns the thrust it used.
+  push(step, targetX) {
+    const error = targetX - this.x;
+    const distance = Math.abs(error);
+    const wantedVelocity = Math.sign(error) * Math.min(
+      Math.sqrt(2 * this.sideThrust * SIDE_BRAKE_SHARE * distance),
+      this.handling.capture * distance
+    );
+    const thrust = this.wrecked ? 0 : MathUtils.clamp((wantedVelocity - this.lateralVelocity) / SIDE_THRUST_LAG, -this.sideThrust, this.sideThrust);
+    this.lateralVelocity += thrust * step;
+    if (this.wrecked) this.lateralVelocity *= Math.exp(-3 * step);
+    this.x += this.lateralVelocity * step;
+    return thrust;
+  }
+  // Side is where the obstacle was: -1 left, 1 right, 0 straight ahead.
+  crash(side, strength = 1) {
+    const away = side === 0 ? Math.random() < 0.5 ? -1 : 1 : -side;
+    this.blinkTime = Infinity;
+    this.lateralVelocity += away * (side === 0 ? 3 : 8) * strength;
+    this.yawSpring.velocity += away * (side === 0 ? 7 : 12) * strength;
+    this.rollSpring.velocity += -away * 7 * strength;
+    this.pitchSpring.velocity -= 5.2 * strength;
+    this.heaveSpring.velocity += 2.6 * strength;
+    this.boosterSprings[away < 0 ? 1 : 0].velocity -= 3 * strength;
+  }
+  // Breaking through under boost: the car keeps its line but takes the blow.
+  ram(side) {
+    const kick = side === 0 ? (Math.random() - 0.5) * 2 : -side;
+    this.pitchSpring.velocity -= 0.65;
+    this.rollSpring.velocity += kick * 2.4;
+    this.yawSpring.velocity += kick * 0.7;
+    this.heaveSpring.velocity += 0.8;
+  }
+  // Air squeezed between the car and something it passes.
+  buffet(side) {
+    this.rollSpring.velocity += side * 0.85;
+    this.boosterSprings[side < 0 ? 0 : 1].velocity += 0.5;
+  }
+  launch() {
+    this.heaveSpring.velocity -= 2.4;
+  }
+  land(strength) {
+    this.boosterSprings[0].velocity -= 1.2 + strength * 1.6;
+    this.boosterSprings[1].velocity -= 1.4 + strength * 1.6;
+  }
+  // Power is gone: the body drops off its cushion and slides.
+  wreck() {
+    this.wrecked = true;
+    this.blinkTime = Infinity;
+  }
+  reset(speed = 0) {
+    this.x = 0;
+    this.lateralVelocity = 0;
+    this.lane = 0;
+    this.blinkTime = Infinity;
+    this.previousSpeed = speed;
+    this.surge = 0;
+    this.wrecked = false;
+    for (const spring of [this.rollSpring, this.yawSpring, this.pitchSpring, this.heaveSpring, ...this.boosterSprings]) spring.reset();
+  }
+}
+const CLEAR_OF_LANE = 0.6;
+function laneChangeSeconds(sideThrust, factoryHandling, pace) {
+  const dynamics = new VehicleDynamics(sideThrust * pace * pace, quicken(factoryHandling, pace));
+  const delta = 1e-3;
+  let seconds = 0;
+  while (LANE_WIDTH - dynamics.x > CLEAR_OF_LANE && seconds < 1) {
+    dynamics.update(delta, { targetX: LANE_WIDTH, speed: 0, airborne: false, boosted: false });
+    seconds += delta;
+  }
+  return seconds;
+}
 const OBSTACLE_POINTS = 6;
 const hitsToBreak = (damage) => {
   if (damage > OBSTACLE_POINTS) return `${Math.floor(damage / OBSTACLE_POINTS)} PIERCED`;
   const hits = Math.ceil(OBSTACLE_POINTS / damage);
   return `${hits} ${hits === 1 ? "HIT" : "HITS"}`;
 };
-function listUpgrades(spec) {
+function listUpgrades(ship, spec) {
   return [
     {
       id: "drive",
@@ -17794,12 +18030,30 @@ function listUpgrades(spec) {
       prices: [200, 450, 800]
     },
     {
+      id: "steer",
+      title: "STEER RESPONSE",
+      category: "CHASSIS",
+      metric: "LANE CHANGE",
+      summary: SHIP_HANDLING[ship].blink ? "Shorter teleports that leave more light behind, and a faster way back after a hit." : "Crosses to the next lane sooner, so you can dodge later.",
+      levels: spec.steering.map((pace) => `${Math.round(laneChangeSeconds(spec.sideThrust, SHIP_HANDLING[ship], pace) * 1e3)} MS`),
+      prices: [200, 450, 800]
+    },
+    {
       id: "boost",
       title: "BOOST SPEED",
       category: "PROPULSION",
       metric: "OVERDRIVE OUTPUT",
       summary: spec.boostSeconds[3] > spec.boostSeconds[0] ? "Raises the top speed of every boost and makes it last longer." : "Raises the top speed of every boost.",
       levels: spec.boostSpeed.map((scale) => `${Math.round(scale * 100)} %`),
+      prices: [250, 600, 1e3]
+    },
+    {
+      id: "armor",
+      title: "IMPACT ARMOR",
+      category: "CHASSIS",
+      metric: "SAFE TIME AFTER A HIT",
+      summary: "A hit still costs one hull, but you keep more speed and stay safe for longer.",
+      levels: spec.hitGuardSeconds.map((seconds) => `${seconds.toFixed(1)} SEC`),
       prices: [250, 600, 1e3]
     },
     {
@@ -17841,7 +18095,7 @@ function listUpgrades(spec) {
   ];
 }
 const UPGRADES_BY_SHIP = Object.fromEntries(
-  Object.entries(SHIP_SPECS).map(([id, spec]) => [id, listUpgrades(spec)])
+  Object.entries(SHIP_SPECS).map(([id, spec]) => [id, listUpgrades(id, spec)])
 );
 function storeUpgrades(ship) {
   return UPGRADES_BY_SHIP[ship];
@@ -17864,7 +18118,9 @@ function purchaseStoreUpgrade(profile, id) {
 }
 const TABS = {
   drive: "DRIVE",
+  steer: "STEER",
   boost: "BOOST",
+  armor: "ARMOR",
   weaponRange: "RANGE",
   weaponPower: "POWER",
   weaponVelocity: "SPEED",
@@ -20038,17 +20294,9 @@ const NIGHT = {
   sandstorm: { sun: 0.16, sunColor: 10925256, ambient: 1.2, wetness: 0, exposure: 1.08, daylight: 0.26, sky: { color: 7043986, intensity: 0.46 } }
 };
 const realisticWeather = (theme, weather) => (theme === "night" ? NIGHT : DAY)[weather];
-const LANE_WIDTH = 2.36;
-const ROAD_WIDTH = 8.05;
-const ROAD_DIVIDER_OFFSET = LANE_WIDTH / 2;
-const ROADSIDE_ROW_SPACING = 9.6;
-const ROADSIDE_GROUND_LENGTH = ROADSIDE_ROW_SPACING + 0.36;
-const ROADSIDE_STRIP_LENGTH = ROADSIDE_ROW_SPACING + 0.24;
-const ROADSIDE_GROUND_UNDERCUT = 0.35;
-const oppositeSide = (side) => side === 1 ? -1 : 1;
 const SAMPLES = 33;
 const START_Z = 6;
-const STEP$1 = 4;
+const STEP = 4;
 const HALF_SHOT = 2.3;
 const POOL = 2.4;
 const GLOW_END = 14;
@@ -20075,7 +20323,7 @@ uniform vec3 uAtShotLight;
 uniform vec4 uAtShots[ ${SAMPLES} ];
 uniform vec4 uAtShotGlow;
 vec4 atShotAt( float z ) {
-    float t = clamp( ( ${START_Z.toFixed(1)} - z ) / ${STEP$1.toFixed(1)}, 0.0, ${(SAMPLES - 1.001).toFixed(3)} );
+    float t = clamp( ( ${START_Z.toFixed(1)} - z ) / ${STEP.toFixed(1)}, 0.0, ${(SAMPLES - 1.001).toFixed(3)} );
     int index = int( floor( t ) );
     return mix( uAtShots[ index ], uAtShots[ index + 1 ], t - float( index ) );
 }
@@ -20191,7 +20439,7 @@ class BeamLight {
     }
     for (let index = 0; index < SAMPLES; index++) {
       const sample = beamLightUniforms.uAtShots.value[index];
-      const z = START_Z - index * STEP$1;
+      const z = START_Z - index * STEP;
       let [left, leftX, leftSay, right, rightX, rightSay] = [0, 0, 0, 0, 0, 0];
       for (const { object, age, side } of shots) {
         const away = (object.position.z + HALF_SHOT * Math.min(1, age / 0.055) - z) ** 2;
@@ -37409,7 +37657,7 @@ class BlinkEffect {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       toneMapped: false,
-      uniforms: { from: { value: 0 }, to: { value: 0 }, age: { value: 1 } },
+      uniforms: { from: { value: 0 }, to: { value: 0 }, age: { value: 1 }, strength: { value: 1 } },
       vertexShader: `
             attribute vec2 streak;
             uniform float from;
@@ -37430,6 +37678,7 @@ class BlinkEffect {
       // pow() return an invalid number, and the bloom turns the whole picture black with it.
       fragmentShader: `
             uniform float age;
+            uniform float strength;
             varying vec2 vAcross;
             varying vec2 vStreak;
 
@@ -37438,7 +37687,7 @@ class BlinkEffect {
                 float tail = smoothstep(0.0, 1.0, age * 1.25 - 0.1 - vStreak.x * 0.15);
                 float along = smoothstep(tail - 0.02, tail + 0.55, across.x) * (1.0 - smoothstep(0.86, 1.0, across.x));
                 float thin = pow(max(0.0, 1.0 - abs(across.y * 2.0 - 1.0)), 1.7);
-                float light = along * thin * (1.0 - age) * vStreak.y;
+                float light = along * thin * (1.0 - age) * vStreak.y * strength;
                 gl_FragColor = vec4(mix(vec3(0.08, 0.34, 1.0), vec3(0.8, 0.97, 1.0), along * vStreak.y) * light, 1.0);
             }
         `
@@ -37451,6 +37700,8 @@ class BlinkEffect {
     __publicField(this, "age", Infinity);
     __publicField(this, "scene");
     __publicField(this, "duration");
+    // Grows with the pace: the faster it crosses, the longer and brighter the light it leaves.
+    __publicField(this, "trail", 1);
     this.scene = scene;
     this.duration = duration;
     this.streaks = new THREE.Mesh(this.createStreaks(), this.streakMaterial);
@@ -37459,6 +37710,11 @@ class BlinkEffect {
     this.streaks.visible = false;
     this.streaks.renderOrder = 6;
     scene.add(this.streaks);
+  }
+  setPace(duration, pace) {
+    this.duration = duration;
+    this.trail = pace;
+    this.streakMaterial.uniforms.strength.value = pace * pace;
   }
   /** The body is light, not metal, for the middle of the crossing. */
   get bodyHidden() {
@@ -37514,7 +37770,7 @@ class BlinkEffect {
       const passed = 0.5 - Math.sin(Math.asin(1 - 2 * share) / 3);
       this.echoes.push({
         age: -passed * this.duration,
-        lifetime: THREE.MathUtils.lerp(ECHO_LIFETIME, ECHO_LIFETIME_NEAR, share),
+        lifetime: THREE.MathUtils.lerp(ECHO_LIFETIME * this.trail, ECHO_LIFETIME_NEAR, share),
         x: THREE.MathUtils.lerp(from, to, share),
         warmth: share * 0.8,
         seed: Math.random(),
@@ -37556,7 +37812,7 @@ class BlinkEffect {
     this.outlines.instanceMatrix.needsUpdate = true;
     this.outlines.count = drawn;
     this.outlines.visible = drawn > 0;
-    const streakAge = this.age / STREAK_LIFETIME;
+    const streakAge = this.age / (STREAK_LIFETIME * this.trail);
     this.streaks.visible = streakAge < 1;
     this.streakMaterial.uniforms.age.value = Math.min(1, streakAge);
     this.streaks.position.set(0, vehicle.position.y, vehicle.position.z);
@@ -37942,187 +38198,6 @@ class FinishAfterimageEffect {
     for (const ribbon of this.ribbons) ribbon.dispose();
   }
 }
-const STEP = 1 / 240;
-const SIDE_BRAKE_SHARE = 0.82;
-const SIDE_THRUST_LAG = 0.018;
-const MAX_SURGE = 55;
-const MAX_BLINK_SPEED = 13;
-class Spring {
-  constructor(frequency, dampingRatio) {
-    __publicField(this, "value", 0);
-    __publicField(this, "velocity", 0);
-    __publicField(this, "stiffness");
-    __publicField(this, "damping");
-    this.stiffness = frequency * frequency;
-    this.damping = 2 * dampingRatio * frequency;
-  }
-  step(target, delta) {
-    this.velocity += ((target - this.value) * this.stiffness - this.velocity * this.damping) * delta;
-    this.value += this.velocity * delta;
-  }
-  reset() {
-    this.value = 0;
-    this.velocity = 0;
-  }
-}
-class VehicleDynamics {
-  constructor(sideThrust = 100, handling = SHIP_HANDLING["AT-01"]) {
-    __publicField(this, "x", 0);
-    __publicField(this, "lateralVelocity", 0);
-    __publicField(this, "rollSpring");
-    __publicField(this, "yawSpring");
-    __publicField(this, "pitchSpring", new Spring(12, 0.52));
-    __publicField(this, "heaveSpring");
-    __publicField(this, "boosterSprings");
-    __publicField(this, "previousSpeed", 0);
-    __publicField(this, "surge", 0);
-    __publicField(this, "travelled", 0);
-    __publicField(this, "wrecked", false);
-    __publicField(this, "sideThrust");
-    __publicField(this, "handling");
-    __publicField(this, "lane", 0);
-    __publicField(this, "blinkFrom", 0);
-    __publicField(this, "blinkTime", Infinity);
-    this.sideThrust = sideThrust;
-    this.handling = handling;
-    this.rollSpring = new Spring(...handling.roll);
-    this.yawSpring = new Spring(...handling.yaw);
-    this.heaveSpring = new Spring(...handling.heave);
-    this.boosterSprings = [new Spring(...handling.boosters), new Spring(...handling.boosters)];
-  }
-  get roll() {
-    return this.rollSpring.value;
-  }
-  get yaw() {
-    return this.yawSpring.value;
-  }
-  get pitch() {
-    return this.pitchSpring.value;
-  }
-  get heave() {
-    return this.heaveSpring.value;
-  }
-  // Forward acceleration the body is feeling, for the camera to share.
-  get surgeLoad() {
-    return this.surge / MAX_SURGE;
-  }
-  boosterTravel(side) {
-    return this.boosterSprings[side].value;
-  }
-  update(delta, input) {
-    if (delta <= 0) return;
-    const acceleration = MathUtils.clamp((input.speed - this.previousSpeed) / delta, -MAX_SURGE, MAX_SURGE);
-    this.previousSpeed = input.speed;
-    this.surge = MathUtils.damp(this.surge, acceleration, 14, delta);
-    const steps = Math.max(1, Math.ceil(delta / STEP));
-    const step = delta / steps;
-    for (let index = 0; index < steps; index++) this.step(step, input);
-  }
-  // Crosses to the lane in a fixed time, whatever the distance. The position is real all the way:
-  // what stands in between is still hit.
-  blink(step, targetX, duration) {
-    this.blinkTime += step;
-    const progress = Math.min(1, this.blinkTime / duration);
-    const eased = progress * progress * (3 - 2 * progress);
-    const x = MathUtils.lerp(this.blinkFrom, targetX, eased);
-    this.lateralVelocity = MathUtils.clamp((x - this.x) / step, -MAX_BLINK_SPEED, MAX_BLINK_SPEED);
-    this.x = x;
-    if (progress === 1) {
-      this.blinkTime = Infinity;
-      this.lateralVelocity = 0;
-    }
-  }
-  step(step, input) {
-    const { handling } = this;
-    if (handling.blink && input.targetX !== this.lane && !this.wrecked) {
-      this.blinkFrom = this.x;
-      this.blinkTime = 0;
-    }
-    this.lane = input.targetX;
-    const blinking = this.blinkTime < Infinity;
-    if (blinking) this.blink(step, input.targetX, handling.blink ?? 0);
-    const thrust = blinking ? 0 : this.push(step, input.targetX);
-    const braking = thrust * this.lateralVelocity < 0;
-    const bank = MathUtils.clamp(
-      -thrust * handling.bankThrust * (braking ? handling.counterBank : 1) - this.lateralVelocity * handling.bankSpeed,
-      -0.52,
-      0.52
-    );
-    this.rollSpring.step(this.wrecked ? 0.1 : bank, step);
-    this.yawSpring.step(this.wrecked ? this.yawSpring.value : -this.lateralVelocity * handling.yawSpeed, step);
-    this.pitchSpring.step(this.wrecked ? -0.05 : this.surge * 25e-4, step);
-    this.travelled += input.speed * step;
-    const grip = input.airborne || this.wrecked ? 0 : MathUtils.clamp(input.speed / 70, 0, 1.4);
-    const s = this.travelled;
-    const swell = (Math.sin(s * 0.13) + 0.6 * Math.sin(s * 0.37 + 1.3)) * 0.017 * grip;
-    const sideLoad = Math.abs(thrust) / this.sideThrust * handling.dip;
-    this.heaveSpring.step(this.wrecked ? -0.2 : swell - sideLoad, step);
-    const shake = (input.boosted ? 0.016 : 0.01) * grip;
-    const lag = MathUtils.clamp(this.rollSpring.velocity * handling.boosterLag, -0.055, 0.055);
-    this.boosterSprings[0].step(lag + (Math.sin(s * 0.61) + 0.7 * Math.sin(s * 1.27 + 0.4)) * shake, step);
-    this.boosterSprings[1].step(-lag + (Math.sin(s * 0.57 + 2.1) + 0.7 * Math.sin(s * 1.33 + 1.7)) * shake, step);
-  }
-  // Moves the car sideways with the thrust it has and returns the thrust it used.
-  push(step, targetX) {
-    const error = targetX - this.x;
-    const distance = Math.abs(error);
-    const wantedVelocity = Math.sign(error) * Math.min(
-      Math.sqrt(2 * this.sideThrust * SIDE_BRAKE_SHARE * distance),
-      this.handling.capture * distance
-    );
-    const thrust = this.wrecked ? 0 : MathUtils.clamp((wantedVelocity - this.lateralVelocity) / SIDE_THRUST_LAG, -this.sideThrust, this.sideThrust);
-    this.lateralVelocity += thrust * step;
-    if (this.wrecked) this.lateralVelocity *= Math.exp(-3 * step);
-    this.x += this.lateralVelocity * step;
-    return thrust;
-  }
-  // Side is where the obstacle was: -1 left, 1 right, 0 straight ahead.
-  crash(side, strength = 1) {
-    const away = side === 0 ? Math.random() < 0.5 ? -1 : 1 : -side;
-    this.blinkTime = Infinity;
-    this.lateralVelocity += away * (side === 0 ? 3 : 8) * strength;
-    this.yawSpring.velocity += away * (side === 0 ? 7 : 12) * strength;
-    this.rollSpring.velocity += -away * 7 * strength;
-    this.pitchSpring.velocity -= 5.2 * strength;
-    this.heaveSpring.velocity += 2.6 * strength;
-    this.boosterSprings[away < 0 ? 1 : 0].velocity -= 3 * strength;
-  }
-  // Breaking through under boost: the car keeps its line but takes the blow.
-  ram(side) {
-    const kick = side === 0 ? (Math.random() - 0.5) * 2 : -side;
-    this.pitchSpring.velocity -= 0.65;
-    this.rollSpring.velocity += kick * 2.4;
-    this.yawSpring.velocity += kick * 0.7;
-    this.heaveSpring.velocity += 0.8;
-  }
-  // Air squeezed between the car and something it passes.
-  buffet(side) {
-    this.rollSpring.velocity += side * 0.85;
-    this.boosterSprings[side < 0 ? 0 : 1].velocity += 0.5;
-  }
-  launch() {
-    this.heaveSpring.velocity -= 2.4;
-  }
-  land(strength) {
-    this.boosterSprings[0].velocity -= 1.2 + strength * 1.6;
-    this.boosterSprings[1].velocity -= 1.4 + strength * 1.6;
-  }
-  // Power is gone: the body drops off its cushion and slides.
-  wreck() {
-    this.wrecked = true;
-    this.blinkTime = Infinity;
-  }
-  reset(speed = 0) {
-    this.x = 0;
-    this.lateralVelocity = 0;
-    this.lane = 0;
-    this.blinkTime = Infinity;
-    this.previousSpeed = speed;
-    this.surge = 0;
-    this.wrecked = false;
-    for (const spring of [this.rollSpring, this.yawSpring, this.pitchSpring, this.heaveSpring, ...this.boosterSprings]) spring.reset();
-  }
-}
 const THRUSTER_PARTICLE_COUNT = 288;
 const THRUSTER_SPRAY_COUNT = 128;
 const CLEAR_EXIT_FORWARD_DISTANCE = 105;
@@ -38135,7 +38210,7 @@ const CHARGE_FLASH_SECONDS = 0.5;
 const CHARGE_FLASH_RISE = 0.12;
 const AURA_SKIPS = /* @__PURE__ */ new Set(["body_seam", "glass_dark", "emissive_cyan", "emissive_white", "thruster_orange", "thruster_hot"]);
 class Player {
-  constructor(scene, shipId = "AT-01", sideThrust, handling = SHIP_HANDLING["AT-01"], paint = "factory") {
+  constructor(scene, shipId = "AT-01", sideThrust = 100, handling = SHIP_HANDLING["AT-01"], paint = "factory") {
     __publicField(this, "mesh");
     __publicField(this, "scene");
     __publicField(this, "currentLane", 0);
@@ -38271,11 +38346,15 @@ class Player {
     __publicField(this, "weaponQuaternion", new THREE.Quaternion());
     __publicField(this, "weaponOrigin", new THREE.Vector3());
     __publicField(this, "ship");
+    __publicField(this, "factoryHandling");
+    __publicField(this, "sideThrust");
     __publicField(this, "handling");
     __publicField(this, "liftGlow");
     this.dynamics = new VehicleDynamics(sideThrust, handling);
     this.scene = scene;
     this.ship = SHIPS[shipId];
+    this.sideThrust = sideThrust;
+    this.factoryHandling = handling;
     this.handling = handling;
     this.blink = handling.blink ? new BlinkEffect(scene, handling.blink) : null;
     this.liftGlow = this.createLiftGlow();
@@ -38602,6 +38681,13 @@ class Player {
     const [drive, catching, boost] = this.flame.sparks;
     const from = this.boosted ? catching : drive;
     for (let channel = 0; channel < 3; channel++) colors[offset + channel] = THREE.MathUtils.lerp(from[channel], boost[channel], heat) * fade;
+  }
+  /** Changes lanes `pace` times faster than the vehicle came with. */
+  setSteering(pace) {
+    var _a;
+    this.handling = quicken(this.factoryHandling, pace);
+    this.dynamics.tune(this.sideThrust * pace * pace, this.handling);
+    if (this.handling.blink) (_a = this.blink) == null ? void 0 : _a.setPace(this.handling.blink, pace);
   }
   // NOTE: If camera looks at +Z, "Left" is -X, "Right" is +X.
   moveLeft() {
@@ -41022,6 +41108,7 @@ class Game {
     __publicField(this, "cameraShakePhase", 0);
     // Seconds of hard braking left after a crash, and of slowed time at the moment of contact.
     __publicField(this, "crashTime", 0);
+    __publicField(this, "slideSpeed", 8);
     __publicField(this, "hitStopTime", 0);
     __publicField(this, "wreckStopCooldown", 0);
     __publicField(this, "cameraAirHeight", 0);
@@ -41324,7 +41411,7 @@ class Game {
           this.player.isJumpActive() ? this.rampLaunchSpeed : 0
         );
         const acceleration = this.speedRecoveryTime > 0 ? this.spec.recovery[this.upgrades.drive] : (this.overdriveTime > 0 ? this.spec.boostAcceleration : this.spec.acceleration)[this.upgrades.drive];
-        this.currentSpeed = this.crashTime > 0 ? THREE.MathUtils.damp(this.currentSpeed, 8, 7, delta) : THREE.MathUtils.damp(this.currentSpeed, targetSpeed, acceleration, delta);
+        this.currentSpeed = this.crashTime > 0 ? THREE.MathUtils.damp(this.currentSpeed, this.slideSpeed, 7, delta) : THREE.MathUtils.damp(this.currentSpeed, targetSpeed, acceleration, delta);
         if (this.weaponTime > 0) {
           this.weaponFireTimer -= delta;
           if (this.weaponFireTimer <= 0) {
@@ -41577,7 +41664,9 @@ class Game {
     this.animate();
   }
   createPlayer() {
-    return new Player(this.scene, this.ship, this.spec.sideThrust, handlingOf(this.ship), this.paint);
+    const player = new Player(this.scene, this.ship, this.spec.sideThrust, handlingOf(this.ship), this.paint);
+    player.setSteering(this.spec.steering[this.upgrades.steer]);
+    return player;
   }
   // Picks the vehicle for the next run. The swap costs a model load and its shaders, so it waits
   // until the screen it was picked on has had its moment, or until a stage is entered.
@@ -41750,11 +41839,12 @@ class Game {
         return;
       }
       if (!this.lesson) this.hp--;
-      this.invulnerableTime = this.spec.hitGuardSeconds;
+      this.invulnerableTime = this.spec.hitGuardSeconds[this.upgrades.armor];
       this.damageFlashTime = 0.24;
       this.cameraShakeTime = 0.42;
       this.hitStopTime = 0.08;
       this.crashTime = 0.34;
+      this.slideSpeed = Math.max(8, this.currentSpeed * this.spec.slideKeep[this.upgrades.armor]);
       this.currentSpeed *= this.spec.crashKeep;
       this.player.crash(this.obstacleManager.impactSide);
       this.speedRecoveryTime = 3;
@@ -42284,12 +42374,15 @@ class Game {
   setUpgrades(upgrades) {
     this.upgrades = {
       drive: THREE.MathUtils.clamp(Math.floor(upgrades.drive), 0, 3),
+      steer: THREE.MathUtils.clamp(Math.floor(upgrades.steer), 0, 3),
       boost: THREE.MathUtils.clamp(Math.floor(upgrades.boost), 0, 3),
+      armor: THREE.MathUtils.clamp(Math.floor(upgrades.armor), 0, 3),
       weaponRange: THREE.MathUtils.clamp(Math.floor(upgrades.weaponRange), 0, 3),
       weaponPower: THREE.MathUtils.clamp(Math.floor(upgrades.weaponPower), 0, 3),
       weaponVelocity: THREE.MathUtils.clamp(Math.floor(upgrades.weaponVelocity), 0, 3),
       magnet: THREE.MathUtils.clamp(Math.floor(upgrades.magnet), 0, MAGNET_FIELDS.length - 1)
     };
+    this.player.setSteering(this.spec.steering[this.upgrades.steer]);
   }
   playResultStamps(count2, newRecord = false) {
     for (let index = 0; index < count2; index++) {
@@ -42893,7 +42986,9 @@ function normalizeProfile(value) {
     lifetimeRings: normalizeCount(profile.lifetimeRings),
     upgrades: {
       drive: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.drive),
+      steer: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.steer),
       boost: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.boost),
+      armor: normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.armor),
       weaponRange: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponRange, legacyWeaponLevel),
       weaponPower: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponPower, legacyWeaponLevel),
       weaponVelocity: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponVelocity, legacyWeaponLevel),

@@ -1569,8 +1569,8 @@ button:disabled {
 }
 
 .garage-tabs {
-  gap: calc(var(--u) * 1.6) calc(var(--u) * 2);
-  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 1.6);
+  grid-template-columns: repeat(4, 1fr);
   display: grid;
 }
 
