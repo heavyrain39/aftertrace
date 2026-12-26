@@ -1673,6 +1673,7 @@ button:disabled {
 .hangar {
   margin-block: calc(var(--u) * 2.2) calc(var(--u) * 6);
   flex: none;
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .hangar-bay {
@@ -1690,6 +1691,12 @@ button:disabled {
 .hangar-bay:not(.hangar-bay--active) .ship-body {
   filter: brightness(0);
   opacity: .45;
+}
+
+.hangar-unknown {
+  font-size: calc(var(--u) * 9);
+  opacity: .45;
+  line-height: 1;
 }
 
 .hangar-bay--active {
@@ -2485,11 +2492,12 @@ button:disabled {
   animation: star-stamp .28s var(--land) ease-in both, star-knock .22s var(--knock) ease-out;
 }
 
-.result-star-ring {
+.result-star-glow {
   z-index: 3;
-  color: var(--paper);
+  color: var(--accent);
+  filter: blur(calc(var(--u) * 1.1));
   opacity: 0;
-  animation: star-ring .3s calc(var(--land) + .16s) ease-out;
+  animation: star-glow .36s calc(var(--land) + .16s) ease-out;
   position: absolute;
   inset: 0;
 }
@@ -2554,23 +2562,32 @@ button:disabled {
 }
 
 .result-wave i {
-  inset: calc(var(--u) * -130);
   opacity: 0;
-  animation: record-wave .62s var(--record-stamp-delay) cubic-bezier(.2, .7, .4, 1);
-  border-radius: 50%;
   position: absolute;
 }
 
 .result-wave i:first-child {
-  -webkit-backdrop-filter: blur(calc(var(--u) * 1.3)) brightness(1.12);
-  backdrop-filter: blur(calc(var(--u) * 1.3)) brightness(1.12);
-  -webkit-mask-image: radial-gradient(closest-side, #0000 52%, #000 74% 88%, #0000 100%);
-  mask-image: radial-gradient(closest-side, #0000 52%, #000 74% 88%, #0000 100%);
+  inset: calc(var(--u) * -90) calc(var(--u) * -150);
+  -webkit-backdrop-filter: blur(calc(var(--u) * 1.8));
+  backdrop-filter: blur(calc(var(--u) * 1.8));
+  animation: record-wave .56s var(--record-stamp-delay) cubic-bezier(.2, .7, .4, 1);
+  -webkit-mask-image: radial-gradient(closest-side, #0000 8%, #000 52%, #0000 100%);
+  mask-image: radial-gradient(closest-side, #0000 8%, #000 52%, #0000 100%);
 }
 
 .result-wave i:last-child {
-  background: radial-gradient(closest-side, transparent 86%, var(--paper) 93%, transparent 97%);
-  animation-name: record-wave-edge;
+  inset: calc(var(--u) * -7) calc(var(--u) * -120);
+  background: radial-gradient(closest-side, var(--paper), transparent) center / 100% 16% no-repeat, radial-gradient(closest-side, var(--accent), transparent);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .result-wave i:last-child {
+    background: radial-gradient(closest-side, var(--paper), transparent) center / 100% 16% no-repeat, radial-gradient(closest-side, color-mix(in srgb, var(--accent) 75%, transparent), transparent);
+  }
+}
+
+.result-wave i:last-child {
+  animation: record-blade .42s var(--record-stamp-delay) cubic-bezier(.15, .8, .3, 1);
 }
 
 .result-rows {
@@ -3062,17 +3079,17 @@ button:disabled {
   }
 }
 
-@keyframes star-ring {
+@keyframes star-glow {
   from {
     opacity: 1;
-    stroke-width: 3px;
-    transform: none;
+    stroke-width: 9px;
+    transform: scale(.9);
   }
 
   to {
     opacity: 0;
-    stroke-width: .3px;
-    transform: scale(1.75);
+    stroke-width: 5px;
+    transform: scale(1.7);
   }
 }
 
@@ -3161,28 +3178,32 @@ button:disabled {
 @keyframes record-wave {
   0% {
     opacity: 1;
-    transform: scale(.12);
+    transform: rotate(-6deg)scale(.16);
   }
 
-  70% {
+  55% {
     opacity: 1;
   }
 
   100% {
     opacity: 0;
-    transform: none;
+    transform: rotate(-6deg);
   }
 }
 
-@keyframes record-wave-edge {
+@keyframes record-blade {
   0% {
-    opacity: .9;
-    transform: scale(.12);
+    opacity: 1;
+    transform: rotate(-6deg)scale(.2, 1.5);
+  }
+
+  45% {
+    opacity: 1;
   }
 
   100% {
     opacity: 0;
-    transform: none;
+    transform: rotate(-6deg)scaleY(.08);
   }
 }
 

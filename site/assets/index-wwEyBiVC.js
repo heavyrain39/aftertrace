@@ -12835,8 +12835,8 @@ function Giant({ children, className, as: Tag = "div", id }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Tag, { id, className: cx("giant", className), children });
 }
 const SHIP_FILES = { front: "f", rear: "r", back: "b", top: "t", side: "s" };
-function Ship({ view, className }) {
-  const src = `./ui/ship-${SHIP_FILES[view]}.webp`;
+function Ship({ view, model = "ship", className }) {
+  const src = `./ui/${model}-${SHIP_FILES[view]}.webp`;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ship", `ship--${view}`, className), "aria-hidden": "true", children: [
     [3, 2, 1].map((step) => /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-echo", style: { "--step": step } }, step)),
     /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-body" })
@@ -13107,6 +13107,65 @@ const __iconNode = [
   ]
 ];
 const Star = createLucideIcon("star", __iconNode);
+const SHIP_SPECS = {
+  // TWINBURN: nothing weak, and the longest beam.
+  "AT-01": {
+    hull: 3,
+    sideThrust: 100,
+    crashKeep: 0.58,
+    hitGuardSeconds: 1.8,
+    launchSpeed: [8, 10, 12, 14],
+    recovery: [0.72, 0.96, 1.2, 1.44],
+    acceleration: [2.8, 3.35, 3.9, 4.45],
+    boostAcceleration: [4.2, 4.75, 5.3, 5.85],
+    boostKick: 14,
+    boostSpeed: [1, 1.2, 1.4, 1.6],
+    boostSeconds: [5, 5, 5, 5],
+    beamRange: [62, 80, 98, 116],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [96, 112, 128, 144]
+  },
+  // APEX WEDGE: takes a hit and drives on, but moves over later and boosts slower.
+  "AT-02": {
+    hull: 4,
+    sideThrust: 92,
+    crashKeep: 0.74,
+    hitGuardSeconds: 2.4,
+    launchSpeed: [8, 10, 12, 14],
+    recovery: [1.2, 1.5, 1.8, 2.1],
+    acceleration: [2.4, 2.9, 3.4, 3.9],
+    boostAcceleration: [3.6, 4.1, 4.6, 5.1],
+    boostKick: 11,
+    boostSpeed: [0.9, 1.05, 1.2, 1.35],
+    boostSeconds: [5, 5, 5, 5],
+    beamRange: [60, 78, 96, 113],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [96, 112, 128, 144]
+  },
+  // CATAMARAN EVO: quickest to the side, boosts hardest and longest, and breaks soonest.
+  "AT-03": {
+    hull: 2,
+    sideThrust: 126,
+    crashKeep: 0.5,
+    hitGuardSeconds: 1.8,
+    launchSpeed: [9, 12, 15, 18],
+    recovery: [0.66, 0.9, 1.14, 1.38],
+    acceleration: [3.1, 3.7, 4.3, 4.9],
+    boostAcceleration: [5.2, 5.9, 6.6, 7.3],
+    boostKick: 18,
+    boostSpeed: [1.1, 1.3, 1.5, 1.75],
+    boostSeconds: [6, 6.5, 7, 7.5],
+    beamRange: [58, 76, 95, 114],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [100, 118, 136, 154]
+  }
+};
+const SHIP_OFFERS = {
+  "AT-01": { price: 0, stars: 0 },
+  "AT-02": { price: 1e3, stars: 0 },
+  "AT-03": { price: 2e3, stars: 0 },
+  "AT-X": { price: 1500, stars: 150 }
+};
 const BADGES = [
   { id: "first-trace", title: "FIRST TRACE", detail: "CLEAR 1 STAGE", icon: Flag, achieved: ({ clearedStages }) => clearedStages >= 1 },
   { id: "city-escape", title: "CITY ESCAPE", detail: "CLEAR STAGE 10", icon: Building2, achieved: ({ cityCleared }) => cityCleared },
@@ -13133,9 +13192,10 @@ function CollectionPanel({ profile, stage, onBack }) {
   };
   const earnedBadges = BADGES.filter((badge) => badge.achieved(stats)).length;
   const vehicles = [
-    { id: "AT-01", note: "TWINBURN", active: true },
-    { id: "AT-02", note: totalStars >= 30 ? "IN THE WORKS" : "30 STARS", active: false },
-    { id: "AT-03", note: totalStars >= 100 ? "IN THE WORKS" : "100 STARS", active: false }
+    { id: "AT-01", model: "ship" },
+    { id: "AT-02", model: "ship-at02" },
+    { id: "AT-03", model: "ship-at03" },
+    { id: "AT-X", model: null }
   ];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen badges", style: worldStyle(stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars: totalStars, rings: profile.walletRings }),
@@ -13183,11 +13243,23 @@ function CollectionPanel({ profile, stage, onBack }) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: badge.detail })
       ] }, badge.id);
     }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "hangar", children: vehicles.map((vehicle) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("hangar-bay", vehicle.active && "hangar-bay--active"), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: vehicle.id }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: vehicle.note })
-    ] }, vehicle.id)) })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "hangar", children: vehicles.map(({ id, model }) => {
+      const { price, stars } = SHIP_OFFERS[id];
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("hangar-bay", price === 0 && "hangar-bay--active"), children: [
+        model ? /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", model }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hangar-unknown", "aria-hidden": "true", children: "?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
+        price === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "TWINBURN" }),
+        price > 0 && totalStars < stars && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          stars,
+          " STARS"
+        ] }),
+        price > 0 && totalStars >= stars && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { "aria-label": `${price} rings`, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+          " ",
+          price.toLocaleString("en-US")
+        ] })
+      ] }, id);
+    }) })
   ] });
 }
 function MusicCredit({ className = "" }) {
@@ -13199,6 +13271,40 @@ function MusicCredit({ className = "" }) {
     "Converted to AAC, volume adjusted."
   ] });
 }
+const SHIPS = {
+  "AT-01": {
+    file: "models/twin_rail_vector.glb?v=6.0",
+    root: "twin_rail_vector",
+    liftPools: [[-0.74, 0.5, -1.35, 1.2], [0.74, 0.5, -1.35, 1.2]],
+    boostLight: [0.72, 0.28, 0.05],
+    scan: { y: 0.18, step: 0.085, front: -1.55, rear: 1.55 }
+  },
+  "AT-02": {
+    file: "models/apex_wedge.glb?v=1.0",
+    root: "apex_wedge",
+    liftPools: [[-0.66, 0.52, -1.58, -0.5], [0.66, 0.52, -1.58, -0.5], [-0.66, 0.52, 0.24, 1.32], [0.66, 0.52, 0.24, 1.32]],
+    boostLight: [0.74, 0.24, 0.05],
+    scan: { y: 0.12, step: 0.11, front: -1.95, rear: 1.55 }
+  },
+  "AT-03": {
+    file: "models/catamaran_evo.glb?v=1.0",
+    root: "catamaran_evo",
+    liftPools: [[-0.6, 0.48, -1.75, -0.25], [0.6, 0.48, -1.75, -0.25], [-0.42, 0.4, 0, 0.95], [0.42, 0.4, 0, 0.95]],
+    boostLight: [0.56, 0.24, 0.35],
+    scan: { y: 0.1, step: 0.11, front: -1.9, rear: 1.6 }
+  }
+};
+function currentShip() {
+  var _a;
+  const asked = (_a = new URLSearchParams(window.location.search).get("ship")) == null ? void 0 : _a.toUpperCase();
+  return asked && asked in SHIPS ? asked : "AT-01";
+}
+const OBSTACLE_POINTS = 6;
+const spec = SHIP_SPECS[currentShip()];
+const hitsToBreak = (damage) => {
+  const hits = Math.ceil(OBSTACLE_POINTS / damage);
+  return `${hits} ${hits === 1 ? "HIT" : "HITS"}`;
+};
 const STORE_UPGRADES = [
   {
     id: "drive",
@@ -13206,7 +13312,7 @@ const STORE_UPGRADES = [
     category: "PROPULSION",
     metric: "LAUNCH SPEED",
     summary: "Quicker starts and faster recovery after a hit. Cruise top speed stays unchanged.",
-    levels: ["8 KM/H", "10 KM/H", "12 KM/H", "14 KM/H"],
+    levels: spec.launchSpeed.map((speed) => `${speed} KM/H`),
     prices: [200, 450, 800]
   },
   {
@@ -13215,7 +13321,7 @@ const STORE_UPGRADES = [
     category: "PROPULSION",
     metric: "OVERDRIVE OUTPUT",
     summary: "Raises the top speed of every boost.",
-    levels: ["100 %", "120 %", "140 %", "160 %"],
+    levels: spec.boostSpeed.map((scale) => `${Math.round(scale * 100)} %`),
     prices: [250, 600, 1e3]
   },
   {
@@ -13224,7 +13330,7 @@ const STORE_UPGRADES = [
     category: "TWIN FIRE",
     metric: "MAX RANGE",
     summary: "Lets each beam travel farther before it dissipates.",
-    levels: ["62 M", "80 M", "98 M", "116 M"],
+    levels: spec.beamRange.map((range) => `${range} M`),
     prices: [200, 500, 900]
   },
   {
@@ -13233,7 +13339,7 @@ const STORE_UPGRADES = [
     category: "TWIN FIRE",
     metric: "STANDARD BREAK",
     summary: "Cuts the hits needed to destroy a standard obstacle.",
-    levels: ["4 HITS", "3 HITS", "2 HITS", "1 HIT"],
+    levels: spec.beamDamage.map(hitsToBreak),
     prices: [300, 750, 1400]
   },
   {
@@ -13242,7 +13348,7 @@ const STORE_UPGRADES = [
     category: "TWIN FIRE",
     metric: "PROJECTILE SPEED",
     summary: "Gets shots to approaching obstacles sooner for a more responsive beam.",
-    levels: ["96 M/S", "112 M/S", "128 M/S", "144 M/S"],
+    levels: spec.beamVelocity.map((speed) => `${speed} M/S`),
     prices: [200, 500, 900]
   },
   {
@@ -14092,7 +14198,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
                 const landing = { "--land": `${getResultStarRevealDelayMs(index - previousBestStars)}ms` };
                 return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "result-star", style: landing, children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { className: "result-star-slot" }),
-                  isNew && /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { filled: false, className: "result-star-ring" }),
+                  isNew && /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { filled: false, className: "result-star-glow" }),
                   earned && /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, { className: cx("result-star-fill", isNew && "result-star-fill--new") })
                 ] }, index);
               })
@@ -15450,12 +15556,17 @@ const POOL = 2.4;
 const GLOW_END = 14;
 const GLOW = 0.95;
 const REST_HEIGHT = 0.6;
+const BOLTS = 14;
 const COLOUR$1 = new THREE.Color().setRGB(0.12, 0.8, 1);
 const beamLightUniforms = {
   // Black while nothing is in the air.
   uAtShotLight: { value: new THREE.Color(0, 0, 0) },
   // World x of the left and the right line of shots, and how much shot is there on each.
   uAtShots: { value: Array.from({ length: SAMPLES }, () => new THREE.Vector4()) },
+  // Each shot by itself: its middle and how far it drifts sideways per metre, and half its length.
+  uAtBolts: { value: Array.from({ length: BOLTS }, () => new THREE.Vector4()) },
+  uAtBoltHalf: { value: new Float32Array(BOLTS) },
+  uAtBoltCount: { value: 0 },
   // The glow of the whole burst: middle x, height, strength, z of its far end.
   uAtShotGlow: { value: new THREE.Vector4(0, REST_HEIGHT, 0, 0) }
 };
@@ -15481,7 +15592,11 @@ vec3 atShotGlow( vec3 here, vec3 normal ) {
     vec2 to = uAtShotGlow.xy - here.xy;
     float pools = shot.z * atShotFacing( to + vec2( shot.x - uAtShotGlow.x, 0.0 ), normal, 1.1 )
         + shot.w * atShotFacing( to + vec2( shot.y - uAtShotGlow.x, 0.0 ), normal, 1.1 );
-    float glow = atShotFacing( to, normal, 0.05 ) + 0.3 * max( 0.0, normal.z ) / ( 1.0 + 0.05 * dot( to, to ) );
+    // Flat ground right under the shots would show those pools as a row of round spots. It gets
+    // one thin even strip down the middle instead, and only a hint of each shot.
+    float ground = smoothstep( 0.6, 0.9, normal.y );
+    pools = mix( pools, 0.06 * pools + 0.22 * uAtShotGlow.z * atShotFacing( to, normal, 0.5 ), ground );
+    float glow = atShotFacing( to, normal, 0.05 ) * ( 1.0 - 0.45 * ground ) + 0.3 * max( 0.0, normal.z ) / ( 1.0 + 0.05 * dot( to, to ) );
     // It starts at the barrels and dies out past the furthest shot.
     glow *= smoothstep( uAtShotGlow.w - ${GLOW_END.toFixed(1)}, uAtShotGlow.w, here.z ) * ( 1.0 - smoothstep( - 3.0, 4.5, here.z ) );
     return uAtShotLight * ( pools + glow * uAtShotGlow.z );
@@ -15498,30 +15613,61 @@ if ( uAtShotLight.g > 0.0 ) {
 }
 `
 );
+const DECLARE_WET_GLSL = (
+  /* glsl */
+  `
+uniform vec4 uAtBolts[ ${BOLTS} ];
+uniform float uAtBoltHalf[ ${BOLTS} ];
+uniform int uAtBoltCount;
+`
+);
 const WET_GLSL = (
   /* glsl */
   `
 if ( uAtShotLight.g * uAtWet > 0.0 ) {
     vec3 atShotHere = ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
     vec3 atShotRay = ( vec4( reflect( - geometryViewDir, normal ), 0.0 ) * viewMatrix ).xyz;
-    float atShotFar = min( 60.0, max( 0.0, uAtShotGlow.y - atShotHere.y ) / max( atShotRay.y, 0.02 ) );
-    vec3 atShotHit = atShotHere + atShotRay * atShotFar;
-    vec4 atShotOver = atShotAt( atShotHit.z );
-    float atShotSize = 0.09 + 0.5 * roughnessFactor;
-    vec2 atShotMiss = ( atShotOver.xy - atShotHit.x ) / atShotSize;
+    vec2 atShotAway = atShotHere.xz - cameraPosition.xz;
+    atShotAway /= max( length( atShotAway ), 0.001 );
+    vec2 atShotAcross = vec2( - atShotAway.y, atShotAway.x );
+    float atShotSize = 0.06 + 0.3 * roughnessFactor;
+    // Metres across the line of sight, and along it. Far off, where the road is seen edge on,
+    // the same smear covers far more of it: the streaks run into one another, not into dots.
+    float atShotFar = length( atShotHere.xz - cameraPosition.xz );
+    vec2 atShotSmear = 1.0 / vec2( atShotSize, 1.2 + 3.0 * atShotSize + 0.005 * atShotFar * atShotFar );
+    float atShotSeen = 0.0;
+    for ( int index = 0; index < ${BOLTS}; index ++ ) {
+        if ( index >= uAtBoltCount ) break;
+        vec4 bolt = uAtBolts[ index ];
+        vec2 miss = bolt.xz - atShotHere.xz - atShotRay.xz * min( 60.0, max( 0.0, bolt.y - atShotHere.y ) / max( atShotRay.y, 0.02 ) );
+        vec2 lie = vec2( bolt.w, 1.0 ) * uAtBoltHalf[ index ];
+        miss = vec2( dot( miss, atShotAcross ), dot( miss, atShotAway ) ) * atShotSmear;
+        lie = vec2( dot( lie, atShotAcross ), dot( lie, atShotAway ) ) * atShotSmear;
+        // The part of the shot nearest to where this pixel looks.
+        miss += lie * clamp( - dot( miss, lie ) / max( dot( lie, lie ), 0.0001 ), - 1.0, 1.0 );
+        // A streak that thins out to a point, not a spot with round ends. Where two overlap the
+        // brighter one leads; they do not add up.
+        float trail = abs( miss.y );
+        miss.x *= 1.0 + 0.5 * trail;
+        float streak = exp( - miss.x * miss.x - trail * trail / ( 0.6 + trail ) );
+        atShotSeen += streak * streak;
+    }
+    atShotSeen = sqrt( atShotSeen ) / ( 1.0 + atShotFar * atShotFar * 0.0007 );
     float atShotMirror = 0.05 + 0.95 * pow( 1.0 - saturate( dot( normal, geometryViewDir ) ), 5.0 );
-    reflectedLight.directSpecular += uAtShotLight * dot( exp( - atShotMiss * atShotMiss ), atShotOver.zw )
-        * atShotMirror * ( 0.3 + 0.7 * atPuddle ) * uAtWet * 1.6 / ( atShotSize + 0.2 );
+    reflectedLight.directSpecular += uAtShotLight * atShotSeen
+        * atShotMirror * ( 0.3 + 0.7 * atPuddle ) * uAtWet * 0.48 / ( atShotSize + 0.2 );
 }
 `
 );
 function addBeamLight(shader, lit) {
   Object.assign(shader.uniforms, beamLightUniforms);
   if (lit) {
+    const wet = shader.fragmentShader.includes("uAtWet");
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
-${DECLARE_GLSL$1}`).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+${DECLARE_GLSL$1}
+${wet ? DECLARE_WET_GLSL : ""}`).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
 ${LIT_GLSL}
-${shader.fragmentShader.includes("uAtWet") ? WET_GLSL : ""}`);
+${wet ? WET_GLSL : ""}`);
     return;
   }
   shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAtShotHere;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvAtShotHere = atWorld.xyz;");
@@ -15569,6 +15715,15 @@ class BeamLight {
       sample.w = right;
     }
     beamLightUniforms.uAtShots.value[SAMPLES - 1].z = beamLightUniforms.uAtShots.value[SAMPLES - 1].w = 0;
+    const mirrored = Math.min(BOLTS, shots.length);
+    beamLightUniforms.uAtBoltCount.value = mirrored;
+    for (let index = 0; index < mirrored; index++) {
+      const { object: { position }, velocity, age } = shots[shots.length - 1 - index];
+      const half = HALF_SHOT * Math.min(1, age / 0.055);
+      const drift = velocity.x / Math.min(-1e-3, velocity.z);
+      beamLightUniforms.uAtBolts.value[index].set(position.x + drift * half, position.y, position.z + half, drift);
+      beamLightUniforms.uAtBoltHalf.value[index] = half;
+    }
     if (shots.length > 0) {
       let [x, y, end] = [0, 0, 0];
       for (const { object: { position } } of shots) {
@@ -16953,17 +17108,17 @@ class AbandonedCityEnvironmentKit {
     const masses = [];
     const caps = [];
     for (const index of carried) {
-      const spec = specs[index];
+      const spec2 = specs[index];
       const variant = (parity + index * 2) % 4;
-      const height = Math.min(BACKDROP_MAX_HEIGHT, spec.height * (0.76 + variant * 0.09));
+      const height = Math.min(BACKDROP_MAX_HEIGHT, spec2.height * (0.76 + variant * 0.09));
       const stumpHeight = height * (0.42 + variant % 3 * 0.14);
-      const x = side * (BACKDROP_INNER + spec.lateral + variant * 0.42);
-      const z = spec.z + (variant - 1.5) * 0.45;
+      const x = side * (BACKDROP_INNER + spec2.lateral + variant * 0.42);
+      const z = spec2.z + (variant - 1.5) * 0.45;
       masses.push({
         x,
         y: height / 2 + GROUND_SURFACE_Y,
         z: z - 1.72,
-        sx: spec.depth,
+        sx: spec2.depth,
         sy: height,
         sz: 3.15
       });
@@ -16971,7 +17126,7 @@ class AbandonedCityEnvironmentKit {
         x: x + side * (0.34 + variant % 2 * 0.22),
         y: stumpHeight / 2 + GROUND_SURFACE_Y,
         z: z + 1.62,
-        sx: spec.depth * (0.72 + variant % 2 * 0.12),
+        sx: spec2.depth * (0.72 + variant % 2 * 0.12),
         sy: stumpHeight,
         sz: 2.55
       });
@@ -16979,16 +17134,16 @@ class AbandonedCityEnvironmentKit {
         x: x + side * (0.38 + variant % 2 * 0.2),
         y: stumpHeight + GROUND_SURFACE_Y + 0.16,
         z: z + 1.62,
-        sx: spec.depth * (0.78 + variant % 2 * 0.08),
+        sx: spec2.depth * (0.78 + variant % 2 * 0.08),
         sy: 0.32,
         sz: 2.66,
         rz: side * (variant % 2 === 0 ? 0.018 : -0.014)
       });
       caps.push({
-        x: x - side * spec.depth * (0.12 + variant * 0.025),
+        x: x - side * spec2.depth * (0.12 + variant * 0.025),
         y: height + GROUND_SURFACE_Y + 0.42,
         z: z - 1.72 - variant % 2 * 0.58,
-        sx: spec.depth * (0.22 + variant % 2 * 0.1),
+        sx: spec2.depth * (0.22 + variant % 2 * 0.1),
         sy: 0.78 + variant % 3 * 0.42,
         sz: 1.08,
         rz: side * (variant % 2 === 0 ? -0.035 : 0.028)
@@ -18585,25 +18740,25 @@ const SEA_MID_GAIN_HIGH = 1.25;
 const SEA_MID_FADE_NEAR = 58;
 const SEA_MID_FADE_FAR = 116;
 const seaSlopeRms = (specs) => Math.hypot(
-  ...specs.map((spec) => spec.amplitude * 2 * Math.PI / spec.wavelength)
+  ...specs.map((spec2) => spec2.amplitude * 2 * Math.PI / spec2.wavelength)
 );
 const SEA_MID_SLOPE_RMS = seaSlopeRms(SEA_MID_RIPPLE);
 const SEA_FINE_SLOPE_RMS = seaSlopeRms(SEA_FINE_RIPPLE);
-const SEA_SWELL_ENVELOPE = SEA_SWELL.reduce((sum, spec) => sum + spec.amplitude, 0);
+const SEA_SWELL_ENVELOPE = SEA_SWELL.reduce((sum, spec2) => sum + spec2.amplitude, 0);
 const SEA_SSS_HEIGHT_SCALE = 1 / (SEA_SWELL_ENVELOPE * SEA_SSS_CREST_FRACTION);
 const SEA_TIME_WRAP = 512;
 const SEA_TRAVEL_WRAP = 8192;
 const quantiseDrift = (rate, wavelength, wrap) => Math.max(1, Math.round(rate * wrap / wavelength)) * wavelength / wrap;
 const seaWaveSumGlsl = (name, specs) => {
-  const terms = specs.map((spec) => {
-    const length = Math.hypot(spec.direction[0], spec.direction[1]);
-    const dirX = (spec.direction[0] / length).toFixed(6);
-    const dirZ = (spec.direction[1] / length).toFixed(6);
-    const timeDrift = quantiseDrift(spec.timeDrift, spec.wavelength, SEA_TIME_WRAP).toFixed(6);
-    const travelDrift = quantiseDrift(spec.travelDrift, spec.wavelength, SEA_TRAVEL_WRAP).toFixed(6);
+  const terms = specs.map((spec2) => {
+    const length = Math.hypot(spec2.direction[0], spec2.direction[1]);
+    const dirX = (spec2.direction[0] / length).toFixed(6);
+    const dirZ = (spec2.direction[1] / length).toFixed(6);
+    const timeDrift = quantiseDrift(spec2.timeDrift, spec2.wavelength, SEA_TIME_WRAP).toFixed(6);
+    const travelDrift = quantiseDrift(spec2.travelDrift, spec2.wavelength, SEA_TRAVEL_WRAP).toFixed(6);
     return [
-      `    acc += coastSeaWave( p, vec2( ${dirX}, ${dirZ} ), ${spec.wavelength.toFixed(4)},`,
-      `        ${spec.amplitude.toFixed(5)}, time * ${timeDrift} + travel * ${travelDrift} );`
+      `    acc += coastSeaWave( p, vec2( ${dirX}, ${dirZ} ), ${spec2.wavelength.toFixed(4)},`,
+      `        ${spec2.amplitude.toFixed(5)}, time * ${timeDrift} + travel * ${travelDrift} );`
     ].join("\n");
   }).join("\n");
   return [
@@ -19035,18 +19190,18 @@ class CoastEnvironmentKit {
       1.1,
       center + towardBridge * 0.55
     );
-    for (const [index, spec] of [
+    for (const [index, spec2] of [
       { lateral: 9.4, size: 1.35, y: -3.7 },
       { lateral: 12.1, size: 1.05, y: -3.95 }
     ].entries()) {
       const boulder = this.addBox(
         group,
-        spec.size,
-        spec.size * 1.3,
-        spec.size,
+        spec2.size,
+        spec2.size * 1.3,
+        spec2.size,
         this.rockDark,
-        side * spec.lateral,
-        spec.y,
+        side * spec2.lateral,
+        spec2.y,
         center + towardBridge * (0.9 + index * 0.7)
       );
       boulder.rotation.set(0.22, side * (0.4 + index * 0.5), side * 0.16);
@@ -19531,15 +19686,15 @@ class CoastEnvironmentKit {
       { anchor: branchTips[3], offset: [0, 0, 0], scale: [0.37, 0.21, 0.3], yaw: -0.66 },
       { anchor: fork, offset: [lean * 0.12, 0.08, 0], scale: [0.31, 0.25, 0.27], yaw: 0.08 }
     ];
-    for (const [index, spec] of crownSpecs.entries()) {
+    for (const [index, spec2] of crownSpecs.entries()) {
       const crown = new THREE.Mesh(crownGeometry, this.foliage);
-      crown.position.copy(spec.anchor).add(new THREE.Vector3(
-        spec.offset[0] * height,
-        spec.offset[1] * height,
-        spec.offset[2] * height
+      crown.position.copy(spec2.anchor).add(new THREE.Vector3(
+        spec2.offset[0] * height,
+        spec2.offset[1] * height,
+        spec2.offset[2] * height
       ));
-      crown.scale.set(spec.scale[0] * height, spec.scale[1] * height, spec.scale[2] * height);
-      crown.rotation.set(index % 2 === 0 ? 0.12 : -0.09, side * spec.yaw, lean * 0.08);
+      crown.scale.set(spec2.scale[0] * height, spec2.scale[1] * height, spec2.scale[2] * height);
+      crown.rotation.set(index % 2 === 0 ? 0.12 : -0.09, side * spec2.yaw, lean * 0.08);
       crown.userData.sharedGeometry = true;
       tree.add(crown);
     }
@@ -19606,12 +19761,12 @@ class CoastEnvironmentKit {
     ];
     const carried = [[0, 1], [1, 2], [0, 2], [1], [0, 1, 2]][parity];
     for (const index of carried) {
-      const spec = specs[index];
+      const spec2 = specs[index];
       const mesh = new THREE.Mesh(
-        this.ridge(spec.width, spec.height, spec.depth, index % 2 === 0 ? 0.22 : -0.18),
+        this.ridge(spec2.width, spec2.height, spec2.depth, index % 2 === 0 ? 0.22 : -0.18),
         this.distant
       );
-      mesh.position.set(side * spec.lateral, GROUND_TOP_Y - 0.4, spec.z + (parity - 2) * 1.4);
+      mesh.position.set(side * spec2.lateral, GROUND_TOP_Y - 0.4, spec2.z + (parity - 2) * 1.4);
       mesh.userData.sharedGeometry = true;
       group.add(mesh);
     }
@@ -19802,17 +19957,17 @@ class CoastEnvironmentKit {
       { lateral: 13.9, z: 1.1, size: 1.2, y: -3.75 },
       { lateral: 15.2, z: 2.9, size: 0.95, y: -4.05 }
     ];
-    for (const [index, spec] of specs.entries()) {
+    for (const [index, spec2] of specs.entries()) {
       if (wrapIndex(variant + index, 3) === 2) continue;
       const block = this.addBox(
         group,
-        spec.size,
-        spec.size * 1.35,
-        spec.size * 0.9,
+        spec2.size,
+        spec2.size * 1.35,
+        spec2.size * 0.9,
         this.rockDark,
-        side * spec.lateral,
-        spec.y,
-        spec.z
+        side * spec2.lateral,
+        spec2.y,
+        spec2.z
       );
       block.rotation.set(0.2 + index * 0.11, side * (0.35 + index * 0.29), side * 0.19);
     }
@@ -19869,20 +20024,20 @@ class CoastEnvironmentKit {
       { lateral: 44, z: -3.4, width: 22, height: 5.2, depth: 13 },
       { lateral: 58, z: 2.6, width: 30, height: 7.8, depth: 16 }
     ];
-    for (const [index, spec] of specs.entries()) {
+    for (const [index, spec2] of specs.entries()) {
       if (index === 1 && parity === 2) continue;
       const mesh = new THREE.Mesh(
-        this.ridge(spec.width, spec.height + SEA_DROP - 1.6, spec.depth, index === 0 ? 0.2 : -0.24),
+        this.ridge(spec2.width, spec2.height + SEA_DROP - 1.6, spec2.depth, index === 0 ? 0.2 : -0.24),
         this.distant
       );
-      mesh.position.set(side * spec.lateral, -SEA_DROP - 1.4, spec.z + (parity - 1) * 1.8);
+      mesh.position.set(side * spec2.lateral, -SEA_DROP - 1.4, spec2.z + (parity - 1) * 1.8);
       mesh.userData.sharedGeometry = true;
       group.add(mesh);
-      const cap = new THREE.Mesh(this.ridge(spec.width * 0.5, 0.7, spec.depth * 0.4, 0), this.distantCap);
+      const cap = new THREE.Mesh(this.ridge(spec2.width * 0.5, 0.7, spec2.depth * 0.4, 0), this.distantCap);
       cap.position.set(
-        side * spec.lateral,
-        -SEA_DROP - 1.4 + spec.height + SEA_DROP - 1.9,
-        spec.z + (parity - 1) * 1.8
+        side * spec2.lateral,
+        -SEA_DROP - 1.4 + spec2.height + SEA_DROP - 1.9,
+        spec2.z + (parity - 1) * 1.8
       );
       cap.userData.sharedGeometry = true;
       group.add(cap);
@@ -19952,17 +20107,17 @@ class CoastEnvironmentKit {
   // Piecewise quadratic in u. Every segment's z control point is the segment
   // midpoint, so the bezier parameter is linear in u and each row slice samples
   // exactly the same curve its neighbours do.
-  suspensionCableY(u, spec) {
-    if (u < spec.anchorU1 || u > spec.anchorU2) return null;
-    const sideControl = (spec.anchorY + spec.topY) / 2 - 2 * BRIDGE_SUS_SIDE_SAG;
-    const mainControl = 2 * spec.midY - spec.topY;
-    if (u <= spec.towerU1) {
-      return this.quadraticY(u, spec.anchorU1, spec.towerU1, spec.anchorY, sideControl, spec.topY);
+  suspensionCableY(u, spec2) {
+    if (u < spec2.anchorU1 || u > spec2.anchorU2) return null;
+    const sideControl = (spec2.anchorY + spec2.topY) / 2 - 2 * BRIDGE_SUS_SIDE_SAG;
+    const mainControl = 2 * spec2.midY - spec2.topY;
+    if (u <= spec2.towerU1) {
+      return this.quadraticY(u, spec2.anchorU1, spec2.towerU1, spec2.anchorY, sideControl, spec2.topY);
     }
-    if (u < spec.towerU2) {
-      return this.quadraticY(u, spec.towerU1, spec.towerU2, spec.topY, mainControl, spec.topY);
+    if (u < spec2.towerU2) {
+      return this.quadraticY(u, spec2.towerU1, spec2.towerU2, spec2.topY, mainControl, spec2.topY);
     }
-    return this.quadraticY(u, spec.towerU2, spec.anchorU2, spec.topY, sideControl, spec.anchorY);
+    return this.quadraticY(u, spec2.towerU2, spec2.anchorU2, spec2.topY, sideControl, spec2.anchorY);
   }
   quadraticY(u, u0, u1, y0, controlY, y1) {
     const t = (u - u0) / (u1 - u0);
@@ -19973,21 +20128,21 @@ class CoastEnvironmentKit {
   }
   // This row's slice of the main cable. Slices reach past both row seams so
   // neighbouring tube ends overlap inside each other on the shared curve.
-  addSuspensionCableSlice(group, side, row, spec) {
-    const from = Math.max(row - BRIDGE_SUS_SLICE_HALF, spec.anchorU1);
-    const to = Math.min(row + BRIDGE_SUS_SLICE_HALF, spec.anchorU2);
+  addSuspensionCableSlice(group, side, row, spec2) {
+    const from = Math.max(row - BRIDGE_SUS_SLICE_HALF, spec2.anchorU1);
+    const to = Math.min(row + BRIDGE_SUS_SLICE_HALF, spec2.anchorU2);
     if (from >= to) return;
     const samples = 6;
     const points = [];
     for (let index = 0; index <= samples; index++) {
       const u = from + (to - from) * index / samples;
-      const y = this.suspensionCableY(u, spec);
+      const y = this.suspensionCableY(u, spec2);
       if (y === null) return;
       points.push(new THREE.Vector3(0, y, (row - u) * ROADSIDE_ROW_SPACING));
     }
     const curve = new THREE.CatmullRomCurve3(points);
     const geometry = this.geometry(
-      `suspension-cable:${Math.round(spec.anchorU1 * 8)}:${Math.round(spec.towerU1)}:${Math.round(spec.towerU2)}:${row}`,
+      `suspension-cable:${Math.round(spec2.anchorU1 * 8)}:${Math.round(spec2.towerU1)}:${Math.round(spec2.towerU2)}:${row}`,
       () => new THREE.TubeGeometry(curve, 10, BRIDGE_SUS_CABLE_RADIUS, 6)
     );
     const mesh = new THREE.Mesh(geometry, this.darkSteel);
@@ -19998,14 +20153,14 @@ class CoastEnvironmentKit {
   // Hangers on the 2.4 pitch, each landing on the same deck edge pedestal the
   // stayed bridge's anchors use. Hangers shorter than 0.6 would read as stubs
   // growing out of the parapet, so the anchor ends go without.
-  addSuspensionHangers(group, side, row, spec) {
+  addSuspensionHangers(group, side, row, spec2) {
     const bottomY = BRIDGE_PARAPET_BASE_TOP + 0.1;
     const hangers = [];
     for (let index = 0; index < 4; index++) {
       const localZ = -ROADSIDE_ROW_SPACING / 2 + BRIDGE_SUS_HANGER_SPACING * (index + 0.5);
       const u = row - localZ / ROADSIDE_ROW_SPACING;
-      if (Math.abs(u - spec.towerU1) < 0.17 || Math.abs(u - spec.towerU2) < 0.17) continue;
-      const topY = this.suspensionCableY(u, spec);
+      if (Math.abs(u - spec2.towerU1) < 0.17 || Math.abs(u - spec2.towerU2) < 0.17) continue;
+      const topY = this.suspensionCableY(u, spec2);
       if (topY === null || topY - bottomY < 0.6) continue;
       hangers.push({ z: localZ, topY });
     }
@@ -21165,12 +21320,12 @@ class DesertEnvironmentKit {
       { lateral: 17.8, z: 1.7, width: 13.2, height: 2.5, depth: 8.4, lean: -0.22 },
       { lateral: 25.2, z: -1.3, width: 10.4, height: 3.1, depth: 7.8, lean: 0.12 }
     ];
-    for (const [index, spec] of specs.entries()) {
+    for (const [index, spec2] of specs.entries()) {
       const mesh = new THREE.Mesh(
-        this.dune(spec.width, spec.height, spec.depth, spec.lean),
+        this.dune(spec2.width, spec2.height, spec2.depth, spec2.lean),
         (index + variant) % 2 === 0 ? this.sandLight : this.sand
       );
-      mesh.position.set(side * spec.lateral, -0.04, spec.z + (variant - 1) * 0.55);
+      mesh.position.set(side * spec2.lateral, -0.04, spec2.z + (variant - 1) * 0.55);
       mesh.rotation.y = side * (index % 2 === 0 ? -0.08 : 0.06);
       mesh.userData.sharedGeometry = true;
       group.add(mesh);
@@ -25589,11 +25744,11 @@ class Environment {
       this.createRoadDeckBand(this.darkMaterial, ROAD_DECK_TRIM_PROFILES)
     ];
     for (const [biome, specs] of Object.entries(SHOULDER_STYLES)) {
-      const bands = specs.map((spec) => {
-        const material = spec.material === "dark" ? this.darkMaterial : spec.material === "a" ? this.shoulderMaterialA : this.shoulderMaterialB;
-        const band = this.createRoadDeckBand(material, spec.profiles);
-        band.meander = spec.meander;
-        band.chipped = spec.chipped;
+      const bands = specs.map((spec2) => {
+        const material = spec2.material === "dark" ? this.darkMaterial : spec2.material === "a" ? this.shoulderMaterialA : this.shoulderMaterialB;
+        const band = this.createRoadDeckBand(material, spec2.profiles);
+        band.meander = spec2.meander;
+        band.chipped = spec2.chipped;
         band.mesh.name = `road_shoulder_${biome}`;
         band.mesh.visible = biome === this.biome;
         return band;
@@ -26841,24 +26996,24 @@ class Environment {
       [0, 1]
     ][parity % 5];
     for (const index of carried) {
-      const spec = massSpecs[index];
+      const spec2 = massSpecs[index];
       const variant = (parity + index * 2) % 4;
-      const height = spec.height * (0.82 + variant * 0.09);
-      const width = spec.width * (0.9 + variant % 3 * 0.07);
+      const height = spec2.height * (0.82 + variant * 0.09);
+      const width = spec2.width * (0.9 + variant % 3 * 0.07);
       const mass = new THREE.Mesh(
-        new THREE.BoxGeometry(spec.depth, height, width),
+        new THREE.BoxGeometry(spec2.depth, height, width),
         this.backdropMaterial
       );
       mass.position.set(
         // The lateral jitter has to stay small enough that the deepest mass plus
         // half its depth still lands on the block ground.
-        side * (roadEdge + spec.lateral + variant * 0.4),
+        side * (roadEdge + spec2.lateral + variant * 0.4),
         height / 2 - 0.03,
-        spec.z + (variant - 1.5) * 0.9
+        spec2.z + (variant - 1.5) * 0.9
       );
       group.add(mass);
       const cap = new THREE.Mesh(
-        new THREE.BoxGeometry(spec.depth + 0.24, 0.34, width + 0.24),
+        new THREE.BoxGeometry(spec2.depth + 0.24, 0.34, width + 0.24),
         this.backdropCapMaterial
       );
       cap.position.set(mass.position.x, height + 0.14, mass.position.z);
@@ -28021,6 +28176,111 @@ class Environment {
     this.coastKit.dispose();
   }
 }
+const BLOWS = 3;
+const CAR = 1.7;
+const SHADER = {
+  name: "AFTERTRACEImpactBlur",
+  uniforms: {
+    tDiffuse: { value: null },
+    aspect: { value: 1 },
+    // centre in uv, how far the front has run as a share of the picture's height, strength
+    blows: { value: Array.from({ length: BLOWS }, () => new THREE.Vector4()) },
+    // how far the middle has cleared, and what makes one front ragged unlike the next
+    fronts: { value: Array.from({ length: BLOWS }, () => new THREE.Vector2()) },
+    // where the car is and how much room it takes: it stays sharp through all of them
+    car: { value: new THREE.Vector3() }
+  },
+  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
+  fragmentShader: (
+    /* glsl */
+    `
+        uniform sampler2D tDiffuse;
+        uniform float aspect;
+        uniform vec4 blows[ ${BLOWS} ];
+        uniform vec2 fronts[ ${BLOWS} ];
+        uniform vec3 car;
+        varying vec2 vUv;
+        void main() {
+            vec2 drag = vec2( 0.0 );
+            for ( int index = 0; index < ${BLOWS}; index ++ ) {
+                vec4 blow = blows[ index ];
+                if ( blow.w <= 0.0 ) continue;
+                vec2 ray = ( vUv - blow.xy ) * vec2( aspect, 1.0 );
+                float far = length( ray );
+                vec2 way = ray / max( far, 0.0001 );
+                float seed = fronts[ index ].y;
+                float ragged = 0.5 + 0.25 * sin( way.x * 9.0 + way.y * 4.0 + seed ) + 0.25 * sin( way.y * 13.0 - way.x * 6.0 + seed * 2.3 );
+                float run = far / max( blow.z * ( 0.62 + 0.38 * ragged ), 0.0001 );
+                float felt = ( 1.0 - smoothstep( 0.3, 1.0, run ) ) * smoothstep( fronts[ index ].x - 0.35, fronts[ index ].x + 0.2, run );
+                // Never dragged from across the centre, which would show as a star of creases.
+                float reach = min( blow.w * ( 0.55 + 0.45 * ragged ), far * 0.42 );
+                drag += way * felt * reach;
+            }
+            drag *= smoothstep( car.z * 0.75, car.z * 1.35, length( ( vUv - car.xy ) * vec2( aspect, 1.0 ) ) );
+            drag.x /= max( aspect, 0.001 );
+            if ( dot( drag, drag ) < 0.0000004 ) {
+                gl_FragColor = texture2D( tDiffuse, vUv );
+                return;
+            }
+            float jitter = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+            vec3 color = vec3( 0.0 );
+            for ( int tap = 0; tap < 8; tap ++ ) {
+                vec2 at = vUv - drag * ( ( float( tap ) + jitter ) / 8.0 );
+                color += texture2D( tDiffuse, clamp( at, vec2( 0.002 ), vec2( 0.998 ) ) ).rgb;
+            }
+            gl_FragColor = vec4( color / 8.0, 1.0 );
+        }
+    `
+  )
+};
+class ImpactBlur {
+  constructor() {
+    __publicField(this, "pass", new ShaderPass(SHADER));
+    __publicField(this, "blows", []);
+    __publicField(this, "point", new THREE.Vector3());
+    this.pass.enabled = false;
+  }
+  // `reach` is in metres round the point, `strength` the longest drag as a share of the
+  // picture's height. One that rides stays with the car; the others are left on the road.
+  blow(position, reach, strength, life, rides = false) {
+    if (this.blows.length >= BLOWS) this.blows.shift();
+    this.blows.push({ position: rides ? position : position.clone(), rides, reach, strength, age: 0, life, seed: Math.random() * 6.28 });
+  }
+  update(delta, travel, camera, car) {
+    this.blows = this.blows.filter((blow) => (blow.age += delta) < blow.life);
+    this.pass.enabled = this.blows.length > 0;
+    if (!this.pass.enabled) return;
+    const { aspect, blows, fronts, car: shield } = this.pass.uniforms;
+    aspect.value = camera.aspect;
+    camera.updateMatrixWorld();
+    const zoom = camera.projectionMatrix.elements[5] * 0.5;
+    const away = Math.max(1, -this.point.copy(car).applyMatrix4(camera.matrixWorldInverse).z);
+    this.point.applyMatrix4(camera.projectionMatrix);
+    shield.value.set(this.point.x * 0.5 + 0.5, this.point.y * 0.5 + 0.5, CAR / away * zoom);
+    for (let index = 0; index < BLOWS; index++) {
+      const uniform = blows.value[index];
+      const blow = this.blows[index];
+      uniform.w = 0;
+      if (!blow) continue;
+      if (!blow.rides) blow.position.z += travel;
+      const depth = -this.point.copy(blow.position).applyMatrix4(camera.matrixWorldInverse).z;
+      if (depth < 1) continue;
+      this.point.applyMatrix4(camera.projectionMatrix);
+      const progress = blow.age / blow.life;
+      const run = 1 - (1 - progress) ** 2.2;
+      const size = THREE.MathUtils.clamp(blow.reach / depth * zoom, 0.16, 1.5);
+      uniform.set(this.point.x * 0.5 + 0.5, this.point.y * 0.5 + 0.5, size * (0.35 + 0.65 * run), blow.strength * Math.min(1, size * 2.4) * (1 - progress) ** 1.2);
+      fronts.value[index].set(run * 0.75, blow.seed);
+    }
+  }
+  clear() {
+    this.blows = [];
+    this.pass.enabled = false;
+  }
+  dispose() {
+    this.pass.dispose();
+  }
+}
 const ITEM_COLOURS = {
   repair: 1234540,
   overdrive: 1860351,
@@ -28030,7 +28290,7 @@ const ITEM_COLOURS = {
 };
 const ITEM_HEIGHT = 1.62;
 const EDGE = 724764;
-const SLANT = 0.16;
+const SLANT$1 = 0.16;
 const FACE_INSET = { repair: -0.18, overdrive: -0.14, weapon: -0.17, doubleScore: -0.13 };
 const SHAPES = {
   overdrive: [chevron(-0.72), chevron(0)],
@@ -28116,7 +28376,7 @@ function grow(points, distance) {
 }
 function extrude(outlines, distance, back, front, bevel = 0) {
   const shapes = outlines.map((points) => new THREE.Shape(
-    grow(points, distance - bevel).map(([x, y]) => new THREE.Vector2(x + y * SLANT, y))
+    grow(points, distance - bevel).map(([x, y]) => new THREE.Vector2(x + y * SLANT$1, y))
   ));
   const geometry = new THREE.ExtrudeGeometry(shapes, {
     depth: front - back - bevel * 2,
@@ -28248,42 +28508,35 @@ function animateItem({ glyph, slivers, mark }, time) {
 const KINDS = ["repair", "overdrive", "weapon", "doubleScore", "magnet"];
 const GOLD = 16755484;
 const SHARDS = 96;
-const HOOPS = 12;
-const STREAKS = 64;
-const SHARD_OPENING = 1.5;
+const TRAILS = 96;
+const SLANT = 0.62;
 const POP_SECONDS = 0.46;
 const POP_SIZE = 0.62;
 class ItemBursts {
   constructor(scene) {
     __publicField(this, "root", new THREE.Group());
     __publicField(this, "shardMesh");
-    __publicField(this, "hoopMesh");
-    __publicField(this, "streakMesh");
+    __publicField(this, "trailMesh");
     __publicField(this, "glyphs", /* @__PURE__ */ new Map());
     __publicField(this, "shards", []);
-    __publicField(this, "hoops", []);
-    __publicField(this, "streaks", []);
+    __publicField(this, "trails", []);
     __publicField(this, "pop", null);
+    __publicField(this, "slant", SLANT);
     __publicField(this, "matrix", new THREE.Matrix4());
     __publicField(this, "position", new THREE.Vector3());
     __publicField(this, "scale", new THREE.Vector3());
     __publicField(this, "rotation", new THREE.Quaternion());
     __publicField(this, "euler", new THREE.Euler());
+    __publicField(this, "along", new THREE.Vector3());
+    __publicField(this, "across", new THREE.Vector3());
+    __publicField(this, "facing", new THREE.Vector3());
     __publicField(this, "colour", new THREE.Color());
     this.root.name = "item_bursts";
     const sliver = new THREE.BufferGeometry();
     sliver.setAttribute("position", new THREE.Float32BufferAttribute([0, -0.5, 0, 0.8, -0.5, 0, 1, 0.5, 0, 0, -0.5, 0, 1, 0.5, 0, 0.2, 0.5, 0], 3));
-    const streak = new THREE.PlaneGeometry(1, 1);
-    streak.translate(0, 0.5, 0);
-    const lit = streak.getAttribute("position");
-    streak.setAttribute("color", new THREE.Float32BufferAttribute(
-      Array.from({ length: lit.count }, (_, index) => new Array(3).fill(lit.getY(index) > 0.5 ? 0 : 1)).flat(),
-      3
-    ));
     this.shardMesh = this.createMesh("item_shards", sliver, SHARDS, false);
-    this.hoopMesh = this.createMesh("item_hoops", new THREE.RingGeometry(0.86, 1, 40), HOOPS, true);
-    this.streakMesh = this.createMesh("item_streaks", streak, STREAKS, true);
-    this.streakMesh.material.vertexColors = true;
+    this.trailMesh = this.createMesh("item_trails", createTrail(), TRAILS, true);
+    this.trailMesh.material.vertexColors = true;
     for (const kind of KINDS) {
       const glyph = buildItemGlyph(kind);
       glyph.visible = false;
@@ -28292,35 +28545,77 @@ class ItemBursts {
     }
     scene.add(this.root);
   }
+  // A slash of the item's colour across the car, and light that moves the way the item works.
   collect(kind) {
     const colour = ITEM_COLOURS[kind];
-    this.throwShards(colour, 20, 3.4);
-    this.addHoop(colour, 0.5, 4.2, 0.4, false);
-    this.addHoop(16777215, 0.4, 2.9, 0.26, true);
-    this.raise(colour, 18, 2.6);
+    this.slant = -this.slant;
+    this.throwShards(colour, 20, 3.2);
+    this.slash(colour, 7.5, 0.95, 0);
+    this.slash(16777215, 6, 0.26, 0.05);
     this.show(kind);
+    const flanks = (count, draw) => {
+      for (let index = 0; index < count; index++) draw(index % 2 ? 1 : -1, (index + Math.random()) / count);
+    };
+    if (kind === "repair") {
+      flanks(16, (side, step) => this.trail(colour, [side * (0.95 + Math.random() * 0.5), 0.1, 1.5 - step * 3], [side * 0.8, 4 + Math.random() * 3, 1.5], 1.5, 0.09, 0.42, { delay: step * 0.14, low: true }));
+    } else if (kind === "weapon") {
+      flanks(14, (side, step) => this.trail(colour, [side * (0.7 + Math.random() * 0.9), 0.15 + Math.random() * 0.6, 0.6], [side * 1.5, 0.6, -30 - step * 16], 3.4, 0.09, 0.3, { delay: step * 0.12 }));
+    } else if (kind === "magnet") {
+      flanks(18, (side, step) => {
+        const from = [side * (2.6 + Math.random() * 2.4), 0.2 + Math.random() * 2.2, -2.5 - Math.random() * 5];
+        const life = 0.26 + Math.random() * 0.12;
+        this.trail(colour, from, [-from[0] * 0.92 / life, (0.35 - from[1]) * 0.92 / life, (-1.1 - from[2]) * 0.92 / life], 1.7, 0.09, life, { delay: step * 0.16 });
+      });
+    } else {
+      if (kind === "doubleScore") {
+        this.slash(colour, 7, 0.8, 0.09, 0.95);
+        this.slash(16777215, 5.4, 0.2, 0.13, 0.95);
+      }
+      this.streamPast(colour, 12);
+    }
   }
-  // A boost going off: hoops the car bursts through, sweeping back past it. One picked up
-  // and spent at once shows its figure too.
+  // A boost going off: the air ahead tears into lines that rush past the car on every side.
+  // One picked up and spent at once shows its figure too.
   launch(pickedUp) {
     const colour = ITEM_COLOURS.overdrive;
-    this.throwShards(colour, 26, 4.6);
-    this.addHoop(9425151, 2.6, 3.4, 0.26, true, -5.5, 34);
-    this.addHoop(colour, 2.4, 3.8, 0.34, true, -9, 38);
-    this.addHoop(9425151, 2.2, 4.2, 0.42, true, -12.5, 42);
-    this.raise(colour, 14, 1.8);
+    this.slant = -this.slant;
+    this.throwShards(colour, 24, 3.6, 13);
+    for (let index = 0; index < 44; index++) {
+      const side = index % 2 ? 1 : -1;
+      const low = index % 4 > 1;
+      const place = low ? [side * (1 + Math.random() * 2.2), 0.06, -16 - Math.random() * 8] : [side * (2 + Math.random() * 3.2), 0.4 + Math.random() * 2.6, -20 - Math.random() * 10];
+      const shade2 = index % 5 === 0 ? 16777215 : index % 3 === 0 ? 9425151 : colour;
+      this.trail(shade2, place, [side * 1.5, 0, 74 + Math.random() * 30], 5 + Math.random() * 5, low ? 0.16 : 0.1, 0.36, { low, delay: Math.random() * 0.22 });
+    }
     if (pickedUp) this.show("overdrive");
   }
-  // Down from a big jump, and about to break whatever is there.
-  land() {
-    this.addHoop(14678783, 0.8, 5.4, 0.36, false);
-    this.throwShards(14678783, 14, 3.2);
+  // Down from a big jump. On a wet road the hull throws two sheets of water aside; the dust
+  // of a dry one is smoke, and comes from the blast effects.
+  land(wet) {
+    for (let index = 0; index < (wet ? 84 : 18); index++) {
+      const side = index % 2 ? 1 : -1;
+      const throwOut = 4 + Math.random() * (wet ? 8 : 10);
+      this.trail(
+        wet ? 12115184 : 16761466,
+        [side * (0.7 + Math.random() * 0.4), 0.06, 1.3 - Math.random() * 2.8],
+        [side * throwOut, wet ? 1.6 + Math.random() * 4.6 : 0.8 + Math.random() * 1.8, 5 + Math.random() * 9],
+        wet ? 0.35 + Math.random() * 0.6 : 0.8,
+        wet ? 0.045 + Math.random() * 0.06 : 0.05,
+        wet ? 0.44 : 0.28,
+        { low: true, fall: wet ? 15 : 9, delay: Math.random() * 0.05, glow: wet ? 0.5 : 1.8 }
+      );
+    }
   }
-  // A big RING, or the last one of a line.
+  // A big RING, or the last one of a line: gold crossing itself, and flecks flung up from it.
   reward(big) {
-    this.throwShards(GOLD, big ? 18 : 12, big ? 3.4 : 2.6);
-    this.addHoop(GOLD, 0.5, big ? 3.8 : 2.8, 0.34, true);
-    if (big) this.raise(GOLD, 12, 2);
+    this.slash(GOLD, big ? 6.5 : 4.6, big ? 0.7 : 0.5, 0);
+    this.slant = -this.slant;
+    this.slash(big ? 16777215 : GOLD, big ? 5.6 : 3.8, big ? 0.24 : 0.3, 0.06);
+    this.throwShards(GOLD, big ? 16 : 8, big ? 2.8 : 2.2);
+    for (let index = 0; index < (big ? 22 : 12); index++) {
+      const spread = (Math.random() - 0.5) * 2;
+      this.trail(GOLD, [spread * 0.9, 0.5, -0.4], [spread * 5, 4 + Math.random() * 4.5, 1 + Math.random() * 3], 0.55, 0.1, 0.5, { fall: 13, delay: Math.random() * 0.06 });
+    }
   }
   show(kind) {
     this.hidePop();
@@ -28330,47 +28625,63 @@ class ItemBursts {
     if (this.pop) this.glyphs.get(this.pop.kind).visible = false;
     this.pop = null;
   }
-  throwShards(colour, count, reach) {
+  // Along the slant both ways, not all round.
+  throwShards(colour, count, reach, sweep = 0) {
     for (let index = 0; index < count && this.shards.length < SHARDS; index++) {
       const shade2 = index % 5 === 4 ? 724764 : index % 4 === 3 ? 16777215 : colour;
+      const stray = (Math.random() + Math.random() - 1) * 0.55;
       this.shards.push({
-        angle: (Math.PI + SHARD_OPENING) / 2 + (index + Math.random() * 0.7) / count * (Math.PI * 2 - SHARD_OPENING),
-        reach: reach * (0.7 + Math.random() * 0.6),
+        angle: this.slant + (index % 2 ? Math.PI : 0) + stray,
+        reach: reach * (0.6 + Math.random() * 0.75) * (1 - Math.abs(stray) * 0.7),
         length: 0.8 + Math.random() * 1.3,
-        width: 0.12 + Math.random() * 0.2,
+        width: 0.1 + Math.random() * 0.2,
         depth: Math.random() * 1.6 - 1,
+        sweep: sweep * (0.5 + Math.random()),
         age: 0,
         life: 0.34 + Math.random() * 0.2,
         colour: new THREE.Color(shade2)
       });
     }
   }
-  addHoop(colour, from, to, life, upright, z = 0, drift = 0) {
-    if (this.hoops.length >= HOOPS) this.hoops.shift();
-    this.hoops.push({ age: 0, life, from, to, lift: upright ? 0.35 : 0, z, drift, upright, colour: new THREE.Color(colour).multiplyScalar(1.5) });
+  // A blade of light drawn across the car on the slant. It opens from the middle and thins away.
+  slash(colour, length, width, delay, lift = 0.4) {
+    const [x, y] = [Math.cos(this.slant), Math.sin(this.slant)];
+    this.trail(colour, [0, lift, 0.2], [0, 0, 0], length, width, 0.3, { delay, way: [x, y, 0] });
   }
-  raise(colour, count, height) {
-    for (let index = 0; index < count && this.streaks.length < STREAKS; index++) {
-      this.streaks.push({
-        angle: (index + Math.random() * 0.6) / count * Math.PI * 2,
-        age: -Math.random() * 0.1,
-        life: 0.4 + Math.random() * 0.2,
-        height: height * (0.6 + Math.random() * 0.7),
-        colour: new THREE.Color(colour).multiplyScalar(1.7)
-      });
+  // Light on the road, running back under the car.
+  streamPast(colour, count) {
+    for (let index = 0; index < count; index++) {
+      const side = index % 2 ? 1 : -1;
+      this.trail(colour, [side * (0.5 + Math.random() * 1.7), 0.06, -9 - Math.random() * 4], [0, 0, 44 + Math.random() * 14], 3.6, 0.13, 0.34, { low: true, delay: Math.random() * 0.12 });
     }
   }
-  // `car` is where it stands now, `road` the height of the road under it.
-  update(delta, car, road) {
+  trail(colour, place, velocity, length, width, life, { delay = 0, low = false, fall = 0, glow = 1.7, way } = {}) {
+    if (this.trails.length >= TRAILS) this.trails.shift();
+    this.trails.push({
+      place: new THREE.Vector3(...place),
+      velocity: new THREE.Vector3(...velocity),
+      way: new THREE.Vector3(...way ?? velocity).normalize(),
+      low,
+      fall,
+      length,
+      width,
+      age: -delay,
+      life,
+      colour: new THREE.Color(colour).multiplyScalar(glow)
+    });
+  }
+  // `car` is where it stands now, `road` the height of the road under it,
+  // `eye` where it is seen from.
+  update(delta, car, road, eye) {
     this.shards = this.shards.filter((shard) => (shard.age += delta) < shard.life);
     this.shards.forEach((shard, index) => {
       const progress2 = shard.age / shard.life;
       const out = 1 - (1 - progress2) ** 2.6;
-      const distance = 0.7 + shard.reach * out;
+      const distance = 0.5 + shard.reach * out;
       this.position.set(
         car.x + Math.cos(shard.angle) * distance * 1.15,
         car.y + 0.35 + Math.sin(shard.angle) * distance * 0.8,
-        car.z + shard.depth
+        car.z + shard.depth + shard.sweep * shard.age
       );
       this.rotation.setFromEuler(this.euler.set(0, 0, Math.atan2(Math.sin(shard.angle) * 0.8, Math.cos(shard.angle) * 1.15)));
       this.scale.set(shard.length * (1 - progress2 * 0.55), shard.width * (1 - progress2 ** 2), 1);
@@ -28378,27 +28689,30 @@ class ItemBursts {
       this.shardMesh.setColorAt(index, shard.colour);
     });
     this.finish(this.shardMesh, this.shards.length);
-    this.hoops = this.hoops.filter((hoop) => (hoop.age += delta) < hoop.life);
-    this.hoops.forEach((hoop, index) => {
-      const progress2 = hoop.age / hoop.life;
-      const size = THREE.MathUtils.lerp(hoop.from, hoop.to, 1 - (1 - progress2) ** 2.4);
-      this.position.set(car.x, hoop.upright ? car.y + hoop.lift : road + 0.08, car.z + hoop.z + hoop.drift * hoop.age);
-      this.rotation.setFromEuler(this.euler.set(hoop.upright ? 0 : -Math.PI / 2, 0, 0));
-      this.scale.set(size * 1.15, hoop.upright ? size * 0.8 : size, 1);
-      this.hoopMesh.setMatrixAt(index, this.matrix.compose(this.position, this.rotation, this.scale));
-      this.hoopMesh.setColorAt(index, this.colour.copy(hoop.colour).multiplyScalar((1 - progress2) ** 1.3));
-    });
-    this.finish(this.hoopMesh, this.hoops.length);
-    this.streaks = this.streaks.filter((streak) => (streak.age += delta) < streak.life);
-    this.streaks.forEach((streak, index) => {
-      const progress2 = Math.max(0, streak.age) / streak.life;
-      this.position.set(car.x + Math.cos(streak.angle) * 2, road + 0.1 + progress2 * 1.5, car.z + Math.sin(streak.angle) * 1.7);
-      this.rotation.identity();
-      this.scale.set(0.09, streak.age < 0 ? 0 : streak.height * Math.sin(Math.min(1, progress2 * 1.25 + 0.12) * Math.PI), 1);
-      this.streakMesh.setMatrixAt(index, this.matrix.compose(this.position, this.rotation, this.scale));
-      this.streakMesh.setColorAt(index, this.colour.copy(streak.colour).multiplyScalar(1 - progress2 * 0.7));
-    });
-    this.finish(this.streakMesh, this.streaks.length);
+    this.trails = this.trails.filter((trail) => (trail.age += delta) < trail.life);
+    let count = 0;
+    for (const trail of this.trails) {
+      if (trail.age <= 0) continue;
+      trail.place.addScaledVector(trail.velocity, Math.min(delta, trail.age));
+      if (trail.fall > 0) {
+        trail.velocity.y -= trail.fall * delta;
+        this.along.copy(trail.velocity).normalize();
+      } else this.along.copy(trail.way);
+      const progress2 = trail.age / trail.life;
+      this.position.set(car.x, trail.low ? road : car.y, car.z).add(trail.place);
+      if (trail.low && this.position.y < road + 0.04) this.position.y = road + 0.04;
+      this.facing.copy(eye).sub(this.position);
+      this.across.crossVectors(this.facing, this.along);
+      if (this.across.lengthSq() < 1e-4) continue;
+      this.across.normalize();
+      this.facing.crossVectors(this.along, this.across);
+      this.matrix.makeBasis(this.along, this.across, this.facing).setPosition(this.position);
+      const open = Math.min(1, 0.25 + progress2 * 5);
+      const thin = Math.max(0.02, (1 - progress2) ** 1.3);
+      this.trailMesh.setMatrixAt(count, this.matrix.scale(this.scale.set(trail.length * open, trail.width * thin, 1)));
+      this.trailMesh.setColorAt(count++, this.colour.copy(trail.colour).multiplyScalar(1 - progress2 ** 2));
+    }
+    this.finish(this.trailMesh, count);
     if (!this.pop) return;
     this.pop.age += delta;
     if (this.pop.age >= POP_SECONDS) return this.hidePop();
@@ -28433,9 +28747,8 @@ class ItemBursts {
   }
   clear() {
     this.shards = [];
-    this.hoops = [];
-    this.streaks = [];
-    for (const mesh of [this.shardMesh, this.hoopMesh, this.streakMesh]) this.finish(mesh, 0);
+    this.trails = [];
+    for (const mesh of [this.shardMesh, this.trailMesh]) this.finish(mesh, 0);
     this.hidePop();
   }
   dispose() {
@@ -28447,6 +28760,18 @@ class ItemBursts {
       if (child instanceof THREE.InstancedMesh) child.dispose();
     });
   }
+}
+function createTrail() {
+  const strip = new THREE.PlaneGeometry(1, 1, 8, 4);
+  const position = strip.getAttribute("position");
+  const light = new Float32Array(position.count * 3);
+  for (let index = 0; index < position.count; index++) {
+    const [x, y] = [position.getX(index) + 0.5, Math.abs(position.getY(index)) * 2];
+    const lengthwise = x < 0.6 ? THREE.MathUtils.smoothstep(x, 0, 0.6) : 1 - THREE.MathUtils.smoothstep(x, 0.6, 1);
+    light.fill(lengthwise * (1 - y) ** 1.6, index * 3, index * 3 + 3);
+  }
+  strip.setAttribute("color", new THREE.BufferAttribute(light, 3));
+  return strip;
 }
 const SPUTTER_SECONDS = 2.2;
 const STRIKE_SECONDS = 0.3;
@@ -28672,13 +28997,14 @@ const vertexShader$2 = (
   `
 attribute vec4 aPlace; // centre, size
 attribute vec4 aLook;  // roll, tile, shade, density
-attribute vec2 aFire;  // heat, height of the road below
+attribute vec3 aFire;  // heat, height of the road below, how near the car it may stay
 varying vec2 vUv;
 varying vec2 vCorner;
 varying vec4 vLook;
 varying float vHeat;
 varying float vFade;
 varying float vClear;
+varying float vNear;
 #include <fog_pars_vertex>
 void main() {
     float s = sin( aLook.x ), c = cos( aLook.x );
@@ -28690,8 +29016,10 @@ void main() {
     vUv = ( clamp( turned, 0.02, 0.98 ) + vec2( mod( aLook.y, 2.0 ), floor( aLook.y * 0.5 ) ) ) * 0.5;
     vLook = aLook;
     vHeat = aFire.x;
-    // Thins out well before the car, so the road ahead stays readable.
-    vFade = smoothstep( 6.0, 22.0, - mvPosition.z );
+    // Thins out well before the car, so the road ahead stays readable, unless the car itself
+    // threw it up.
+    vFade = mix( smoothstep( 6.0, 22.0, - mvPosition.z ), smoothstep( 1.2, 5.0, - mvPosition.z ), aFire.z );
+    vNear = aFire.z;
     vClear = aPlace.y + corner.y - aFire.y;
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
@@ -28709,12 +29037,14 @@ varying vec4 vLook;
 varying float vHeat;
 varying float vFade;
 varying float vClear;
+varying float vNear;
 #include <fog_pars_fragment>
 void main() {
     vec2 puff = texture2D( uSheet, vUv ).rg;
-    float body = puff.r * vFade * smoothstep( 1.0, 0.72, length( vCorner ) ) * smoothstep( -0.1, 0.9, vClear + ( puff.g - 0.5 ) * 0.8 );
+    // Dust seen from this close is a soft bank, not the curls of a far-off cloud.
+    float body = mix( puff.r, smoothstep( 0.0, 0.7, puff.r ) * 0.4 + 0.45, vNear ) * vFade * smoothstep( 1.0, mix( 0.72, 0.1, vNear ), length( vCorner ) ) * smoothstep( -0.1, 0.9, vClear + ( puff.g - 0.5 ) * mix( 0.8, 0.3, vNear ) );
     // Sun from the upper left rear: lit crown, blue-grey underside.
-    float lit = clamp( 0.42 + 0.46 * vCorner.y - 0.24 * vCorner.x + ( puff.g - 0.5 ) * 0.55, 0.0, 1.0 );
+    float lit = clamp( 0.42 + 0.46 * vCorner.y - 0.24 * vCorner.x + ( puff.g - 0.5 ) * mix( 0.55, 0.12, vNear ), 0.0, 1.0 );
     vec3 colour = vLook.z * mix( vec3( 0.4, 0.42, 0.46 ), vec3( 1.1, 0.99, 0.84 ), lit ) * uLight;
     float alpha = body * vLook.w;
     #ifdef USE_FOG
@@ -28784,13 +29114,14 @@ class BlastEffects {
       shade: 1,
       density: 1,
       heat: 0,
+      near: 0,
       life: 0,
       maxLife: 1
     })));
     __publicField(this, "marks", []);
     __publicField(this, "place", new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4));
     __publicField(this, "look", new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4));
-    __publicField(this, "fire", new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 2), 2));
+    __publicField(this, "fire", new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 3), 3));
     __publicField(this, "markLook", new THREE.InstancedBufferAttribute(new Float32Array(MARKS$1 * 4), 4));
     __publicField(this, "matrix", new THREE.Matrix4());
     __publicField(this, "turn", new THREE.Quaternion());
@@ -28816,10 +29147,10 @@ class BlastEffects {
     this.road.material.polygonOffsetFactor = -2;
     this.road.material.polygonOffsetUnits = -4;
     this.road.count = 0;
+    for (const mesh of [this.smoke, this.road]) mesh.material.uniforms.uSheet.value = this.sheet;
     for (const buffer of [this.place, this.look, this.fire, this.markLook]) buffer.setUsage(THREE.DynamicDrawUsage);
     for (const mesh of [this.smoke, this.road]) {
       mesh.frustumCulled = false;
-      mesh.visible = false;
       scene.add(mesh);
     }
   }
@@ -28837,12 +29168,11 @@ class BlastEffects {
       blendDst: THREE.OneMinusSrcAlphaFactor
     });
   }
-  // Shown only while the realistic look is on; `light` is how bright the day is.
+  // `light` is how bright the day is, or null under the flat look, whose obstacles do not burn
+  // and which sees only the dust the car raises.
   setDaylight(light) {
-    this.smoke.visible = this.road.visible = light !== null;
-    for (const mesh of [this.smoke, this.road]) mesh.material.uniforms.uSheet.value = this.sheet;
-    this.smoke.material.uniforms.uLight.value = light ?? 1;
-    if (light === null) this.clear();
+    this.smoke.material.uniforms.uLight.value = light ?? 0.7;
+    this.clear();
   }
   // A shot that lands: a spit of fire, a wisp of smoke and its light on the road.
   hit(position, carry, force, dusty) {
@@ -28893,9 +29223,33 @@ class BlastEffects {
     }
     this.mark(position, 4.6 * far, 0.9, 1.5 * strength, 0);
   }
+  // The car coming down hard: the air under it drives what lies on the road out to both sides,
+  // where it is left behind. Pale mist off a wet road, dust off a dry one.
+  touchDown(position, road, speed, strength, wet) {
+    const count = Math.round((wet ? 8 : 13) * strength);
+    for (let index = 0; index < count * 2; index++) {
+      const side = index % 2 ? 1 : -1;
+      const back = Math.random();
+      this.spot.set(position.x + side * (0.7 + Math.random() * 0.5), road + 0.18, position.z + 1.4 - back * 2.8);
+      const puff = this.puff(this.spot, 0.2, {
+        size: [0.6, 2 + Math.random() * 1.6],
+        heat: 0,
+        shade: wet ? 1.45 : 0.62 + Math.random() * 0.2,
+        density: wet ? 0.34 : 0.46,
+        life: 0.42 + Math.random() * 0.3,
+        push: 0,
+        rise: wet ? 1.8 : 1.1,
+        carry: 0
+      });
+      if (!puff) return;
+      puff.near = 1;
+      puff.velocity.x = side * (7 + Math.random() * 9);
+      puff.velocity.z = -speed * (0.94 + Math.random() * 0.06);
+    }
+  }
   puff(origin, scatter2, options) {
     const puff = this.pool.pop();
-    if (!puff) return;
+    if (!puff) return null;
     const reach = options.spread;
     const [x, y, z] = [Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5];
     puff.position.set(x * ((reach == null ? void 0 : reach.x) ?? 1), y * ((reach == null ? void 0 : reach.y) ?? 1), z * ((reach == null ? void 0 : reach.z) ?? 1)).multiplyScalar(scatter2).add(origin);
@@ -28907,15 +29261,16 @@ class BlastEffects {
     puff.shade = options.shade;
     puff.density = options.density;
     puff.heat = options.heat;
+    puff.near = 0;
     puff.life = puff.maxLife = options.life;
     this.puffs.push(puff);
+    return puff;
   }
   mark(position, size, soot, glow, cold) {
     if (this.marks.length >= MARKS$1) this.marks.shift();
     this.marks.push({ x: position.x, z: position.z, size, roll: Math.random() * 6.28, soot, glow, cold, age: 0, tile: Math.floor(Math.random() * 4) });
   }
   update(delta, speed, roadOffset, roadElevation) {
-    if (!this.smoke.visible) return;
     for (let index = this.puffs.length - 1; index >= 0; index--) {
       const puff = this.puffs[index];
       puff.life -= delta;
@@ -28937,7 +29292,7 @@ class BlastEffects {
       const { x, y, z } = puff.position;
       this.place.setXYZW(index, x, y, z, THREE.MathUtils.lerp(puff.from, puff.to, 1 - (1 - age) ** 2.6));
       this.look.setXYZW(index, puff.roll, puff.tile, puff.shade, puff.density * Math.min(1, age * 12) * (1 - age) ** 1.3);
-      this.fire.setXY(index, puff.heat * Math.max(0, 1 - age * 1.25) ** 1.2, roadElevation(z));
+      this.fire.setXYZ(index, puff.heat * Math.max(0, 1 - age * 1.25) ** 1.2, roadElevation(z), puff.near);
     });
     this.smoke.geometry.instanceCount = this.puffs.length;
     if (this.puffs.length) this.place.needsUpdate = this.look.needsUpdate = this.fire.needsUpdate = true;
@@ -31939,13 +32294,14 @@ const COUNT$3 = 48;
 class ImpactFlashes {
   constructor(scene) {
     __publicField(this, "star");
-    __publicField(this, "ring");
+    __publicField(this, "burst");
     __publicField(this, "stars", []);
-    __publicField(this, "rings", []);
+    __publicField(this, "bursts", []);
     __publicField(this, "pool", Array.from({ length: COUNT$3 }, () => ({
       position: new THREE.Vector3(),
       colour: new THREE.Color(),
       roll: 0,
+      stretch: 1,
       from: 0,
       to: 0,
       life: 0,
@@ -31958,8 +32314,8 @@ class ImpactFlashes {
     __publicField(this, "axis", new THREE.Vector3(0, 0, 1));
     __publicField(this, "colour", new THREE.Color());
     this.star = this.createMesh("impact_star", drawStar);
-    this.ring = this.createMesh("impact_ring", drawRing);
-    scene.add(this.star, this.ring);
+    this.burst = this.createMesh("impact_burst", drawBurst);
+    scene.add(this.star, this.burst);
   }
   // `force` runs from 0 for a first hit to 1 for the one that is about to break the target.
   hit(position, roadOffsetX, force) {
@@ -31970,20 +32326,23 @@ class ImpactFlashes {
     const scale = strength * THREE.MathUtils.clamp((6 - position.z) / 32, 1, 2.4);
     this.colour.setRGB(2.6, 3.4, 3.6);
     this.light(this.stars, position, 6.4 * scale, 2.2 * scale, 0.17, roadOffsetX);
-    this.colour.setRGB(0.25, 1.5, 1.9);
-    this.light(this.rings, position, 1.6 * scale, 5.8 * scale, 0.22, roadOffsetX);
+    this.colour.setRGB(0.9, 2.6, 3.1);
+    this.light(this.bursts, position, 2.4 * scale, 8.4 * scale, 0.2, roadOffsetX);
+    this.colour.setRGB(1.2, 3, 3.4);
+    this.light(this.stars, position, 5 * scale, 13 * scale, 0.24, roadOffsetX, 9, (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.4));
   }
   // A collision at the car itself, right in front of the camera: kept small.
   contact(position, roadOffsetX, colour, size) {
     this.colour.set(colour).multiplyScalar(1.3);
     this.light(this.stars, position, size * 0.6, size, 0.14, roadOffsetX);
   }
-  light(list, position, from, to, life, roadOffsetX) {
+  light(list, position, from, to, life, roadOffsetX, stretch = 1, roll = Math.random() * Math.PI) {
     const flash = this.pool.pop();
     if (!flash) return;
     flash.position.copy(position);
     flash.colour.copy(this.colour);
-    flash.roll = Math.random() * Math.PI;
+    flash.roll = roll;
+    flash.stretch = stretch;
     flash.from = from;
     flash.to = to;
     flash.life = flash.maxLife = life;
@@ -31992,7 +32351,7 @@ class ImpactFlashes {
   }
   update(delta, speed, roadOffset) {
     this.updateList(this.star, this.stars, delta, speed, roadOffset);
-    this.updateList(this.ring, this.rings, delta, speed, roadOffset);
+    this.updateList(this.burst, this.bursts, delta, speed, roadOffset);
   }
   updateList(mesh, list, delta, speed, roadOffset) {
     for (let index = list.length - 1; index >= 0; index--) {
@@ -32009,7 +32368,7 @@ class ImpactFlashes {
       const progress = 1 - flash.life / flash.maxLife;
       const size = THREE.MathUtils.lerp(flash.from, flash.to, 1 - (1 - progress) ** 2.2);
       this.rotation.setFromAxisAngle(this.axis, flash.roll);
-      mesh.setMatrixAt(index, this.matrix.compose(flash.position, this.rotation, this.scale.setScalar(size)));
+      mesh.setMatrixAt(index, this.matrix.compose(flash.position, this.rotation, this.scale.set(size, size / flash.stretch * (flash.stretch > 1 ? 1 - progress * 0.8 : 1), 1)));
       mesh.setColorAt(index, this.colour.copy(flash.colour).multiplyScalar((1 - progress) ** 1.4));
     });
     mesh.count = list.length;
@@ -32040,13 +32399,13 @@ class ImpactFlashes {
     return mesh;
   }
   clear() {
-    this.pool.push(...this.stars, ...this.rings);
-    this.stars.length = this.rings.length = 0;
-    this.star.count = this.ring.count = 0;
+    this.pool.push(...this.stars, ...this.bursts);
+    this.stars.length = this.bursts.length = 0;
+    this.star.count = this.burst.count = 0;
   }
   dispose() {
     var _a;
-    for (const mesh of [this.star, this.ring]) {
+    for (const mesh of [this.star, this.burst]) {
       mesh.removeFromParent();
       mesh.geometry.dispose();
       (_a = mesh.material.map) == null ? void 0 : _a.dispose();
@@ -32080,16 +32439,32 @@ function drawStar(context, size) {
     context.rotate(Math.PI / 4);
   }
 }
-function drawRing(context, size) {
+function drawBurst(context, size) {
   const half = size / 2;
-  const band = context.createRadialGradient(half, half, 0, half, half, half);
-  band.addColorStop(0, "rgba(255,255,255,0)");
-  band.addColorStop(0.7, "rgba(255,255,255,0.03)");
-  band.addColorStop(0.88, "rgba(255,255,255,0.75)");
-  band.addColorStop(0.94, "rgba(255,255,255,0.5)");
-  band.addColorStop(1, "rgba(255,255,255,0)");
-  context.fillStyle = band;
-  context.fillRect(0, 0, size, size);
+  context.translate(half, half);
+  const count = 17;
+  let seed = 7;
+  const random2 = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let index = 0; index < count; index++) {
+    const from = half * (0.1 + random2() * 0.24);
+    const to = half * (index % 3 === 0 ? 0.86 + random2() * 0.14 : 0.42 + random2() * 0.4);
+    const width = half * (0.018 + random2() * 0.04);
+    const beam = context.createLinearGradient(from, 0, to, 0);
+    beam.addColorStop(0, "rgba(255,255,255,0)");
+    beam.addColorStop(0.3, "rgba(255,255,255,0.95)");
+    beam.addColorStop(1, "rgba(255,255,255,0)");
+    context.save();
+    context.rotate((index + (random2() - 0.5) * 1.1) / count * Math.PI * 2);
+    context.fillStyle = beam;
+    context.beginPath();
+    context.moveTo(from, 0);
+    context.lineTo(from + (to - from) * 0.35, -width);
+    context.lineTo(to, 0);
+    context.lineTo(from + (to - from) * 0.35, width);
+    context.closePath();
+    context.fill();
+    context.restore();
+  }
 }
 const SHOTS = 4;
 const LIFE = 0.32;
@@ -32766,6 +33141,9 @@ class ObstacleManager {
     __publicField(this, "level", new THREE.Vector3());
     // Where the last obstacle touched the car, and what the car is brushing past this frame.
     __publicField(this, "impactSide", 0);
+    // Where the last thing shot to pieces stood.
+    __publicField(this, "breakPoint", new THREE.Vector3());
+    __publicField(this, "scrapeSpot", new THREE.Vector3());
     __publicField(this, "buffetSide", 0);
     // How far gone the last obstacle struck was, 0 to 1.
     __publicField(this, "shotWear", 0);
@@ -34529,8 +34907,10 @@ class ObstacleManager {
     const carry = Math.max(12, this.speed) * (violent ? 0.86 : 0.62);
     this.sparks.emit(sourceCenter, carry, chained ? 9 : shot ? 46 : 30, 0, shot ? 1.4 : violent ? 1.15 : 1);
     const roadOffsetX = sourceCenter.x - this.roadOffset(sourceCenter.z);
-    if (shot) this.flashes.destroy(sourceCenter, roadOffsetX, chained ? 0.5 : 1);
-    else this.flashes.contact(sourceCenter, roadOffsetX, color, violent ? 1.1 : 0.7);
+    if (shot) {
+      this.flashes.destroy(sourceCenter, roadOffsetX, chained ? 0.5 : 1);
+      this.breakPoint.copy(sourceCenter);
+    } else this.flashes.contact(sourceCenter, roadOffsetX, color, violent ? 1.1 : 0.7);
     const anatomy = sourceMeshes.length > 0 ? anatomyOf(sourceMeshes[0]) : void 0;
     const colours = (anatomy == null ? void 0 : anatomy.colours) ?? (sourceMeshes.length > 0 ? sourceMeshes.map(getShardColour) : [3422012]);
     const pace = Math.max(12, this.speed);
@@ -34740,6 +35120,16 @@ class ObstacleManager {
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();
     for (const texture of textures) texture.dispose();
+  }
+  // The car coming down from a big jump.
+  touchDown(position, strength, wet) {
+    const road = this.roadElevation(position.z);
+    this.blasts.touchDown(position, road, this.speed, strength, wet);
+    if (wet) return;
+    for (const side of [-1, 1]) {
+      this.scrapeSpot.set(position.x + side * 0.8, road + 0.12, position.z + 0.6);
+      this.sparks.emit(this.scrapeSpot, this.speed * 0.72, 9, side * 0.8, 0.7);
+    }
   }
   // A dead car grinding to a stop.
   scrape(position, carry) {
@@ -35103,6 +35493,252 @@ function createTwinRailVehicle() {
     thrusterMaterials: [leftThrusterMaterial, rightThrusterMaterial]
   };
 }
+const ECHO_CAPACITY = 9;
+const ECHO_SPACING = 0.6;
+const MAX_ECHOES_PER_BLINK = 6;
+const ECHO_LIFETIME = 0.22;
+const ECHO_LIFETIME_NEAR = 0.1;
+const SHELL_AFTERGLOW = 0.15;
+const STREAK_LIFETIME = 0.17;
+const STREAK_COUNT = 9;
+const ECHO_DRIFT = 7;
+const TOWARD_CAMERA = new THREE.Vector3(0, 0.42, 0.91);
+function faceCamera(geometry) {
+  const positions = geometry.getAttribute("position");
+  const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const normal = new THREE.Vector3();
+  const faces = [];
+  for (let first = 0; first < positions.count; first += 3) {
+    corners.forEach((corner, index) => corner.fromBufferAttribute(positions, first + index));
+    const nearness = corners.reduce((sum, corner) => sum + corner.dot(TOWARD_CAMERA), 0);
+    normal.subVectors(corners[2], corners[1]).cross(corners[0].sub(corners[1])).normalize();
+    if (normal.dot(TOWARD_CAMERA) > -0.12) faces.push({ first, nearness });
+  }
+  faces.sort((a, b) => b.nearness - a.nearness);
+  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(faces.flatMap(({ first }) => [first, first + 1, first + 2])), 1));
+}
+class BlinkEffect {
+  constructor(scene, duration) {
+    __publicField(this, "echoMaterial", new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: true,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+      toneMapped: false,
+      vertexShader: `
+            attribute vec3 echo;
+            varying vec3 vEcho;
+            varying vec3 vViewNormal;
+            varying vec3 vViewDirection;
+            varying float vHeight;
+
+            void main() {
+                vec4 viewPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+                vEcho = echo;
+                vHeight = position.y;
+                vViewNormal = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+                vViewDirection = normalize(-viewPosition.xyz);
+                gl_Position = projectionMatrix * viewPosition;
+            }
+        `,
+      // echo: life 1 to 0, warmth from the lane it left to the one it reached, seed.
+      fragmentShader: `
+            varying vec3 vEcho;
+            varying vec3 vViewNormal;
+            varying vec3 vViewDirection;
+            varying float vHeight;
+
+            float hash(float n) { return fract(sin(n * 127.1 + vEcho.z * 311.7) * 43758.5453); }
+
+            void main() {
+                float life = vEcho.x;
+                float slice = vHeight * 34.0;
+                float kept = life * 1.9 - hash(floor(slice));
+                if (kept < 0.0) discard;
+                float edge = smoothstep(0.0, 0.18, kept);
+                float line = 0.72 + 0.28 * smoothstep(0.5, 0.12, abs(fract(slice) - 0.5));
+                float rim = pow(1.0 - abs(dot(normalize(vViewNormal), normalize(vViewDirection))), 1.6);
+                float body = mix(0.1, 0.3, vEcho.y);
+                float alpha = min(1.0, body + rim * 1.1) * pow(life, 1.35) * line * edge;
+                vec3 color = mix(vec3(0.05, 0.24, 1.0), vec3(0.42, 0.86, 1.0), vEcho.y * 0.75 + rim * 0.25);
+                color = mix(color, vec3(0.95, 1.0, 1.0), rim * vEcho.y * life);
+                gl_FragColor = vec4(color * alpha * 1.1, alpha * 0.55);
+            }
+        `
+    }));
+    __publicField(this, "streakMaterial", new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+      uniforms: { from: { value: 0 }, to: { value: 0 }, age: { value: 1 } },
+      vertexShader: `
+            attribute vec2 streak;
+            uniform float from;
+            uniform float to;
+            varying vec2 vAcross;
+            varying vec2 vStreak;
+
+            void main() {
+                vAcross = uv;
+                vStreak = streak;
+                vec3 place = position;
+                place.x = mix(from, to, uv.x) + sign(to - from) * (streak.x - 0.5) * 0.7;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(place, 1.0);
+            }
+        `,
+      // Each line is drawn toward the new lane and lets go of the old one first.
+      fragmentShader: `
+            uniform float age;
+            varying vec2 vAcross;
+            varying vec2 vStreak;
+
+            void main() {
+                float tail = smoothstep(0.0, 1.0, age * 1.25 - 0.1 - vStreak.x * 0.15);
+                float along = smoothstep(tail - 0.02, tail + 0.55, vAcross.x) * smoothstep(1.0, 0.86, vAcross.x);
+                float thin = pow(1.0 - abs(vAcross.y * 2.0 - 1.0), 1.7);
+                float light = along * thin * (1.0 - age) * vStreak.y;
+                gl_FragColor = vec4(mix(vec3(0.08, 0.34, 1.0), vec3(0.8, 0.97, 1.0), along * vStreak.y) * light, 1.0);
+            }
+        `
+    }));
+    __publicField(this, "streaks");
+    __publicField(this, "outlines", null);
+    __publicField(this, "values", new THREE.InstancedBufferAttribute(new Float32Array((ECHO_CAPACITY + 1) * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    // Negative ages are echoes the vehicle has not reached yet.
+    __publicField(this, "echoes", []);
+    __publicField(this, "age", Infinity);
+    __publicField(this, "scene");
+    __publicField(this, "duration");
+    this.scene = scene;
+    this.duration = duration;
+    this.streaks = new THREE.Mesh(this.createStreaks(), this.streakMaterial);
+    this.streaks.name = "blink_streaks";
+    this.streaks.frustumCulled = false;
+    this.streaks.visible = false;
+    this.streaks.renderOrder = 6;
+    scene.add(this.streaks);
+  }
+  /** The body is light, not metal, for the middle of the crossing. */
+  get bodyHidden() {
+    return this.age > this.duration * 0.12 && this.age < this.duration * 0.86;
+  }
+  createStreaks() {
+    const positions = [];
+    const uvs = [];
+    const streaks = [];
+    const indices = [];
+    for (let index = 0; index < STREAK_COUNT; index++) {
+      const share = index / (STREAK_COUNT - 1);
+      const seed = index * 0.618 % 1;
+      const y = 0.1 + share * 0.62;
+      const z = -1.15 + seed * 2.3;
+      const half = 0.012 + (1 - seed) * 0.022;
+      const first = positions.length / 3;
+      positions.push(0, y - half, z, 1, y - half, z, 1, y + half, z, 0, y + half, z);
+      uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+      for (let corner = 0; corner < 4; corner++) streaks.push(seed, 0.45 + 0.55 * (index * 0.382 % 1));
+      indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setAttribute("streak", new THREE.Float32BufferAttribute(streaks, 2));
+    geometry.setIndex(indices);
+    return geometry;
+  }
+  // Called when the vehicle loads, so the first crossing does not have to stop for it.
+  prepare(silhouette) {
+    var _a, _b;
+    (_a = this.outlines) == null ? void 0 : _a.geometry.dispose();
+    (_b = this.outlines) == null ? void 0 : _b.removeFromParent();
+    this.outlines = null;
+    if (!silhouette) return;
+    faceCamera(silhouette);
+    silhouette.setAttribute("echo", this.values);
+    this.outlines = new THREE.InstancedMesh(silhouette, this.echoMaterial, ECHO_CAPACITY + 1);
+    this.outlines.name = "blink_echoes";
+    this.outlines.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.outlines.frustumCulled = false;
+    this.outlines.renderOrder = 5;
+    this.scene.add(this.outlines);
+    this.reset();
+  }
+  start(from, to) {
+    this.age = 0;
+    this.echoes = this.echoes.filter((echo) => echo.age >= 0);
+    const count = THREE.MathUtils.clamp(Math.round(Math.abs(to - from) / ECHO_SPACING), 2, MAX_ECHOES_PER_BLINK);
+    for (let index = 0; index < count; index++) {
+      const share = index / count;
+      const passed = 0.5 - Math.sin(Math.asin(1 - 2 * share) / 3);
+      this.echoes.push({
+        age: -passed * this.duration,
+        lifetime: THREE.MathUtils.lerp(ECHO_LIFETIME, ECHO_LIFETIME_NEAR, share),
+        x: THREE.MathUtils.lerp(from, to, share),
+        warmth: share * 0.8,
+        seed: Math.random(),
+        matrix: new THREE.Matrix4()
+      });
+    }
+    this.echoes.splice(0, this.echoes.length - ECHO_CAPACITY);
+    const { uniforms } = this.streakMaterial;
+    uniforms.from.value = from;
+    uniforms.to.value = to;
+  }
+  update(delta, vehicle) {
+    if (this.age === Infinity || !this.outlines) return;
+    this.age += delta;
+    vehicle.updateMatrix();
+    let drawn = 0;
+    const draw = (matrix, life, warmth, seed) => {
+      var _a;
+      (_a = this.outlines) == null ? void 0 : _a.setMatrixAt(drawn, matrix);
+      this.values.setXYZ(drawn, life, warmth, seed);
+      drawn += 1;
+    };
+    const glow = 1 - THREE.MathUtils.smoothstep(this.age, this.duration * 0.6, this.duration + SHELL_AFTERGLOW);
+    if (glow > 0) draw(vehicle.matrix, glow, 1, 0.37);
+    this.echoes = this.echoes.filter((echo) => echo.age + delta < echo.lifetime);
+    for (const echo of this.echoes) {
+      const waiting = echo.age < 0;
+      echo.age += delta;
+      if (echo.age < 0) continue;
+      if (waiting) {
+        echo.matrix.copy(vehicle.matrix);
+        echo.matrix.elements[12] = echo.x;
+      } else {
+        echo.matrix.elements[14] += ECHO_DRIFT * delta;
+      }
+      draw(echo.matrix, 1 - echo.age / echo.lifetime, echo.warmth, echo.seed);
+    }
+    this.values.needsUpdate = true;
+    this.outlines.instanceMatrix.needsUpdate = true;
+    this.outlines.count = drawn;
+    this.outlines.visible = drawn > 0;
+    const streakAge = this.age / STREAK_LIFETIME;
+    this.streaks.visible = streakAge < 1;
+    this.streakMaterial.uniforms.age.value = Math.min(1, streakAge);
+    this.streaks.position.set(0, vehicle.position.y, vehicle.position.z);
+    if (drawn === 0 && !this.streaks.visible) this.age = Infinity;
+  }
+  reset() {
+    this.age = Infinity;
+    this.echoes = [];
+    this.streaks.visible = false;
+    if (this.outlines) this.outlines.visible = false;
+  }
+  dispose() {
+    var _a, _b;
+    (_a = this.outlines) == null ? void 0 : _a.geometry.dispose();
+    (_b = this.outlines) == null ? void 0 : _b.removeFromParent();
+    this.echoMaterial.dispose();
+    this.streaks.geometry.dispose();
+    this.streaks.removeFromParent();
+    this.streakMaterial.dispose();
+  }
+}
 const GHOST_CAPACITY = 10;
 const GHOST_EMISSION_END = 0.9;
 const GHOST_SPACING = 3.8;
@@ -35323,6 +35959,15 @@ class FinishAfterimageEffect {
     this.rebuildGhostGeometry(vehicleRoot, transformRoot);
     if (this.ghostMesh) this.ghostMesh.visible = false;
   }
+  // The vehicle's outline for another effect to draw. It shares the buffers of the ghosts here,
+  // so it costs no memory, but has to be asked for again after `prepare`.
+  createSilhouette() {
+    if (!this.ghostMesh) return null;
+    const silhouette = new THREE.BufferGeometry();
+    silhouette.setAttribute("position", this.ghostMesh.geometry.getAttribute("position"));
+    silhouette.setAttribute("normal", this.ghostMesh.geometry.getAttribute("normal"));
+    return silhouette;
+  }
   rebuildGhostGeometry(vehicleRoot, transformRoot) {
     var _a, _b;
     (_a = this.ghostMesh) == null ? void 0 : _a.geometry.dispose();
@@ -35458,267 +36103,309 @@ class FinishAfterimageEffect {
     for (const ribbon of this.ribbons) ribbon.dispose();
   }
 }
-const PLUME_SEGMENTS = 12;
-const PLUME_PLANES = 3;
 const IGNITION_SECONDS = 0.42;
-const BOOST_OUTER_BASE = new THREE.Color("#c9f6ff");
-const BOOST_OUTER_TIP = new THREE.Color("#0a6bff");
-const BOOST_CORE_BASE = new THREE.Color("#ffffff");
-const BOOST_CORE_TIP = new THREE.Color("#5fe0ff");
-const createFlareTexture = () => {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const context = canvas.getContext("2d");
-  if (context) {
-    const glow = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-    glow.addColorStop(0, "rgba(255, 255, 255, 1)");
-    glow.addColorStop(0.18, "rgba(255, 255, 255, 0.62)");
-    glow.addColorStop(0.5, "rgba(255, 255, 255, 0.16)");
-    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-    context.fillStyle = glow;
-    context.fillRect(0, 0, 64, 64);
+const NOISE_SIZE = 64;
+const CHAMBER_DEPTH = 0.13;
+const DRIVE_CATCH_UP = 13;
+const BOOST_CATCH_UP = 8.5;
+const BOUND_WIDTH = 1.85;
+const DEFAULT_NOZZLE = { halfWidth: 0.15, halfHeight: 0.122, squareness: 1 };
+const TURNING_COLOR = new THREE.Color("#ffe6cf");
+const turnFlameColor = (color, boost, hue) => hue < 0.5 ? color.lerp(TURNING_COLOR, hue * 2) : color.copy(TURNING_COLOR).lerp(boost, hue * 2 - 1);
+const createNoiseTexture = () => {
+  const values = new Uint8Array(NOISE_SIZE * NOISE_SIZE);
+  let seed = 7919;
+  for (let index = 0; index < values.length; index++) {
+    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+    values[index] = seed >>> 24;
   }
-  return new THREE.CanvasTexture(canvas);
+  const data = new Uint8Array(values.length * 4);
+  for (let y = 0; y < NOISE_SIZE; y++) {
+    for (let x = 0; x < NOISE_SIZE; x++) {
+      const index = y * NOISE_SIZE + x;
+      const behind = (y - 17 + NOISE_SIZE) % NOISE_SIZE * NOISE_SIZE + (x - 37 + NOISE_SIZE) % NOISE_SIZE;
+      data[index * 4] = values[index];
+      data[index * 4 + 1] = values[behind];
+      data[index * 4 + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, NOISE_SIZE, NOISE_SIZE, THREE.RGBAFormat);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
 };
-const createJetMaterial = (baseColor, tipColor, alpha, intensity) => new THREE.ShaderMaterial({
+const flickerNoise = (time, seed) => {
+  const cell = Math.floor(time);
+  const at = (index) => {
+    const value = Math.sin(index * 127.1 + seed * 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const blend = time - cell;
+  return THREE.MathUtils.lerp(at(cell), at(cell + 1), blend * blend * (3 - 2 * blend)) * 2 - 1;
+};
+const createFlameMaterial = (noise) => new THREE.ShaderMaterial({
   uniforms: {
-    uTime: { value: 0 },
+    uNoise: { value: noise },
+    uBoundsMin: { value: new THREE.Vector3() },
+    uBoundsMax: { value: new THREE.Vector3() },
+    uNozzle: { value: new THREE.Vector3(DEFAULT_NOZZLE.halfWidth, DEFAULT_NOZZLE.halfHeight, 1) },
+    uLength: { value: 0.5 },
+    uWidth: { value: 1 },
+    uBend: { value: new THREE.Vector2() },
+    uFlow: { value: 0 },
+    uFineFlow: { value: 0 },
+    uSeed: { value: 0 },
     uPower: { value: 0 },
-    uAlpha: { value: alpha },
-    uIntensity: { value: intensity },
     uHeat: { value: 0 },
-    uBaseColor: { value: new THREE.Color(baseColor) },
-    uTipColor: { value: new THREE.Color(tipColor) }
+    uKick: { value: 0 },
+    uBurst: { value: 0 },
+    uNodes: { value: new THREE.Vector4() }
   },
   vertexShader: `
-        varying vec2 vUv;
+        uniform vec3 uBoundsMin;
+        uniform vec3 uBoundsMax;
+        varying vec3 vPosition;
+        varying vec3 vCamera;
 
         void main() {
-            vUv = uv;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            vPosition = mix(uBoundsMin, uBoundsMax, position + 0.5);
+            // The mesh is only turned and moved, never scaled, so its rotation undoes itself.
+            vCamera = (cameraPosition - modelMatrix[3].xyz) * mat3(modelMatrix);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(vPosition, 1.0);
         }
     `,
   fragmentShader: `
-        uniform float uTime;
+        #define STEPS 12
+        uniform sampler2D uNoise;
+        uniform vec3 uNozzle;
+        uniform float uLength;
+        uniform float uWidth;
+        uniform vec2 uBend;
+        uniform float uFlow;
+        uniform float uFineFlow;
+        uniform float uSeed;
         uniform float uPower;
-        uniform float uAlpha;
-        uniform float uIntensity;
         uniform float uHeat;
-        uniform vec3 uBaseColor;
-        uniform vec3 uTipColor;
-        varying vec2 vUv;
+        uniform float uKick;
+        uniform float uBurst;
+        uniform vec4 uNodes;
+        varying vec3 vPosition;
+        varying vec3 vCamera;
+
+        float noise(vec3 p) {
+            vec3 cell = floor(p);
+            vec3 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            vec2 uv = cell.xy + vec2(37.0, 17.0) * mod(cell.z, ${NOISE_SIZE}.0) + f.xy;
+            // A fixed level: inside a loop that can stop early, the card can't work one out.
+            vec2 slices = textureLod(uNoise, (uv + 0.5) / ${NOISE_SIZE}.0, 0.0).yx;
+            return mix(slices.x, slices.y, f.z);
+        }
+
+        // 0 on the axis, 1 on the rim: the nozzle's own outline that rounds off downstream.
+        float rim(vec2 q, float square) {
+            vec2 a = q * q;
+            float roundRim = sqrt(a.x + a.y);
+            float squareRim = sqrt(sqrt(a.x * a.x + a.y * a.y));
+            return mix(roundRim, squareRim, square);
+        }
+
+        vec3 glowOf(float temperature) {
+            vec3 cool = mix(vec3(0.62, 0.075, 0.008), vec3(0.008, 0.15, 0.95), uHeat);
+            vec3 warm = mix(vec3(1.0, 0.31, 0.045), vec3(0.06, 0.4, 1.0), uHeat);
+            vec3 hot = mix(vec3(1.0, 0.74, 0.34), vec3(0.62, 0.9, 1.0), uHeat);
+            vec3 color = mix(cool, warm, smoothstep(0.08, 0.5, temperature));
+            color = mix(color, hot, smoothstep(0.62, 1.12, temperature));
+            // Turning between the two, it pales like hot metal instead of mixing into pink.
+            float level = max(color.r, color.b);
+            return mix(color, level * vec3(0.82, 0.72, 0.62), 3.2 * uHeat * (1.0 - uHeat));
+        }
 
         void main() {
-            float progress = vUv.y;
-            float across = abs(vUv.x * 2.0 - 1.0);
-            float broadFlow = sin(uTime * 19.0 - progress * 15.0)
-                * sin(uTime * 11.0 + progress * 27.0);
-            float fineFlow = sin(uTime * 37.0 - progress * 43.0 + across * 7.0);
-            float edgePosition = across
-                + broadFlow * (0.09 + progress * 0.08)
-                + fineFlow * 0.035;
-            float softEdge = pow(1.0 - smoothstep(0.08, 1.18, edgePosition), 2.15);
-            float rootFade = smoothstep(0.0, 0.045, progress);
-            float tipFade = 1.0 - smoothstep(mix(0.34, 0.5, uHeat), 1.0, progress);
-            float breakup = 0.66
-                + 0.2 * sin(uTime * (22.0 + uPower * 9.0) - progress * 21.0)
-                + 0.14 * sin(uTime * 41.0 - progress * 47.0 + across * 6.0);
-            // Bright knots standing in the stream while it burns hot.
-            float knots = 0.5 + 0.5 * cos(progress * 34.0 - uTime * 6.0);
-            breakup = mix(breakup, 0.62 + 0.38 * knots * (1.0 - across) + (breakup - 0.66) * 0.5, uHeat);
-            float alpha = uAlpha
-                * softEdge
-                * rootFade
-                * tipFade
-                * clamp(breakup, 0.18, 1.0);
-            vec3 color = mix(uBaseColor, uTipColor, pow(max(progress, 0.0), 0.52));
-            float heat = uIntensity * (0.96 + uPower * 0.12) * (1.04 - progress * 0.16);
-            gl_FragColor = vec4(color * heat, alpha);
+            vec3 ray = normalize(vPosition - vCamera);
+            // Lean the ray with the bend, and the flame stands in a straight tube around the axis.
+            vec2 lean = uBend / uLength;
+            vec2 origin = vCamera.xy - lean * vCamera.z;
+            vec2 slope = ray.xy - lean * ray.z;
+            float tube = max(uNozzle.x, uNozzle.y) * uWidth * ${BOUND_WIDTH.toFixed(2)} + length(uBend) * 0.2;
+            float a = max(dot(slope, slope), 1e-5);
+            float b = dot(origin, slope);
+            float c = dot(origin, origin) - tube * tube;
+            float reach = b * b - a * c;
+            if (reach <= 0.0) discard;
+            reach = sqrt(max(reach, 0.0));
+            float safeZ = abs(ray.z) < 1e-4 ? 1e-4 : ray.z;
+            float zNear = (uLength * 1.12 - vCamera.z) / safeZ;
+            float zFar = (-${CHAMBER_DEPTH.toFixed(2)} - vCamera.z) / safeZ;
+            float from = max(max((-b - reach) / a, min(zNear, zFar)), 0.0);
+            float to = min((-b + reach) / a, max(zNear, zFar));
+            if (to <= from) discard;
+
+            // Fire inside the chamber shows only through the nozzle's opening.
+            vec2 opening = clamp((vCamera.xy + ray.xy * (-vCamera.z / safeZ)) / uNozzle.xy, -8.0, 8.0);
+            float seesInside = 1.0 - smoothstep(0.82, 0.98, rim(opening, uNozzle.z));
+
+            float stride = (to - from) / float(STEPS);
+            float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            float thickness = stride / max(uNozzle.x, 0.02);
+            float through = 1.0;
+            vec3 light = vec3(0.0);
+            for (int i = 0; i < STEPS; i++) {
+                vec3 p = vCamera + ray * (from + stride * (float(i) + 0.25 + jitter * 0.5));
+                float along = p.z / uLength;
+                float down = max(along, 0.0);
+                vec2 q = p.xy - uBend * down * sqrt(sqrt(down * down * down));
+
+                // Leaves the nozzle full width. The boost swells just behind it and then thins out;
+                // the everyday jet stays under pressure and only tapers.
+                float bulge = (along - uBurst) / 0.16;
+                float width = uWidth * (0.92 + mix(0.12, 0.34, uHeat) * smoothstep(0.0, 0.16, down)
+                    - mix(0.5 * down, 0.46 * smoothstep(0.22, 1.0, down), uHeat)
+                    + uKick * 0.42 * exp(-bulge * bulge));
+                width = along < 0.0 ? 0.94 : max(width, 0.1);
+                float edge = rim(q / (uNozzle.xy * width), uNozzle.z * (1.0 - smoothstep(0.0, 0.3, down)));
+                float raggedness = mix(0.5 + down * 1.7, 0.3 + down * 2.3, uHeat);
+                if (edge > 1.08 + raggedness * 0.5) continue;
+
+                // Fast grain that thins into streaks downstream, carried backwards by the stream.
+                // In the everyday jet it is many long threads racing straight out, not curling lumps.
+                vec2 grain = q / (uNozzle.xy * mix(width, 1.0, uHeat));
+                float stretch = mix(2.1, 2.5, uHeat);
+                float coarse = noise(vec3(grain * mix(1.15, 0.95, uHeat) + uSeed, p.z * stretch - uFlow));
+                float fine = noise(vec3(grain * mix(2.5, 2.1, uHeat) + uSeed + 11.0, p.z * stretch * mix(1.3, 2.2, uHeat) - uFineFlow));
+                float grit = coarse * 0.62 + fine * 0.38 - 0.5;
+
+                edge += grit * raggedness;
+                float body = 1.0 - smoothstep(mix(0.3, 0.26, uHeat), 1.08, edge);
+                // The end breaks into tongues instead of stopping on a line.
+                float tail = down + grit * mix(1.4, 1.15, uHeat) + edge * mix(0.3, 0.16, uHeat);
+                body *= 1.0 - smoothstep(mix(0.3, 0.34, uHeat), mix(1.0, 0.92, uHeat), tail);
+                body *= along < 0.0 ? seesInside : 1.0;
+
+                float temperature = body * (mix(1.12, 1.02, uHeat) - down * 1.2) + (along < 0.0 ? 0.25 : 0.0) + uKick * 0.22 * (1.0 - down);
+                float density = body * (mix(1.55, 2.7, uHeat) - down * mix(0.75, 1.3, uHeat));
+
+                // Shock cells: soft, uneven swellings of light near the axis, never a drawn row.
+                vec4 cells = (vec4(p.z) - uNodes) / (uNozzle.x * vec4(0.62, 0.68, 0.74, 0.8));
+                cells = exp(-cells * cells) * vec4(1.0, 0.72, 0.46, 0.26);
+                float cell = (cells.x + cells.y + cells.z + cells.w) * exp(-edge * edge * 5.0) * uHeat * body;
+                temperature += cell * 0.62;
+                density *= 1.0 + cell * 1.1;
+
+                // The threads themselves carry the light of the everyday jet, so its speed shows.
+                float thread = mix(1.0 - smoothstep(-0.14, 0.14, grit), 0.5, uHeat);
+                density *= mix(0.15 + 1.9 * thread, 1.0, uHeat);
+                temperature *= mix(0.66 + 0.62 * thread, 1.0, uHeat);
+
+                float absorbed = 1.0 - exp(-density * thickness * 0.85);
+                light += through * absorbed * glowOf(temperature) * (0.72 + 1.15 * max(temperature, 0.0));
+                through *= 1.0 - absorbed * 0.8;
+                if (through < 0.04) break;
+            }
+
+            float strength = mix(0.95, 1.2, uHeat) * (0.55 + 0.45 * uPower) + uKick * 0.35;
+            light = max(light, 0.0) * strength;
+            // Mostly the brightest channel sets the limit, so a thick flame keeps its colour.
+            float peak = max(max(light.r, light.g), max(light.b, 1e-4));
+            light = 1.4 * mix(1.0 - exp(-light), light * (1.0 - exp(-peak)) / peak, 0.72);
+            float cover = clamp((1.0 - through) * mix(0.3, 0.6, uHeat), 0.0, 1.0);
+            gl_FragColor = vec4(light, cover);
         }
     `,
   transparent: true,
   depthWrite: false,
   depthTest: true,
-  side: THREE.DoubleSide,
-  blending: THREE.AdditiveBlending,
+  // Light on top of the road, with a little of the road covered so the blue holds by day.
+  blending: THREE.CustomBlending,
+  blendSrc: THREE.OneFactor,
+  blendDst: THREE.OneMinusSrcAlphaFactor,
   toneMapped: false
 });
-const createCrossedRibbonGeometry = () => {
-  const vertexCount = PLUME_PLANES * (PLUME_SEGMENTS + 1) * 2;
-  const positions = new Float32Array(vertexCount * 3);
-  const uvs = new Float32Array(vertexCount * 2);
-  const indices = [];
-  for (let plane = 0; plane < PLUME_PLANES; plane++) {
-    const planeOffset = plane * (PLUME_SEGMENTS + 1) * 2;
-    for (let segment = 0; segment <= PLUME_SEGMENTS; segment++) {
-      const progress = segment / PLUME_SEGMENTS;
-      const vertexOffset = (planeOffset + segment * 2) * 2;
-      uvs[vertexOffset] = 0;
-      uvs[vertexOffset + 1] = progress;
-      uvs[vertexOffset + 2] = 1;
-      uvs[vertexOffset + 3] = progress;
-      if (segment >= PLUME_SEGMENTS) continue;
-      const index = planeOffset + segment * 2;
-      indices.push(index, index + 1, index + 2, index + 1, index + 3, index + 2);
-    }
+class JetFlame {
+  constructor(scene, geometry, noise, index) {
+    __publicField(this, "mesh");
+    __publicField(this, "swayAnchor", new THREE.Vector3());
+    __publicField(this, "sway", new THREE.Vector3());
+    __publicField(this, "inverse", new THREE.Quaternion());
+    __publicField(this, "settled", false);
+    __publicField(this, "flow");
+    __publicField(this, "fineFlow");
+    this.index = index;
+    this.mesh = new THREE.Mesh(geometry, createFlameMaterial(noise));
+    this.mesh.name = `thruster_jet_${index}`;
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 4;
+    this.mesh.visible = false;
+    this.flow = index * 23.7;
+    this.fineFlow = index * 47.4;
+    this.mesh.material.uniforms.uSeed.value = index * 19.37;
+    scene.add(this.mesh);
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
-  geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-  geometry.setIndex(indices);
-  return geometry;
-};
-class CurvedJetPlume {
-  constructor(scene, outerMaterial, coreMaterial, index) {
-    __publicField(this, "outerGeometry", createCrossedRibbonGeometry());
-    __publicField(this, "coreGeometry", createCrossedRibbonGeometry());
-    __publicField(this, "outerPositions", this.outerGeometry.getAttribute("position"));
-    __publicField(this, "corePositions", this.coreGeometry.getAttribute("position"));
-    __publicField(this, "outerMesh");
-    __publicField(this, "coreMesh");
-    __publicField(this, "center", new THREE.Vector3());
-    __publicField(this, "direction", new THREE.Vector3());
-    __publicField(this, "verticalDirection", new THREE.Vector3());
-    __publicField(this, "widthDirection", new THREE.Vector3());
-    __publicField(this, "flowSeed");
-    this.outerMesh = new THREE.Mesh(this.outerGeometry, outerMaterial);
-    this.outerMesh.name = `thruster_jet_outer_${index}`;
-    this.outerMesh.frustumCulled = false;
-    this.outerMesh.renderOrder = 4;
-    this.coreMesh = new THREE.Mesh(this.coreGeometry, coreMaterial);
-    this.coreMesh.name = `thruster_jet_core_${index}`;
-    this.coreMesh.frustumCulled = false;
-    this.coreMesh.renderOrder = 5;
-    this.flowSeed = index * 2.17 + 0.73;
-    scene.add(this.outerMesh, this.coreMesh);
+  rest() {
+    this.mesh.visible = false;
+    this.settled = false;
   }
-  update(visible, socket, rearDirection, lagDirection, sideDirection, lateralVelocity, outerLength, coreLength, outerRadius, coreRadius, pulse, flowTime) {
-    this.outerMesh.visible = visible && Boolean(socket);
-    this.coreMesh.visible = visible && Boolean(socket);
-    if (!visible || !socket) return;
-    this.verticalDirection.crossVectors(rearDirection, sideDirection).normalize();
-    this.updateGeometry(
-      this.outerPositions,
-      socket,
-      rearDirection,
-      lagDirection,
-      sideDirection,
-      lateralVelocity,
-      outerLength,
-      outerRadius,
-      outerLength,
-      outerRadius,
-      pulse,
-      flowTime
+  update(delta, elapsedTime, socket, orientation, nozzle, baseLength, baseWidth, power, heat, hue, kick) {
+    const { uniforms } = this.mesh.material;
+    const seed = this.index * 5.3 + 1;
+    const tremble = flickerNoise(elapsedTime * 9, seed) * 0.55 + flickerNoise(elapsedTime * 21, seed + 2) * THREE.MathUtils.lerp(0.55, 0.3, heat) + flickerNoise(elapsedTime * 3.1, seed + 4) * THREE.MathUtils.lerp(0.1, 0.3, heat);
+    const length = Math.max(0.12, baseLength * (1 + tremble * THREE.MathUtils.lerp(0.13, 0.11, heat)));
+    const width = baseWidth * (1 + flickerNoise(elapsedTime * 13, seed + 6) * 0.05);
+    if (!this.settled || this.swayAnchor.distanceToSquared(socket) > 4) this.swayAnchor.copy(socket);
+    this.settled = true;
+    this.swayAnchor.lerp(socket, 1 - Math.exp(-THREE.MathUtils.lerp(DRIVE_CATCH_UP, BOOST_CATCH_UP, heat) * delta));
+    this.sway.subVectors(this.swayAnchor, socket).applyQuaternion(this.inverse.copy(orientation).invert());
+    const sway = Math.hypot(this.sway.x, this.sway.y);
+    const swayLimit = length * THREE.MathUtils.lerp(0.22, 0.34, heat);
+    const swayScale = sway > 1e-4 ? swayLimit * Math.tanh(sway * Math.min(1, length / 1.6) / swayLimit) / sway : 0;
+    const bend = uniforms.uBend.value;
+    bend.set(
+      this.sway.x * swayScale + flickerNoise(elapsedTime * 6.3, seed + 8) * length * THREE.MathUtils.lerp(0.012, 0.022, heat),
+      this.sway.y * swayScale + flickerNoise(elapsedTime * 5.1, seed + 10) * length * THREE.MathUtils.lerp(0.01, 0.018, heat)
     );
-    this.updateGeometry(
-      this.corePositions,
-      socket,
-      rearDirection,
-      lagDirection,
-      sideDirection,
-      lateralVelocity,
-      coreLength,
-      coreRadius,
-      outerLength,
-      outerRadius,
-      pulse,
-      flowTime
-    );
-  }
-  updateGeometry(positions, socket, rearDirection, lagDirection, sideDirection, lateralVelocity, length, radius, referenceLength, referenceRadius, pulse, flowTime) {
-    for (let plane = 0; plane < PLUME_PLANES; plane++) {
-      const planeAngle = plane * Math.PI / PLUME_PLANES;
-      this.widthDirection.copy(sideDirection).multiplyScalar(Math.cos(planeAngle)).addScaledVector(this.verticalDirection, Math.sin(planeAngle)).normalize();
-      const planeOffset = plane * (PLUME_SEGMENTS + 1) * 2;
-      for (let segment = 0; segment <= PLUME_SEGMENTS; segment++) {
-        const progress = segment / PLUME_SEGMENTS;
-        const pathProgress = THREE.MathUtils.clamp(
-          progress * length / Math.max(referenceLength, 1e-3),
-          0,
-          1
-        );
-        const inertiaEnvelope = Math.pow(pathProgress, 1.65);
-        this.direction.copy(rearDirection).lerp(lagDirection, Math.pow(pathProgress, 1.32)).normalize();
-        const flowEnvelope = Math.sin(Math.PI * Math.min(pathProgress * 1.12, 1));
-        const flowWave = Math.sin(
-          flowTime * 31 - pathProgress * 21 + this.flowSeed
-        ) * Math.sin(
-          flowTime * 17 + pathProgress * 29 + this.flowSeed * 1.7
-        );
-        const verticalWave = Math.sin(
-          flowTime * 27 - pathProgress * 25 + this.flowSeed * 2.4
-        );
-        const stretch = 1 + flowWave * 0.018 * flowEnvelope;
-        this.center.copy(socket).addScaledVector(this.direction, length * progress * stretch).addScaledVector(sideDirection, -lateralVelocity * 0.035 * inertiaEnvelope).addScaledVector(sideDirection, referenceRadius * 0.08 * flowWave * flowEnvelope).addScaledVector(this.verticalDirection, referenceRadius * 0.055 * verticalWave * flowEnvelope);
-        const vaporEnvelope = 0.43 + Math.pow(Math.sin(Math.PI * progress), 0.72) * 0.55 + progress * 0.2;
-        const breathing = 0.95 + pulse * 0.035 + Math.sin(flowTime * 35 - pathProgress * 24 + this.flowSeed) * 0.075 + Math.sin(flowTime * 19 - pathProgress * 41) * 0.035;
-        const halfWidth = radius * vaporEnvelope * breathing;
-        const vertex = planeOffset + segment * 2;
-        positions.setXYZ(
-          vertex,
-          this.center.x - this.widthDirection.x * halfWidth,
-          this.center.y - this.widthDirection.y * halfWidth,
-          this.center.z - this.widthDirection.z * halfWidth
-        );
-        positions.setXYZ(
-          vertex + 1,
-          this.center.x + this.widthDirection.x * halfWidth,
-          this.center.y + this.widthDirection.y * halfWidth,
-          this.center.z + this.widthDirection.z * halfWidth
-        );
-      }
-    }
-    positions.needsUpdate = true;
+    const flow = delta * THREE.MathUtils.lerp(THREE.MathUtils.lerp(17, 26, power), 23, heat);
+    this.flow = (this.flow + flow) % NOISE_SIZE;
+    this.fineFlow = (this.fineFlow + flow * THREE.MathUtils.lerp(1.3, 2, heat)) % NOISE_SIZE;
+    const reach = Math.max(nozzle.halfWidth, nozzle.halfHeight) * width * BOUND_WIDTH + bend.length() * 0.2;
+    uniforms.uBoundsMin.value.set(Math.min(0, bend.x) - reach, Math.min(0, bend.y) - reach, -CHAMBER_DEPTH);
+    uniforms.uBoundsMax.value.set(Math.max(0, bend.x) + reach, Math.max(0, bend.y) + reach, length * 1.12);
+    uniforms.uNozzle.value.set(nozzle.halfWidth, nozzle.halfHeight, nozzle.squareness);
+    const nodes = uniforms.uNodes.value;
+    const node = (place, index) => nozzle.halfWidth * place * (1 + kick * 0.3 + flickerNoise(elapsedTime * 7, seed + 12 + index) * 0.07);
+    nodes.set(node(2.7, 0), node(5.6, 1), node(8.1, 2), node(10.1, 3));
+    uniforms.uLength.value = length;
+    uniforms.uWidth.value = width;
+    uniforms.uFlow.value = this.flow;
+    uniforms.uFineFlow.value = this.fineFlow;
+    uniforms.uPower.value = power;
+    uniforms.uHeat.value = hue;
+    uniforms.uKick.value = kick;
+    uniforms.uBurst.value = (1 - kick) * 1.1;
+    this.mesh.position.copy(socket);
+    this.mesh.quaternion.copy(orientation);
+    this.mesh.visible = true;
   }
   dispose() {
-    this.outerGeometry.dispose();
-    this.coreGeometry.dispose();
-    this.outerMesh.removeFromParent();
-    this.coreMesh.removeFromParent();
+    this.mesh.material.dispose();
+    this.mesh.removeFromParent();
   }
 }
 class ThrusterJetEffect {
   constructor(scene) {
-    __publicField(this, "outerMaterial", createJetMaterial("#ffd4aa", "#ff5a18", 0.1, 1.65));
-    __publicField(this, "coreMaterial", createJetMaterial("#fff7df", "#ffad42", 0.075, 1.82));
-    __publicField(this, "plumes");
-    __publicField(this, "lagDirection", new THREE.Vector3(0, 0, 1));
-    __publicField(this, "sideDirection", new THREE.Vector3(1, 0, 0));
-    __publicField(this, "displayedOuterLength", 0.34);
-    __publicField(this, "displayedOuterRadius", 0.11);
+    __publicField(this, "geometry", new THREE.BoxGeometry(1, 1, 1));
+    __publicField(this, "noiseTexture", createNoiseTexture());
+    __publicField(this, "flames");
+    __publicField(this, "nozzles", [DEFAULT_NOZZLE, DEFAULT_NOZZLE]);
+    __publicField(this, "displayedLength", 0.4);
+    __publicField(this, "displayedWidth", 0.8);
     __publicField(this, "heat", 0);
     __publicField(this, "ignitionTime", 0);
-    __publicField(this, "outerColors");
-    __publicField(this, "coreColors");
-    __publicField(this, "flareTexture", createFlareTexture());
-    __publicField(this, "flares", []);
-    __publicField(this, "flowInitialized", false);
-    this.plumes = [
-      new CurvedJetPlume(scene, this.outerMaterial, this.coreMaterial, 0),
-      new CurvedJetPlume(scene, this.outerMaterial, this.coreMaterial, 1)
-    ];
-    const colorsOf = (material) => [
-      material.uniforms.uBaseColor.value.clone(),
-      material.uniforms.uTipColor.value.clone()
-    ];
-    this.outerColors = colorsOf(this.outerMaterial);
-    this.coreColors = colorsOf(this.coreMaterial);
-    for (let index = 0; index < 2; index++) {
-      const flare = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: this.flareTexture,
-        color: 3782399,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending
-      }));
-      flare.name = `thruster_boost_flare_${index}`;
-      flare.visible = false;
-      flare.renderOrder = 5;
-      scene.add(flare);
-      this.flares.push(flare);
-    }
+    this.flames = [0, 1].map((index) => new JetFlame(scene, this.geometry, this.noiseTexture, index));
+  }
+  /** The flame leaves the opening it is given, so every ship burns out of its own nozzles. */
+  setNozzles(nozzles) {
+    this.nozzles = nozzles;
   }
   ignite() {
     this.ignitionTime = IGNITION_SECONDS;
@@ -35727,103 +36414,135 @@ class ThrusterJetEffect {
   getHeat() {
     return this.heat;
   }
+  // The same turn for its colour. It is over with quickly, for neither ship nor road looks right halfway.
+  getHue() {
+    return THREE.MathUtils.smoothstep(this.heat, 0.12, 0.5);
+  }
   reset() {
     this.heat = 0;
     this.ignitionTime = 0;
+    for (const flame of this.flames) flame.rest();
   }
-  setColors(material, rest, base, tip) {
-    material.uniforms.uHeat.value = this.heat;
-    material.uniforms.uBaseColor.value.copy(rest[0]).lerp(base, this.heat);
-    material.uniforms.uTipColor.value.copy(rest[1]).lerp(tip, this.heat);
-  }
-  update(delta, elapsedTime, visible, sockets, rearDirection, lateralVelocity, boosted, boostStrength, finishMode, pulse, drivePower) {
+  update(delta, elapsedTime, visible, sockets, orientation, lateralVelocity, boosted, boostStrength, finishMode, drivePower) {
     const power = THREE.MathUtils.clamp(
       boosted ? THREE.MathUtils.lerp(0.78, 1, boostStrength) : finishMode ? 0.86 : drivePower,
       0,
       1
     );
-    const jetVisible = visible && power > 0.035;
     const burning = boosted && !finishMode;
     this.ignitionTime = Math.max(0, this.ignitionTime - delta);
     const kick = burning ? Math.pow(this.ignitionTime / IGNITION_SECONDS, 1.4) : 0;
     this.heat = THREE.MathUtils.damp(this.heat, burning ? boostStrength : 0, 20, delta);
-    this.setColors(this.outerMaterial, this.outerColors, BOOST_OUTER_BASE, BOOST_OUTER_TIP);
-    this.setColors(this.coreMaterial, this.coreColors, BOOST_CORE_BASE, BOOST_CORE_TIP);
-    this.outerMaterial.uniforms.uTime.value = elapsedTime;
-    this.coreMaterial.uniforms.uTime.value = elapsedTime;
-    this.outerMaterial.uniforms.uPower.value = power;
-    this.coreMaterial.uniforms.uPower.value = power;
-    this.outerMaterial.uniforms.uAlpha.value = (boosted ? 0.15 : finishMode ? 0.125 : 0.09) * power + this.heat * (0.4 + kick * 0.35);
-    this.coreMaterial.uniforms.uAlpha.value = (boosted ? 0.105 : finishMode ? 0.09 : 0.062) * power + this.heat * (0.5 + kick * 0.4);
-    if (!jetVisible || !this.flowInitialized) {
-      this.lagDirection.copy(rearDirection);
-      this.flowInitialized = jetVisible;
-    } else {
-      this.lagDirection.lerp(rearDirection, 1 - Math.exp(-4.4 * delta)).normalize();
-    }
-    this.sideDirection.set(rearDirection.z, 0, -rearDirection.x).normalize();
+    const targetLength = finishMode ? 1.6 : boosted ? THREE.MathUtils.lerp(0.95, 2.35, boostStrength) + kick * 1.3 : THREE.MathUtils.lerp(0.46, 1.3, power);
+    const targetWidth = finishMode ? 1.1 : boosted ? THREE.MathUtils.lerp(1, 1.3, boostStrength) + kick * 0.34 : THREE.MathUtils.lerp(0.72, 0.98, power);
+    this.displayedLength = THREE.MathUtils.damp(this.displayedLength, targetLength, burning ? 18 : 6.2, delta);
+    this.displayedWidth = THREE.MathUtils.damp(this.displayedWidth, targetWidth, burning ? 18 : 7.2, delta);
     const steering = THREE.MathUtils.clamp(lateralVelocity / 8, -1, 1);
-    const targetOuterLength = finishMode ? 1.25 : boosted ? THREE.MathUtils.lerp(0.85, 2.5, boostStrength) + kick * 1.9 : THREE.MathUtils.lerp(0.28, 0.74, power);
-    const targetOuterRadius = finishMode ? 0.2 : boosted ? THREE.MathUtils.lerp(0.17, 0.3, boostStrength) + kick * 0.24 : THREE.MathUtils.lerp(0.1, 0.17, power);
-    this.displayedOuterLength = THREE.MathUtils.damp(
-      this.displayedOuterLength,
-      targetOuterLength,
-      burning ? 18 : 6.2,
-      delta
-    );
-    this.displayedOuterRadius = THREE.MathUtils.damp(
-      this.displayedOuterRadius,
-      targetOuterRadius,
-      burning ? 18 : 7.2,
-      delta
-    );
-    const coreBaseLength = this.displayedOuterLength * THREE.MathUtils.lerp(boosted ? 0.5 : 0.46, 0.66, this.heat);
-    const coreBaseRadius = this.displayedOuterRadius * 0.42;
-    const pulseScale = 0.92 + pulse * 0.09;
-    for (let index = 0; index < this.plumes.length; index++) {
-      const thrusterSide = index === 0 ? -1 : 1;
-      const insideTurn = Math.max(0, steering * thrusterSide);
-      const outputScale = 1 - insideTurn * 0.22;
-      this.plumes[index].update(
-        jetVisible,
-        sockets[index],
-        rearDirection,
-        this.lagDirection,
-        this.sideDirection,
-        lateralVelocity,
-        this.displayedOuterLength * pulseScale * outputScale,
-        coreBaseLength * pulseScale * outputScale,
-        this.displayedOuterRadius * (1 - insideTurn * 0.08),
-        coreBaseRadius * (1 - insideTurn * 0.08),
-        pulse,
-        elapsedTime
-      );
-      const flare = this.flares[index];
+    for (let index = 0; index < this.flames.length; index++) {
       const socket = sockets[index];
-      flare.visible = jetVisible && Boolean(socket) && this.heat > 0.02;
-      if (!flare.visible) continue;
-      flare.position.copy(socket).addScaledVector(rearDirection, 0.06);
-      flare.scale.setScalar(0.7 + pulse * 0.12 + kick * 1.5);
-      flare.material.opacity = this.heat * (0.5 + pulse * 0.12 + kick * 0.38);
+      if (!visible || power <= 0.035 || !socket) {
+        this.flames[index].rest();
+        continue;
+      }
+      const insideTurn = Math.max(0, steering * (index === 0 ? -1 : 1));
+      this.flames[index].update(
+        delta,
+        elapsedTime,
+        socket,
+        orientation,
+        this.nozzles[index] ?? DEFAULT_NOZZLE,
+        this.displayedLength * (1 - insideTurn * 0.22),
+        this.displayedWidth * (1 - insideTurn * 0.08),
+        power,
+        this.heat,
+        this.getHue(),
+        kick
+      );
     }
   }
   dispose() {
-    for (const flare of this.flares) {
-      flare.material.dispose();
-      flare.removeFromParent();
-    }
-    this.flareTexture.dispose();
-    this.outerMaterial.dispose();
-    this.coreMaterial.dispose();
-    for (const plume of this.plumes) plume.dispose();
+    for (const flame of this.flames) flame.dispose();
+    this.geometry.dispose();
+    this.noiseTexture.dispose();
   }
 }
+const SHIP_HANDLING = {
+  // Light and lively, but it catches itself in one motion.
+  "AT-01": {
+    roll: [19, 0.74],
+    yaw: [16, 0.85],
+    heave: [15, 0.7],
+    boosters: [24, 0.5],
+    bankThrust: 36e-4,
+    bankSpeed: 0.017,
+    counterBank: 0.45,
+    yawSpeed: 0.021,
+    dip: 0.04,
+    boosterLag: 8e-3,
+    capture: 22,
+    cameraLean: 0.85,
+    landing: 1
+  },
+  // A heavy wedge: the lean builds late, goes deep and is slow to come back.
+  "AT-02": {
+    roll: [11.5, 0.74],
+    yaw: [10, 0.85],
+    heave: [9.5, 0.62],
+    boosters: [17, 0.6],
+    bankThrust: 42e-4,
+    bankSpeed: 0.027,
+    counterBank: 0.2,
+    yawSpeed: 0.027,
+    dip: 0.105,
+    boosterLag: 0.013,
+    capture: 16,
+    cameraLean: 1.15,
+    landing: 1.15
+  },
+  // Rides level: it slides across on its cushion and eases into the lane.
+  "AT-03": {
+    roll: [15, 1],
+    yaw: [13, 1],
+    heave: [12, 1],
+    boosters: [20, 0.9],
+    bankThrust: 4e-4,
+    bankSpeed: 42e-4,
+    counterBank: 0,
+    yawSpeed: 7e-3,
+    dip: 8e-3,
+    boosterLag: 3e-3,
+    capture: 15,
+    cameraLean: 0.45,
+    landing: 0.75
+  },
+  // The hidden one is simply in the next lane. Its `sideThrust` only matters after a crash.
+  "AT-X": {
+    roll: [26, 0.9],
+    yaw: [24, 0.9],
+    heave: [20, 0.9],
+    boosters: [28, 0.7],
+    bankThrust: 12e-4,
+    bankSpeed: 9e-3,
+    counterBank: 0,
+    yawSpeed: 6e-3,
+    dip: 0.02,
+    boosterLag: 4e-3,
+    capture: 24,
+    cameraLean: 0.7,
+    landing: 0.7,
+    blink: 0.075
+  }
+};
+function handlingOf(ship) {
+  var _a;
+  const asked = (_a = new URLSearchParams(window.location.search).get("handling")) == null ? void 0 : _a.toUpperCase();
+  return asked && asked in SHIP_HANDLING ? SHIP_HANDLING[asked] : SHIP_HANDLING[ship];
+}
 const STEP = 1 / 240;
-const SIDE_THRUST = 100;
 const SIDE_BRAKE_SHARE = 0.82;
-const SIDE_CAPTURE_RATE = 22;
 const SIDE_THRUST_LAG = 0.018;
 const MAX_SURGE = 55;
+const MAX_BLINK_SPEED = 13;
 class Spring {
   constructor(frequency, dampingRatio) {
     __publicField(this, "value", 0);
@@ -35843,18 +36562,29 @@ class Spring {
   }
 }
 class VehicleDynamics {
-  constructor() {
+  constructor(sideThrust = 100, handling = SHIP_HANDLING["AT-01"]) {
     __publicField(this, "x", 0);
     __publicField(this, "lateralVelocity", 0);
-    __publicField(this, "rollSpring", new Spring(19, 0.5));
-    __publicField(this, "yawSpring", new Spring(16, 0.5));
+    __publicField(this, "rollSpring");
+    __publicField(this, "yawSpring");
     __publicField(this, "pitchSpring", new Spring(12, 0.52));
-    __publicField(this, "heaveSpring", new Spring(15, 0.42));
-    __publicField(this, "boosterSprings", [new Spring(24, 0.34), new Spring(24, 0.34)]);
+    __publicField(this, "heaveSpring");
+    __publicField(this, "boosterSprings");
     __publicField(this, "previousSpeed", 0);
     __publicField(this, "surge", 0);
     __publicField(this, "travelled", 0);
     __publicField(this, "wrecked", false);
+    __publicField(this, "sideThrust");
+    __publicField(this, "handling");
+    __publicField(this, "lane", 0);
+    __publicField(this, "blinkFrom", 0);
+    __publicField(this, "blinkTime", Infinity);
+    this.sideThrust = sideThrust;
+    this.handling = handling;
+    this.rollSpring = new Spring(...handling.roll);
+    this.yawSpring = new Spring(...handling.yaw);
+    this.heaveSpring = new Spring(...handling.heave);
+    this.boosterSprings = [new Spring(...handling.boosters), new Spring(...handling.boosters)];
   }
   get roll() {
     return this.rollSpring.value;
@@ -35884,35 +36614,68 @@ class VehicleDynamics {
     const step = delta / steps;
     for (let index = 0; index < steps; index++) this.step(step, input);
   }
+  // Crosses to the lane in a fixed time, whatever the distance. The position is real all the way:
+  // what stands in between is still hit.
+  blink(step, targetX, duration) {
+    this.blinkTime += step;
+    const progress = Math.min(1, this.blinkTime / duration);
+    const eased = progress * progress * (3 - 2 * progress);
+    const x = MathUtils.lerp(this.blinkFrom, targetX, eased);
+    this.lateralVelocity = MathUtils.clamp((x - this.x) / step, -MAX_BLINK_SPEED, MAX_BLINK_SPEED);
+    this.x = x;
+    if (progress === 1) {
+      this.blinkTime = Infinity;
+      this.lateralVelocity = 0;
+    }
+  }
   step(step, input) {
-    const error = input.targetX - this.x;
-    const distance = Math.abs(error);
-    const wantedVelocity = Math.sign(error) * Math.min(
-      Math.sqrt(2 * SIDE_THRUST * SIDE_BRAKE_SHARE * distance),
-      SIDE_CAPTURE_RATE * distance
+    const { handling } = this;
+    if (handling.blink && input.targetX !== this.lane && !this.wrecked) {
+      this.blinkFrom = this.x;
+      this.blinkTime = 0;
+    }
+    this.lane = input.targetX;
+    const blinking = this.blinkTime < Infinity;
+    if (blinking) this.blink(step, input.targetX, handling.blink ?? 0);
+    const thrust = blinking ? 0 : this.push(step, input.targetX);
+    const braking = thrust * this.lateralVelocity < 0;
+    const bank = MathUtils.clamp(
+      -thrust * handling.bankThrust * (braking ? handling.counterBank : 1) - this.lateralVelocity * handling.bankSpeed,
+      -0.52,
+      0.52
     );
-    const thrust = this.wrecked ? 0 : MathUtils.clamp((wantedVelocity - this.lateralVelocity) / SIDE_THRUST_LAG, -SIDE_THRUST, SIDE_THRUST);
-    this.lateralVelocity += thrust * step;
-    if (this.wrecked) this.lateralVelocity *= Math.exp(-3 * step);
-    this.x += this.lateralVelocity * step;
-    const bank = MathUtils.clamp(-thrust * 36e-4 - this.lateralVelocity * 0.017, -0.52, 0.52);
     this.rollSpring.step(this.wrecked ? 0.1 : bank, step);
-    this.yawSpring.step(this.wrecked ? this.yawSpring.value : -this.lateralVelocity * 0.021, step);
+    this.yawSpring.step(this.wrecked ? this.yawSpring.value : -this.lateralVelocity * handling.yawSpeed, step);
     this.pitchSpring.step(this.wrecked ? -0.05 : this.surge * 25e-4, step);
     this.travelled += input.speed * step;
     const grip = input.airborne || this.wrecked ? 0 : MathUtils.clamp(input.speed / 70, 0, 1.4);
     const s = this.travelled;
     const swell = (Math.sin(s * 0.13) + 0.6 * Math.sin(s * 0.37 + 1.3)) * 0.017 * grip;
-    const sideLoad = Math.abs(thrust) / SIDE_THRUST * 0.05;
+    const sideLoad = Math.abs(thrust) / this.sideThrust * handling.dip;
     this.heaveSpring.step(this.wrecked ? -0.2 : swell - sideLoad, step);
     const shake = (input.boosted ? 0.016 : 0.01) * grip;
-    const lag = MathUtils.clamp(this.rollSpring.velocity * 0.011, -0.055, 0.055);
+    const lag = MathUtils.clamp(this.rollSpring.velocity * handling.boosterLag, -0.055, 0.055);
     this.boosterSprings[0].step(lag + (Math.sin(s * 0.61) + 0.7 * Math.sin(s * 1.27 + 0.4)) * shake, step);
     this.boosterSprings[1].step(-lag + (Math.sin(s * 0.57 + 2.1) + 0.7 * Math.sin(s * 1.33 + 1.7)) * shake, step);
+  }
+  // Moves the car sideways with the thrust it has and returns the thrust it used.
+  push(step, targetX) {
+    const error = targetX - this.x;
+    const distance = Math.abs(error);
+    const wantedVelocity = Math.sign(error) * Math.min(
+      Math.sqrt(2 * this.sideThrust * SIDE_BRAKE_SHARE * distance),
+      this.handling.capture * distance
+    );
+    const thrust = this.wrecked ? 0 : MathUtils.clamp((wantedVelocity - this.lateralVelocity) / SIDE_THRUST_LAG, -this.sideThrust, this.sideThrust);
+    this.lateralVelocity += thrust * step;
+    if (this.wrecked) this.lateralVelocity *= Math.exp(-3 * step);
+    this.x += this.lateralVelocity * step;
+    return thrust;
   }
   // Side is where the obstacle was: -1 left, 1 right, 0 straight ahead.
   crash(side, strength = 1) {
     const away = side === 0 ? Math.random() < 0.5 ? -1 : 1 : -side;
+    this.blinkTime = Infinity;
     this.lateralVelocity += away * (side === 0 ? 3 : 8) * strength;
     this.yawSpring.velocity += away * (side === 0 ? 7 : 12) * strength;
     this.rollSpring.velocity += -away * 7 * strength;
@@ -35943,10 +36706,13 @@ class VehicleDynamics {
   // Power is gone: the body drops off its cushion and slides.
   wreck() {
     this.wrecked = true;
+    this.blinkTime = Infinity;
   }
   reset(speed = 0) {
     this.x = 0;
     this.lateralVelocity = 0;
+    this.lane = 0;
+    this.blinkTime = Infinity;
     this.previousSpeed = speed;
     this.surge = 0;
     this.wrecked = false;
@@ -35961,9 +36727,9 @@ const CLEAR_EXIT_EFFECTS_END = 0.985;
 const CLEAR_EXIT_VISIBLE_END = 0.992;
 const LANDING_REBOUND_TIME_SCALE = 0.9;
 const HOP_CLEARANCE = 0.8;
-const AURA_SKIPS = /* @__PURE__ */ new Set(["body_seam", "glass_dark", "emissive_cyan", "thruster_orange", "thruster_hot"]);
+const AURA_SKIPS = /* @__PURE__ */ new Set(["body_seam", "glass_dark", "emissive_cyan", "emissive_white", "thruster_orange", "thruster_hot"]);
 class Player {
-  constructor(scene) {
+  constructor(scene, ship = SHIPS["AT-01"], sideThrust, handling = SHIP_HANDLING["AT-01"]) {
     __publicField(this, "mesh");
     __publicField(this, "scene");
     __publicField(this, "currentLane", 0);
@@ -35975,7 +36741,7 @@ class Player {
     __publicField(this, "rightRail");
     __publicField(this, "thrusterMaterials");
     __publicField(this, "elapsedTime", 0);
-    __publicField(this, "dynamics", new VehicleDynamics());
+    __publicField(this, "dynamics");
     // Blinking waits this long after a crash so the impact itself can be seen.
     __publicField(this, "crashBlinkDelay", 0);
     __publicField(this, "railUp", new THREE.Vector3(0, 1, 0));
@@ -36061,6 +36827,9 @@ class Player {
     __publicField(this, "clearRoadOffset", 0);
     __publicField(this, "finishMode", false);
     __publicField(this, "finishAfterimage");
+    // Only on a vehicle that crosses lanes in a blink.
+    __publicField(this, "blink");
+    __publicField(this, "blinkLane", 0);
     __publicField(this, "thrusterJet");
     __publicField(this, "thrusterSockets", []);
     __publicField(this, "weaponSockets", []);
@@ -36092,8 +36861,15 @@ class Player {
     __publicField(this, "weaponDirection", new THREE.Vector3());
     __publicField(this, "weaponQuaternion", new THREE.Quaternion());
     __publicField(this, "weaponOrigin", new THREE.Vector3());
-    __publicField(this, "liftGlow", this.createLiftGlow());
+    __publicField(this, "ship");
+    __publicField(this, "handling");
+    __publicField(this, "liftGlow");
+    this.dynamics = new VehicleDynamics(sideThrust, handling);
     this.scene = scene;
+    this.ship = ship;
+    this.handling = handling;
+    this.blink = handling.blink ? new BlinkEffect(scene, handling.blink) : null;
+    this.liftGlow = this.createLiftGlow();
     this.mesh = new THREE.Group();
     const vehicle = createTwinRailVehicle();
     this.vehicleRoot = vehicle.root;
@@ -36155,6 +36931,31 @@ class Player {
       return socket;
     });
   }
+  // Reads each nozzle's opening off the glowing chamber modelled around its socket.
+  measureNozzles(root, sockets) {
+    root.updateMatrixWorld(true);
+    const toShip = new THREE.Matrix4().makeRotationFromQuaternion(root.quaternion).multiply(root.matrixWorld.clone().invert());
+    const centers = sockets.map((socket) => socket.getWorldPosition(new THREE.Vector3()).applyMatrix4(toShip));
+    const offsets = sockets.map(() => []);
+    const point = new THREE.Vector3();
+    root.traverse((child) => {
+      var _a;
+      if (!(child instanceof THREE.Mesh) || child.material.name !== "thruster_orange") return;
+      const positions = child.geometry.getAttribute("position");
+      for (let index = 0; index < positions.count; index++) {
+        point.fromBufferAttribute(positions, index).applyMatrix4(child.matrixWorld).applyMatrix4(toShip);
+        const nearest = centers.reduce((best, center, side) => center.distanceToSquared(point) < centers[best].distanceToSquared(point) ? side : best, 0);
+        (_a = offsets[nearest]) == null ? void 0 : _a.push(new THREE.Vector2(Math.abs(point.x - centers[nearest].x), Math.abs(point.y - centers[nearest].y)));
+      }
+    });
+    return offsets.map((points) => {
+      const halfWidth = Math.max(0, ...points.map(({ x }) => x));
+      const halfHeight = Math.max(0, ...points.map(({ y }) => y));
+      if (halfWidth < 0.04 || halfHeight < 0.04 || halfWidth > 0.5 || halfHeight > 0.5) return DEFAULT_NOZZLE;
+      const corner = Math.max(...points.map(({ x, y }) => Math.hypot(x / halfWidth, y / halfHeight)));
+      return { halfWidth, halfHeight, squareness: THREE.MathUtils.clamp((corner - 1) / 0.3, 0, 1) };
+    });
+  }
   captureRailHomes() {
     this.railHomes[0].copy(this.leftRail.position);
     this.railHomes[1].copy(this.rightRail.position);
@@ -36180,9 +36981,9 @@ class Player {
     const positions = [];
     const uvs = [];
     const indices = [];
-    for (const x of [-0.74, 0.74]) {
+    for (const [x, half, front, rear] of this.ship.liftPools) {
       const first = positions.length / 3;
-      positions.push(x - 0.5, 0, -1.35, x + 0.5, 0, -1.35, x + 0.5, 0, 1.2, x - 0.5, 0, 1.2);
+      positions.push(x - half, 0, front, x + half, 0, front, x + half, 0, rear, x - half, 0, rear);
       uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
       indices.push(first, first + 2, first + 1, first, first + 3, first + 2);
     }
@@ -36284,15 +37085,16 @@ class Player {
     this.repairScan.visible = false;
     for (let index = 0; index < 7; index++) {
       const line = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.012, 0.025), this.repairScanMaterial);
-      line.position.y = 0.18 + index * 0.085;
+      line.position.y = this.ship.scan.y + index * this.ship.scan.step;
       this.repairScan.add(line);
     }
     this.mesh.add(this.repairScan);
   }
   createBoostLighting() {
-    for (const x of [-0.72, 0.72]) {
+    const [side, y, z] = this.ship.boostLight;
+    for (const x of [-side, side]) {
       const light = new THREE.PointLight(2152946, 0, 2.8, 2);
-      light.userData.offset = new THREE.Vector3(x, 0.28, 0.05);
+      light.userData.offset = new THREE.Vector3(x, y, z);
       this.scene.add(light);
       this.boostLights.push(light);
     }
@@ -36317,9 +37119,10 @@ class Player {
   }
   loadBlenderVehicle() {
     const loader2 = new GLTFLoader();
-    loader2.load(`${"./"}models/twin_rail_vector.glb?v=6.0`, (gltf) => {
+    loader2.load(`${"./"}${this.ship.file}`, (gltf) => {
+      var _a;
       if (this.disposed) return;
-      const importedRoot = gltf.scene.getObjectByName("twin_rail_vector");
+      const importedRoot = gltf.scene.getObjectByName(this.ship.root);
       const leftRail = gltf.scene.getObjectByName("left_rail_assembly");
       const rightRail = gltf.scene.getObjectByName("right_rail_assembly");
       if (!importedRoot || !leftRail || !rightRail) return;
@@ -36356,6 +37159,7 @@ class Player {
         importedRoot.getObjectByName("left_thruster_socket"),
         importedRoot.getObjectByName("right_thruster_socket")
       ].filter((socket) => Boolean(socket));
+      this.thrusterJet.setNozzles(this.measureNozzles(importedRoot, this.thrusterSockets));
       this.mesh.add(this.vehicleRoot);
       this.captureBoostMaterials(this.vehicleRoot);
       this.boostGlow = this.createBoostGlow(this.vehicleRoot);
@@ -36363,6 +37167,7 @@ class Player {
       this.repairGlow = this.createRepairGlow(this.vehicleRoot);
       this.mesh.add(this.repairGlow);
       this.finishAfterimage.prepare(this.vehicleRoot, this.mesh);
+      (_a = this.blink) == null ? void 0 : _a.prepare(this.finishAfterimage.createSilhouette());
       this.settleVehicle();
     }, void 0, () => {
       this.vehicleReady = true;
@@ -36384,10 +37189,15 @@ class Player {
     }
   }
   update(delta, roadHeading = 0, roadElevation = 0, propulsionPower = 0, speed = 0) {
+    var _a, _b;
     this.elapsedTime += delta;
     if (this.gapFallActive) this.gapFallElapsed += delta;
     this.landedThisFrame = false;
     this.crashBlinkDelay = Math.max(0, this.crashBlinkDelay - delta);
+    if (this.blink && this.targetX !== this.blinkLane) {
+      this.blink.start(this.mesh.position.x, this.targetX);
+      this.blinkLane = this.targetX;
+    }
     this.dynamics.update(delta, { targetX: this.targetX, speed, airborne: this.jumpActive, boosted: this.boosted });
     const lateralVelocity = this.dynamics.lateralVelocity;
     this.mesh.position.x = this.dynamics.x + this.clearRoadOffset;
@@ -36412,7 +37222,7 @@ class Player {
         this.landingReboundAngularFrequency = Math.PI * 2 / reboundPeriod;
         this.landingReboundDamping = THREE.MathUtils.lerp(2.7, 2.3, this.landingImpactStrength) / LANDING_REBOUND_TIME_SCALE;
         this.landingReboundDuration = reboundPeriod * 2;
-        this.landingReboundAmplitude = this.hopping ? 0.12 : THREE.MathUtils.lerp(0.26, 0.62, this.landingImpactStrength);
+        this.landingReboundAmplitude = (this.hopping ? 0.12 : THREE.MathUtils.lerp(0.26, 0.62, this.landingImpactStrength)) * this.handling.landing;
         this.landingSecondImpactDelay = reboundPeriod;
         this.jumpActive = false;
         this.jumpHeight = 0;
@@ -36482,12 +37292,12 @@ class Player {
     this.mesh.rotation.x = this.pitch + this.dynamics.pitch;
     this.vehicleRoot.position.y = Math.sin(this.elapsedTime * 3.4) * 0.018 + Math.max(-0.22, this.dynamics.heave) + this.landingReboundOffset;
     const pulse = 0.82 + Math.sin(this.elapsedTime * (this.boosted ? 15 : 9)) * 0.18;
-    const heat = this.thrusterJet.getHeat();
+    const hue = this.thrusterJet.getHue();
     for (const material of this.thrusterMaterials) {
-      material.color.setRGB(1, 0.23 + pulse * 0.14, this.boosted ? 0.07 : 0.025).lerp(this.boostFlameColor, heat);
+      turnFlameColor(material.color.setRGB(1, 0.23 + pulse * 0.14, this.boosted ? 0.07 : 0.025), this.boostFlameColor, hue);
       if (material instanceof THREE.MeshStandardMaterial) {
         const ring = material.name === "thruster_hot";
-        material.emissive.set(ring ? 16752714 : 16731912).lerp(ring ? this.boostCoreColor : this.boostFlameColor, heat);
+        turnFlameColor(material.emissive.set(ring ? 16752714 : 16731912), ring ? this.boostCoreColor : this.boostFlameColor, hue);
         material.emissiveIntensity = (this.boosted ? 4.2 : 2.1) * pulse * (ring ? 0.9 : 0.42);
       }
     }
@@ -36515,7 +37325,8 @@ class Player {
       }
     }
     this.updateRepairEffect(delta);
-    this.vehicleRoot.visible = this.vehicleReady && (!this.invulnerable || this.crashBlinkDelay > 0 || Math.floor(this.elapsedTime * 15) % 2 === 0);
+    (_a = this.blink) == null ? void 0 : _a.update(delta, this.mesh);
+    this.vehicleRoot.visible = this.vehicleReady && !((_b = this.blink) == null ? void 0 : _b.bodyHidden) && (!this.invulnerable || this.crashBlinkDelay > 0 || Math.floor(this.elapsedTime * 15) % 2 === 0);
     this.updateLiftGlow(roadHeading, roadElevation);
   }
   updateRepairEffect(delta) {
@@ -36523,7 +37334,7 @@ class Player {
     this.repairTime = Math.max(0, this.repairTime - delta);
     const progress = 1 - this.repairTime / 0.9;
     const envelope = Math.sin(Math.PI * progress);
-    this.repairScan.position.z = -1.55 + progress * 3.1;
+    this.repairScan.position.z = this.ship.scan.front + progress * (this.ship.scan.rear - this.ship.scan.front);
     this.repairScanMaterial.opacity = envelope * 0.7;
     this.repairGlowMaterial.opacity = envelope * 0.17;
     this.repairGlow.scale.setScalar(1.018 + envelope * 0.018);
@@ -36556,12 +37367,11 @@ class Player {
       this.elapsedTime,
       effectsVisible,
       socketPositions,
-      rearDirection,
+      this.mesh.quaternion,
       this.dynamics.lateralVelocity,
       this.boosted,
       this.boostStrength,
       this.finishMode,
-      pulse,
       drivePower
     );
     if (!effectsVisible) {
@@ -36569,17 +37379,22 @@ class Player {
       return;
     }
     const heat = this.thrusterJet.getHeat();
+    const hue = this.thrusterJet.getHue();
     const glowScale = this.boosted ? 0.34 + this.boostStrength * 0.08 + pulse * 0.06 : 0.12 + drivePower * 0.075 + pulse * 0.025;
     for (let index = 0; index < 2; index++) {
       const socketPosition = socketPositions[index];
       if (!socketPosition) continue;
       this.thrusterLights[index].position.copy(socketPosition).addScaledVector(rearDirection, 0.06);
-      this.thrusterLights[index].intensity = (this.boosted ? 8 + this.boostStrength * 4 : 0.5 + drivePower * 0.9) * pulse;
+      this.thrusterLights[index].intensity = THREE.MathUtils.lerp(
+        0.5 + drivePower * 0.9,
+        8 + this.boostStrength * 4,
+        this.boosted && this.finishMode ? 1 : hue * heat
+      ) * pulse;
       this.thrusterLights[index].distance = (this.boosted ? 0.9 : 0.72) + heat * 1.7;
-      this.thrusterLights[index].color.copy(this.thrusterColor).lerp(this.boostFlameColor, heat);
+      turnFlameColor(this.thrusterLights[index].color.copy(this.thrusterColor), this.boostFlameColor, hue);
       this.thrusterGlows[index].position.copy(socketPosition).addScaledVector(rearDirection, 0.035);
       this.thrusterGlows[index].scale.setScalar(glowScale);
-      this.thrusterGlows[index].material.opacity = (this.boosted ? 0.72 : 0.46) * (1 - heat * 0.85);
+      this.thrusterGlows[index].material.opacity = (this.boosted ? 0.72 : 0.46) * (1 - hue * 0.85);
     }
     const emissionRate = this.finishMode ? 42 : this.boosted ? 72 : 10 + drivePower * 22;
     const steering = THREE.MathUtils.clamp(this.dynamics.lateralVelocity / 8, -1, 1);
@@ -36709,8 +37524,9 @@ class Player {
     this.thrusterTrail.geometry.getAttribute("position").needsUpdate = true;
     this.thrusterTrail.geometry.getAttribute("color").needsUpdate = true;
   }
-  getLateralVelocity() {
-    return this.dynamics.lateralVelocity;
+  // Sideways speed for the camera to lean with, as much as this vehicle wants it to.
+  getCameraLean() {
+    return this.dynamics.lateralVelocity * this.handling.cameraLean;
   }
   // The vehicle reflects its surroundings in every biome. Where the scene still uses the
   // flat look its own hemisphere light is strong, so the reflection is mixed in lower.
@@ -36727,7 +37543,7 @@ class Player {
       if (!(child instanceof THREE.Mesh) || !(child.material instanceof THREE.MeshStandardMaterial)) return;
       child.material.envMap = this.environmentMap;
       child.material.envMapIntensity = this.environmentIntensity;
-      child.castShadow = child.material.name === "body_white" || child.material.name === "edge_charcoal";
+      child.castShadow = !child.name.startsWith("body_wing") && (child.material.name === "body_white" || child.material.name === "edge_charcoal");
       child.receiveShadow = true;
     });
   }
@@ -36868,7 +37684,7 @@ class Player {
   }
   playRepairEffect() {
     this.repairTime = 0.9;
-    this.repairScan.position.z = -1.55;
+    this.repairScan.position.z = this.ship.scan.front;
     this.repairScan.visible = true;
     this.repairGlow.visible = true;
   }
@@ -36907,6 +37723,7 @@ class Player {
     this.boostGlow.visible = this.boosted && this.clearExitProgress < CLEAR_EXIT_EFFECTS_END;
   }
   reset() {
+    var _a;
     this.currentLane = 0;
     this.targetX = 0;
     this.dynamics.reset();
@@ -36950,6 +37767,8 @@ class Player {
     this.clearRoadOffset = 0;
     this.finishMode = false;
     this.finishAfterimage.reset();
+    this.blinkLane = 0;
+    (_a = this.blink) == null ? void 0 : _a.reset();
     this.thrusterTrail.visible = true;
     this.thrusterSpray.visible = true;
     for (const glow of this.thrusterGlows) glow.visible = true;
@@ -36969,9 +37788,10 @@ class Player {
     });
   }
   dispose() {
-    var _a;
+    var _a, _b;
     this.disposed = true;
     this.finishAfterimage.dispose();
+    (_a = this.blink) == null ? void 0 : _a.dispose();
     this.thrusterJet.dispose();
     this.disposeObject(this.mesh);
     this.mesh.removeFromParent();
@@ -36988,7 +37808,7 @@ class Player {
     }
     this.thrusterGlowTexture.dispose();
     this.liftGlow.geometry.dispose();
-    (_a = this.liftGlow.material.map) == null ? void 0 : _a.dispose();
+    (_b = this.liftGlow.material.map) == null ? void 0 : _b.dispose();
     this.liftGlow.material.dispose();
     this.liftGlow.removeFromParent();
   }
@@ -38206,22 +39026,17 @@ const FINISH_ROUTE_PREPARE_SECONDS = 4.5;
 const FINISH_ROUTE_PREVIEW_DISTANCE = 132;
 const IMPACT_SCORE_PENALTY = 2e3;
 const CLEAN_RUN_BONUS = 5e3;
-const BOOST_SPEED_SCALES = [1, 1.2, 1.4, 1.6];
 const BOOST_FADE_SECONDS = 1.3;
 const BOOST_FADE_SPEED = 0.35;
 const BOOST_GRACE_SECONDS = 0.5;
 const LANDING_GUARD_SECONDS = 1.2;
 const HOP_LANDING_GUARD_SECONDS = 0.5;
 const MAGNET_DURATION = 8;
-const BEAM_RANGES = [62, 80, 98, 116];
-const BEAM_DAMAGE = [1.5, 2, 3, 6];
-const BEAM_VELOCITIES = [96, 112, 128, 144];
 const BEAM_FIRE_INTERVAL = 0.085;
 const WRECK_STOP_SECONDS = 0.05;
 const WRECK_STOP_COOLDOWN = 0.4;
 const HELD_LANE_REPEAT_DELAY = 0.16;
 const JUMP_BUFFER_SECONDS = 0.16;
-const BOOST_KICK_SPEED = 14;
 const MAX_RENDER_PIXELS = 324e4;
 const SPEED_DISTORTION_SHADER = {
   name: "AFTERTRACESpeedDistortion",
@@ -38321,6 +39136,8 @@ class Game {
     __publicField(this, "composer");
     __publicField(this, "bloomPass");
     __publicField(this, "speedDistortionPass");
+    __publicField(this, "impactBlur", new ImpactBlur());
+    __publicField(this, "launchPoint", new THREE.Vector3());
     __publicField(this, "outputPass");
     __publicField(this, "gradePass");
     __publicField(this, "sunShadow");
@@ -38353,8 +39170,8 @@ class Game {
     __publicField(this, "audio");
     __publicField(this, "isRunning", true);
     __publicField(this, "animationId", 0);
-    __publicField(this, "hp", 3);
-    __publicField(this, "maxHp", 3);
+    __publicField(this, "hp");
+    __publicField(this, "spec");
     __publicField(this, "stage", 1);
     __publicField(this, "stageDefinition", getStageDefinition(1));
     __publicField(this, "impacts", 0);
@@ -38594,14 +39411,16 @@ class Game {
         if (landing == null ? void 0 : landing.hop) {
           this.audio.playHopLanding();
         } else if (landing) {
-          this.itemBursts.land();
+          this.itemBursts.land(this.weather === "rain");
+          this.obstacleManager.touchDown(this.player.mesh.position, 0.7 + landing.strength * 0.5, this.weather === "rain");
+          this.impactBlur.blow(this.player.mesh.position, 3.4, 0.05, 0.3, true);
           this.rampLaunchSpeed = 0;
           this.message = `AIRTIME ${this.currentAirtime.toFixed(2)}s +${Math.floor(this.currentAirtimeScore)}`;
           this.messageTime = 1.1;
           this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.06 + landing.strength * 0.07);
           this.audio.playLanding(landing.boosted, landing.strength, landing.secondImpactDelay);
         }
-        const boostScale = BOOST_SPEED_SCALES[this.upgrades.boost];
+        const boostScale = this.spec.boostSpeed[this.upgrades.boost];
         const boostTargetSpeed = this.stageDefinition.cruiseSpeed + (this.stageDefinition.overdriveSpeed - this.stageDefinition.cruiseSpeed) * boostScale;
         const baseTargetSpeed = THREE.MathUtils.lerp(this.stageDefinition.cruiseSpeed, boostTargetSpeed, this.getBoostPush());
         const roadCurveLoad = THREE.MathUtils.clamp(Math.abs(this.environment.getRoadHeading(-10)) / 0.075, 0, 1);
@@ -38612,7 +39431,7 @@ class Game {
           baseTargetSpeed * (1 - speedLoad) + enginePace,
           this.player.isJumpActive() ? this.rampLaunchSpeed : 0
         );
-        const acceleration = this.speedRecoveryTime > 0 ? 0.72 + this.upgrades.drive * 0.24 : (this.overdriveTime > 0 ? 4.2 : 2.8) + this.upgrades.drive * 0.55;
+        const acceleration = this.speedRecoveryTime > 0 ? this.spec.recovery[this.upgrades.drive] : (this.overdriveTime > 0 ? this.spec.boostAcceleration : this.spec.acceleration)[this.upgrades.drive];
         this.currentSpeed = this.crashTime > 0 ? THREE.MathUtils.damp(this.currentSpeed, 8, 7, delta) : THREE.MathUtils.damp(this.currentSpeed, targetSpeed, acceleration, delta);
         if (this.weaponTime > 0) {
           this.weaponFireTimer -= delta;
@@ -38620,9 +39439,9 @@ class Game {
             const side = this.obstacleManager.fireWeapon(
               (fireSide) => this.player.getWeaponPose(fireSide),
               this.player.mesh.position,
-              BEAM_DAMAGE[this.upgrades.weaponPower],
-              BEAM_VELOCITIES[this.upgrades.weaponVelocity],
-              BEAM_RANGES[this.upgrades.weaponRange],
+              this.spec.beamDamage[this.upgrades.weaponPower],
+              this.spec.beamVelocity[this.upgrades.weaponVelocity],
+              this.spec.beamRange[this.upgrades.weaponRange],
               this.upgrades.weaponPower
             );
             this.audio.playWeaponShot(side, this.upgrades.weaponPower);
@@ -38633,7 +39452,7 @@ class Game {
         if (this.course === "route") this.obstacleManager.setRouteState(this.boostStock >= BOOST_STOCK_MAX, this.overdriveTime > 0, this.camera.position);
         this.updateMagnet(delta);
         const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0;
-        for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), breaksThrough, this.hp < this.maxHp, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
+        for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), breaksThrough, this.hp < this.spec.hull, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
           this.handleEvent(event);
         }
         if (this.obstacleManager.buffetSide !== 0) this.player.buffet(this.obstacleManager.buffetSide);
@@ -38696,7 +39515,7 @@ class Game {
         if (accelerating && progress >= 1) this.finish("cleared");
       } else if (this.status === "countdown") {
         if (!this.message) {
-          this.currentSpeed = THREE.MathUtils.damp(this.currentSpeed, 8 + this.upgrades.drive * 2, 2.4, delta);
+          this.currentSpeed = THREE.MathUtils.damp(this.currentSpeed, this.spec.launchSpeed[this.upgrades.drive], 2.4, delta);
           this.player.setBoosted(false);
           this.player.setInvulnerable(false);
         } else {
@@ -38709,7 +39528,7 @@ class Game {
               this.audio.playCountdown(false);
             } else {
               this.status = "running";
-              this.currentSpeed = 18 + this.upgrades.drive * 4;
+              this.currentSpeed = this.spec.launchSpeed[this.upgrades.drive] * 2 + 2;
               this.message = "GO!";
               this.messageTime = 0.9;
               this.obstacleManager.reset(true, 1.35);
@@ -38717,7 +39536,7 @@ class Game {
             }
             this.publishSnapshot();
           }
-          this.currentSpeed = THREE.MathUtils.damp(this.currentSpeed, 8 + this.upgrades.drive * 2, 2.4, delta);
+          this.currentSpeed = THREE.MathUtils.damp(this.currentSpeed, this.spec.launchSpeed[this.upgrades.drive], 2.4, delta);
           this.player.setBoosted(false);
           this.player.setInvulnerable(false);
         }
@@ -38758,10 +39577,11 @@ class Game {
         airborne: this.player.getAirborneAmount(),
         tail: clearEngineTailActive ? clearEngineTailStrength : 1
       });
-      this.itemBursts.update(delta, this.player.mesh.position, this.environment.getRoadElevation(this.player.getZ()));
+      this.itemBursts.update(delta, this.player.mesh.position, this.environment.getRoadElevation(this.player.getZ()), this.camera.position);
       this.magnetArcs.update(delta, this.status === "running" ? this.magnetTime : 0, this.player);
       this.obstacleManager.updateBeamLight(delta, this.player.mesh.position);
       this.updateCamera(delta);
+      this.impactBlur.update(rawDelta, this.currentSpeed * delta, this.camera, this.player.mesh.position);
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
       const car = this.player.mesh;
       nightUniforms.uAtBeam.value.set(car.position.x, car.position.y + 0.3, car.position.z - 1.2, Math.tan(-car.rotation.y));
@@ -38778,6 +39598,9 @@ class Game {
     this.onSnapshot = onSnapshot;
     this.audio = new GameAudio(options.sfxVolume, options.bgmVolume, options.muted ?? !platform.isAudioEnabled());
     this.upgrades = { ...options.upgrades };
+    const ship = options.ship ?? "AT-01";
+    this.spec = SHIP_SPECS[ship];
+    this.hp = this.spec.hull;
     const mobileRenderer = window.matchMedia("(pointer: coarse)").matches && Math.min(window.screen.width, window.screen.height) < 700;
     this.maxPixelRatio = Math.min(window.devicePixelRatio, mobileRenderer ? 1.5 : 2);
     this.bloomScale = mobileRenderer ? 0.55 : 1;
@@ -38806,6 +39629,7 @@ class Game {
     this.speedDistortionPass = new ShaderPass(SPEED_DISTORTION_SHADER);
     this.speedDistortionPass.enabled = false;
     this.composer.addPass(this.speedDistortionPass);
+    this.composer.addPass(this.impactBlur.pass);
     this.outputPass = new OutputPass();
     this.composer.addPass(this.outputPass);
     this.gradePass = new ShaderPass(GRADE_SHADER);
@@ -38823,7 +39647,7 @@ class Game {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.sunShadow = new SunShadow(this.keyLight, this.scene, mobileRenderer ? 1024 : 2048);
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.player = new Player(this.scene);
+    this.player = new Player(this.scene, SHIPS[ship], this.spec.sideThrust, handlingOf(ship));
     this.environment = new Environment(this.scene);
     this.itemBursts = new ItemBursts(this.scene);
     this.magnetArcs = new MagnetArcs(this.scene);
@@ -38889,20 +39713,35 @@ class Game {
     void this.audio.unlock();
     if (this.course !== "route" || this.status !== "running" || this.boostStock === 0) return;
     this.boostStock--;
-    this.overdriveTime += BOOST_USE_SECONDS;
+    this.overdriveTime += this.getBoostSeconds();
     this.kickOffBoost();
     this.boostLaunchTime = 0.44;
     this.player.igniteBoost();
-    this.itemBursts.launch(false);
+    this.launchBurst(false);
     this.audio.playRampLaunch(true);
     this.message = "BOOST ON";
     this.messageTime = 0.9;
     this.publishSnapshot();
   }
+  collectBurst(kind) {
+    this.itemBursts.collect(kind);
+    this.impactBlur.blow(this.player.mesh.position, 2.8, 0.034, 0.26, true);
+  }
+  // The blur starts far down the road and runs out past the camera as the car leaps ahead.
+  launchBurst(pickedUp) {
+    const { x, y, z } = this.player.mesh.position;
+    this.itemBursts.launch(pickedUp);
+    this.impactBlur.blow(this.launchPoint.set(x * 0.5, y + 1.2, z - 40), 24, 0.1, 0.42);
+  }
+  // Boosts in hand, on the trial, are shorter than the ones picked up; both keep the same share.
+  getBoostSeconds() {
+    const pickedUp = this.spec.boostSeconds[this.upgrades.boost];
+    return this.course === "route" ? pickedUp * BOOST_USE_SECONDS / OVERDRIVE_DURATION : pickedUp;
+  }
   kickOffBoost() {
     this.speedRecoveryTime = 0;
     this.crashTime = 0;
-    this.currentSpeed += BOOST_KICK_SPEED;
+    this.currentSpeed += this.spec.boostKick;
   }
   // Full strength until the last stretch, then blinking faster and weaker to the end.
   getBoostGlow(delta) {
@@ -38974,12 +39813,12 @@ class Game {
         return;
       }
       this.hp--;
-      this.invulnerableTime = 1.8;
+      this.invulnerableTime = this.spec.hitGuardSeconds;
       this.damageFlashTime = 0.24;
       this.cameraShakeTime = 0.42;
       this.hitStopTime = 0.08;
       this.crashTime = 0.34;
-      this.currentSpeed *= 0.58;
+      this.currentSpeed *= this.spec.crashKeep;
       this.player.crash(this.obstacleManager.impactSide);
       this.speedRecoveryTime = 3;
       this.deductScore(IMPACT_SCORE_PENALTY);
@@ -39000,6 +39839,7 @@ class Game {
       return;
     }
     if (event === "shotSmash") {
+      this.impactBlur.blow(this.obstacleManager.breakPoint, 7, 0.075, 0.3);
       this.addScore(300, "wreck");
       this.wreckedCount++;
       this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.13);
@@ -39016,6 +39856,7 @@ class Game {
       return;
     }
     if (event === "propSmash") {
+      this.impactBlur.blow(this.obstacleManager.breakPoint, 5, 0.04, 0.26);
       this.addScore(200, "wreck");
       this.wreckedCount++;
       this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.045);
@@ -39023,10 +39864,10 @@ class Game {
       return;
     }
     if (event === "repair") {
-      this.hp = Math.min(this.maxHp, this.hp + 1);
+      this.hp = Math.min(this.spec.hull, this.hp + 1);
       this.addScore(150, "pickup");
       this.player.playRepairEffect();
-      this.itemBursts.collect("repair");
+      this.collectBurst("repair");
       this.audio.playPickup("repair");
       this.message = "REPAIRED";
       this.messageTime = 0.95;
@@ -39034,13 +39875,13 @@ class Game {
     }
     if (event === "overdrive") {
       if (this.course === "route") {
-        this.itemBursts.collect("overdrive");
+        this.collectBurst("overdrive");
         this.addScore(200, "pickup");
         this.gainBoostCharge(1);
         return;
       }
-      this.itemBursts.launch(true);
-      this.overdriveTime = OVERDRIVE_DURATION;
+      this.launchBurst(true);
+      this.overdriveTime = this.getBoostSeconds();
       this.kickOffBoost();
       this.addScore(200, "pickup");
       this.player.igniteBoost();
@@ -39050,7 +39891,7 @@ class Game {
       return;
     }
     if (event === "weapon") {
-      this.itemBursts.collect("weapon");
+      this.collectBurst("weapon");
       this.weaponTime = WEAPON_DURATION;
       this.weaponFireTimer = 0;
       this.addScore(200, "pickup");
@@ -39060,7 +39901,7 @@ class Game {
       return;
     }
     if (event === "magnet") {
-      this.itemBursts.collect("magnet");
+      this.collectBurst("magnet");
       this.magnetTime = MAGNET_DURATION;
       this.addScore(200, "pickup");
       this.audio.playPickup("magnet");
@@ -39079,6 +39920,7 @@ class Game {
     }
     if (event === "bigRing") {
       this.itemBursts.reward(true);
+      this.impactBlur.blow(this.player.mesh.position, 2.6, 0.03, 0.24, true);
       this.ringsCollected += ROUTE_BIG_RING_VALUE;
       this.audio.playRingReward(false);
       this.message = `RING +${ROUTE_BIG_RING_VALUE}`;
@@ -39122,7 +39964,7 @@ class Game {
       return;
     }
     this.scoreMultiplierTime = SCORE_MULTIPLIER_DURATION;
-    this.itemBursts.collect("doubleScore");
+    this.collectBurst("doubleScore");
     this.audio.playPickup("doubleScore");
     this.message = "SCORE x2";
     this.messageTime = 1.2;
@@ -39197,9 +40039,10 @@ class Game {
     if (isCurrent()) await compileScene(renderer, scene, camera, target);
     if (isCurrent()) {
       const distortion = this.speedDistortionPass.enabled;
-      this.speedDistortionPass.enabled = true;
+      this.speedDistortionPass.enabled = this.impactBlur.pass.enabled = true;
       withEverythingVisible(scene, () => this.renderFrame());
       this.speedDistortionPass.enabled = distortion;
+      this.impactBlur.pass.enabled = false;
     }
     warmup == null ? void 0 : warmup.release(isCurrent());
     window.clearTimeout(veilTimer);
@@ -39334,7 +40177,7 @@ class Game {
     this.applyStage(stage, weather);
     this.environment.resetRoadRoute();
     Object.assign(this, {
-      hp: INITIAL_GAME_SNAPSHOT.hp,
+      hp: this.spec.hull,
       impacts: 0,
       elapsed: 0,
       score: 0,
@@ -39347,7 +40190,7 @@ class Game {
       ringsCollected: 0,
       linesCompleted: 0,
       distance: 0,
-      currentSpeed: 8 + this.upgrades.drive * 2,
+      currentSpeed: this.spec.launchSpeed[this.upgrades.drive],
       status: "countdown",
       invulnerableTime: 0,
       overdriveTime: 0,
@@ -39385,6 +40228,7 @@ class Game {
     this.heldMoveTimer = 0;
     this.obstacleManager.reset(false);
     this.itemBursts.clear();
+    this.impactBlur.clear();
     this.audio.playStageMusic({
       weather: this.weather,
       biome: this.stageDefinition.biome,
@@ -39442,6 +40286,7 @@ class Game {
     this.heldMoveTimer = 0;
     this.obstacleManager.reset(false);
     this.itemBursts.clear();
+    this.impactBlur.clear();
     this.audio.hushEngine();
     this.audio.playMenuMusic();
     this.publishSnapshot();
@@ -39580,7 +40425,7 @@ class Game {
       this.camera.position.x += (Math.sin(phase * 83) + 0.5 * Math.sin(phase * 141 + 1)) * strength * 0.5;
       this.camera.position.y += (Math.sin(phase * 97 + 2) + 0.5 * Math.sin(phase * 163)) * strength * 0.6;
     }
-    const lean = this.status === "running" || this.status === "clearing" ? this.player.getLateralVelocity() * 75e-4 : 0;
+    const lean = this.status === "running" || this.status === "clearing" ? this.player.getCameraLean() * 75e-4 : 0;
     this.cameraRoll = THREE.MathUtils.damp(this.cameraRoll, THREE.MathUtils.clamp(lean, -0.075, 0.075), 6, delta);
     this.camera.up.set(Math.sin(this.cameraRoll), Math.cos(this.cameraRoll), 0);
     this.camera.lookAt(this.cameraTarget);
@@ -39606,12 +40451,12 @@ class Game {
     else if (this.scoreMultiplierTime > 0) effect = "DOUBLE SCORE";
     else if (this.message === "REPAIRED" && this.messageTime > 0) effect = "REPAIR";
     const threeStarScore = this.course === "route" ? ROUTE_STAR_SCORE : this.stageDefinition.threeStarScore;
-    const earnedStars = this.status === "cleared" ? calculateStageStars(this.score, this.hp, this.maxHp, threeStarScore) : 0;
+    const earnedStars = this.status === "cleared" ? calculateStageStars(this.score, this.hp, this.spec.hull, threeStarScore) : 0;
     this.onSnapshot({
       stage: this.stage,
       theme: this.stageDefinition.theme,
       hp: this.hp,
-      maxHp: this.maxHp,
+      maxHp: this.spec.hull,
       score: Math.floor(this.score),
       impacts: this.impacts,
       airborneCount: this.airborneCount,
@@ -39630,7 +40475,7 @@ class Game {
       status: this.status,
       effect,
       effectTime: {
-        boost: Math.min(1, this.overdriveTime / (this.course === "route" ? BOOST_USE_SECONDS : OVERDRIVE_DURATION)),
+        boost: Math.min(1, this.overdriveTime / this.getBoostSeconds()),
         fire: Math.min(1, this.weaponTime / WEAPON_DURATION),
         double: Math.min(1, this.scoreMultiplierTime / SCORE_MULTIPLIER_DURATION),
         magnet: Math.min(1, this.magnetTime / MAGNET_DURATION)
@@ -39667,6 +40512,7 @@ class Game {
     this.audio.dispose();
     this.bloomPass.dispose();
     this.speedDistortionPass.dispose();
+    this.impactBlur.dispose();
     this.outputPass.dispose();
     this.gradePass.dispose();
     (_a = this.environmentTarget) == null ? void 0 : _a.dispose();
@@ -39738,7 +40584,8 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     gameRef.current = new Game(mountElement, onSnapshot, {
       sfxVolume: settingsRef.current.sfxVolume,
       bgmVolume: settingsRef.current.bgmVolume,
-      upgrades: upgradesRef.current
+      upgrades: upgradesRef.current,
+      ship: currentShip()
     });
     const handleVisibilityChange = () => {
       if (gameRef.current) {
