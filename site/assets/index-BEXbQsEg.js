@@ -12565,7 +12565,11 @@ async function loadPaint(ship, paint) {
   }
 }
 const FINISHES = {
-  neon: (strength) => `totalEmissiveRadiance += sampledDiffuseColor.rgb * mark * ${strength.toFixed(2)};`,
+  // The menu's lamps would turn a midnight hull royal blue; its model is the one without a light picture.
+  neon: (strength) => `totalEmissiveRadiance += sampledDiffuseColor.rgb * mark * ${strength.toFixed(2)};
+    #ifndef USE_EMISSIVEMAP
+    diffuseColor.rgb *= 0.6;
+    #endif`,
   // A metal shows only what it mirrors, so it turns redder where it leans away, as a scarab does, and one
   // soft bar of light in its own frame keeps a glint on it on an unlit road.
   plated: () => `metalnessFactor = mix( metalnessFactor, 1.0, mark );
@@ -12576,7 +12580,9 @@ const FINISHES = {
     float glint = reflect( -platedEye, normal ).y;
     totalEmissiveRadiance += diffuseColor.rgb * mark * ( 0.10 + 0.34 * smoothstep( 0.40, 0.56, glint ) * ( 1.0 - smoothstep( 0.66, 0.90, glint ) ) );`
 };
-const CUES = "totalEmissiveRadiance = emissive * ( emissiveColor.rgb + 0.18 );";
+const CUES = `#ifdef USE_EMISSIVEMAP
+    totalEmissiveRadiance = emissive * ( emissiveColor.rgb + 0.18 );
+    #endif`;
 const PLATED_SUN = "reflectedLight.directSpecular = mix( reflectedLight.directSpecular, min( reflectedLight.directSpecular, 1.5 * diffuseColor.rgb ), mark );";
 function applyFinish(material, { neon, plated }) {
   const finish = neon ? FINISHES.neon(neon) : plated ? FINISHES.plated() : "";
@@ -17087,7 +17093,7 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
   const missing = price - profile.walletRings;
   const short = paintForSale ? missing > 0 : status === "short";
   const forSale = !short && (paintForSale || status === "forsale");
-  const [label, description] = bought ? ["SOLD!", `${selected} is yours`] : painted ? ["PAINTED!", `${selected} wears ${scheme.name}`] : paintForSale ? short ? ["LOCKED", `${missing} more rings needed for ${scheme.name}`] : ["PAINT IT", `Paint ${selected} in ${scheme.name} for ${price} rings`] : status === "driving" ? ["RACE", `Race stage ${stage} in ${selected}`] : status === "owned" ? ["DRIVE IT", `Drive ${selected}`] : shadowed ? ["HIDDEN", `${selected} needs ${offer.stars} stars, you have ${stars}`] : status === "forsale" ? ["BUY", `Buy ${selected} for ${offer.price} rings`] : ["LOCKED", `${missing} more rings needed for ${selected}`];
+  const [label, description] = bought ? ["SOLD!", `${selected} is yours`] : painted ? ["PAINTED!", `${selected} wears ${scheme.name}`] : paintForSale ? short ? ["LOCKED", `${missing} more rings needed for ${scheme.name}`] : ["PAINT", `Paint ${selected} in ${scheme.name} for ${price} rings`] : status === "driving" ? ["RACE", `Race stage ${stage} in ${selected}`] : status === "owned" ? ["DRIVE IT", `Drive ${selected}`] : shadowed ? ["HIDDEN", `${selected} needs ${offer.stars} stars, you have ${stars}`] : status === "forsale" ? ["BUY", `Buy ${selected} for ${offer.price} rings`] : ["LOCKED", `${missing} more rings needed for ${selected}`];
   const idle = shadowed || short;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "main",
