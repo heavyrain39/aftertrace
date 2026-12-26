@@ -1789,6 +1789,87 @@ button:disabled {
   display: flex;
 }
 
+.ships-line--blurb {
+  display: none;
+}
+
+@container (max-aspect-ratio: 51 / 100) {
+  .ships-line--blurb {
+    display: flex;
+  }
+}
+
+.ships-paint {
+  margin: calc(var(--u) * 2.4) 0 calc(var(--u) * 3);
+}
+
+.ships-paint p {
+  margin: 0 0 calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 4.4);
+  justify-content: space-between;
+  align-items: baseline;
+  line-height: 1;
+  display: flex;
+}
+
+.ships-paint small {
+  font-size: max(11px, calc(var(--u) * 3.8));
+  align-items: center;
+  gap: .25em;
+  display: inline-flex;
+}
+
+.ships-paint > div {
+  gap: calc(var(--u) * 1.4);
+  padding-inline: calc(var(--u) * 1.5);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  display: grid;
+}
+
+.ships-swatch {
+  height: calc(var(--u) * 8.4);
+  padding: calc(var(--u) * .8);
+  transform: skewX(var(--slant));
+  cursor: pointer;
+  background: none;
+  border: 0;
+  position: relative;
+}
+
+.ships-swatch:before {
+  content: "";
+  inset: calc(var(--u) * -1.3) calc(var(--u) * -.7);
+  position: absolute;
+}
+
+.ships-swatch i {
+  background: linear-gradient(180deg, var(--main) 58%, var(--second) 0 78%, var(--third) 0);
+  height: 100%;
+  transition: transform .14s var(--kick);
+  display: block;
+}
+
+.ships-swatch--plated i {
+  background: linear-gradient(115deg, var(--third), var(--main) 28%, var(--second) 46%, var(--main) 58%, var(--third) 82%, var(--main));
+}
+
+.ships-swatch--locked i {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 42% 100%, 0 66%);
+}
+
+.ships-swatch.is-selected {
+  background: var(--ink);
+}
+
+.ships-swatch.is-selected i {
+  transform: translateY(calc(var(--u) * -1.2));
+}
+
+.ships-swatch:focus-visible {
+  outline: calc(var(--u) * .7) solid var(--ink);
+  outline-offset: calc(var(--u) * .3);
+}
+
 .ships-bays {
   gap: calc(var(--u) * 2.2);
   padding-inline: calc(var(--u) * 1.5);
@@ -1964,6 +2045,14 @@ button:disabled {
   color: var(--ink);
   --slab: var(--accent);
   --slab-mark: var(--ink);
+}
+
+.ships--painted .ships-ship {
+  animation: painted .62s .3s var(--kick) both;
+}
+
+.ships--painted .ships-band, .ships--painted .ships-act {
+  animation: .46s .4s both record-shake;
 }
 
 .ships--chosen .ships-ship {
@@ -3477,6 +3566,17 @@ button:disabled {
   }
 }
 
+@keyframes painted {
+  20% {
+    filter: brightness(2.2);
+    transform: scale(1.2);
+  }
+
+  45% {
+    filter: none;
+  }
+}
+
 @keyframes fitted {
   40% {
     transform: scale(1.12);
@@ -4113,6 +4213,10 @@ button:disabled {
     grid-row: 2;
     align-self: end;
     width: 100%;
+  }
+
+  .ships-paint {
+    margin-block: calc(var(--u) * 2) calc(var(--u) * 2.4);
   }
 
   .ships-bays {

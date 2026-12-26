@@ -12536,6 +12536,103 @@ function requireClient() {
   return client.exports;
 }
 var clientExports = requireClient();
+const SHIP_PAINTS = {
+  factory: { name: "FACTORY IVORY", swatch: ["#E4DFD2", "#2B2D31", "#E8743B"], price: 0 },
+  wisteria: { name: "WISTERIA MIST", swatch: ["#9B93C4", "#D4DCDA", "#5A4C80"], price: 300, glow: 9728255 },
+  vermilion: { name: "VERMILION SNOW", swatch: ["#D9381E", "#E6E8E4", "#1F3348"], price: 300 },
+  lime: { name: "LIME THUNDER", swatch: ["#C4E212", "#1F1D29"], price: 300, glow: 13958960 },
+  midnight: { name: "MIDNIGHT NEON", swatch: ["#0F2C6C", "#0A1026", "#FF4AA0"], price: 300, glow: 16730788, neon: 2.6 },
+  ice: { name: "MIDNIGHT ICE", swatch: ["#0F2C6C", "#0A1026", "#7CC4FF"], price: 300, glow: 9425151, neon: 2.6 },
+  amber: { name: "AMBER NIGHT", swatch: ["#F6B800", "#1F1D29"], price: 300, glow: 16760896 },
+  beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#A85A1C"], price: 1e3, glow: 3538864, plated: true }
+};
+const PAINT_IDS = Object.keys(SHIP_PAINTS);
+const REVISION = "1.0";
+const HULL = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
+const LIGHTS = /* @__PURE__ */ new Set(["emissive_cyan"]);
+const paintFile = (ship, paint) => `models/paints/${ship.toLowerCase()}-${paint}.webp?v=${REVISION}`;
+function paintFromAddress() {
+  var _a;
+  const asked = (_a = new URLSearchParams(window.location.search).get("paint")) == null ? void 0 : _a.toLowerCase();
+  return asked && asked in SHIP_PAINTS ? asked : null;
+}
+async function loadPaint(ship, paint) {
+  if (paint === "factory") return null;
+  try {
+    return await new THREE.TextureLoader().loadAsync(`${"./"}${paintFile(ship, paint)}`);
+  } catch {
+    return null;
+  }
+}
+const FINISHES = {
+  neon: (strength) => `totalEmissiveRadiance += sampledDiffuseColor.rgb * mark * ${strength.toFixed(2)};`,
+  // A metal shows only what it mirrors, so it turns redder where it leans away, as a scarab does, and one
+  // soft bar of light in its own frame keeps a glint on it on an unlit road.
+  plated: () => `metalnessFactor = mix( metalnessFactor, 1.0, mark );
+    roughnessFactor = mix( roughnessFactor, 0.17 + 0.2 * roughnessFactor, mark );
+    vec3 platedEye = normalize( vViewPosition );
+    float lean = 1.0 - clamp( dot( normal, platedEye ), 0.0, 1.0 );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.92, 0.66, 0.36 ), mark * smoothstep( 0.2, 0.8, lean ) );
+    float glint = reflect( -platedEye, normal ).y;
+    totalEmissiveRadiance += diffuseColor.rgb * mark * ( 0.10 + 0.34 * smoothstep( 0.40, 0.56, glint ) * ( 1.0 - smoothstep( 0.66, 0.90, glint ) ) );`
+};
+const CUES = "totalEmissiveRadiance = emissive * ( emissiveColor.rgb + 0.18 );";
+const PLATED_SUN = "reflectedLight.directSpecular = mix( reflectedLight.directSpecular, min( reflectedLight.directSpecular, 1.5 * diffuseColor.rgb ), mark );";
+function applyFinish(material, { neon, plated }) {
+  const finish = neon ? FINISHES.neon(neon) : plated ? FINISHES.plated() : "";
+  if (!finish) {
+    material.onBeforeCompile = THREE.Material.prototype.onBeforeCompile;
+    material.customProgramCacheKey = THREE.Material.prototype.customProgramCacheKey;
+    return;
+  }
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+    float mark = 2.0 - 2.0 * sampledDiffuseColor.a;
+    ${CUES}
+    ${finish}`);
+    if (plated) shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+    ${PLATED_SUN}`);
+  };
+  material.customProgramCacheKey = () => finish;
+}
+function wearPaint(root, paint, picture, keepFactory = false) {
+  const scheme = picture ? SHIP_PAINTS[paint] : SHIP_PAINTS.factory;
+  const replaced = /* @__PURE__ */ new Set();
+  root.traverse((child) => {
+    var _a;
+    if (!(child instanceof THREE.Mesh)) return;
+    for (const material of [child.material].flat()) {
+      if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+      const hull = HULL.has(material.name) && material.map;
+      const light = LIGHTS.has(material.name) && !material.emissiveMap;
+      if (!hull && !light) continue;
+      const factory = (_a = material.userData).factory ?? (_a.factory = {
+        map: material.map,
+        emissiveMap: material.emissiveMap,
+        color: material.color.clone(),
+        emissive: material.emissive.clone()
+      });
+      if (hull && factory.map) {
+        const map = picture ?? factory.map;
+        if (picture) {
+          for (const key of ["colorSpace", "flipY", "wrapS", "wrapT", "minFilter", "magFilter", "anisotropy"]) picture[key] = factory.map[key];
+          replaced.add(factory.map);
+        }
+        material.map = map;
+        material.emissiveMap = factory.emissiveMap === factory.map ? map : factory.emissiveMap;
+        applyFinish(material, scheme);
+        material.needsUpdate = true;
+      }
+      if (light) {
+        material.color.copy(factory.color);
+        material.emissive.copy(factory.emissive);
+        if (scheme.glow !== void 0) for (const color of [material.color, material.emissive]) color.setHex(scheme.glow);
+      }
+      if (!keepFactory) delete material.userData.factory;
+    }
+  });
+  if (!keepFactory) for (const texture of replaced) texture.dispose();
+}
 const SHIP_SPECS = {
   // TWINBURN: nothing weak, and the longest beam.
   "AT-01": {
@@ -12719,13 +12816,46 @@ function buyShip(profile, id) {
 function chooseShip(profile, id) {
   return profile.ships.includes(id) ? { ...profile, ship: id } : profile;
 }
+function ownsPaint(profile, ship, paint) {
+  var _a;
+  return profile.ships.includes(ship) && (paint === "factory" || (((_a = profile.paints[ship]) == null ? void 0 : _a.includes(paint)) ?? false));
+}
+function wornPaint(profile, ship) {
+  return profile.worn[ship] ?? "factory";
+}
+function wearOwnPaint(profile, ship, paint) {
+  return ownsPaint(profile, ship, paint) ? { ...profile, worn: { ...profile.worn, [ship]: paint } } : profile;
+}
+function buyPaint(profile, ship, paint) {
+  const { price } = SHIP_PAINTS[paint];
+  if (!profile.ships.includes(ship) || ownsPaint(profile, ship, paint) || profile.walletRings < price) return null;
+  return {
+    ...profile,
+    walletRings: profile.walletRings - price,
+    paints: { ...profile.paints, [ship]: [...profile.paints[ship] ?? [], paint] },
+    worn: { ...profile.worn, [ship]: paint }
+  };
+}
 function normalizeShips(value) {
   const listed = (list) => SHIP_IDS.filter((id) => Array.isArray(list) && list.includes(id));
   const ships = SHIP_IDS.filter((id) => id === STARTER_SHIP || listed(value.ships).includes(id));
+  const savedPaints = value.paints ?? {};
+  const savedWorn = value.worn ?? {};
+  const paints = {};
+  const worn = {};
+  for (const id of ships) {
+    const saved = savedPaints[id];
+    const bought = PAINT_IDS.filter((paint) => paint !== "factory" && Array.isArray(saved) && saved.includes(paint));
+    if (bought.length) paints[id] = bought;
+    const on = bought.find((paint) => paint === savedWorn[id]);
+    if (on) worn[id] = on;
+  }
   return {
     ships,
     ship: ships.find((id) => id === value.ship) ?? STARTER_SHIP,
-    revealed: listed(value.revealed)
+    revealed: listed(value.revealed),
+    paints,
+    worn
   };
 }
 const SHIP_TRAITS = ["armor", "steer", "accel", "boost", "beam"];
@@ -12790,6 +12920,10 @@ const TRAIT_LABELS = {
   boost: "BOOST",
   beam: "BEAM"
 };
+const SHIP_FILES = { front: "f", rear: "r", back: "b", top: "t", side: "s" };
+function shipPicture(ship, view, paint = "factory") {
+  return `./ui/${SHIP_TEXT[ship].picture}-${SHIP_FILES[view]}${paint === "factory" ? "" : `-${paint}`}.webp`;
+}
 const PATTERNS = [
   {
     id: "single-check",
@@ -13085,9 +13219,8 @@ function Slab({ label, className, children, sfx, ...props }) {
 function Giant({ children, className, as: Tag = "div", id }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Tag, { id, className: cx("giant", className), children });
 }
-const SHIP_FILES = { front: "f", rear: "r", back: "b", top: "t", side: "s" };
-function Ship({ view, ship = "AT-01", className, children }) {
-  const src = `./ui/${SHIP_TEXT[ship].picture}-${SHIP_FILES[view]}.webp`;
+function Ship({ view, ship = "AT-01", paint, className, children }) {
+  const src = shipPicture(ship, view, paint);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ship", `ship--${view}`, className), "aria-hidden": "true", children: [
     [3, 2, 1].map((step) => /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-echo", style: { "--step": step } }, step)),
     /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-body" }),
@@ -13373,7 +13506,7 @@ const BADGES = [
   { id: "no-impact", title: "NO IMPACT", detail: "COMING LATER", icon: ShieldCheck, achieved: () => false },
   { id: "wrecker", title: "WRECKER", detail: "COMING LATER", icon: Crosshair, achieved: () => false }
 ];
-function CollectionPanel({ profile, stage, driving, onShip, onBack }) {
+function CollectionPanel({ profile, stage, driving, paint, onShip, onBack }) {
   const totalStars = countStars(profile);
   const stats = {
     totalStars,
@@ -13434,7 +13567,7 @@ function CollectionPanel({ profile, stage, driving, onShip, onBack }) {
       const { price, stars } = SHIP_OFFERS[id];
       const status = shipStatus(profile, id, driving);
       return /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: cx("hangar-bay", status === "driving" && "hangar-bay--active", (status === "hidden" || waitsForReveal(profile, id)) && "hangar-bay--hidden"), onClick: () => onShip(id), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id, paint: id === driving ? paint : wornPaint(profile, id) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
         status === "driving" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "DRIVING" }),
         status === "owned" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "OWNED" }),
@@ -16340,9 +16473,6 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
     return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
   });
 }
-function paintShip(model, ship, paint = "factory") {
-  model.userData.paint = `${ship}/${paint}`;
-}
 const SHIPS = {
   "AT-01": {
     file: "models/twin_rail_vector.glb?v=6.1",
@@ -16577,13 +16707,13 @@ class Turntable {
     rim.position.set(-5, 3.2, -4);
     scene.add(key, rim);
   }
-  /** Shows a vehicle in a box until the function that it returns is called. */
+  /** Shows a vehicle in a box until it is closed. A new paint goes on while it turns. */
   open(show) {
     this.show = show;
     this.loaded = null;
     void this.load(show.ship).then(async (loaded) => {
+      await this.dress(loaded, show);
       if (this.show !== show) return;
-      paintShip(loaded.turn, show.ship, show.paint);
       for (const child of [...this.scene.children]) if (child instanceof THREE.Group) child.removeFromParent();
       this.scene.add(loaded.turn);
       this.loaded = loaded;
@@ -16598,7 +16728,28 @@ class Turntable {
       show.onReady();
       this.frame = requestAnimationFrame(this.tick);
     }).catch(() => void 0);
-    return () => this.close(show);
+    return {
+      close: () => this.close(show),
+      repaint: (paint) => {
+        show.paint = paint;
+        if (this.loaded && this.show === show) void this.dress(this.loaded, show);
+      }
+    };
+  }
+  dress(loaded, { ship, paint }) {
+    if (loaded.paint === paint) return loaded.dressed;
+    loaded.paint = paint;
+    loaded.dressed = loadPaint(ship, paint).then((picture) => {
+      var _a;
+      if (loaded.paint !== paint) {
+        picture == null ? void 0 : picture.dispose();
+        return;
+      }
+      wearPaint(loaded.turn, paint, picture, true);
+      (_a = loaded.coat) == null ? void 0 : _a.dispose();
+      loaded.coat = picture;
+    });
+    return loaded.dressed;
   }
   close(show) {
     if (this.show !== show) return;
@@ -16612,7 +16763,12 @@ class Turntable {
   }
   // The menus are closed: the race needs the memory more.
   release() {
-    for (const model of this.models.values()) void model.then(({ turn }) => {
+    for (const model of this.models.values()) void model.then((loaded) => {
+      var _a;
+      const { turn } = loaded;
+      wearPaint(turn, "factory", null, true);
+      (_a = loaded.coat) == null ? void 0 : _a.dispose();
+      loaded.paint = null;
       turn.removeFromParent();
       turn.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return;
@@ -16653,7 +16809,7 @@ class Turntable {
           }
         }
       }
-      return { turn, points };
+      return { turn, points, paint: "factory", dressed: Promise.resolve(), coat: null };
     });
     model.catch(() => this.models.delete(ship));
     this.models.set(ship, model);
@@ -16766,17 +16922,26 @@ function getTurntable() {
 }
 function TurningShip({ view, ship, hidden = false, still = false, paint = "factory", className }) {
   const host = reactExports.useRef(null);
+  const stand = reactExports.useRef(void 0);
+  const wanted = reactExports.useRef(paint);
   const [live, setLive] = reactExports.useState(false);
   reactExports.useEffect(() => {
     var _a;
+    wanted.current = paint;
+    (_a = stand.current) == null ? void 0 : _a.repaint(paint);
+  }, [paint]);
+  reactExports.useEffect(() => {
+    var _a;
     if (still || !host.current || prefersReducedMotion()) return;
-    const close = (_a = getTurntable()) == null ? void 0 : _a.open({ host: host.current, ship, view, hidden, paint, onReady: () => setLive(true) });
+    stand.current = (_a = getTurntable()) == null ? void 0 : _a.open({ host: host.current, ship, view, hidden, paint: wanted.current, onReady: () => setLive(true) });
     return () => {
-      close == null ? void 0 : close();
+      var _a2;
+      (_a2 = stand.current) == null ? void 0 : _a2.close();
+      stand.current = void 0;
       setLive(false);
     };
-  }, [view, ship, hidden, still, paint]);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view, ship, className: cx(className, live && "ship--live"), children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: host, className: "ship-turntable" }) });
+  }, [view, ship, hidden, still]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view, ship, paint, className: cx(className, live && "ship--live"), children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: host, className: "ship-turntable" }) });
 }
 const COUNT_MS = 620;
 function useCount(value) {
@@ -16799,13 +16964,14 @@ function useCount(value) {
   }, [value]);
   return shown;
 }
-const SHIP_MOMENTS = { bought: 1700, revealed: 1500, chosen: 520 };
+const SHIP_MOMENTS = { bought: 1700, revealed: 1500, painted: 1100, chosen: 520 };
 const REVEAL_DELAY_MS = 520;
 const SWIPE_PX = 36;
 const BAY_NOTES = { driving: "DRIVING", owned: "OWNED" };
 const count = (value) => value.toLocaleString("en-US");
-function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onChoose, onReveal, onSound, onRace, onBack }) {
+function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBuy, onChoose, onReveal, onBuyPaint, onWearPaint, onSound, onRace, onBack }) {
   const [selected, setSelected] = reactExports.useState(initialShip);
+  const [sample, setSample] = reactExports.useState(null);
   const [direction, setDirection] = reactExports.useState(1);
   const [moment, setMoment] = reactExports.useState(null);
   const bays = reactExports.useRef(/* @__PURE__ */ new Map());
@@ -16816,13 +16982,18 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
   const waiting = waitsForReveal(profile, selected);
   const shadowed = status === "hidden" || waiting;
   const playing = (moment == null ? void 0 : moment.ship) === selected ? moment.kind : null;
+  const paintOf = (id) => id === driving ? paint : wornPaint(profile, id);
+  const shown = sample ?? paintOf(selected);
+  const scheme = SHIP_PAINTS[shown];
+  const paintOwned = ownsPaint(profile, selected, shown);
+  const paintForSale = !paintOwned && profile.ships.includes(selected);
   const text = SHIP_TEXT[selected];
   const offer = SHIP_OFFERS[selected];
   const name = shadowed ? [selected, HIDDEN_NAME] : text.name;
   const bars = shipBars(selected, profile.upgrades);
   const rival = shipBars(driving, profile.upgrades);
   reactExports.useEffect(() => {
-    for (const id of SHIP_IDS) new Image().src = `./ui/${SHIP_TEXT[id].picture}-f.webp`;
+    for (const id of SHIP_IDS) new Image().src = shipPicture(id, "front", wornPaint(profile, id));
   }, []);
   reactExports.useEffect(() => {
     if (!moment) return;
@@ -16849,7 +17020,20 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
     if (id === selected) return;
     setDirection(SHIP_IDS.indexOf(id) > SHIP_IDS.indexOf(selected) ? 1 : -1);
     setMoment(null);
+    setSample(null);
     setSelected(id);
+  };
+  const pickPaint = (id) => {
+    if (playing === "bought" || playing === "revealed") return;
+    if (!ownsPaint(profile, selected, id)) {
+      setMoment(null);
+      setSample(id);
+      return;
+    }
+    setSample(null);
+    if (id === shown) return;
+    onWearPaint(selected, id);
+    setMoment({ kind: "chosen", ship: selected });
   };
   const step = reactExports.useCallback((by) => {
     var _a;
@@ -16858,9 +17042,16 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
   }, [selected]);
   reactExports.useEffect(() => {
     const handleKeyDown = (event) => {
+      var _a;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       event.stopPropagation();
+      const swatch = ((_a = document.activeElement) == null ? void 0 : _a.matches(".ships-swatch")) && document.activeElement;
+      if (swatch) {
+        const next = event.key === "ArrowLeft" ? swatch.previousElementSibling : swatch.nextElementSibling;
+        if (next instanceof HTMLElement) next.focus();
+        return;
+      }
       if (document.activeElement instanceof HTMLElement && document.activeElement.closest(".ships-bays")) document.activeElement.blur();
       step(event.key === "ArrowLeft" ? -1 : 1);
     };
@@ -16875,8 +17066,13 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
     if (Math.abs(travel) >= SWIPE_PX) step(travel < 0 ? 1 : -1);
   };
   const act = () => {
-    if (playing === "bought" || playing === "revealed") return;
-    if (status === "driving") onRace();
+    if (playing === "bought" || playing === "revealed" || playing === "painted") return;
+    if (paintForSale) {
+      if (!onBuyPaint(selected, shown)) return;
+      onSound("purchase");
+      setSample(null);
+      setMoment({ kind: "painted", ship: selected });
+    } else if (status === "driving") onRace();
     else if (status === "owned") {
       onChoose(selected);
       setMoment({ kind: "chosen", ship: selected });
@@ -16886,8 +17082,13 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
     }
   };
   const bought = playing === "bought";
-  const [label, description] = bought ? ["SOLD!", `${selected} is yours`] : status === "driving" ? ["RACE", `Race stage ${stage} in ${selected}`] : status === "owned" ? ["DRIVE IT", `Drive ${selected}`] : shadowed ? ["HIDDEN", `${selected} needs ${offer.stars} stars, you have ${stars}`] : status === "forsale" ? ["BUY", `Buy ${selected} for ${offer.price} rings`] : ["LOCKED", `${offer.price - profile.walletRings} more rings needed for ${selected}`];
-  const idle = shadowed || status === "short";
+  const painted = playing === "painted";
+  const price = paintForSale ? scheme.price : offer.price;
+  const missing = price - profile.walletRings;
+  const short = paintForSale ? missing > 0 : status === "short";
+  const forSale = !short && (paintForSale || status === "forsale");
+  const [label, description] = bought ? ["SOLD!", `${selected} is yours`] : painted ? ["PAINTED!", `${selected} wears ${scheme.name}`] : paintForSale ? short ? ["LOCKED", `${missing} more rings needed for ${scheme.name}`] : ["PAINT IT", `Paint ${selected} in ${scheme.name} for ${price} rings`] : status === "driving" ? ["RACE", `Race stage ${stage} in ${selected}`] : status === "owned" ? ["DRIVE IT", `Drive ${selected}`] : shadowed ? ["HIDDEN", `${selected} needs ${offer.stars} stars, you have ${stars}`] : status === "forsale" ? ["BUY", `Buy ${selected} for ${offer.price} rings`] : ["LOCKED", `${missing} more rings needed for ${selected}`];
+  const idle = shadowed || short;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "main",
     {
@@ -16916,7 +17117,7 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ships-model", direction < 0 && "ships-model--back", shadowed && "ships-model--hidden"), children: [
             playing === "revealed" && /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", ship: selected, className: "ships-shadow" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(TurningShip, { view: "front", ship: selected, hidden: shadowed, still: waiting || playing === "revealed", className: "ships-ship" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(TurningShip, { view: "front", ship: selected, hidden: shadowed, paint: shadowed ? "factory" : shown, still: waiting || playing === "revealed", className: "ships-ship" }),
             playing === "revealed" && /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ships-blade", "aria-hidden": "true" })
           ] }, selected),
           bought && /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "ships-stamp", role: "status", children: "IT'S YOURS!" })
@@ -16950,10 +17151,39 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
               ] })
             ] }, trait);
           }) }, selected),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "ships-line", children: shadowed ? "Bring home more stars, and it drives out of the shadow and goes on sale." : text.line }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: cx("ships-line", !shadowed && "ships-line--blurb"), children: shadowed ? "Bring home more stars, and it drives out of the shadow and goes on sale." : text.line }),
+          !shadowed && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ships-paint", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: scheme.name }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("small", { "aria-live": "polite", children: paintOwned ? "ON" : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+                " ",
+                count(scheme.price)
+              ] }) })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { role: "group", "aria-label": "Paint", children: PAINT_IDS.map((id) => {
+              const { name: paintName, price: cost, swatch, plated } = SHIP_PAINTS[id];
+              const owned = ownsPaint(profile, selected, id);
+              const [main, second, third = second] = swatch;
+              return /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  "data-sfx": "move",
+                  className: cx("ships-swatch", id === shown && "is-selected", !owned && "ships-swatch--locked", plated && "ships-swatch--plated"),
+                  style: { "--main": main, "--second": second, "--third": third },
+                  "aria-pressed": id === shown,
+                  "aria-label": owned ? paintName : `${paintName}, ${cost} rings`,
+                  onClick: () => pickPaint(id),
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+                },
+                id
+              );
+            }) })
+          ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ships-bays", children: SHIP_IDS.map((id) => {
             const bayStatus = shipStatus(profile, id, driving);
-            const { price, stars: needed } = SHIP_OFFERS[id];
+            const { price: price2, stars: needed } = SHIP_OFFERS[id];
             const isShadow = bayStatus === "hidden" || waitsForReveal(profile, id);
             return /* @__PURE__ */ jsxRuntimeExports.jsxs(
               Plate,
@@ -16967,7 +17197,7 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
                 "aria-pressed": id === selected,
                 onClick: () => select(id),
                 children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id, paint: paintOf(id) }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
                   bayStatus === "hidden" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
                     /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, {}),
@@ -16976,7 +17206,7 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
                   ] }) : bayStatus === "forsale" || bayStatus === "short" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
                     /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
                     " ",
-                    count(price)
+                    count(price2)
                   ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: BAY_NOTES[bayStatus] })
                 ]
               },
@@ -16989,25 +17219,25 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
           {
             "data-first": true,
             label,
-            sfx: status === "forsale" || bought ? "none" : void 0,
-            className: cx("ships-act", idle && "slab--idle", bought && "ships-act--sold"),
+            sfx: forSale || bought || painted ? "none" : void 0,
+            className: cx("ships-act", idle && "slab--idle", (bought || painted) && "ships-act--sold"),
             disabled: idle,
             onClick: act,
             "aria-label": description,
             children: [
-              !bought && status === "driving" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              !bought && !painted && !paintForSale && status === "driving" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
                   "STAGE ",
                   stage.toString().padStart(2, "0")
                 ] }),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: getWorld(stage).name })
               ] }),
-              !bought && !shadowed && (status === "forsale" || status === "short") && /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { className: "price", children: [
+              !bought && !shadowed && (forSale || short) && /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { className: "price", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
-                count(offer.price)
+                count(price)
               ] }),
-              status === "short" && !shadowed && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
-                count(offer.price - profile.walletRings),
+              short && !shadowed && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                count(missing),
                 " MORE RINGS"
               ] }),
               status === "hidden" && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
@@ -17016,7 +17246,7 @@ function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onCh
               ] })
             ]
           },
-          bought ? "sold" : status
+          bought ? "sold" : painted ? "painted" : paintForSale ? `paint-${short}` : status
         )
       ]
     }
@@ -17122,7 +17352,7 @@ function Figure({ value }) {
     unit && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unit })
   ] });
 }
-function StorePanel({ profile, stage, ship, onPurchase, onShips, onBack, initialUpgrade = "drive" }) {
+function StorePanel({ profile, stage, ship, paint, onPurchase, onShips, onBack, initialUpgrade = "drive" }) {
   const [selected, setSelected] = reactExports.useState(initialUpgrade);
   const model = reactExports.useRef(null);
   const upgrades = storeUpgrades(ship);
@@ -17147,10 +17377,10 @@ function StorePanel({ profile, stage, ship, onPurchase, onShips, onBack, initial
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: second })
     ] }, upgrade.id),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(RoadBand, { world: getWorld(stage), className: "garage-band", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: model, className: "garage-ship", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TurningShip, { view: "rear", ship }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: "garage-swap", onClick: onShips, "aria-label": `Change ship. Driving ${ship}`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: model, className: "garage-ship", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TurningShip, { view: "rear", ship, paint }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: "garage-swap", onClick: onShips, "aria-label": `Ships and paint. Driving ${ship}`, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: ship }),
-        " CHANGE SHIP"
+        " SHIP & PAINT"
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column garage-spec", children: [
@@ -17200,7 +17430,7 @@ const WEATHER_LABELS = {
   snow: "SNOW",
   sandstorm: "SANDSTORM"
 };
-function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onStages, onPurchaseUpgrade, ship, onBuyShip, onChooseShip, onRevealShip, onSound, onResetProgress, onSettingsChange, initialView = "main" }) {
+function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onStages, onPurchaseUpgrade, ship, onBuyShip, onChooseShip, onRevealShip, paint, onBuyPaint, onWearPaint, onSound, onResetProgress, onSettingsChange, initialView = "main" }) {
   const [view, setView] = reactExports.useState(initialView);
   const [shipsFrom, setShipsFrom] = reactExports.useState({ view: "main" });
   const world = getWorld(stage);
@@ -17217,8 +17447,8 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
     if (savedRun) open("confirm");
     else navigate(onStart);
   };
-  if (view === "shop") return /* @__PURE__ */ jsxRuntimeExports.jsx(StorePanel, { profile, stage, ship, onPurchase: onPurchaseUpgrade, onShips: () => openShips("shop", ship), onBack: () => open("main") });
-  if (view === "collection") return /* @__PURE__ */ jsxRuntimeExports.jsx(CollectionPanel, { profile, stage, driving: ship, onShip: (id) => openShips("collection", id), onBack: () => open("main") });
+  if (view === "shop") return /* @__PURE__ */ jsxRuntimeExports.jsx(StorePanel, { profile, stage, ship, paint, onPurchase: onPurchaseUpgrade, onShips: () => openShips("shop", ship), onBack: () => open("main") });
+  if (view === "collection") return /* @__PURE__ */ jsxRuntimeExports.jsx(CollectionPanel, { profile, stage, driving: ship, paint, onShip: (id) => openShips("collection", id), onBack: () => open("main") });
   if (view === "ships") {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(
       ShipPanel,
@@ -17226,10 +17456,13 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         profile,
         stage,
         driving: ship,
+        paint,
         initialShip: shipsFrom.ship,
         onBuy: onBuyShip,
         onChoose: onChooseShip,
         onReveal: onRevealShip,
+        onBuyPaint,
+        onWearPaint,
         onSound,
         onRace: () => navigate(canContinue ? onContinue : onStart),
         onBack: () => open(shipsFrom.view)
@@ -17273,7 +17506,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         stage,
         titleId: "overwrite-title",
         lines: ["START", "OVER?"],
-        body: `A new game begins at stage 1 and erases your run on stage ${(savedRun == null ? void 0 : savedRun.stage) ?? stage}. Stars, scores, ships and upgrades stay.`,
+        body: `A new game begins at stage 1 and erases your run on stage ${(savedRun == null ? void 0 : savedRun.stage) ?? stage}. Stars, scores, ships, paints and upgrades stay.`,
         confirmLabel: "NEW GAME",
         onCancel: () => open("main"),
         onConfirm: () => navigate(onStart)
@@ -17287,7 +17520,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         stage,
         titleId: "reset-title",
         lines: ["ERASE", "ALL?"],
-        body: "Every star, best score, unlocked stage, ring, ship and upgrade goes, and so does the current run. This cannot be undone. Sound settings stay.",
+        body: "Every star, best score, unlocked stage, ring, ship, paint and upgrade goes, and so does the current run. This cannot be undone. Sound settings stay.",
         confirmLabel: "ERASE ALL",
         onCancel: () => open("settings"),
         onConfirm: () => navigate(() => {
@@ -17303,7 +17536,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
       /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { className: "title-after enter-left", children: "AFTER" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { className: "title-trace enter-right", children: "TRACE" })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "title-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", ship, className: "title-ship" }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "title-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", ship, paint, className: "title-ship" }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "title-actions", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs(Slab, { "data-first": true, label: canContinue ? "CONTINUE" : "RACE", className: canContinue ? "slab--long" : void 0, onClick: canContinue ? () => navigate(onContinue) : requestStart, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
@@ -17671,7 +17904,7 @@ function getRandomClearMessage(stars) {
 function formatScore(value) {
   return Math.abs(value).toLocaleString("en-US");
 }
-function ResultPanel({ snapshot, ship, previousBestStars, previousBestScore, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
+function ResultPanel({ snapshot, ship, paint, previousBestStars, previousBestScore, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
   const isCleared = snapshot.status === "cleared";
   const isTrial = snapshot.course === "route";
   const world = getWorld(snapshot.stage);
@@ -17806,7 +18039,7 @@ function ResultPanel({ snapshot, ship, previousBestStars, previousBestScore, onA
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: isTrial ? "RING RUN" : world.name })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: "result-title", children: "CLEAR" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "result-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", ship, className: "result-ship" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "result-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", ship, paint, className: "result-ship" }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "div",
             {
@@ -17956,7 +18189,7 @@ function ActionButton({ className, label, onAct, children }) {
 }
 const SPEED_BAR_FULL = 135;
 const LAST_SECONDS = 10;
-function UIOverlay({ snapshot, ship, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
+function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
   const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
@@ -17976,6 +18209,7 @@ function UIOverlay({ snapshot, ship, previousBestStars, previousBestScore, onJum
       {
         snapshot,
         ship,
+        paint,
         previousBestStars,
         previousBestScore,
         onAnnounce,
@@ -37540,7 +37774,7 @@ const CHARGE_FLASH_SECONDS = 0.5;
 const CHARGE_FLASH_RISE = 0.12;
 const AURA_SKIPS = /* @__PURE__ */ new Set(["body_seam", "glass_dark", "emissive_cyan", "emissive_white", "thruster_orange", "thruster_hot"]);
 class Player {
-  constructor(scene, ship = SHIPS["AT-01"], sideThrust, handling = SHIP_HANDLING["AT-01"]) {
+  constructor(scene, shipId = "AT-01", sideThrust, handling = SHIP_HANDLING["AT-01"], paint = "factory") {
     __publicField(this, "mesh");
     __publicField(this, "scene");
     __publicField(this, "currentLane", 0);
@@ -37680,7 +37914,7 @@ class Player {
     __publicField(this, "liftGlow");
     this.dynamics = new VehicleDynamics(sideThrust, handling);
     this.scene = scene;
-    this.ship = ship;
+    this.ship = SHIPS[shipId];
     this.handling = handling;
     this.blink = handling.blink ? new BlinkEffect(scene, handling.blink) : null;
     this.liftGlow = this.createLiftGlow();
@@ -37734,7 +37968,7 @@ class Player {
     this.resetThrusterTrail();
     this.mesh.position.set(0, 0.42, 0);
     scene.add(this.mesh, this.liftGlow);
-    this.loadBlenderVehicle();
+    this.loadBlenderVehicle(shipId, paint);
   }
   createFallbackThrusterSockets() {
     return [-0.74, 0.74].map((x, index) => {
@@ -37932,15 +38166,21 @@ class Player {
       }
     });
   }
-  loadBlenderVehicle() {
+  loadBlenderVehicle(shipId, paint) {
     const loader2 = new GLTFLoader();
-    loader2.load(`${"./"}${this.ship.file}`, (gltf) => {
+    const picture = loadPaint(shipId, paint);
+    loader2.load(`${"./"}${this.ship.file}`, async (gltf) => {
       var _a;
-      if (this.disposed) return;
+      const coat = await picture;
+      if (this.disposed) {
+        coat == null ? void 0 : coat.dispose();
+        return;
+      }
       const importedRoot = gltf.scene.getObjectByName(this.ship.root);
       const leftRail = gltf.scene.getObjectByName("left_rail_assembly");
       const rightRail = gltf.scene.getObjectByName("right_rail_assembly");
       if (!importedRoot || !leftRail || !rightRail) return;
+      wearPaint(importedRoot, paint, coat);
       const thrusters = [];
       importedRoot.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return;
@@ -40121,6 +40361,8 @@ class Game {
     __publicField(this, "hp");
     __publicField(this, "ship");
     __publicField(this, "nextShip");
+    __publicField(this, "paint");
+    __publicField(this, "nextPaint");
     __publicField(this, "shipTimer", 0);
     __publicField(this, "spec");
     __publicField(this, "stage", 1);
@@ -40551,6 +40793,7 @@ class Game {
     this.audio = new GameAudio(options.sfxVolume, options.bgmVolume, options.muted ?? !platform.isAudioEnabled());
     this.upgrades = { ...options.upgrades };
     this.ship = this.nextShip = options.ship ?? "AT-01";
+    this.paint = this.nextPaint = options.paint ?? "factory";
     this.spec = SHIP_SPECS[this.ship];
     this.hp = this.spec.hull;
     const mobileRenderer = window.matchMedia("(pointer: coarse)").matches && Math.min(window.screen.width, window.screen.height) < 700;
@@ -40622,22 +40865,24 @@ class Game {
     this.animate();
   }
   createPlayer() {
-    return new Player(this.scene, SHIPS[this.ship], this.spec.sideThrust, handlingOf(this.ship));
+    return new Player(this.scene, this.ship, this.spec.sideThrust, handlingOf(this.ship), this.paint);
   }
   // Picks the vehicle for the next run. The swap costs a model load and its shaders, so it waits
   // until the screen it was picked on has had its moment, or until a stage is entered.
-  setShip(ship) {
+  setShip(ship, paint) {
     this.nextShip = ship;
+    this.nextPaint = paint;
     window.clearTimeout(this.shipTimer);
-    if (ship === this.ship) return;
+    if (ship === this.ship && paint === this.paint) return;
     this.shipTimer = window.setTimeout(() => {
       if (this.status === "ready") this.applyStage(this.stage, this.weather);
     }, SHIP_SWAP_DELAY_MS);
   }
   fitShip() {
     window.clearTimeout(this.shipTimer);
-    if (this.nextShip === this.ship) return;
+    if (this.nextShip === this.ship && this.nextPaint === this.paint) return;
     this.ship = this.nextShip;
+    this.paint = this.nextPaint;
     this.spec = SHIP_SPECS[this.ship];
     this.hp = this.spec.hull;
     this.player.dispose();
@@ -41509,12 +41754,12 @@ class Game {
     this.renderer.dispose();
   }
 }
-const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, settings, previewActive, covered, previewStage, previewWeather, upgrades, ship }, ref) {
+const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, settings, previewActive, covered, previewStage, previewWeather, upgrades, ship, paint }, ref) {
   const mountRef = reactExports.useRef(null);
   const gameRef = reactExports.useRef(null);
   const settingsRef = reactExports.useRef(settings);
   const upgradesRef = reactExports.useRef(upgrades);
-  const shipRef = reactExports.useRef(ship);
+  const shipRef = reactExports.useRef({ ship, paint });
   reactExports.useImperativeHandle(ref, () => ({
     startFreshRun: (weather) => {
       var _a;
@@ -41573,7 +41818,7 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
       sfxVolume: settingsRef.current.sfxVolume,
       bgmVolume: settingsRef.current.bgmVolume,
       upgrades: upgradesRef.current,
-      ship: shipRef.current
+      ...shipRef.current
     });
     const handleVisibilityChange = () => {
       if (gameRef.current) {
@@ -41617,9 +41862,9 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
   }, [upgrades]);
   reactExports.useEffect(() => {
     var _a;
-    shipRef.current = ship;
-    (_a = gameRef.current) == null ? void 0 : _a.setShip(ship);
-  }, [ship]);
+    shipRef.current = { ship, paint };
+    (_a = gameRef.current) == null ? void 0 : _a.setShip(ship, paint);
+  }, [ship, paint]);
   reactExports.useEffect(() => {
     var _a;
     (_a = gameRef.current) == null ? void 0 : _a.setCovered(covered);
@@ -41647,7 +41892,9 @@ const DEFAULT_PROFILE = {
   upgrades: { ...DEFAULT_PLAYER_UPGRADES },
   ships: [STARTER_SHIP],
   ship: STARTER_SHIP,
-  revealed: []
+  revealed: [],
+  paints: {},
+  worn: {}
 };
 let saveDocument = createDefaultDocument();
 let loadState = "pending";
@@ -41761,7 +42008,9 @@ function mergeDocuments(remote, local) {
       ...normalizeShips({
         ships: [...remote.profile.ships, ...local.profile.ships],
         ship: local.profile.ship === STARTER_SHIP ? remote.profile.ship : local.profile.ship,
-        revealed: [...remote.profile.revealed, ...local.profile.revealed]
+        revealed: [...remote.profile.revealed, ...local.profile.revealed],
+        paints: Object.fromEntries(SHIP_IDS.map((id) => [id, [...remote.profile.paints[id] ?? [], ...local.profile.paints[id] ?? []]])),
+        worn: { ...remote.profile.worn, ...local.profile.worn }
       })
     },
     run: local.run ?? remote.run,
@@ -42004,6 +42253,8 @@ function App() {
   const [profile, setProfile] = reactExports.useState(() => loadProfile());
   const [tryout, setTryout] = reactExports.useState(shipFromAddress);
   const ship = tryout ?? profile.ship;
+  const [paintTryout, setPaintTryout] = reactExports.useState(paintFromAddress);
+  const paint = paintTryout ?? wornPaint(profile, ship);
   const [audioSettings, setAudioSettings] = reactExports.useState(() => loadAudioSettings());
   const [plannedWeather, setPlannedWeather] = reactExports.useState(() => rollWeather((savedRun == null ? void 0 : savedRun.stage) ?? profile.unlockedStage));
   const [previousBestStars, setPreviousBestStars] = reactExports.useState(0);
@@ -42152,6 +42403,7 @@ function App() {
     void flushSave();
     setProfile(result.profile);
     setTryout(null);
+    setPaintTryout(null);
     return true;
   }, [profile]);
   const pickShip = reactExports.useCallback((id) => {
@@ -42159,6 +42411,22 @@ function App() {
     saveProfile(updated);
     setProfile(updated);
     setTryout(null);
+    setPaintTryout(null);
+  }, [profile]);
+  const purchasePaint = reactExports.useCallback((id, bought) => {
+    const updated = buyPaint(profile, id, bought);
+    if (!updated) return false;
+    saveProfile(updated);
+    void flushSave();
+    setProfile(updated);
+    setPaintTryout(null);
+    return true;
+  }, [profile]);
+  const pickPaint = reactExports.useCallback((id, picked) => {
+    const updated = wearOwnPaint(profile, id, picked);
+    saveProfile(updated);
+    setProfile(updated);
+    setPaintTryout(null);
   }, [profile]);
   const showShip = reactExports.useCallback((id) => {
     const updated = revealShip(profile, id);
@@ -42204,7 +42472,8 @@ function App() {
         previewStage,
         previewWeather,
         upgrades: profile.upgrades,
-        ship
+        ship,
+        paint
       }
     ),
     screen === "menu" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -42226,6 +42495,9 @@ function App() {
         onBuyShip: purchaseShip,
         onChooseShip: pickShip,
         onRevealShip: showShip,
+        paint,
+        onBuyPaint: purchasePaint,
+        onWearPaint: pickPaint,
         onSound: playUi,
         onResetProgress: resetAllProgress,
         onSettingsChange: updateSettings
@@ -42235,6 +42507,7 @@ function App() {
       {
         snapshot,
         ship,
+        paint,
         previousBestStars,
         previousBestScore,
         onJump: () => {
