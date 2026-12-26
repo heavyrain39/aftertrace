@@ -35577,13 +35577,14 @@ class BlinkEffect {
             float hash(float n) { return fract(sin(n * 127.1 + vEcho.z * 311.7) * 43758.5453); }
 
             void main() {
-                float life = vEcho.x;
+                float life = max(0.0, vEcho.x);
                 float slice = vHeight * 34.0;
                 float kept = life * 1.9 - hash(floor(slice));
                 if (kept < 0.0) discard;
                 float edge = smoothstep(0.0, 0.18, kept);
-                float line = 0.72 + 0.28 * smoothstep(0.5, 0.12, abs(fract(slice) - 0.5));
-                float rim = pow(1.0 - abs(dot(normalize(vViewNormal), normalize(vViewDirection))), 1.6);
+                float line = 0.72 + 0.28 * (1.0 - smoothstep(0.12, 0.5, abs(fract(slice) - 0.5)));
+                float facing = abs(dot(vViewNormal, vViewDirection)) / max(0.0001, length(vViewNormal) * length(vViewDirection));
+                float rim = pow(max(0.0, 1.0 - facing), 1.6);
                 float body = mix(0.1, 0.3, vEcho.y);
                 float alpha = min(1.0, body + rim * 1.1) * pow(life, 1.35) * line * edge;
                 vec3 color = mix(vec3(0.05, 0.24, 1.0), vec3(0.42, 0.86, 1.0), vEcho.y * 0.75 + rim * 0.25);
@@ -35614,16 +35615,19 @@ class BlinkEffect {
                 gl_Position = projectionMatrix * modelViewMatrix * vec4(place, 1.0);
             }
         `,
-      // Each line is drawn toward the new lane and lets go of the old one first.
+      // Each line is drawn toward the new lane and lets go of the old one first. At the edge of a
+      // line this thin, antialiasing hands over places just outside 0 to 1. Unclamped they make
+      // pow() return an invalid number, and the bloom turns the whole picture black with it.
       fragmentShader: `
             uniform float age;
             varying vec2 vAcross;
             varying vec2 vStreak;
 
             void main() {
+                vec2 across = clamp(vAcross, 0.0, 1.0);
                 float tail = smoothstep(0.0, 1.0, age * 1.25 - 0.1 - vStreak.x * 0.15);
-                float along = smoothstep(tail - 0.02, tail + 0.55, vAcross.x) * smoothstep(1.0, 0.86, vAcross.x);
-                float thin = pow(1.0 - abs(vAcross.y * 2.0 - 1.0), 1.7);
+                float along = smoothstep(tail - 0.02, tail + 0.55, across.x) * (1.0 - smoothstep(0.86, 1.0, across.x));
+                float thin = pow(max(0.0, 1.0 - abs(across.y * 2.0 - 1.0)), 1.7);
                 float light = along * thin * (1.0 - age) * vStreak.y;
                 gl_FragColor = vec4(mix(vec3(0.08, 0.34, 1.0), vec3(0.8, 0.97, 1.0), along * vStreak.y) * light, 1.0);
             }
@@ -35919,7 +35923,7 @@ class FinishAfterimageEffect {
             varying vec3 vViewDirection;
 
             void main() {
-                float fresnel = pow(1.0 - abs(dot(normalize(vViewNormal), normalize(vViewDirection))), 1.42);
+                float fresnel = pow(max(0.0, 1.0 - abs(dot(normalize(vViewNormal), normalize(vViewDirection)))), 1.42);
                 float scan = 0.86 + 0.14 * sin(gl_FragCoord.y * 0.31 + vEchoSeed * 6.28318);
                 float breakup = 0.94 + 0.06 * sin(
                     gl_FragCoord.x * 0.19 + gl_FragCoord.y * 0.13 + vEchoSeed * 17.0
