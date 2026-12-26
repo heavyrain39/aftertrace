@@ -13291,21 +13291,21 @@ function MusicCredit({ className = "" }) {
 }
 const SHIPS = {
   "AT-01": {
-    file: "models/twin_rail_vector.glb?v=6.0",
+    file: "models/twin_rail_vector.glb?v=6.1",
     root: "twin_rail_vector",
     liftPools: [[-0.74, 0.5, -1.35, 1.2], [0.74, 0.5, -1.35, 1.2]],
     boostLight: [0.72, 0.28, 0.05],
     scan: { y: 0.18, step: 0.085, front: -1.55, rear: 1.55 }
   },
   "AT-02": {
-    file: "models/apex_wedge.glb?v=1.0",
+    file: "models/apex_wedge.glb?v=1.1",
     root: "apex_wedge",
     liftPools: [[-0.66, 0.52, -1.58, -0.5], [0.66, 0.52, -1.58, -0.5], [-0.66, 0.52, 0.24, 1.32], [0.66, 0.52, 0.24, 1.32]],
     boostLight: [0.74, 0.24, 0.05],
     scan: { y: 0.12, step: 0.11, front: -1.95, rear: 1.55 }
   },
   "AT-03": {
-    file: "models/catamaran_evo.glb?v=1.0",
+    file: "models/catamaran_evo.glb?v=1.1",
     root: "catamaran_evo",
     liftPools: [[-0.6, 0.48, -1.75, -0.25], [0.6, 0.48, -1.75, -0.25], [-0.42, 0.4, 0, 0.95], [0.42, 0.4, 0, 0.95]],
     boostLight: [0.56, 0.24, 0.35],
