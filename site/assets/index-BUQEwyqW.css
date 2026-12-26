@@ -3192,10 +3192,6 @@ button:disabled {
 }
 
 @media (pointer: coarse) {
-  .hud-action kbd {
-    display: none;
-  }
-
   .hud-action {
     height: calc(var(--u) * 27);
   }

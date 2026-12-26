@@ -13748,6 +13748,22 @@ function TopBar({ onBack, stars, rings, backLabel = "BACK" }) {
     /* @__PURE__ */ jsxRuntimeExports.jsx(Wallet, { stars, rings })
   ] });
 }
+function useTouch() {
+  const [touch, setTouch] = reactExports.useState(() => window.matchMedia("(pointer: coarse)").matches);
+  reactExports.useEffect(() => {
+    const handleKey = () => setTouch(false);
+    const handlePointer = (event) => {
+      if (event.pointerType === "touch") setTouch(true);
+    };
+    window.addEventListener("keydown", handleKey);
+    window.addEventListener("pointerdown", handlePointer);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      window.removeEventListener("pointerdown", handlePointer);
+    };
+  }, []);
+  return touch;
+}
 /**
  * @license lucide-react v0.575.0 - ISC
  *
@@ -17940,6 +17956,7 @@ const WEATHER_LABELS = {
   sandstorm: "SANDSTORM"
 };
 function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onTutorial, onStages, onPurchaseUpgrade, ship, onBuyShip, onChooseShip, onRevealShip, paint, onBuyPaint, onWearPaint, onSound, onResetProgress, onSettingsChange, initialView = "main" }) {
+  const touch = useTouch();
   const [view, setView] = reactExports.useState(initialView);
   const [shipsFrom, setShipsFrom] = reactExports.useState({ view: "main" });
   const world = getWorld(stage);
@@ -17987,20 +18004,25 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeControl, { label: "SOUND", value: settings.sfxVolume, onChange: (value) => onSettingsChange({ ...settings, sfxVolume: value }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "setup-steer", "aria-label": "Controls", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "STEER" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Tap or hold the left or right side." }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-            "On a keyboard: ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "A" }),
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "D" }),
-            " or the arrow keys."
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-            "RING RUSH only: ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" }),
-            " jumps, ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W" }),
-            " or the up arrow boosts. On a touch screen, use the two buttons."
+          touch ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Tap or hold the left or right side, or swipe that way." }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "RING RUSH only: tap JUMP or swipe up to jump, tap BOOST to boost." })
+          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Tap or hold the left or right side." }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+              "On a keyboard: ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "A" }),
+              " ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "D" }),
+              " or the arrow keys."
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+              "RING RUSH only: ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" }),
+              " jumps, ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W" }),
+              " or the up arrow boosts. On a touch screen, use the two buttons."
+            ] })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(MusicCredit, { className: "setup-credit" }),
@@ -18388,21 +18410,17 @@ function subscribe(onChange) {
 function usePlatformPaused() {
   return reactExports.useSyncExternalStore(subscribe, () => platform.isPaused(), () => false);
 }
-function useTouch() {
-  const [touch, setTouch] = reactExports.useState(() => window.matchMedia("(pointer: coarse)").matches);
-  reactExports.useEffect(() => {
-    const handleKey = () => setTouch(false);
-    const handlePointer = (event) => {
-      if (event.pointerType === "touch") setTouch(true);
-    };
-    window.addEventListener("keydown", handleKey);
-    window.addEventListener("pointerdown", handlePointer);
-    return () => {
-      window.removeEventListener("keydown", handleKey);
-      window.removeEventListener("pointerdown", handlePointer);
-    };
-  }, []);
-  return touch;
+function SteerHint({ touch }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-steer", "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: touch ? "TAP" : "A" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: touch ? "TAP" : "D" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
+    ] })
+  ] });
 }
 const KEYBOARD = {
   steer: { keys: ["A", "D"], word: "STEER", goal: "FOLLOW THE RINGS" },
@@ -18437,16 +18455,7 @@ function LessonGuide({ lesson, touch }) {
         lesson.goal > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "lesson-pips", "aria-label": `${lesson.done} of ${lesson.goal}`, children: Array.from({ length: lesson.goal }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < lesson.done ? "is-done" : void 0 }, index)) })
       ] })
     ] }, lesson.step),
-    lesson.step === "steer" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-steer", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: touch ? "TAP" : "A" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: touch ? "TAP" : "D" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
-      ] })
-    ] })
+    lesson.step === "steer" && /* @__PURE__ */ jsxRuntimeExports.jsx(SteerHint, { touch })
   ] });
 }
 const RESULT_STAR_REVEAL_DELAY_MS = 220;
@@ -18898,16 +18907,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
           snapshot.bgmTitle
         ] })
       ] }),
-      !lesson && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-steer", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "A" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "D" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
-        ] })
-      ] })
+      !lesson && /* @__PURE__ */ jsxRuntimeExports.jsx(SteerHint, { touch })
     ] }),
     lesson && !lesson.finished && !cue && snapshot.status === "running" && /* @__PURE__ */ jsxRuntimeExports.jsx(LessonGuide, { lesson, touch }),
     cue && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cx("cue", `cue--${cue.size}`, `tone-${cue.tone}`), style: { "--letters": cue.text.length }, role: "status", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: cue.text }) }, `${snapshot.status}-${snapshot.message}`),
@@ -18942,13 +18942,13 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
             onAct: onBoost,
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "BOOST" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" })
+              !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" })
             ]
           }
         ),
         (!lesson || lesson.index >= 1) && /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { action: "jump", className: cx((lesson == null ? void 0 : lesson.step) === "jump" && lesson.now && "is-asked"), label: "Jump", onAct: onJump, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "JUMP" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
+          !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
         ] })
       ] })
     ] })
