@@ -13113,15 +13113,15 @@ const SHIP_SPECS = {
     beamDamage: [1.5, 2, 3, 6],
     beamVelocity: [104, 122, 140, 158]
   },
-  // TRACE O: ahead of all of them in every line, at every level, and nothing on the road stops it.
+  // TRACE O: ahead of all of them in every line, at every level. A crash is still a crash, only a
+  // shade kinder than BARBAROI's: were it any less, there would be no reason to shoot or to boost.
   "AT-X": {
-    hull: 6,
+    hull: 5,
     sideThrust: 140,
-    crashKeep: 0.94,
-    hitGuardSeconds: 3.6,
-    ploughs: true,
+    crashKeep: 0.8,
+    hitGuardSeconds: 2.7,
     launchSpeed: [13, 17, 21, 25],
-    recovery: [2.4, 2.8, 3.2, 3.6],
+    recovery: [1.4, 1.7, 2, 2.3],
     acceleration: [4.6, 5.4, 6.2, 7],
     boostAcceleration: [7.5, 8.5, 9.5, 10.5],
     boostKick: 26,
@@ -13210,6 +13210,61 @@ function handlingOf(ship) {
   const asked = (_a = new URLSearchParams(window.location.search).get("handling")) == null ? void 0 : _a.toUpperCase();
   return asked && asked in SHIP_HANDLING ? SHIP_HANDLING[asked] : SHIP_HANDLING[ship];
 }
+const EMPTY_SCORE_BREAKDOWN = {
+  drive: 0,
+  wreck: 0,
+  airborne: 0,
+  pickup: 0,
+  multiplier: 0,
+  integrityAdjustment: 0
+};
+const DEFAULT_PLAYER_UPGRADES = {
+  drive: 0,
+  boost: 0,
+  weaponRange: 0,
+  weaponPower: 0,
+  weaponVelocity: 0,
+  magnet: 0
+};
+const DEFAULT_AUDIO_SETTINGS = {
+  bgmVolume: 0.7,
+  sfxVolume: 0.7
+};
+const INITIAL_GAME_SNAPSHOT = {
+  stage: 1,
+  theme: "day",
+  hp: 3,
+  maxHp: 3,
+  score: 0,
+  impacts: 0,
+  airborneCount: 0,
+  airtime: 0,
+  currentAirtime: 0,
+  currentAirtimeScore: 0,
+  airtimeActive: false,
+  wreckedCount: 0,
+  distance: 0,
+  scoreBreakdown: { ...EMPTY_SCORE_BREAKDOWN },
+  earnedStars: 0,
+  threeStarScore: 1e4,
+  elapsed: 0,
+  duration: 60,
+  speed: 8,
+  status: "ready",
+  effect: "NONE",
+  effectTime: { boost: 0, fire: 0, double: 0, magnet: 0 },
+  boostEnding: false,
+  weather: "clear",
+  bgmTitle: "DEA EX MACHINA",
+  message: "",
+  damageFlash: false,
+  ringsCollected: 0,
+  linesCompleted: 0,
+  boostStock: 0,
+  boostCharge: 0,
+  course: "classic",
+  lesson: null
+};
 const STARTER_SHIP = "AT-01";
 const SHIP_IDS = Object.keys(SHIP_OFFERS);
 function countStars(profile) {
@@ -13296,19 +13351,21 @@ function measure(id, upgrades) {
     steer: blink ? BLINK_STEER : spec.sideThrust,
     accel: spec.acceleration[upgrades.drive],
     boost: spec.boostSpeed[upgrades.boost] * spec.boostSeconds[upgrades.boost],
-    // Reach first; the power of a shot counts for half as much.
-    beam: spec.beamRange[upgrades.weaponRange] * Math.sqrt(spec.beamDamage[upgrades.weaponPower])
+    // Reach first; the power and the speed of a shot count for half as much each.
+    beam: spec.beamRange[upgrades.weaponRange] * Math.sqrt(spec.beamDamage[upgrades.weaponPower] * spec.beamVelocity[upgrades.weaponVelocity])
   };
 }
-const SHORTEST_BAR = 0.34;
+const ALL_BOUGHT = { drive: 3, boost: 3, weaponRange: 3, weaponPower: 3, weaponVelocity: 3 };
+const SHORTEST_BAR = 0.3;
 function shipBars(id, upgrades) {
-  const all = SHIP_IDS.map((ship) => measure(ship, upgrades));
+  const least = SHIP_IDS.map((ship) => measure(ship, DEFAULT_PLAYER_UPGRADES));
+  const most = SHIP_IDS.map((ship) => measure(ship, ALL_BOUGHT));
   const own = measure(id, upgrades);
   const bars = {};
   for (const trait of SHIP_TRAITS) {
-    const values = all.map((entry) => Math.sqrt(entry[trait]));
-    const [low, high] = [Math.min(...values), Math.max(...values)];
-    bars[trait] = trait === "armor" ? own.armor / Math.max(...all.map(({ armor }) => armor)) : SHORTEST_BAR + (1 - SHORTEST_BAR) * (Math.sqrt(own[trait]) - low) / Math.max(1e-6, high - low);
+    const low = Math.sqrt(Math.min(...least.map((entry) => entry[trait])));
+    const high = Math.sqrt(Math.max(...most.map((entry) => entry[trait])));
+    bars[trait] = trait === "armor" ? own.armor / Math.max(...most.map(({ armor }) => armor)) : SHORTEST_BAR + (1 - SHORTEST_BAR) * (Math.sqrt(own[trait]) - low) / (high - low);
   }
   return bars;
 }
@@ -18688,7 +18745,6 @@ function readCue(message) {
   if (!message) return null;
   if (message === "BOOST ON") return { text: "BOOST!", tone: "boost", size: "banner" };
   if (message === "BOOST LAUNCH") return { text: message, tone: "boost", size: "banner" };
-  if (message === "BREAK THROUGH") return { text: message, tone: "boost", size: "banner" };
   if (message === "TWIN FIRE") return { text: message, tone: "energy", size: "banner" };
   if (message === "SCORE x2") return { text: "SCORE ×2", tone: "double", size: "banner" };
   if (message === "MAGNET") return { text: "MAGNET!", tone: "magnet", size: "banner" };
@@ -34919,8 +34975,6 @@ class ObstacleManager {
     __publicField(this, "impactSide", 0);
     // Where the last thing shot to pieces stood.
     __publicField(this, "breakPoint", new THREE.Vector3());
-    /** Set for a vehicle that bursts what it hits even without a boost. */
-    __publicField(this, "ploughs", false);
     __publicField(this, "scrapeSpot", new THREE.Vector3());
     __publicField(this, "buffetSide", 0);
     // How far gone the last obstacle struck was, 0 to 1.
@@ -35176,9 +35230,8 @@ class ObstacleManager {
           const offset = entity.object.position.x - playerX;
           this.impactSide = Math.abs(offset) < 0.3 ? 0 : Math.sign(offset);
           events.push(canSmash ? "smash" : "hit");
-          const bursts = canSmash || this.ploughs;
-          if (bursts && showScorePopups) this.createScorePopup(entity.object.position, 350 * scoreMultiplier);
-          this.shatter(entity.object, bursts ? 2416108 : 16731780, bursts);
+          if (canSmash && showScorePopups) this.createScorePopup(entity.object.position, 350 * scoreMultiplier);
+          this.shatter(entity.object, canSmash ? 2416108 : 16731780, canSmash);
         } else {
           events.push(entity.kind);
           if (entity.line !== null && this.collectLineRing(entity.line)) events.push("lineBonus");
@@ -40158,10 +40211,6 @@ class GameAudio {
     this.playImpact(true, 0.9);
     this.playThump(92, 31, 0.3, 0.28);
   }
-  // On top of the smash itself, when a hit costs hull but does not stop the car.
-  playPloughOn() {
-    this.playThump(150, 30, 0.42, 0.42);
-  }
   // The jump key: a short breath of the thrusters and a light knock coming down.
   playHop() {
     this.playHopTone(210, 620, 0.13, 0.17);
@@ -40829,61 +40878,6 @@ class TutorialCourse {
     return items;
   }
 }
-const EMPTY_SCORE_BREAKDOWN = {
-  drive: 0,
-  wreck: 0,
-  airborne: 0,
-  pickup: 0,
-  multiplier: 0,
-  integrityAdjustment: 0
-};
-const DEFAULT_PLAYER_UPGRADES = {
-  drive: 0,
-  boost: 0,
-  weaponRange: 0,
-  weaponPower: 0,
-  weaponVelocity: 0,
-  magnet: 0
-};
-const DEFAULT_AUDIO_SETTINGS = {
-  bgmVolume: 0.7,
-  sfxVolume: 0.7
-};
-const INITIAL_GAME_SNAPSHOT = {
-  stage: 1,
-  theme: "day",
-  hp: 3,
-  maxHp: 3,
-  score: 0,
-  impacts: 0,
-  airborneCount: 0,
-  airtime: 0,
-  currentAirtime: 0,
-  currentAirtimeScore: 0,
-  airtimeActive: false,
-  wreckedCount: 0,
-  distance: 0,
-  scoreBreakdown: { ...EMPTY_SCORE_BREAKDOWN },
-  earnedStars: 0,
-  threeStarScore: 1e4,
-  elapsed: 0,
-  duration: 60,
-  speed: 8,
-  status: "ready",
-  effect: "NONE",
-  effectTime: { boost: 0, fire: 0, double: 0, magnet: 0 },
-  boostEnding: false,
-  weather: "clear",
-  bgmTitle: "DEA EX MACHINA",
-  message: "",
-  damageFlash: false,
-  ringsCollected: 0,
-  linesCompleted: 0,
-  boostStock: 0,
-  boostCharge: 0,
-  course: "classic",
-  lesson: null
-};
 const AIRTIME_SCORE_PER_SECOND = 1500;
 const RAMP_SPEED_MULTIPLIER = 1.5;
 const GAP_FALL_DURATION = 0.9;
@@ -41281,10 +41275,9 @@ class Game {
         this.speedRecoveryTime = Math.max(0, this.speedRecoveryTime - delta);
         this.damageFlashTime = Math.max(0, this.damageFlashTime - delta);
         this.messageTime = Math.max(0, this.messageTime - delta);
-        const ploughTime = this.spec.ploughs ? this.invulnerableTime : 0;
-        this.player.setInvulnerable(this.invulnerableTime > ploughTime);
+        this.player.setInvulnerable(this.invulnerableTime > 0);
         this.player.setBoosted(this.overdriveTime > 0, this.getBoostGlow(delta));
-        this.player.setGuard(Math.max(this.landingGuardTime, ploughTime));
+        this.player.setGuard(this.landingGuardTime);
         this.updateHeldInput(delta);
         this.updateHop(delta);
         const jumpWasActive = this.player.isJumpActive() && !this.player.isHopping();
@@ -41350,8 +41343,7 @@ class Game {
         const scoreMultiplier = this.scoreMultiplierTime > 0 ? 2 : 1;
         if (this.course === "route") this.obstacleManager.setRouteState(this.boostStock >= BOOST_STOCK_MAX, this.overdriveTime > 0, this.camera.position);
         this.updateMagnet(delta);
-        this.obstacleManager.ploughs = this.spec.ploughs === true;
-        const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0 || ploughTime > 0;
+        const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0;
         for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), breaksThrough, this.hp < this.spec.hull, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
           this.handleEvent(event);
           this.followLesson(event);
@@ -41747,25 +41739,9 @@ class Game {
       }
     }
   }
-  // What a hit is to a vehicle that ploughs: one point of hull, and a few seconds in which
-  // nothing else on the road can touch it.
-  ploughOn() {
-    this.invulnerableTime = this.spec.hitGuardSeconds;
-    this.handleEvent("smash");
-    this.currentSpeed *= this.spec.crashKeep;
-    this.hitStopTime = 0.06;
-    this.cameraShakeTime = 0.24;
-    this.message = "BREAK THROUGH";
-    this.messageTime = 0.9;
-    this.audio.playPloughOn();
-  }
   handleEvent(event) {
     if (event === "hit") {
       this.impacts++;
-      if (this.invulnerableTime > 0 && this.spec.ploughs) {
-        this.handleEvent("smash");
-        return;
-      }
       if (this.invulnerableTime > 0) {
         this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.1);
         this.message = "OUCH";
@@ -41774,10 +41750,6 @@ class Game {
         return;
       }
       if (!this.lesson) this.hp--;
-      if (this.spec.ploughs && this.hp > 0) {
-        this.ploughOn();
-        return;
-      }
       this.invulnerableTime = this.spec.hitGuardSeconds;
       this.damageFlashTime = 0.24;
       this.cameraShakeTime = 0.42;
