@@ -38138,25 +38138,30 @@ function renderTake(context, take) {
   return buffer;
 }
 const __vite_glob_0_0 = "" + new URL("absolutely-brilliant-DkmxCVwr.m4a", import.meta.url).href;
-const __vite_glob_0_1 = "" + new URL("clear-DY1Jlmfu.m4a", import.meta.url).href;
-const __vite_glob_0_2 = "" + new URL("game-over-BRBikhCP.m4a", import.meta.url).href;
-const __vite_glob_0_3 = "" + new URL("good-run-DX4SxxKr.m4a", import.meta.url).href;
-const __vite_glob_0_4 = "" + new URL("great-run-C_dp_UfX.m4a", import.meta.url).href;
-const __vite_glob_0_5 = "" + new URL("nailed-it-Dz6Bepc2.m4a", import.meta.url).href;
-const __vite_glob_0_6 = "" + new URL("new-record-Dwi86UCN.m4a", import.meta.url).href;
-const __vite_glob_0_7 = "" + new URL("nicely-done-b_oo-5AB.m4a", import.meta.url).href;
-const __vite_glob_0_8 = "" + new URL("not-bad-at-all-CgBZLqLv.m4a", import.meta.url).href;
-const __vite_glob_0_9 = "" + new URL("outstanding-CybCONtp.m4a", import.meta.url).href;
-const __vite_glob_0_10 = "" + new URL("stage-clear-DKcn8Ovk.m4a", import.meta.url).href;
-const __vite_glob_0_11 = "" + new URL("that-was-electric-CFWPUm0h.m4a", import.meta.url).href;
-const __vite_glob_0_12 = "" + new URL("well-played-BhXmaO04.m4a", import.meta.url).href;
-const __vite_glob_0_13 = "" + new URL("you-did-it-DPmd6Ui2.m4a", import.meta.url).href;
-const FILES = /* @__PURE__ */ Object.assign({ "../voice/absolutely-brilliant.m4a": __vite_glob_0_0, "../voice/clear.m4a": __vite_glob_0_1, "../voice/game-over.m4a": __vite_glob_0_2, "../voice/good-run.m4a": __vite_glob_0_3, "../voice/great-run.m4a": __vite_glob_0_4, "../voice/nailed-it.m4a": __vite_glob_0_5, "../voice/new-record.m4a": __vite_glob_0_6, "../voice/nicely-done.m4a": __vite_glob_0_7, "../voice/not-bad-at-all.m4a": __vite_glob_0_8, "../voice/outstanding.m4a": __vite_glob_0_9, "../voice/stage-clear.m4a": __vite_glob_0_10, "../voice/that-was-electric.m4a": __vite_glob_0_11, "../voice/well-played.m4a": __vite_glob_0_12, "../voice/you-did-it.m4a": __vite_glob_0_13 });
-const toKey = (words) => words.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
-const URLS = new Map(Object.entries(FILES).map(([path, url]) => [toKey(path.replace(/^.*\/|\.\w+$/g, "")), url]));
+const __vite_glob_0_1 = "" + new URL("boost-1-BdHS6C6G.m4a", import.meta.url).href;
+const __vite_glob_0_2 = "" + new URL("boost-2-D_LU_AuI.m4a", import.meta.url).href;
+const __vite_glob_0_3 = "" + new URL("boost-3-BNEEUEIk.m4a", import.meta.url).href;
+const __vite_glob_0_4 = "" + new URL("boost-4-CT7h8LBl.m4a", import.meta.url).href;
+const __vite_glob_0_5 = "" + new URL("clear-DY1Jlmfu.m4a", import.meta.url).href;
+const __vite_glob_0_6 = "" + new URL("game-over-BRBikhCP.m4a", import.meta.url).href;
+const __vite_glob_0_7 = "" + new URL("good-run-DX4SxxKr.m4a", import.meta.url).href;
+const __vite_glob_0_8 = "" + new URL("great-run-C_dp_UfX.m4a", import.meta.url).href;
+const __vite_glob_0_9 = "" + new URL("nailed-it-Dz6Bepc2.m4a", import.meta.url).href;
+const __vite_glob_0_10 = "" + new URL("new-record-Dwi86UCN.m4a", import.meta.url).href;
+const __vite_glob_0_11 = "" + new URL("nicely-done-b_oo-5AB.m4a", import.meta.url).href;
+const __vite_glob_0_12 = "" + new URL("not-bad-at-all-CgBZLqLv.m4a", import.meta.url).href;
+const __vite_glob_0_13 = "" + new URL("outstanding-CybCONtp.m4a", import.meta.url).href;
+const __vite_glob_0_14 = "" + new URL("stage-clear-DKcn8Ovk.m4a", import.meta.url).href;
+const __vite_glob_0_15 = "" + new URL("that-was-electric-CFWPUm0h.m4a", import.meta.url).href;
+const __vite_glob_0_16 = "" + new URL("well-played-BhXmaO04.m4a", import.meta.url).href;
+const __vite_glob_0_17 = "" + new URL("you-did-it-DPmd6Ui2.m4a", import.meta.url).href;
+const FILES = /* @__PURE__ */ Object.assign({ "../voice/absolutely-brilliant.m4a": __vite_glob_0_0, "../voice/boost-1.m4a": __vite_glob_0_1, "../voice/boost-2.m4a": __vite_glob_0_2, "../voice/boost-3.m4a": __vite_glob_0_3, "../voice/boost-4.m4a": __vite_glob_0_4, "../voice/clear.m4a": __vite_glob_0_5, "../voice/game-over.m4a": __vite_glob_0_6, "../voice/good-run.m4a": __vite_glob_0_7, "../voice/great-run.m4a": __vite_glob_0_8, "../voice/nailed-it.m4a": __vite_glob_0_9, "../voice/new-record.m4a": __vite_glob_0_10, "../voice/nicely-done.m4a": __vite_glob_0_11, "../voice/not-bad-at-all.m4a": __vite_glob_0_12, "../voice/outstanding.m4a": __vite_glob_0_13, "../voice/stage-clear.m4a": __vite_glob_0_14, "../voice/that-was-electric.m4a": __vite_glob_0_15, "../voice/well-played.m4a": __vite_glob_0_16, "../voice/you-did-it.m4a": __vite_glob_0_17 });
+const toKey = (words) => words.toLowerCase().replace(/['’]/g, "").replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+const RECORDINGS = Object.entries(FILES).map(([path, url]) => ({ key: toKey(path.replace(/^.*\/|\.\w+$/g, "")), url }));
 class VoiceLines {
   constructor() {
-    __publicField(this, "lines", /* @__PURE__ */ new Map());
+    __publicField(this, "takes", /* @__PURE__ */ new Map());
+    __publicField(this, "lastTake", /* @__PURE__ */ new Map());
     __publicField(this, "pending", []);
     __publicField(this, "loading", false);
     __publicField(this, "freeAt", 0);
@@ -38164,18 +38169,30 @@ class VoiceLines {
   load(context) {
     if (this.loading) return;
     this.loading = true;
-    for (const [key, url] of URLS) {
-      void fetch(url).then((response) => response.arrayBuffer()).then((data) => context.decodeAudioData(data)).then((buffer) => this.lines.set(key, buffer)).catch(() => void 0);
+    for (const { key, url } of RECORDINGS) {
+      void fetch(url).then((response) => response.arrayBuffer()).then((data) => context.decodeAudioData(data)).then((buffer) => this.takes.set(key, [...this.takes.get(key) ?? [], buffer])).catch(() => void 0);
     }
   }
   // Lines never talk over one another: one asked for too early waits for the last to finish.
   say(context, words, delay, volume) {
-    const buffer = this.lines.get(toKey(words));
-    if (buffer) this.play(context, buffer, delay, volume);
-    return Boolean(buffer);
+    const buffer = this.pickTake(words);
+    if (!buffer) return false;
+    if (this.pending.some((line) => line.kind === "callout")) this.stop(context, "callout");
+    this.play(context, buffer, delay, volume, "line");
+    return true;
   }
-  isSpeaking(now) {
-    return this.pending.some((line) => now >= line.start - 0.06 && now < line.start + line.buffer.duration);
+  // Says the first of these there is a recording of, but only if nothing else is being said or about to be.
+  callOut(context, choices, volume) {
+    if (this.isPending(context.currentTime)) return false;
+    const words = choices.find((choice) => this.takes.has(toKey(choice)));
+    const buffer = words && this.pickTake(words);
+    if (!buffer) return false;
+    this.play(context, buffer, 0, volume, "callout");
+    return true;
+  }
+  getSpeaking(now) {
+    var _a;
+    return ((_a = this.pending.find((line) => now >= line.start - 0.06 && now < line.start + line.buffer.duration)) == null ? void 0 : _a.kind) ?? null;
   }
   isPending(now) {
     return now < this.freeAt;
@@ -38189,19 +38206,29 @@ class VoiceLines {
     this.freeAt = Math.max(now, ...this.pending.map((line) => line.start + line.buffer.duration));
     for (const line of waiting) {
       line.source.stop();
-      this.play(context, line.buffer, 0, line.gain.gain.value);
+      this.play(context, line.buffer, 0, line.gain.gain.value, line.kind);
     }
   }
-  stop(context) {
+  stop(context, kind) {
     const now = context.currentTime;
-    for (const line of this.pending) {
+    const stopped = this.pending.filter((line) => !kind || line.kind === kind);
+    this.pending = this.pending.filter((line) => !stopped.includes(line));
+    this.freeAt = Math.max(0, ...this.pending.map((line) => line.start + line.buffer.duration));
+    for (const line of stopped) {
       line.gain.gain.setTargetAtTime(0, now, 0.02);
       line.source.stop(now + 0.1);
     }
-    this.pending = [];
-    this.freeAt = 0;
   }
-  play(context, buffer, delay, volume) {
+  // Any take but the one heard last.
+  pickTake(words) {
+    const key = toKey(words);
+    const takes = this.takes.get(key) ?? [];
+    const fresh = takes.length > 1 ? takes.filter((take2) => take2 !== this.lastTake.get(key)) : takes;
+    const take = fresh[Math.floor(Math.random() * fresh.length)];
+    if (take) this.lastTake.set(key, take);
+    return take;
+  }
+  play(context, buffer, delay, volume, kind) {
     const start = Math.max(context.currentTime + delay, this.freeAt);
     const source = context.createBufferSource();
     const gain = context.createGain();
@@ -38209,7 +38236,7 @@ class VoiceLines {
     gain.gain.value = volume;
     source.connect(gain).connect(context.destination);
     source.start(start);
-    const line = { source, gain, buffer, start };
+    const line = { source, gain, buffer, start, kind };
     source.onended = () => {
       this.pending = this.pending.filter((entry) => entry !== line);
     };
@@ -38265,6 +38292,11 @@ const RING_VOLUME = 1.6;
 const RING_SCALE = [0, 3, 7, 10, 12, 15, 17, 19, 22];
 const RING_FIGURE = [4, 5, 7, 5, 6, 4, 5, 3];
 const LASER_LEVEL = 0.26;
+const NO_VOICE_DIP = { music: 1, engine: 1 };
+const VOICE_DIPS = {
+  line: { music: 0.32, engine: 0.32 },
+  callout: { music: 0.55, engine: 0.8 }
+};
 class GameAudio {
   constructor(volume = 0.7, musicVolume = 0.7, muted = true) {
     __publicField(this, "lastSmashAt", Number.NEGATIVE_INFINITY);
@@ -38288,8 +38320,7 @@ class GameAudio {
     __publicField(this, "lastRingPickupAt", Number.NEGATIVE_INFINITY);
     __publicField(this, "nextRingToneAt", 0);
     __publicField(this, "sfxMixBoost", 1.75);
-    // Everything else steps back while the announcer speaks.
-    __publicField(this, "voiceDip", 1);
+    __publicField(this, "voiceDip", NO_VOICE_DIP);
     __publicField(this, "voiceWatch", 0);
     __publicField(this, "restartMusicLoop", () => {
       const track = this.desiredTrack;
@@ -38307,10 +38338,11 @@ class GameAudio {
     __publicField(this, "watchVoice", () => {
       var _a;
       const now = ((_a = this.context) == null ? void 0 : _a.currentTime) ?? 0;
-      const dip = this.voice.isSpeaking(now) ? 0.32 : 1;
+      const speaking = this.voice.getSpeaking(now);
+      const dip = speaking ? VOICE_DIPS[speaking] : NO_VOICE_DIP;
       if (dip !== this.voiceDip) {
         this.voiceDip = dip;
-        if (!this.music.paused && !this.muted) this.fadeMusicTo(this.targetMusicVolume, dip < 1 ? 0.09 : 0.6);
+        if (!this.music.paused && !this.muted) this.fadeMusicTo(this.targetMusicVolume, speaking ? 0.09 : 0.6);
       }
       if (this.voice.isPending(now)) return;
       window.clearInterval(this.voiceWatch);
@@ -38424,7 +38456,7 @@ class GameAudio {
     if (!this.music.paused && !this.muted) this.fadeMusicTo(this.targetMusicVolume, duration);
   }
   get targetMusicVolume() {
-    return THREE.MathUtils.clamp(this.musicVolume * this.musicMix * this.voiceDip, 0, 1);
+    return THREE.MathUtils.clamp(this.musicVolume * this.musicMix * this.voiceDip.music, 0, 1);
   }
   fadeMusicTo(targetVolume, duration) {
     cancelAnimationFrame(this.musicFadeFrame);
@@ -38441,7 +38473,7 @@ class GameAudio {
     var _a, _b;
     if (((_a = this.context) == null ? void 0 : _a.state) !== "running") return;
     this.ensureInstruments();
-    (_b = this.engine) == null ? void 0 : _b.update({ ...state, level: this.muted ? 0 : this.volume * this.sfxMixBoost * this.voiceDip });
+    (_b = this.engine) == null ? void 0 : _b.update({ ...state, level: this.muted ? 0 : this.volume * this.sfxMixBoost * this.voiceDip.engine });
   }
   hushEngine() {
     var _a;
@@ -38687,7 +38719,15 @@ class GameAudio {
   say(words, delay = 0) {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
-    if (!this.voice.say(context, words, delay, Math.min(1, this.volume * 1.2))) return;
+    if (this.voice.say(context, words, delay, Math.min(1, this.volume * 1.2))) this.startVoiceWatch();
+  }
+  // A word on the run, for the first of these there is a recording of. Dropped if anything else is being said.
+  callOut(...choices) {
+    const context = this.context;
+    if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    if (this.voice.callOut(context, choices, Math.min(1, this.volume * 1.2))) this.startVoiceWatch();
+  }
+  startVoiceWatch() {
     if (!this.voiceWatch) this.voiceWatch = window.setInterval(this.watchVoice, 40);
     this.watchVoice();
   }
@@ -39558,6 +39598,7 @@ class Game {
               this.messageTime = 0.9;
               this.obstacleManager.reset(true, 1.35);
               this.audio.playCountdown(true);
+              this.audio.callOut("LET'S GO");
             }
             this.publishSnapshot();
           }
@@ -39791,7 +39832,7 @@ class Game {
     this.magnetTime = Math.max(0, this.magnetTime - delta);
     this.obstacleManager.setMagnet(this.magnetTime > 0 ? MAGNET_FIELDS[this.upgrades.magnet] : null, this.player.getJumpHeight());
   }
-  gainBoostCharge(slots) {
+  gainBoostCharge(slots, pickedUp = false) {
     if (this.boostStock >= BOOST_STOCK_MAX) return;
     this.boostCharge += slots;
     if (this.boostCharge < 0.999) return;
@@ -39799,6 +39840,8 @@ class Game {
     const full = this.boostStock >= BOOST_STOCK_MAX;
     this.boostCharge = full ? 0 : Math.max(0, this.boostCharge - 1);
     this.audio.playPickup("overdrive");
+    if (full) this.audio.callOut("FULL BOOST", ...pickedUp ? ["BOOST"] : []);
+    else if (pickedUp) this.audio.callOut("BOOST");
     this.message = full ? "BOOST FULL" : "BOOST +1";
     this.messageTime = 0.9;
   }
@@ -39894,6 +39937,7 @@ class Game {
       this.player.playRepairEffect();
       this.collectBurst("repair");
       this.audio.playPickup("repair");
+      this.audio.callOut("REPAIRED");
       this.message = "REPAIRED";
       this.messageTime = 0.95;
       return;
@@ -39902,7 +39946,7 @@ class Game {
       if (this.course === "route") {
         this.collectBurst("overdrive");
         this.addScore(200, "pickup");
-        this.gainBoostCharge(1);
+        this.gainBoostCharge(1, true);
         return;
       }
       this.launchBurst(true);
@@ -39911,6 +39955,7 @@ class Game {
       this.addScore(200, "pickup");
       this.player.igniteBoost();
       this.audio.playPickup("overdrive");
+      this.audio.callOut("BOOST");
       this.message = "BOOST ON";
       this.messageTime = 1.2;
       return;
@@ -39921,6 +39966,7 @@ class Game {
       this.weaponFireTimer = 0;
       this.addScore(200, "pickup");
       this.audio.playPickup("weapon");
+      this.audio.callOut("TWIN FIRE");
       this.message = "TWIN FIRE";
       this.messageTime = 1.2;
       return;
@@ -39930,6 +39976,7 @@ class Game {
       this.magnetTime = MAGNET_DURATION;
       this.addScore(200, "pickup");
       this.audio.playPickup("magnet");
+      this.audio.callOut("MAGNET");
       this.message = "MAGNET";
       this.messageTime = 1.2;
       return;
@@ -39984,6 +40031,7 @@ class Game {
       this.airborneCount++;
       if (boostedJump) this.boostLaunchTime = 0.44;
       this.audio.playRampLaunch(boostedJump);
+      if (boostedJump) this.audio.callOut("BIG AIR");
       this.message = boostedJump ? "BOOST LAUNCH" : "AIRTIME";
       this.messageTime = boostedJump ? 1.25 : 0.9;
       return;
@@ -39991,6 +40039,7 @@ class Game {
     this.scoreMultiplierTime = SCORE_MULTIPLIER_DURATION;
     this.collectBurst("doubleScore");
     this.audio.playPickup("doubleScore");
+    this.audio.callOut("DOUBLE SCORE");
     this.message = "SCORE x2";
     this.messageTime = 1.2;
   }
