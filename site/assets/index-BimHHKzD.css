@@ -1829,20 +1829,11 @@ button:disabled {
 .ships-swatch {
   height: calc(var(--u) * 8.4);
   padding: calc(var(--u) * .8);
-  background: var(--ink);
-  border: 0;
-  position: relative;
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .ships-swatch {
-    background: color-mix(in srgb, var(--ink) 18%, transparent);
-  }
-}
-
-.ships-swatch {
   transform: skewX(var(--slant));
   cursor: pointer;
+  background: none;
+  border: 0;
+  position: relative;
 }
 
 .ships-swatch:before {
@@ -2776,7 +2767,21 @@ button:disabled {
 }
 
 .hud--trial .hud-effects {
-  margin-bottom: calc(var(--u) * 9);
+  top: calc(100% - 100cqh + var(--u) * 30);
+  left: calc(var(--u) * 4.5);
+  gap: calc(var(--u) * 1.6);
+  flex-direction: column;
+  height: auto;
+  margin: 0;
+  position: absolute;
+}
+
+.hud--trial .hud-effect {
+  height: calc(var(--u) * 7.6);
+}
+
+.hud--trial .hud-air {
+  bottom: calc(var(--u) * 31);
 }
 
 .hud--trial .hud-speed small {
@@ -2853,63 +2858,120 @@ button:disabled {
   right: calc(var(--u) * -8);
 }
 
-.hud-stock {
-  gap: calc(var(--u) * 1.3);
-  display: flex;
+.charge {
+  opacity: 0;
+  will-change: transform;
+  width: 0;
+  height: 0;
+  transition: opacity .2s linear;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
-.hud-stock i {
-  width: calc(var(--u) * 6.4);
-  height: calc(var(--u) * 5.4);
-  background: linear-gradient(var(--boost), var(--boost)) left / calc(var(--fill) * 100%) 100% no-repeat, var(--paper);
+.charge.is-on {
+  opacity: 1;
+}
+
+.charge.is-on.is-empty {
+  opacity: .72;
+}
+
+.charge-wing {
+  top: calc(var(--u) * 3);
+  left: calc(var(--u) * -17);
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 8.6);
+  position: absolute;
+}
+
+.charge-wing:before {
+  content: "";
+  background: var(--ink);
+  position: absolute;
+  inset: 0;
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .hud-stock i {
-    background: linear-gradient(var(--boost), var(--boost)) left / calc(var(--fill) * 100%) 100% no-repeat, color-mix(in srgb, var(--paper) 22%, var(--ink));
+  .charge-wing:before {
+    background: color-mix(in srgb, var(--ink) 88%, transparent);
   }
 }
 
-.hud-stock i {
-  transform: skewX(var(--slant));
+.charge-wing:before {
+  clip-path: polygon(2.3% 47.8%, 50% 0, 99.9% 50%, 96.6% 100%, 50% 53.5%, 0 100%);
 }
 
-.hud-stock .is-filled {
-  animation: pop .2s var(--kick) both;
+.charge-wing i {
+  --fill: clamp(0, var(--level, 0) - var(--index), 1);
+  --left: clamp(0, var(--spent, 0) - var(--index), 1);
+  position: absolute;
+  inset: 0;
 }
 
-.is-full .hud-stock i {
+.charge-wing i:first-child {
+  --from: 2.4%;
+  --cut: polygon(4.6% 54.7%, 34% 25.3%, 31.8% 62.4%, 2.4% 91.8%);
+}
+
+.charge-wing i:nth-child(2) {
+  --from: 34.2%;
+  --cut: polygon(36.4% 22.9%, 50% 9.3%, 65.8% 25.1%, 63.6% 57.8%, 50% 44.2%, 34.2% 60%);
+}
+
+.charge-wing i:nth-child(3) {
+  --from: 66%;
+  --cut: polygon(68.2% 27.5%, 97.6% 56.9%, 95.4% 89.6%, 66% 60.2%);
+}
+
+.charge-wing i:before, .charge-wing i:after {
+  content: "";
+  clip-path: var(--cut);
+  position: absolute;
+  inset: 0;
+}
+
+.charge-wing i:before {
+  background: linear-gradient(90deg, var(--boost) calc(var(--from) + var(--fill) * 31.7%), white 0 calc(var(--from) + var(--left) * 31.7%), transparent 0), var(--boost);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .charge-wing i:before {
+    background: linear-gradient(90deg, var(--boost) calc(var(--from) + var(--fill) * 31.7%), white 0 calc(var(--from) + var(--left) * 31.7%), transparent 0), color-mix(in srgb, var(--boost) 24%, var(--ink));
+  }
+}
+
+.charge-wing i:after {
+  opacity: 0;
+  background: #fff;
+}
+
+.charge-wing .is-lit {
+  animation: slot-jump .26s var(--kick);
+}
+
+.charge-wing .is-lit:after {
+  animation: .46s ease-out slot-flash;
+}
+
+.is-full .charge-wing i:before {
   background: var(--boost);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .is-full .hud-stock i {
-    background: color-mix(in srgb, var(--boost) 72%, white);
+  .is-full .charge-wing i:before {
+    background: color-mix(in srgb, var(--boost) 68%, white);
   }
 }
 
-.is-full b {
-  color: var(--boost);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .is-full b {
-    color: color-mix(in srgb, var(--boost) 60%, white);
-  }
-}
-
-.hud-action--boost.is-full:before {
-  box-shadow: inset 0 0 0 calc(var(--u) * .7) var(--boost), 0 0 calc(var(--u) * 5) calc(var(--u) * .6) var(--boost);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .hud-action--boost.is-full:before {
-    box-shadow: inset 0 0 0 calc(var(--u) * .7) var(--boost), 0 0 calc(var(--u) * 5) calc(var(--u) * .6) color-mix(in srgb, var(--boost) 75%, transparent);
-  }
-}
-
-.hud-action--boost.is-full:before {
-  animation: .9s ease-in-out infinite alternate stock-glow;
+.is-full .charge-wing:after {
+  content: "";
+  clip-path: polygon(4.6% 54.7%, 50% 9.3%, 97.6% 56.9%, 95.4% 89.6%, 50% 44.2%, 2.4% 91.8%);
+  opacity: 0;
+  background: #fff;
+  animation: .9s ease-in-out infinite alternate charge-breathe;
+  position: absolute;
+  inset: 0;
 }
 
 @media (pointer: coarse) {
@@ -3717,10 +3779,21 @@ button:disabled {
   }
 }
 
-@keyframes stock-glow {
+@keyframes slot-jump {
   from {
-    opacity: .84;
-    box-shadow: inset 0 0 0 calc(var(--u) * .7) var(--boost), 0 0 calc(var(--u) * 2.4) 0 color-mix(in srgb, var(--boost) 45%, transparent);
+    transform: translateY(calc(var(--u) * -2.2));
+  }
+}
+
+@keyframes slot-flash {
+  0%, 25% {
+    opacity: 1;
+  }
+}
+
+@keyframes charge-breathe {
+  to {
+    opacity: .34;
   }
 }
 
@@ -4359,9 +4432,10 @@ button:disabled {
     height: auto;
     margin: 0 calc(var(--u) * 5) 0 0;
     flex-direction: column-reverse;
+    position: static;
   }
 
-  .hud-effect {
+  .hud-effect, .hud--trial .hud-effect {
     height: calc(var(--u) * 9);
   }
 

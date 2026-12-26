@@ -18195,7 +18195,7 @@ function ActionButton({ className, label, onAct, children }) {
 }
 const SPEED_BAR_FULL = 135;
 const LAST_SECONDS = 10;
-function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
+function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore, onJump, onBoost, chargeGaugeRef, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
   const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
@@ -18229,6 +18229,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", isTrial && "hud--trial", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hit", "aria-hidden": "true" }),
+    isTrial && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "charge", ref: chargeGaugeRef, "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "charge-wing", children: Array.from({ length: BOOST_STOCK_MAX }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--index": index } }, index)) }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-progress", "aria-hidden": "true", style: { "--progress": progress }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
@@ -18297,14 +18298,10 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
           ActionButton,
           {
-            className: cx("hud-action--boost", snapshot.boostStock > 0 && "is-ready", snapshot.boostStock >= BOOST_STOCK_MAX && "is-full"),
+            className: cx("hud-action--boost", snapshot.boostStock > 0 && "is-ready"),
             label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
             onAct: onBoost,
             children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hud-stock", "aria-hidden": "true", children: Array.from({ length: BOOST_STOCK_MAX }, (_, index) => {
-                const fill = index < snapshot.boostStock ? 1 : index === snapshot.boostStock ? snapshot.boostCharge : 0;
-                return /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: fill === 1 ? "is-filled" : void 0, style: { "--fill": fill } }, `${index}-${fill === 1}`);
-              }) }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "BOOST" }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" })
             ]
@@ -20277,6 +20274,80 @@ function composeCameraRig(aspect, out) {
 }
 function applyLens(fov, lens) {
   return lens === 1 ? fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * lens));
+}
+const SPEND_SPEED = 3.2;
+const SPEND_HOLD_SECONDS = 0.1;
+const FOLLOW_X = 15;
+const FOLLOW_Y = 11;
+const LEAN = 70;
+const MAX_LEAN = 6;
+const TAIL_HEIGHT = 0.12;
+const LOWEST = 0.91;
+class ChargeGauge {
+  constructor() {
+    __publicField(this, "element", null);
+    __publicField(this, "anchor", new THREE.Vector3());
+    __publicField(this, "x", 0);
+    __publicField(this, "y", 0);
+    __publicField(this, "placed", false);
+    __publicField(this, "level", -1);
+    __publicField(this, "stock", 0);
+    // What a boost just took, still lit in white while it runs out.
+    __publicField(this, "spent", 0);
+    __publicField(this, "spendHold", 0);
+    __publicField(this, "written", "");
+  }
+  attach(element) {
+    this.element = element;
+    this.placed = false;
+    this.level = -1;
+    this.written = "";
+  }
+  update(delta, visible, stock, charge, ship, position, camera, width, height) {
+    const { element } = this;
+    if (!element) return;
+    element.classList.toggle("is-on", visible);
+    if (!visible) {
+      this.placed = false;
+      this.level = -1;
+      this.spent = 0;
+      return;
+    }
+    this.anchor.set(position.x, position.y + TAIL_HEIGHT, position.z + SHIPS[ship].scan.rear).project(camera);
+    const x = (this.anchor.x + 1) / 2 * width;
+    const y = Math.min((1 - this.anchor.y) / 2, LOWEST) * height;
+    this.x = this.placed ? THREE.MathUtils.damp(this.x, x, FOLLOW_X, delta) : x;
+    this.y = this.placed ? THREE.MathUtils.damp(this.y, y, FOLLOW_Y, delta) : y;
+    this.placed = true;
+    const lean = THREE.MathUtils.clamp((x - this.x) / width * LEAN, -MAX_LEAN, MAX_LEAN);
+    element.style.transform = `translate3d(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px, 0) rotate(${lean.toFixed(2)}deg)`;
+    const level = stock + charge;
+    if (this.level >= 0 && stock < this.stock) {
+      this.spent = Math.max(this.spent, this.level);
+      this.spendHold = SPEND_HOLD_SECONDS;
+    } else if (this.level >= 0 && stock > this.stock) {
+      this.lightUp(element, stock - 1);
+    }
+    this.level = level;
+    this.stock = stock;
+    if (this.spendHold > 0) this.spendHold -= delta;
+    else this.spent = Math.max(level, this.spent - SPEND_SPEED * delta);
+    const next = `${level.toFixed(3)} ${this.spent.toFixed(3)}`;
+    if (next === this.written) return;
+    this.written = next;
+    element.style.setProperty("--level", level.toFixed(3));
+    element.style.setProperty("--spent", this.spent.toFixed(3));
+    element.classList.toggle("is-empty", stock === 0);
+    element.classList.toggle("is-full", stock >= BOOST_STOCK_MAX);
+  }
+  // Starts the slot's own animation over, even if the last one has not finished.
+  lightUp(element, index) {
+    const slot = element.querySelectorAll("i")[index];
+    if (!slot) return;
+    slot.classList.remove("is-lit");
+    void slot.offsetWidth;
+    slot.classList.add("is-lit");
+  }
 }
 const KEY_LIGHT_POSITION = new THREE.Vector3(-3, 8, 5);
 const SKY_BODY_ANGLES = {
@@ -40398,6 +40469,7 @@ class Game {
     // Boosts in hand, and how far the RINGs have filled the next slot. Trial only.
     __publicField(this, "boostStock", 0);
     __publicField(this, "boostCharge", 0);
+    __publicField(this, "chargeGauge", new ChargeGauge());
     __publicField(this, "jumpBufferTime", 0);
     __publicField(this, "weaponTime", 0);
     __publicField(this, "weaponFireTimer", 0);
@@ -40781,6 +40853,18 @@ class Game {
       this.magnetArcs.update(delta, this.status === "running" ? this.magnetTime : 0, this.player);
       this.obstacleManager.updateBeamLight(delta, this.player.mesh.position);
       this.updateCamera(delta);
+      this.camera.updateMatrixWorld();
+      this.chargeGauge.update(
+        delta,
+        this.course === "route" && (this.status === "countdown" || this.status === "running"),
+        this.boostStock,
+        this.boostCharge,
+        this.ship,
+        this.player.mesh.position,
+        this.camera,
+        this.container.clientWidth,
+        this.container.clientHeight
+      );
       this.impactBlur.update(rawDelta, this.currentSpeed * delta, this.camera, this.player.mesh.position);
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
       const car = this.player.mesh;
@@ -40933,6 +41017,10 @@ class Game {
     void this.audio.unlock();
     if (this.course !== "route" || this.status !== "running") return;
     this.jumpBufferTime = JUMP_BUFFER_SECONDS;
+  }
+  // The page's gauge under the ship; see ChargeGauge.
+  attachChargeGauge(element) {
+    this.chargeGauge.attach(element);
   }
   useBoost() {
     void this.audio.unlock();
@@ -41807,6 +41895,10 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.useBoost();
     },
+    attachChargeGauge: (element) => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.attachChargeGauge(element);
+    },
     setUpgrades: (nextUpgrades) => {
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.setUpgrades(nextUpgrades);
@@ -42277,6 +42369,10 @@ function App() {
     var _a;
     return (_a = gameRef.current) == null ? void 0 : _a.announceResult(praise, newRecord, delay);
   }, []);
+  const attachChargeGauge = reactExports.useCallback((element) => {
+    var _a;
+    return (_a = gameRef.current) == null ? void 0 : _a.attachChargeGauge(element);
+  }, []);
   const hurryResult = reactExports.useCallback(() => {
     var _a;
     return (_a = gameRef.current) == null ? void 0 : _a.hurryResult();
@@ -42524,6 +42620,7 @@ function App() {
           var _a;
           return (_a = gameRef.current) == null ? void 0 : _a.useBoost();
         },
+        chargeGaugeRef: attachChargeGauge,
         onAnnounce: announceResult,
         onHurry: hurryResult,
         onExit: () => leaveRun(returnToMenu),
