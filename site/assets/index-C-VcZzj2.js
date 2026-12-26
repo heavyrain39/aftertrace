@@ -13399,7 +13399,7 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$6 = [
+const __iconNode$7 = [
   ["path", { d: "M10 12h4", key: "a56b0p" }],
   ["path", { d: "M10 8h4", key: "1sr2af" }],
   ["path", { d: "M14 21v-3a2 2 0 0 0-4 0v3", key: "1rgiei" }],
@@ -13412,15 +13412,29 @@ const __iconNode$6 = [
   ],
   ["path", { d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", key: "16ra0t" }]
 ];
-const Building2 = createLucideIcon("building-2", __iconNode$6);
+const Building2 = createLucideIcon("building-2", __iconNode$7);
 /**
  * @license lucide-react v0.575.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$5 = [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]];
-const Circle = createLucideIcon("circle", __iconNode$5);
+const __iconNode$6 = [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]];
+const Circle = createLucideIcon("circle", __iconNode$6);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$5 = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "22", x2: "18", y1: "12", y2: "12", key: "l9bcsi" }],
+  ["line", { x1: "6", x2: "2", y1: "12", y2: "12", key: "13hhkx" }],
+  ["line", { x1: "12", x2: "12", y1: "6", y2: "2", key: "10w3f3" }],
+  ["line", { x1: "12", x2: "12", y1: "22", y2: "18", key: "15g9kq" }]
+];
+const Crosshair = createLucideIcon("crosshair", __iconNode$5);
 /**
  * @license lucide-react v0.575.0 - ISC
  *
@@ -13428,20 +13442,6 @@ const Circle = createLucideIcon("circle", __iconNode$5);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$4 = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "22", x2: "18", y1: "12", y2: "12", key: "l9bcsi" }],
-  ["line", { x1: "6", x2: "2", y1: "12", y2: "12", key: "13hhkx" }],
-  ["line", { x1: "12", x2: "12", y1: "6", y2: "2", key: "10w3f3" }],
-  ["line", { x1: "12", x2: "12", y1: "22", y2: "18", key: "15g9kq" }]
-];
-const Crosshair = createLucideIcon("crosshair", __iconNode$4);
-/**
- * @license lucide-react v0.575.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$3 = [
   ["path", { d: "M12 16h.01", key: "1drbdi" }],
   ["path", { d: "M16 16h.01", key: "1f9h7w" }],
   [
@@ -13453,14 +13453,14 @@ const __iconNode$3 = [
   ],
   ["path", { d: "M8 16h.01", key: "18s6g9" }]
 ];
-const Factory = createLucideIcon("factory", __iconNode$3);
+const Factory = createLucideIcon("factory", __iconNode$4);
 /**
  * @license lucide-react v0.575.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$2 = [
+const __iconNode$3 = [
   [
     "path",
     {
@@ -13469,7 +13469,21 @@ const __iconNode$2 = [
     }
   ]
 ];
-const Flag = createLucideIcon("flag", __iconNode$2);
+const Flag = createLucideIcon("flag", __iconNode$3);
+/**
+ * @license lucide-react v0.575.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$2 = [
+  ["path", { d: "M16 10h2", key: "8sgtl7" }],
+  ["path", { d: "M16 14h2", key: "epxaof" }],
+  ["path", { d: "M6.17 15a3 3 0 0 1 5.66 0", key: "n6f512" }],
+  ["circle", { cx: "9", cy: "11", r: "2", key: "yxgjnd" }],
+  ["rect", { x: "2", y: "5", width: "20", height: "14", rx: "2", key: "qneu4z" }]
+];
+const IdCard = createLucideIcon("id-card", __iconNode$2);
 /**
  * @license lucide-react v0.575.0 - ISC
  *
@@ -13503,7 +13517,9 @@ const __iconNode = [
   ]
 ];
 const Star = createLucideIcon("star", __iconNode);
+const TUTORIAL_BADGE = { id: "licensed", title: "LICENSED", detail: "FINISH THE TUTORIAL", icon: IdCard };
 const BADGES = [
+  { ...TUTORIAL_BADGE, achieved: ({ tutorialDone }) => tutorialDone },
   { id: "first-trace", title: "FIRST TRACE", detail: "CLEAR 1 STAGE", icon: Flag, achieved: ({ clearedStages }) => clearedStages >= 1 },
   { id: "city-escape", title: "CITY ESCAPE", detail: "CLEAR STAGE 10", icon: Building2, achieved: ({ cityCleared }) => cityCleared },
   { id: "factory-breach", title: "FACTORY BREACH", detail: "CLEAR STAGE 20", icon: Factory, achieved: ({ factoryCleared }) => factoryCleared },
@@ -13525,7 +13541,8 @@ function CollectionPanel({ profile, stage, driving, paint, onShip, onBack }) {
     hasThreeStarClear: profile.stars.some((stars) => stars === 3),
     cityCleared: (profile.stars[9] ?? 0) > 0,
     factoryCleared: (profile.stars[19] ?? 0) > 0,
-    lifetimeRings: profile.lifetimeRings
+    lifetimeRings: profile.lifetimeRings,
+    tutorialDone: profile.tutorialDone
   };
   const earnedBadges = BADGES.filter((badge) => badge.achieved(stats)).length;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen badges", style: worldStyle(stage), children: [
@@ -13568,7 +13585,7 @@ function CollectionPanel({ profile, stage, driving, paint, onShip, onBack }) {
     /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "badge-grid", children: BADGES.map((badge) => {
       const achieved = badge.achieved(stats);
       const Icon2 = badge.icon;
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("badge", achieved && "badge--earned"), "aria-label": `${badge.title}: ${achieved ? "earned" : "locked"}, ${badge.detail}`, children: [
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("badge", achieved && "badge--earned", badge.id === TUTORIAL_BADGE.id && "badge--licence"), "aria-label": `${badge.title}: ${achieved ? "earned" : "locked"}, ${badge.detail}`, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { className: "badge-icon", strokeWidth: 2.8 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: badge.title }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: badge.detail })
@@ -17443,7 +17460,7 @@ const WEATHER_LABELS = {
   snow: "SNOW",
   sandstorm: "SANDSTORM"
 };
-function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onStages, onPurchaseUpgrade, ship, onBuyShip, onChooseShip, onRevealShip, paint, onBuyPaint, onWearPaint, onSound, onResetProgress, onSettingsChange, initialView = "main" }) {
+function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onTutorial, onStages, onPurchaseUpgrade, ship, onBuyShip, onChooseShip, onRevealShip, paint, onBuyPaint, onWearPaint, onSound, onResetProgress, onSettingsChange, initialView = "main" }) {
   const [view, setView] = reactExports.useState(initialView);
   const [shipsFrom, setShipsFrom] = reactExports.useState({ view: "main" });
   const world = getWorld(stage);
@@ -17533,7 +17550,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         stage,
         titleId: "reset-title",
         lines: ["ERASE", "ALL?"],
-        body: "Every star, best score, unlocked stage, ring, ship, paint and upgrade goes, and so does the current run. This cannot be undone. Sound settings stay.",
+        body: "Every star, best score, unlocked stage, badge, ring, ship, paint and upgrade goes, and so does the current run. This cannot be undone. Sound settings stay.",
         confirmLabel: "ERASE ALL",
         onCancel: () => open("settings"),
         onConfirm: () => navigate(() => {
@@ -17560,6 +17577,11 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         weather !== "clear" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "slab-weather", children: WEATHER_LABELS[weather] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { className: "title-plates", children: [
+        !profile.tutorialDone && /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: "title-tutorial", onClick: () => navigate(onTutorial), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {}),
+          "TUTORIAL",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "LEARN TO JUMP AND BOOST" })
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "plate-row", children: [
           canContinue && /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: requestStart, children: "NEW GAME" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => navigate(onTrial), children: "RING RUSH" }),
@@ -17697,10 +17719,10 @@ const BOOST_USE_SECONDS = 3;
 const BOOST_RINGS_PER_SLOT = 150;
 const HOP = { velocity: 8, gravity: 20 };
 const HOP_SECONDS = 2 * HOP.velocity / HOP.gravity;
-const RING_STEP = 6;
+const RING_STEP$1 = 6;
 const FIRST_RING_AT = 96;
-const FIRST_ROW_AT = 210;
-const SLIDE_LENGTH = 20;
+const FIRST_ROW_AT$1 = 210;
+const SLIDE_LENGTH$1 = 20;
 const ROW_LEAD = 18;
 const ROW_HOLD = 14;
 const LINE_MIN = 14;
@@ -17714,12 +17736,18 @@ const FEAST_EVERY = 1250;
 const BOOST_EVERY = 1300;
 const EXTRA_EVERY = 1300;
 const MAGNET_EVERY = 1700;
-const LOW_VARIANTS = [0, 2, 3];
-const LANES = [-1, 0, 1];
+const LOW_VARIANTS$1 = [0, 2, 3];
+const LANES$1 = [-1, 0, 1];
+function hopRings(hopLength) {
+  return HOP_RINGS_AT.map((beyond) => {
+    const flown = (beyond / hopLength + 0.5) * HOP_SECONDS;
+    return { beyond, lift: HOP.velocity * flown - HOP.gravity * flown * flown * 0.5 };
+  });
+}
 class RouteCourse {
   constructor(cruiseSpeed, random2 = Math.random) {
     __publicField(this, "queue", []);
-    __publicField(this, "rowAt", FIRST_ROW_AT);
+    __publicField(this, "rowAt", FIRST_ROW_AT$1);
     __publicField(this, "rowCount", 0);
     __publicField(this, "previousRow", "dodge");
     // Everything up to here has been laid.
@@ -17731,7 +17759,7 @@ class RouteCourse {
     __publicField(this, "lineLeft", 22);
     __publicField(this, "breakLeft", 0);
     __publicField(this, "nextFeastAt", 1050);
-    __publicField(this, "nextBoostAt", FIRST_ROW_AT);
+    __publicField(this, "nextBoostAt", FIRST_ROW_AT$1);
     __publicField(this, "nextExtraAt", 800);
     __publicField(this, "nextMagnetAt", 1250);
     __publicField(this, "nextGateAt", 1900);
@@ -17760,26 +17788,26 @@ class RouteCourse {
     const progress = Math.min(1, rowAt / FULL_PRESSURE_AT);
     const moves = [];
     const room = rowAt - ROW_LEAD - start;
-    if (room > SLIDE_LENGTH * 3.4 && this.random() < 0.6) {
-      this.lane = this.pick(LANES.filter((lane) => Math.abs(lane - this.lane) === 1));
+    if (room > SLIDE_LENGTH$1 * 3.4 && this.random() < 0.6) {
+      this.lane = this.pick(LANES$1.filter((lane) => Math.abs(lane - this.lane) === 1));
       moves.push({ at: start + 4, lane: this.lane });
     }
     if (row === "dodge") {
-      const far = room > SLIDE_LENGTH * (moves.length > 0 ? 4.4 : 2.6);
+      const far = room > SLIDE_LENGTH$1 * (moves.length > 0 ? 4.4 : 2.6);
       const from = this.lane;
-      const open = this.pick(LANES.filter((lane) => lane !== from && (far || Math.abs(lane - from) === 1)));
-      moves.push({ at: rowAt - ROW_LEAD - Math.abs(open - from) * SLIDE_LENGTH, lane: open });
+      const open = this.pick(LANES$1.filter((lane) => lane !== from && (far || Math.abs(lane - from) === 1)));
+      moves.push({ at: rowAt - ROW_LEAD - Math.abs(open - from) * SLIDE_LENGTH$1, lane: open });
       this.lane = open;
-      const other = LANES.find((lane) => lane !== open && lane !== from);
+      const other = LANES$1.find((lane) => lane !== open && lane !== from);
       this.addBlock(from, rowAt);
       if (this.random() < 0.15 + progress * 0.6) this.addBlock(other, rowAt);
     } else {
       this.addBlock(this.lane, rowAt, true);
-      for (const lane of LANES) {
+      for (const lane of LANES$1) {
         if (lane !== this.lane && row === "gate") this.addBlock(lane, rowAt, true);
       }
       if (row === "hop") {
-        const beside = this.pick(LANES.filter((lane) => lane !== this.lane));
+        const beside = this.pick(LANES$1.filter((lane) => lane !== this.lane));
         if (this.random() < 0.45) this.addBlock(beside, rowAt);
       }
     }
@@ -17792,7 +17820,7 @@ class RouteCourse {
     this.builtTo = stretchEnd;
     this.previousRow = row;
     this.rowCount++;
-    this.rowAt = stretchEnd + ROW_LEAD + SLIDE_LENGTH * (2.7 - progress * 0.9 + this.random() * 1.3);
+    this.rowAt = stretchEnd + ROW_LEAD + SLIDE_LENGTH$1 * (2.7 - progress * 0.9 + this.random() * 1.3);
   }
   pickRow(at) {
     if (this.rowCount < 2) return "dodge";
@@ -17807,10 +17835,10 @@ class RouteCourse {
     let target = this.lineLane;
     let next = 0;
     let hung = false;
-    for (; this.nextRingAt < end; this.nextRingAt += RING_STEP) {
+    for (; this.nextRingAt < end; this.nextRingAt += RING_STEP$1) {
       const at = this.nextRingAt;
       while (next < moves.length && at >= moves[next].at) target = moves[next++].lane;
-      const step = RING_STEP / SLIDE_LENGTH;
+      const step = RING_STEP$1 / SLIDE_LENGTH$1;
       this.lineLane += Math.max(-step, Math.min(step, target - this.lineLane));
       if (hopOver !== null && at > hopOver - HOP_CLEARING && at < hopOver + this.hopLength / 2) {
         if (!hung) this.hangHopRings(hopOver, crowned);
@@ -17819,7 +17847,7 @@ class RouteCourse {
       }
       const feasting = at >= feastFrom;
       if (feasting) {
-        for (const lane of LANES) {
+        for (const lane of LANES$1) {
           if (Math.abs(lane - this.lineLane) > 0.5) this.queue.push({ kind: "ring", lane, at });
         }
       }
@@ -17837,9 +17865,7 @@ class RouteCourse {
     }
   }
   hangHopRings(hopOver, crowned) {
-    for (const beyond of HOP_RINGS_AT) {
-      const flown = (beyond / this.hopLength + 0.5) * HOP_SECONDS;
-      const lift = HOP.velocity * flown - HOP.gravity * flown * flown * 0.5;
+    for (const { beyond, lift } of hopRings(this.hopLength)) {
       const place = { lane: this.lineLane, at: hopOver + beyond, lift };
       if (crowned && beyond === 0) {
         this.queue.push({ kind: "bigRing", ...place });
@@ -17859,14 +17885,14 @@ class RouteCourse {
     if (rowAt < Math.min(this.nextBoostAt, this.nextExtraAt, this.nextMagnetAt)) return;
     const kind = rowAt >= this.nextBoostAt ? "boost" : rowAt >= this.nextMagnetAt ? "magnet" : "extra";
     const first = this.rowCount === 0;
-    const beside = LANES.filter((lane) => Math.abs(lane - this.lane) === 1);
+    const beside = LANES$1.filter((lane) => Math.abs(lane - this.lane) === 1);
     this.queue.push({ kind, lane: first ? this.lane : this.pick(beside), at });
     if (kind === "boost") this.nextBoostAt = rowAt + BOOST_EVERY;
     else if (kind === "magnet") this.nextMagnetAt = rowAt + MAGNET_EVERY;
     else this.nextExtraAt = rowAt + EXTRA_EVERY;
   }
   addBlock(lane, at, hop = false) {
-    this.queue.push({ kind: "block", lane, at, variant: this.pick(LOW_VARIANTS), hop });
+    this.queue.push({ kind: "block", lane, at, variant: this.pick(LOW_VARIANTS$1), hop });
   }
   pick(options) {
     return options[Math.floor(this.random() * options.length)];
@@ -17882,6 +17908,64 @@ function subscribe(onChange) {
 }
 function usePlatformPaused() {
   return reactExports.useSyncExternalStore(subscribe, () => platform.isPaused(), () => false);
+}
+function useTouch() {
+  const [touch, setTouch] = reactExports.useState(() => window.matchMedia("(pointer: coarse)").matches);
+  reactExports.useEffect(() => {
+    const handleKey = () => setTouch(false);
+    const handlePointer = (event) => {
+      if (event.pointerType === "touch") setTouch(true);
+    };
+    window.addEventListener("keydown", handleKey);
+    window.addEventListener("pointerdown", handlePointer);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      window.removeEventListener("pointerdown", handlePointer);
+    };
+  }, []);
+  return touch;
+}
+const KEYBOARD = {
+  steer: { keys: ["A", "D"], word: "STEER", goal: "FOLLOW THE RINGS" },
+  jump: { keys: ["SPACE"], word: "JUMP", goal: "OVER THE ROADBLOCK" },
+  charge: { keys: [], word: "GRAB RINGS", goal: "THEY FILL THE BOOST GAUGE" },
+  boost: { keys: ["W"], word: "BOOST", goal: "SMASH RIGHT THROUGH" }
+};
+const TOUCH = {
+  ...KEYBOARD,
+  steer: { keys: ["TAP"], word: "LEFT OR RIGHT", goal: "FOLLOW THE RINGS" },
+  jump: { ...KEYBOARD.jump, keys: ["TAP"] },
+  boost: { ...KEYBOARD.boost, keys: ["TAP"] }
+};
+const MISSES = {
+  hit: "NO HARM DONE, ONE MORE",
+  early: "TOO EARLY, WAIT FOR THE FLASH"
+};
+function LessonGuide({ lesson, touch }) {
+  const { keys, word, goal } = (touch ? TOUCH : KEYBOARD)[lesson.step];
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("lesson", lesson.now && "lesson--now"), role: "status", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "lesson-ask", children: [
+        keys.map((key) => /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: key }, key)),
+        lesson.step === "charge" && /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: word })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "lesson-goal", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: lesson.miss ? MISSES[lesson.miss] : goal }, lesson.miss),
+        lesson.goal > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "lesson-pips", "aria-label": `${lesson.done} of ${lesson.goal}`, children: Array.from({ length: lesson.goal }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < lesson.done ? "is-done" : void 0 }, index)) })
+      ] })
+    ] }, lesson.step),
+    lesson.step === "steer" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-steer", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: touch ? "TAP" : "A" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: touch ? "TAP" : "D" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
+      ] })
+    ] })
+  ] });
 }
 const RESULT_STAR_REVEAL_DELAY_MS = 220;
 const RESULT_STAR_INTERVAL_MS = 280;
@@ -18131,6 +18215,50 @@ function ResultPanel({ snapshot, ship, paint, previousBestStars, previousBestSco
     }
   );
 }
+const PRAISE = "NICELY DONE!";
+const STAMP_DELAY_MS = 640;
+function TutorialResult({ stage, ship, paint, onAnnounce, onExit, onRace }) {
+  const announced = reactExports.useRef(false);
+  reactExports.useEffect(() => {
+    if (announced.current) return;
+    announced.current = true;
+    onAnnounce(PRAISE, false, STAMP_DELAY_MS / 1e3);
+  }, [onAnnounce]);
+  const world = getWorld(stage);
+  const Icon2 = TUTORIAL_BADGE.icon;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "section",
+    {
+      className: "ui result result--settled result--lesson",
+      style: { ...worldStyle(stage), "--record-stamp-delay": `${STAMP_DELAY_MS}ms` },
+      "aria-label": `Tutorial clear. Badge earned: ${TUTORIAL_BADGE.title}`,
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-sweep", "aria-hidden": "true", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-body", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "result-course", children: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "TUTORIAL" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: "result-title", children: "CLEAR" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "result-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", ship, paint, className: "result-ship" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column result-figures", "aria-hidden": "true", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "result-praise", children: PRAISE }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "licence", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { className: "licence-icon", strokeWidth: 2.4 }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "NEW BADGE" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: TUTORIAL_BADGE.title })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "licence-next", children: "SPEED, JUMPS, BOOST: IT ALL COMES TOGETHER IN RING RUSH." })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "result-actions", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { sfx: "back", onClick: onExit, children: "MENU" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Slab, { "data-first": true, label: "RING RUSH", className: "slab--course", onClick: onRace })
+          ] })
+        ] })
+      ]
+    }
+  );
+}
 function readCue(message) {
   if (!message) return null;
   if (message === "BOOST ON") return { text: "BOOST!", tone: "boost", size: "banner" };
@@ -18140,6 +18268,8 @@ function readCue(message) {
   if (message === "SCORE x2") return { text: "SCORE ×2", tone: "double", size: "banner" };
   if (message === "MAGNET") return { text: "MAGNET!", tone: "magnet", size: "banner" };
   if (message === "REPAIRED") return { text: message, tone: "repair", size: "banner" };
+  if (message === "NICE!") return { text: message, tone: "flood", size: "tag" };
+  if (message === "GOT IT!" || message === "SMASHED IT!" || message === "TUTORIAL CLEAR") return { text: message, tone: "flood", size: "banner" };
   if (message === "STAGE CLEAR") return { text: message, tone: "flood", size: "banner" };
   if (message === "GO!") return { text: message, tone: "flood", size: "banner" };
   if (message === "AIRTIME") return { text: message, tone: "energy", size: "tag" };
@@ -18203,9 +18333,11 @@ function ActionButton({ className, label, onAct, children }) {
 }
 const SPEED_BAR_FULL = 135;
 const LAST_SECONDS = 10;
-function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore, onJump, onBoost, chargeGaugeRef, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
+function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore, onJump, onBoost, chargeGaugeRef, onAnnounce, onHurry, onExit, onRetry, onNextStage, onTrial }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
-  const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
+  const { lesson } = snapshot;
+  const touch = useTouch();
+  const progress = lesson ? lesson.finished ? 1 : (lesson.index + lesson.done / lesson.goal) / lesson.count : Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
   const isTrial = snapshot.course === "route";
   const isBoosted = snapshot.effectTime.boost > 0;
@@ -18217,6 +18349,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
     { id: "double", label: "SCORE ×2", left: snapshot.effectTime.double },
     { id: "magnet", label: "MAGNET", left: snapshot.effectTime.magnet }
   ].filter(({ left }) => left > 0);
+  if (isTerminal && lesson) return /* @__PURE__ */ jsxRuntimeExports.jsx(TutorialResult, { stage: snapshot.stage, ship, paint, onAnnounce, onExit, onRace: onTrial });
   if (isTerminal) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(
       ResultPanel,
@@ -18235,20 +18368,29 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
       snapshot.status
     );
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", isTrial && "hud--trial", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", isTrial && "hud--trial", lesson && "hud--lesson", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hit", "aria-hidden": "true" }),
-    isTrial && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "charge", ref: chargeGaugeRef, "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "charge-wing", children: Array.from({ length: BOOST_STOCK_MAX }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--index": index } }, index)) }) }),
+    isTrial && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "charge", ref: chargeGaugeRef, "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "charge-wing", children: Array.from({ length: BOOST_STOCK_MAX }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--index": index } }, index)) }),
+      lesson && !lesson.finished && (lesson.step === "charge" || lesson.step === "boost" && snapshot.boostStock > 0) && /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "charge-tag", children: lesson.step === "charge" ? "BOOST GAUGE" : "BOOST READY" }, lesson.step)
+    ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-progress", "aria-hidden": "true", style: { "--progress": progress }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, {})
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "hud-top", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-score", children: [
+      lesson ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-plate hud-plate--left lesson-count", "aria-label": `Lesson ${lesson.index + 1} of ${lesson.count}`, children: [
+        lesson.index + 1,
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+          "/",
+          lesson.count
+        ] })
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-score", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-plate hud-plate--left", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TickingNumber, { target: snapshot.score, grouped: true }) }, `x${snapshot.effectTime.double > 0}`),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hull", role: "img", "aria-label": `Hull ${snapshot.hp} of ${snapshot.maxHp}`, children: Array.from({ length: snapshot.maxHp }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < snapshot.hp ? void 0 : "is-lost" }, index)) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "hud-menu", sfx: "back", onClick: onExit, children: "MENU" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-clock", children: [
+      !lesson && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-clock", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cx("hud-plate hud-plate--right", remaining <= LAST_SECONDS && snapshot.status === "running" && "is-closing"), "aria-label": `${remaining} seconds left`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: remaining.toString() }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("hud-rings", isTrial && "hud-rings--trial"), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
@@ -18259,9 +18401,9 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
     snapshot.status === "countdown" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-count", children: snapshot.message }, snapshot.message),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-intro", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: isTrial ? "RING RUSH" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}` }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: lesson ? "TUTORIAL" : isTrial ? "RING RUSH" : `STAGE ${snapshot.stage.toString().padStart(2, "0")}` }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          isTrial ? "GRAB EVERY RING" : world.name,
+          lesson ? "NOTHING TO LOSE" : isTrial ? "GRAB EVERY RING" : world.name,
           !isTrial && isSecondLap(snapshot.stage) && /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "LAP 2" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { "aria-label": `Background music: ${snapshot.bgmTitle}`, children: [
@@ -18269,7 +18411,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
           snapshot.bgmTitle
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-steer", "aria-hidden": "true", children: [
+      !lesson && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-steer", "aria-hidden": "true", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Twin, { className: "twin--left" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "A" })
@@ -18280,6 +18422,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
         ] })
       ] })
     ] }),
+    lesson && !lesson.finished && !cue && snapshot.status === "running" && /* @__PURE__ */ jsxRuntimeExports.jsx(LessonGuide, { lesson, touch }),
     cue && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cx("cue", `cue--${cue.size}`, `tone-${cue.tone}`), style: { "--letters": cue.text.length }, role: "status", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: cue.text }) }, `${snapshot.status}-${snapshot.message}`),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "hud-bottom", children: [
       snapshot.airtimeActive && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-air", "aria-hidden": "true", children: [
@@ -18303,10 +18446,10 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
         /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--left": Math.min(1, snapshot.speed / SPEED_BAR_FULL) } })
       ] }),
       isTrial && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        (!lesson || lesson.index >= 3) && /* @__PURE__ */ jsxRuntimeExports.jsxs(
           ActionButton,
           {
-            className: cx("hud-action--boost", snapshot.boostStock > 0 && "is-ready"),
+            className: cx("hud-action--boost", snapshot.boostStock > 0 && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
             label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
             onAct: onBoost,
             children: [
@@ -18315,7 +18458,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
             ]
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { className: "hud-action--jump", label: "Jump", onAct: onJump, children: [
+        (!lesson || lesson.index >= 1) && /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { className: cx("hud-action--jump", (lesson == null ? void 0 : lesson.step) === "jump" && lesson.now && "is-asked"), label: "Jump", onAct: onJump, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "JUMP" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
         ] })
@@ -34313,6 +34456,8 @@ class ObstacleManager {
     __publicField(this, "nextFireSide", -1);
     __publicField(this, "courseMode", "classic");
     __publicField(this, "course", null);
+    // Lays the road in place of the generator: the tutorial.
+    __publicField(this, "lessonCourse", null);
     __publicField(this, "courseDistance", 0);
     __publicField(this, "lineProgress", /* @__PURE__ */ new Map());
     // Height of the car above the road, and whether its boost gauge has room.
@@ -34497,8 +34642,9 @@ class ObstacleManager {
     this.chips.setRagged(light !== null);
   }
   // Set before the stage is configured and prepared.
-  setCourseMode(mode) {
+  setCourseMode(mode, lessonCourse = null) {
     this.courseMode = mode;
+    this.lessonCourse = lessonCourse;
   }
   configureStage(definition) {
     this.stageDefinition = definition;
@@ -34745,7 +34891,7 @@ class ObstacleManager {
   }
   spawnCourse(allowRepair, allowWeapon) {
     if (!this.course) {
-      this.course = new RouteCourse(this.stageDefinition.cruiseSpeed);
+      this.course = this.lessonCourse ?? new RouteCourse(this.stageDefinition.cruiseSpeed);
       this.courseDistance = 0;
     }
     for (const item of this.course.takeUntil(this.courseDistance + ROUTE_SPAWN_AHEAD)) {
@@ -40244,6 +40390,198 @@ class GameAudio {
     this.debrisRattleCooldownUntil = 0;
   }
 }
+const LESSONS = [
+  { step: "steer", goal: 2 },
+  { step: "jump", goal: 2 },
+  { step: "charge", goal: 1 },
+  { step: "boost", goal: 1 }
+];
+const FIRST_ROW_AT = 210;
+const ROW_EVERY = 195;
+const JUDGE_AFTER = 7;
+const RING_STEP = 6;
+const RINGS_TO_FILL = 32;
+const SWEEP_EVERY = 66;
+const SLIDE_LENGTH = 20;
+const WALL_ROWS = 4;
+const WALL_STEP = 22;
+const LOW_VARIANTS = [0, 2, 3];
+const LANES = [-1, 0, 1];
+const HOLD_PACE = 0.18;
+class TutorialCourse {
+  constructor(cruiseSpeed) {
+    __publicField(this, "index", 0);
+    __publicField(this, "done", 0);
+    __publicField(this, "finished", false);
+    __publicField(this, "miss", null);
+    __publicField(this, "now", false);
+    __publicField(this, "driven", 0);
+    __publicField(this, "nextAt", FIRST_ROW_AT);
+    __publicField(this, "row", null);
+    __publicField(this, "ringAt", 0);
+    __publicField(this, "lane", 0);
+    __publicField(this, "ringLane", 0);
+    __publicField(this, "sweepAt", 0);
+    __publicField(this, "sweepTo", 0);
+    __publicField(this, "sweptLeft", false);
+    __publicField(this, "pace", 1);
+    __publicField(this, "variant", 0);
+    __publicField(this, "hopLength");
+    this.hopLength = cruiseSpeed * HOP_SECONDS;
+  }
+  getLineSize() {
+    return void 0;
+  }
+  takeUntil(distance) {
+    this.driven = distance - ROUTE_SPAWN_AHEAD;
+    if (this.finished) return [];
+    if (this.getStep() === "charge") return this.layRings(distance);
+    if (distance < this.nextAt) return [];
+    const at = this.nextAt;
+    this.nextAt = at + ROW_EVERY;
+    if (this.getStep() === "steer") return this.layDodge(at);
+    if (this.getStep() === "jump") return this.layGate(at);
+    this.nextAt += (WALL_ROWS - 1) * WALL_STEP;
+    return this.layWall(at);
+  }
+  /** Slots of the gauge that one RING is worth. It stays empty until it is its turn. */
+  getRingCharge() {
+    if (this.index < 2) return 0;
+    return this.getStep() === "charge" ? 1 / RINGS_TO_FILL : 1 / BOOST_RINGS_PER_SLOT;
+  }
+  canJump() {
+    return this.index >= 1;
+  }
+  showsGauge() {
+    return this.index >= 2;
+  }
+  canBoost() {
+    return this.index >= 3;
+  }
+  isFinished() {
+    return this.finished;
+  }
+  getView() {
+    const { index, done, now, miss, finished } = this;
+    return { step: this.getStep(), index, count: LESSONS.length, done: finished ? LESSONS[index].goal : done, goal: LESSONS[index].goal, now, miss, finished };
+  }
+  /** Watches the car, once a frame. Returns how fast the world may run. */
+  watch(delta, car) {
+    const { row } = this;
+    this.lane = Math.max(-1, Math.min(1, Math.round(car.x / car.laneWidth)));
+    let hold = false;
+    this.now = false;
+    if (row && !row.judged && !this.finished) {
+      const gap = row.at - this.driven;
+      const hop = Math.max(20, car.speed * HOP_SECONDS);
+      const patient = this.done === 0 || this.miss !== null;
+      if (this.getStep() === "steer") {
+        this.now = row.lanes.includes(this.lane) && gap > 0 && gap < 70;
+        hold = this.now && patient && gap > 24 && gap < 56;
+      } else if (this.getStep() === "jump") {
+        if (car.airborne && gap > 0) row.jumpedAhead = true;
+        this.now = !car.airborne && gap > 0 && gap < hop * 0.8;
+        hold = this.now && patient && gap > hop * 0.14 && gap < hop * 0.64;
+      } else if (this.getStep() === "boost") {
+        this.now = car.boosts > 0 && !car.boosting && gap > 0 && gap < 120;
+        hold = this.now && gap > 16 && gap < 62;
+      }
+      if (this.driven > row.end + JUDGE_AFTER) {
+        row.judged = true;
+        if (this.getStep() === "steer") this.pass();
+        else this.miss = row.jumpedAhead ? "early" : "hit";
+      }
+    }
+    const target = hold ? HOLD_PACE : 1;
+    this.pace += (target - this.pace) * (1 - Math.exp(-(hold ? 16 : 12) * delta));
+    if (!hold && this.pace > 0.98) this.pace = 1;
+    return this.pace;
+  }
+  /** Hears of everything that happens on the road. */
+  witness(event, boosting) {
+    const { row } = this;
+    if (!row || row.judged || this.finished) return;
+    if (event === "hit") {
+      row.judged = true;
+      this.miss = row.jumpedAhead ? "early" : "hit";
+    } else if (event === "cleared" && this.getStep() === "jump") {
+      row.judged = true;
+      this.pass();
+    } else if (event === "smash" && this.getStep() === "boost" && boosting) {
+      row.judged = true;
+      this.pass();
+    }
+  }
+  /** The gauge has filled a slot. */
+  charged() {
+    if (this.getStep() === "charge") this.pass();
+  }
+  getStep() {
+    return LESSONS[this.index].step;
+  }
+  pass() {
+    this.miss = null;
+    this.done++;
+    if (this.done < LESSONS[this.index].goal) return;
+    if (this.index === LESSONS.length - 1) {
+      this.finished = true;
+      return;
+    }
+    this.index++;
+    this.done = 0;
+    this.row = null;
+    this.nextAt = this.driven + ROUTE_SPAWN_AHEAD + 45;
+    this.ringAt = this.driven + ROUTE_SPAWN_AHEAD;
+    this.ringLane = this.lane;
+    this.sweepAt = this.ringAt + SWEEP_EVERY;
+    this.sweepTo = this.lane;
+  }
+  // The car's own lane is shut, and a RING trail shows the open one. The second time only one
+  // lane is left.
+  layDodge(at) {
+    const from = this.lane;
+    const open = from !== 0 ? 0 : this.done % 2 === 0 ? 1 : -1;
+    const lanes = this.done === 0 ? [from] : LANES.filter((lane) => lane !== open);
+    const items = this.layRow(at, lanes, false);
+    for (let beyond = -72; beyond <= 24; beyond += RING_STEP) {
+      const crossed = Math.max(0, Math.min(1, (beyond + 60) / SLIDE_LENGTH));
+      items.push({ kind: "ring", lane: from + (open - from) * crossed, at: at + beyond });
+    }
+    return items;
+  }
+  layGate(at) {
+    const items = this.layRow(at, LANES, true);
+    for (const { beyond, lift } of hopRings(this.hopLength)) {
+      for (const lane of LANES) items.push({ kind: "ring", lane, at: at + beyond, lift });
+    }
+    return items;
+  }
+  layWall(at) {
+    const items = [];
+    for (let row = 0; row < WALL_ROWS; row++) items.push(...this.layRow(at + row * WALL_STEP, LANES, false));
+    this.row = { at, end: at + (WALL_ROWS - 1) * WALL_STEP, lanes: LANES, judged: false, jumpedAhead: false };
+    return items;
+  }
+  layRow(at, lanes, hop) {
+    this.row = { at, end: at, lanes, judged: false, jumpedAhead: false };
+    return lanes.map((lane) => ({ kind: "block", lane, at, hop, variant: LOW_VARIANTS[this.variant++ % LOW_VARIANTS.length] }));
+  }
+  // One line after another, swinging from lane to lane, for as long as the slot is not full.
+  layRings(distance) {
+    const items = [];
+    for (; this.ringAt <= distance; this.ringAt += RING_STEP) {
+      if (this.ringAt >= this.sweepAt) {
+        this.sweepAt += SWEEP_EVERY;
+        this.sweepTo = this.sweepTo !== 0 ? 0 : this.sweptLeft ? 1 : -1;
+        if (this.sweepTo !== 0) this.sweptLeft = this.sweepTo === -1;
+      }
+      const step = RING_STEP / SLIDE_LENGTH;
+      this.ringLane += Math.max(-step, Math.min(step, this.sweepTo - this.ringLane));
+      items.push({ kind: "ring", lane: this.ringLane, at: this.ringAt });
+    }
+    return items;
+  }
+}
 const EMPTY_SCORE_BREAKDOWN = {
   drive: 0,
   wreck: 0,
@@ -40296,7 +40634,8 @@ const INITIAL_GAME_SNAPSHOT = {
   linesCompleted: 0,
   boostStock: 0,
   boostCharge: 0,
-  course: "classic"
+  course: "classic",
+  lesson: null
 };
 const AIRTIME_SCORE_PER_SECOND = 1500;
 const RAMP_SPEED_MULTIPLIER = 1.5;
@@ -40308,6 +40647,7 @@ const SCORE_MULTIPLIER_DURATION = 10;
 const RESULT_COVER_SECONDS = 0.6;
 const FINISH_ROUTE_PREPARE_SECONDS = 4.5;
 const FINISH_ROUTE_PREVIEW_DISTANCE = 132;
+const LESSON_END_SECONDS = 4.6;
 const IMPACT_SCORE_PENALTY = 2e3;
 const CLEAN_RUN_BONUS = 5e3;
 const BOOST_FADE_SECONDS = 1.3;
@@ -40477,6 +40817,8 @@ class Game {
     __publicField(this, "ringsCollected", 0);
     __publicField(this, "linesCompleted", 0);
     __publicField(this, "course", "classic");
+    // The tutorial's road, which also keeps track of what the player has done. Runs on the route.
+    __publicField(this, "lesson", null);
     __publicField(this, "distance", 0);
     __publicField(this, "currentSpeed", 8);
     __publicField(this, "status", "ready");
@@ -40613,6 +40955,7 @@ class Game {
       }
     });
     __publicField(this, "animate", () => {
+      var _a;
       this.animationId = requestAnimationFrame(this.animate);
       if (!this.isRunning) return;
       const rawDelta = Math.min(this.clock.getDelta(), 0.05);
@@ -40626,7 +40969,7 @@ class Game {
       }
       this.hitStopTime = Math.max(0, this.hitStopTime - rawDelta);
       this.wreckStopCooldown = Math.max(0, this.wreckStopCooldown - rawDelta);
-      const delta = this.hitStopTime > 0 ? rawDelta * 0.16 : rawDelta;
+      const delta = (this.hitStopTime > 0 ? rawDelta * 0.16 : rawDelta) * this.updateLesson(rawDelta);
       this.crashTime = Math.max(0, this.crashTime - delta);
       this.cameraShakeTime = Math.max(0, this.cameraShakeTime - delta);
       const previousPlayerX = this.player.getX();
@@ -40747,6 +41090,7 @@ class Game {
         const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0 || ploughTime > 0;
         for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), breaksThrough, this.hp < this.spec.hull, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
           this.handleEvent(event);
+          this.followLesson(event);
         }
         if (this.obstacleManager.buffetSide !== 0) this.player.buffet(this.obstacleManager.buffetSide);
         if (this.environment.isInsideJumpGap(this.player.getZ()) && !this.player.isJumpActive()) {
@@ -40878,7 +41222,7 @@ class Game {
       this.camera.updateMatrixWorld();
       this.chargeGauge.update(
         delta,
-        this.course === "route" && (this.status === "countdown" || this.status === "running"),
+        this.course === "route" && (this.status === "countdown" || this.status === "running") && ((_a = this.lesson) == null ? void 0 : _a.showsGauge()) !== false,
         this.boostStock,
         this.boostCharge,
         this.ship,
@@ -41036,8 +41380,9 @@ class Game {
   }
   // Trial controls, from the keys or the buttons on screen.
   jump() {
+    var _a;
     void this.audio.unlock();
-    if (this.course !== "route" || this.status !== "running") return;
+    if (this.course !== "route" || this.status !== "running" || ((_a = this.lesson) == null ? void 0 : _a.canJump()) === false) return;
     this.jumpBufferTime = JUMP_BUFFER_SECONDS;
   }
   // The page's gauge under the ship; see ChargeGauge.
@@ -41045,8 +41390,9 @@ class Game {
     this.chargeGauge.attach(element);
   }
   useBoost() {
+    var _a;
     void this.audio.unlock();
-    if (this.course !== "route" || this.status !== "running" || this.boostStock === 0) return;
+    if (this.course !== "route" || this.status !== "running" || this.boostStock === 0 || ((_a = this.lesson) == null ? void 0 : _a.canBoost()) === false) return;
     this.boostStock--;
     this.overdriveTime += this.getBoostSeconds();
     this.kickOffBoost();
@@ -41168,7 +41514,7 @@ class Game {
         this.audio.playHit();
         return;
       }
-      this.hp--;
+      if (!this.lesson) this.hp--;
       if (this.spec.ploughs && this.hp > 0) {
         this.ploughOn();
         return;
@@ -41278,7 +41624,7 @@ class Game {
       this.audio.playRingPickup(this.course === "route");
       if (this.course === "route") {
         this.addScore(ROUTE_RING_SCORE, "pickup");
-        this.gainBoostCharge(1 / BOOST_RINGS_PER_SLOT);
+        this.gainBoostCharge(this.lesson ? this.lesson.getRingCharge() : 1 / BOOST_RINGS_PER_SLOT);
       }
       return;
     }
@@ -41518,11 +41864,11 @@ class Game {
     this.landingGuardTime = 0;
     this.player.setGuard(0);
     this.obstacleManager.beginFinishRun();
-    this.message = "STAGE CLEAR";
+    this.message = this.lesson ? "TUTORIAL CLEAR" : "STAGE CLEAR";
     this.messageTime = Number.POSITIVE_INFINITY;
     this.audio.playClearImpact();
     this.audio.raiseMusicForClear();
-    this.stageClearSaid = !this.stageClearSaid && Math.random() < 0.3;
+    this.stageClearSaid = !this.lesson && !this.stageClearSaid && Math.random() < 0.3;
     if (this.stageClearSaid) this.audio.say("STAGE CLEAR");
     this.publishSnapshot();
   }
@@ -41532,15 +41878,61 @@ class Game {
     const accelerationDistance = (startSpeed + exitSpeed) * 0.5 * this.clearExitDuration;
     return holdDistance + accelerationDistance + CLEAR_EXIT_FORWARD_DISTANCE;
   }
-  setCourse(course) {
+  setCourse(course, lesson = null) {
     this.course = course;
-    this.obstacleManager.setCourseMode(course);
+    this.lesson = lesson;
+    this.obstacleManager.setCourseMode(course, lesson);
+  }
+  startTutorial() {
+    this.startStage(1, "clear", "route", new TutorialCourse(getStageDefinition(1).cruiseSpeed));
+    this.duration = Number.POSITIVE_INFINITY;
+    this.publishSnapshot();
+  }
+  // Once a frame, before anything moves. Returns the pace of the world.
+  updateLesson(delta) {
+    const { lesson } = this;
+    if (!lesson || this.status !== "running" || lesson.isFinished()) return 1;
+    const before = lesson.getView();
+    const pace = lesson.watch(delta, {
+      x: this.player.getX(),
+      laneWidth: LANE_WIDTH,
+      speed: this.currentSpeed,
+      airborne: this.player.isAirborne(),
+      boosting: this.overdriveTime > 0,
+      boosts: this.boostStock
+    });
+    this.praiseLesson(before);
+    if (lesson.canBoost() && this.boostStock === 0 && this.overdriveTime <= 0) this.gainBoostCharge(1);
+    return pace;
+  }
+  followLesson(event) {
+    const { lesson } = this;
+    if (!lesson || lesson.isFinished()) return;
+    const before = lesson.getView();
+    lesson.witness(event, this.overdriveTime > 0);
+    if (this.boostStock > 0) lesson.charged();
+    this.praiseLesson(before);
+    if (!lesson.isFinished()) return;
+    this.overdriveTime = Math.max(this.overdriveTime, 1.8);
+    this.duration = this.elapsed + LESSON_END_SECONDS;
+    this.publishSnapshot();
+  }
+  praiseLesson(before) {
+    var _a;
+    const now = (_a = this.lesson) == null ? void 0 : _a.getView();
+    if (!now || now.index === before.index && now.done === before.done) return;
+    if (before.step !== "charge") {
+      this.message = now.finished ? "SMASHED IT!" : now.index === before.index ? "NICE!" : "GOT IT!";
+      this.messageTime = 0.8;
+      this.audio.playRingReward(true);
+    }
+    this.publishSnapshot();
   }
   startFreshRun(weather) {
     this.startStage(1, weather);
   }
-  startStage(stage, weather, course = "classic") {
-    this.setCourse(course);
+  startStage(stage, weather, course = "classic", lesson = null) {
+    this.setCourse(course, lesson);
     this.applyStage(stage, weather);
     this.environment.resetRoadRoute();
     Object.assign(this, {
@@ -41811,6 +42203,7 @@ class Game {
     return breakdown;
   }
   publishSnapshot() {
+    var _a;
     let effect = "NONE";
     if (this.overdriveTime > 0 && this.weaponTime > 0) effect = "BOOST + FIRE";
     else if (this.overdriveTime > 0) effect = "BOOST ON";
@@ -41856,7 +42249,8 @@ class Game {
       linesCompleted: this.linesCompleted,
       boostStock: this.boostStock,
       boostCharge: this.boostCharge,
-      course: this.course
+      course: this.course,
+      lesson: ((_a = this.lesson) == null ? void 0 : _a.getView()) ?? null
     });
   }
   dispose() {
@@ -41904,6 +42298,10 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     startStage: (stage, weather, course) => {
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.startStage(stage, weather, course);
+    },
+    startTutorial: () => {
+      var _a;
+      return (_a = gameRef.current) == null ? void 0 : _a.startTutorial();
     },
     enterPreview: (stage, weather) => {
       var _a;
@@ -42034,7 +42432,8 @@ const DEFAULT_PROFILE = {
   ship: STARTER_SHIP,
   revealed: [],
   paints: {},
-  worn: {}
+  worn: {},
+  tutorialDone: false
 };
 let saveDocument = createDefaultDocument();
 let loadState = "pending";
@@ -42151,7 +42550,8 @@ function mergeDocuments(remote, local) {
         revealed: [...remote.profile.revealed, ...local.profile.revealed],
         paints: Object.fromEntries(SHIP_IDS.map((id) => [id, [...remote.profile.paints[id] ?? [], ...local.profile.paints[id] ?? []]])),
         worn: { ...remote.profile.worn, ...local.profile.worn }
-      })
+      }),
+      tutorialDone: remote.profile.tutorialDone || local.profile.tutorialDone
     },
     run: local.run ?? remote.run,
     audio: local.audio
@@ -42269,7 +42669,8 @@ function normalizeProfile(value) {
       weaponVelocity: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponVelocity, legacyWeaponLevel),
       magnet: Math.min(1, normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.magnet))
     },
-    ...normalizeShips(profile)
+    ...normalizeShips(profile),
+    tutorialDone: profile.tutorialDone === true
   };
 }
 function normalizeRun(value) {
@@ -42425,16 +42826,24 @@ function App() {
     navigate(action);
   }, [navigate]);
   const handleSnapshot = reactExports.useCallback((next) => {
-    var _a, _b;
+    var _a, _b, _c;
     latestSnapshot.current = next;
     setSnapshot(next);
     const isTerminal = next.status === "cleared" || next.status === "gameover";
     const shouldSettleRings = isTerminal && !settledRingRun.current;
     const isTrial = next.course === "route";
+    if ((_a = next.lesson) == null ? void 0 : _a.finished) {
+      setProfile((current) => {
+        if (current.tutorialDone) return current;
+        const updated = { ...current, tutorialDone: true };
+        saveProfile(updated);
+        return updated;
+      });
+    }
     const shouldRecordClear = !isTrial && next.status === "cleared" && recordedClearStage.current !== next.stage;
     if (isTrial && isTerminal) {
-      if (shouldSettleRings && next.status === "cleared") {
-        (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(next.earnedStars, isNewRecord(next.score, previousBestScoreRef.current));
+      if (shouldSettleRings && next.status === "cleared" && !next.lesson) {
+        (_b = gameRef.current) == null ? void 0 : _b.playResultStamps(next.earnedStars, isNewRecord(next.score, previousBestScoreRef.current));
         trialBestScore.current = Math.max(trialBestScore.current, next.score);
       }
     } else if (next.status === "cleared") {
@@ -42442,7 +42851,7 @@ function App() {
       setSavedRun(null);
       if (shouldRecordClear) {
         recordedClearStage.current = next.stage;
-        (_b = gameRef.current) == null ? void 0 : _b.playResultStamps(
+        (_c = gameRef.current) == null ? void 0 : _c.playResultStamps(
           Math.max(0, next.earnedStars - previousBestStarsRef.current),
           isNewRecord(next.score, previousBestScoreRef.current)
         );
@@ -42483,6 +42892,12 @@ function App() {
     setPreviousBestStars(0);
     setPreviousBestScore(trialBestScore.current);
     (_a = gameRef.current) == null ? void 0 : _a.startStage(1, "clear", "route");
+    setScreen("game");
+  }, []);
+  const beginTutorial = reactExports.useCallback(() => {
+    var _a;
+    settledRingRun.current = false;
+    (_a = gameRef.current) == null ? void 0 : _a.startTutorial();
     setScreen("game");
   }, []);
   const beginFreshRun = reactExports.useCallback(() => {
@@ -42633,6 +43048,7 @@ function App() {
         onContinue: continueRun,
         onStart: beginFreshRun,
         onTrial: beginTrial,
+        onTutorial: beginTutorial,
         onStages: openStageSelect,
         onPurchaseUpgrade: purchaseUpgrade,
         ship,
@@ -42667,7 +43083,8 @@ function App() {
         onHurry: hurryResult,
         onExit: () => leaveRun(returnToMenu),
         onRetry: () => leaveRun(retryStage),
-        onNextStage: () => navigate(playNextStage)
+        onNextStage: () => navigate(playNextStage),
+        onTrial: () => leaveRun(beginTrial)
       }
     ) : /* @__PURE__ */ jsxRuntimeExports.jsx(StageSelect, { profile, navigate, onSelect: beginStage, onMenu: returnToMenu }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `wipe wipe--${phase}`, "aria-hidden": "true", children: [
