@@ -4043,8 +4043,8 @@ button:disabled {
   }
 
   .garage-ship {
-    width: min(calc(var(--u) * 96), 82%);
-    left: 42%;
+    width: min(calc(var(--u) * 90), 77%);
+    left: 41%;
   }
 
   .garage-spec {
@@ -4090,7 +4090,7 @@ button:disabled {
   }
 
   .ships-title span {
-    font-size: calc(var(--u) * min(22, 132 / var(--letters)));
+    font-size: calc(var(--u) * min(22, 119 / var(--letters)));
   }
 
   .ships-band {
