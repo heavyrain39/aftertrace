@@ -2,7 +2,7 @@ var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 import * as THREE from "../three.module.min.js";
-import { Mesh, OrthographicCamera, BufferGeometry, Float32BufferAttribute, ShaderMaterial, UniformsUtils, Vector2, WebGLRenderTarget, HalfFloatType, NoBlending, Timer, RawShaderMaterial, ColorManagement, SRGBTransfer, LinearToneMapping, ReinhardToneMapping, CineonToneMapping, ACESFilmicToneMapping, AgXToneMapping, NeutralToneMapping, CustomToneMapping, Color, Vector3, AdditiveBlending, MeshBasicMaterial, BufferAttribute, TrianglesDrawMode, TriangleFanDrawMode, TriangleStripDrawMode, Loader, LoaderUtils, FileLoader, MeshPhysicalMaterial, LinearSRGBColorSpace, SRGBColorSpace, SpotLight, PointLight, DirectionalLight, Matrix4, Quaternion, InstancedMesh, InstancedBufferAttribute, Object3D, TextureLoader, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, LinearMipmapLinearFilter, NearestMipmapLinearFilter, LinearMipmapNearestFilter, NearestMipmapNearestFilter, LinearFilter, NearestFilter, RepeatWrapping, MirroredRepeatWrapping, ClampToEdgeWrapping, PointsMaterial, Material, LineBasicMaterial, MeshStandardMaterial, DoubleSide, PropertyBinding, SkinnedMesh, LineSegments, Line, LineLoop, Points, Group, PerspectiveCamera, MathUtils, Skeleton, AnimationClip, Bone, InterpolateDiscrete, InterpolateLinear, Texture, VectorKeyframeTrack, NumberKeyframeTrack, QuaternionKeyframeTrack, FrontSide, Interpolant, Box3, Sphere } from "../three.module.min.js";
+import { Scene, BoxGeometry, MeshStandardMaterial, BackSide, PointLight, Mesh, InstancedMesh, Object3D, MeshLambertMaterial, BufferGeometry, BufferAttribute, TrianglesDrawMode, TriangleFanDrawMode, TriangleStripDrawMode, Loader, LoaderUtils, FileLoader, MeshPhysicalMaterial, Vector2, Color, LinearSRGBColorSpace, SRGBColorSpace, SpotLight, DirectionalLight, Matrix4, Vector3, Quaternion, InstancedBufferAttribute, TextureLoader, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, LinearMipmapLinearFilter, NearestMipmapLinearFilter, LinearMipmapNearestFilter, NearestMipmapNearestFilter, LinearFilter, NearestFilter, RepeatWrapping, MirroredRepeatWrapping, ClampToEdgeWrapping, PointsMaterial, Material, LineBasicMaterial, DoubleSide, MeshBasicMaterial, PropertyBinding, SkinnedMesh, LineSegments, Line, LineLoop, Points, Group, PerspectiveCamera, MathUtils, OrthographicCamera, Skeleton, AnimationClip, Bone, InterpolateDiscrete, InterpolateLinear, Texture, VectorKeyframeTrack, NumberKeyframeTrack, QuaternionKeyframeTrack, ColorManagement, FrontSide, Interpolant, Box3, Sphere, Float32BufferAttribute, ShaderMaterial, UniformsUtils, WebGLRenderTarget, HalfFloatType, NoBlending, Timer, RawShaderMaterial, SRGBTransfer, LinearToneMapping, ReinhardToneMapping, CineonToneMapping, ACESFilmicToneMapping, AgXToneMapping, NeutralToneMapping, CustomToneMapping, AdditiveBlending } from "../three.module.min.js";
 (function polyfill() {
   const relList = document.createElement("link").relList;
   if (relList && relList.supports && relList.supports("modulepreload")) {
@@ -280,9 +280,9 @@ function requireReact_production() {
   }
   function mapChildren(children, func, context) {
     if (null == children) return children;
-    var result = [], count = 0;
+    var result = [], count2 = 0;
     mapIntoArray(children, result, "", "", function(child) {
-      return func.call(context, child, count++);
+      return func.call(context, child, count2++);
     });
     return result;
   }
@@ -11007,7 +11007,7 @@ function requireReactDomClient_production() {
   }
   function estimateBandwidth() {
     if ("function" === typeof performance.getEntriesByType) {
-      for (var count = 0, bits = 0, resourceEntries = performance.getEntriesByType("resource"), i = 0; i < resourceEntries.length; i++) {
+      for (var count2 = 0, bits = 0, resourceEntries = performance.getEntriesByType("resource"), i = 0; i < resourceEntries.length; i++) {
         var entry = resourceEntries[i], transferSize = entry.transferSize, initiatorType = entry.initiatorType, duration = entry.duration;
         if (transferSize && duration && isLikelyStaticResource(initiatorType)) {
           initiatorType = 0;
@@ -11020,13 +11020,13 @@ function requireReactDomClient_production() {
           }
           --i;
           bits += 8 * (transferSize + initiatorType) / (entry.duration / 1e3);
-          count++;
-          if (10 < count) break;
+          count2++;
+          if (10 < count2) break;
         }
       }
-      if (0 < count) return bits / count / 1e6;
+      if (0 < count2) return bits / count2 / 1e6;
     }
-    return navigator.connection && (count = navigator.connection.downlink, "number" === typeof count) ? count : 5;
+    return navigator.connection && (count2 = navigator.connection.downlink, "number" === typeof count2) ? count2 : 5;
   }
   var eventsEnabled = null, selectionInformation = null;
   function getOwnerDocumentFromRootContainer(rootContainerElement) {
@@ -12536,9 +12536,260 @@ function requireClient() {
   return client.exports;
 }
 var clientExports = requireClient();
+const SHIP_SPECS = {
+  // TWINBURN: nothing weak, and the longest beam.
+  "AT-01": {
+    hull: 3,
+    sideThrust: 100,
+    crashKeep: 0.58,
+    hitGuardSeconds: 1.8,
+    launchSpeed: [8, 10, 12, 14],
+    recovery: [0.72, 0.96, 1.2, 1.44],
+    acceleration: [2.8, 3.35, 3.9, 4.45],
+    boostAcceleration: [4.2, 4.75, 5.3, 5.85],
+    boostKick: 14,
+    boostSpeed: [1, 1.2, 1.4, 1.6],
+    boostSeconds: [5, 5, 5, 5],
+    beamRange: [62, 80, 98, 116],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [96, 112, 128, 144]
+  },
+  // APEX WEDGE: takes a hit and drives on, but moves over later and boosts slower.
+  "AT-02": {
+    hull: 4,
+    sideThrust: 92,
+    crashKeep: 0.74,
+    hitGuardSeconds: 2.4,
+    launchSpeed: [8, 10, 12, 14],
+    recovery: [1.2, 1.5, 1.8, 2.1],
+    acceleration: [2.4, 2.9, 3.4, 3.9],
+    boostAcceleration: [3.6, 4.1, 4.6, 5.1],
+    boostKick: 11,
+    boostSpeed: [0.9, 1.05, 1.2, 1.35],
+    boostSeconds: [5, 5, 5, 5],
+    beamRange: [60, 78, 96, 113],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [96, 112, 128, 144]
+  },
+  // CATAMARAN EVO: quickest to the side, boosts hardest and longest, and breaks soonest.
+  "AT-03": {
+    hull: 2,
+    sideThrust: 126,
+    crashKeep: 0.5,
+    hitGuardSeconds: 1.8,
+    launchSpeed: [9, 12, 15, 18],
+    recovery: [0.66, 0.9, 1.14, 1.38],
+    acceleration: [3.1, 3.7, 4.3, 4.9],
+    boostAcceleration: [5.2, 5.9, 6.6, 7.3],
+    boostKick: 18,
+    boostSpeed: [1.1, 1.3, 1.5, 1.75],
+    boostSeconds: [6, 6.5, 7, 7.5],
+    beamRange: [58, 76, 95, 114],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [100, 118, 136, 154]
+  },
+  // INTERCEPTOR FANG: jumps up to speed at once and is back there soonest after a hit, but it is
+  // as fragile as AT-03, has a lower top speed under boost and has to come closest to shoot.
+  "AT-X": {
+    hull: 2,
+    sideThrust: 118,
+    crashKeep: 0.46,
+    hitGuardSeconds: 1.8,
+    launchSpeed: [11, 15, 19, 23],
+    recovery: [1.2, 1.5, 1.8, 2.1],
+    acceleration: [4.2, 5, 5.8, 6.6],
+    boostAcceleration: [7, 8, 9, 10],
+    boostKick: 24,
+    boostSpeed: [1, 1.2, 1.4, 1.6],
+    boostSeconds: [5, 5, 5, 5],
+    beamRange: [56, 74, 92, 110],
+    beamDamage: [1.5, 2, 3, 6],
+    beamVelocity: [104, 124, 144, 164]
+  }
+};
+const SHIP_OFFERS = {
+  "AT-01": { price: 0, stars: 0 },
+  "AT-02": { price: 1e3, stars: 0 },
+  "AT-03": { price: 2e3, stars: 0 },
+  "AT-X": { price: 1500, stars: 150 }
+};
+const SHIP_HANDLING = {
+  // Light and lively, but it catches itself in one motion.
+  "AT-01": {
+    roll: [19, 0.74],
+    yaw: [16, 0.85],
+    heave: [15, 0.7],
+    boosters: [24, 0.5],
+    bankThrust: 36e-4,
+    bankSpeed: 0.017,
+    counterBank: 0.45,
+    yawSpeed: 0.021,
+    dip: 0.04,
+    boosterLag: 8e-3,
+    capture: 22,
+    cameraLean: 0.85,
+    landing: 1
+  },
+  // A heavy wedge: the lean builds late, goes deep and is slow to come back.
+  "AT-02": {
+    roll: [11.5, 0.74],
+    yaw: [10, 0.85],
+    heave: [9.5, 0.62],
+    boosters: [17, 0.6],
+    bankThrust: 42e-4,
+    bankSpeed: 0.027,
+    counterBank: 0.2,
+    yawSpeed: 0.027,
+    dip: 0.105,
+    boosterLag: 0.013,
+    capture: 16,
+    cameraLean: 1.15,
+    landing: 1.15
+  },
+  // Rides level: it slides across on its cushion and eases into the lane.
+  "AT-03": {
+    roll: [15, 1],
+    yaw: [13, 1],
+    heave: [12, 1],
+    boosters: [20, 0.9],
+    bankThrust: 4e-4,
+    bankSpeed: 42e-4,
+    counterBank: 0,
+    yawSpeed: 7e-3,
+    dip: 8e-3,
+    boosterLag: 3e-3,
+    capture: 15,
+    cameraLean: 0.45,
+    landing: 0.75
+  },
+  // The hidden one is simply in the next lane. Its `sideThrust` only matters after a crash.
+  "AT-X": {
+    roll: [26, 0.9],
+    yaw: [24, 0.9],
+    heave: [20, 0.9],
+    boosters: [28, 0.7],
+    bankThrust: 12e-4,
+    bankSpeed: 9e-3,
+    counterBank: 0,
+    yawSpeed: 6e-3,
+    dip: 0.02,
+    boosterLag: 4e-3,
+    capture: 24,
+    cameraLean: 0.7,
+    landing: 0.7,
+    blink: 0.075
+  }
+};
+function handlingOf(ship) {
+  var _a;
+  const asked = (_a = new URLSearchParams(window.location.search).get("handling")) == null ? void 0 : _a.toUpperCase();
+  return asked && asked in SHIP_HANDLING ? SHIP_HANDLING[asked] : SHIP_HANDLING[ship];
+}
+const STARTER_SHIP = "AT-01";
+const SHIP_IDS = Object.keys(SHIP_OFFERS);
+function countStars(profile) {
+  return profile.stars.reduce((total, stars) => total + stars, 0);
+}
+function shipStatus(profile, id, driving) {
+  if (profile.ships.includes(id)) return id === driving ? "driving" : "owned";
+  const { price, stars } = SHIP_OFFERS[id];
+  if (countStars(profile) < stars) return "hidden";
+  return profile.walletRings >= price ? "forsale" : "short";
+}
+function waitsForReveal(profile, id) {
+  const { stars } = SHIP_OFFERS[id];
+  return stars > 0 && countStars(profile) >= stars && !profile.revealed.includes(id) && !profile.ships.includes(id);
+}
+function revealShip(profile, id) {
+  return waitsForReveal(profile, id) ? { ...profile, revealed: [...profile.revealed, id] } : profile;
+}
+function buyShip(profile, id) {
+  const status = shipStatus(profile, id, profile.ship);
+  if (status !== "forsale") return { status, profile };
+  return {
+    status: "purchased",
+    profile: {
+      ...profile,
+      walletRings: profile.walletRings - SHIP_OFFERS[id].price,
+      ships: [...profile.ships, id],
+      ship: id
+    }
+  };
+}
+function chooseShip(profile, id) {
+  return profile.ships.includes(id) ? { ...profile, ship: id } : profile;
+}
+function normalizeShips(value) {
+  const listed = (list) => SHIP_IDS.filter((id) => Array.isArray(list) && list.includes(id));
+  const ships = SHIP_IDS.filter((id) => id === STARTER_SHIP || listed(value.ships).includes(id));
+  return {
+    ships,
+    ship: ships.find((id) => id === value.ship) ?? STARTER_SHIP,
+    revealed: listed(value.revealed)
+  };
+}
+const SHIP_TRAITS = ["armor", "steer", "accel", "boost", "beam"];
+const BLINK_STEER = 160;
+function measure(id, upgrades) {
+  const spec = SHIP_SPECS[id];
+  const { blink } = SHIP_HANDLING[id];
+  return {
+    armor: spec.hull,
+    steer: blink ? BLINK_STEER : spec.sideThrust,
+    accel: spec.acceleration[upgrades.drive],
+    boost: spec.boostSpeed[upgrades.boost] * spec.boostSeconds[upgrades.boost],
+    beam: spec.beamRange[upgrades.weaponRange]
+  };
+}
+const SHORTEST_BAR = 0.34;
+function shipBars(id, upgrades) {
+  const all = SHIP_IDS.map((ship) => measure(ship, upgrades));
+  const own = measure(id, upgrades);
+  const bars = {};
+  for (const trait of SHIP_TRAITS) {
+    const values = all.map((entry) => Math.sqrt(entry[trait]));
+    const [low, high] = [Math.min(...values), Math.max(...values)];
+    bars[trait] = trait === "armor" ? own.armor / Math.max(...all.map(({ armor }) => armor)) : SHORTEST_BAR + (1 - SHORTEST_BAR) * (Math.sqrt(own[trait]) - low) / Math.max(1e-6, high - low);
+  }
+  return bars;
+}
 function cx(...names) {
   return names.filter(Boolean).join(" ");
 }
+const SHIP_TEXT = {
+  "AT-01": {
+    picture: "ship",
+    name: ["TWIN", "BURN"],
+    role: "ALL-ROUNDER",
+    line: "No weak spot, and the beam that reaches farthest."
+  },
+  "AT-02": {
+    picture: "ship-at02",
+    name: ["APEX", "WEDGE"],
+    role: "TOUGH",
+    line: "Takes one more hit and hardly slows down. Its boost is milder."
+  },
+  "AT-03": {
+    picture: "ship-at03",
+    name: ["CATAMARAN", "EVO"],
+    role: "BOOSTER",
+    line: "The hardest, longest boost and quick lane changes. Two hits end the run."
+  },
+  "AT-X": {
+    picture: "ship-atx",
+    name: ["INTERCEPTOR", "FANG"],
+    role: "BLINK DRIVE",
+    line: "It is in the next lane before you see it move. Two hits end the run."
+  }
+};
+const HIDDEN_NAME = "IN THE SHADOW";
+const TRAIT_LABELS = {
+  armor: "ARMOR",
+  steer: "STEER",
+  accel: "ACCEL",
+  boost: "BOOST",
+  beam: "BEAM"
+};
 const PATTERNS = [
   {
     id: "single-check",
@@ -12835,11 +13086,12 @@ function Giant({ children, className, as: Tag = "div", id }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Tag, { id, className: cx("giant", className), children });
 }
 const SHIP_FILES = { front: "f", rear: "r", back: "b", top: "t", side: "s" };
-function Ship({ view, model = "ship", className }) {
-  const src = `./ui/${model}-${SHIP_FILES[view]}.webp`;
+function Ship({ view, ship = "AT-01", className, children }) {
+  const src = `./ui/${SHIP_TEXT[ship].picture}-${SHIP_FILES[view]}.webp`;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ship", `ship--${view}`, className), "aria-hidden": "true", children: [
     [3, 2, 1].map((step) => /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-echo", style: { "--step": step } }, step)),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-body" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt: "", draggable: false, className: "ship-body" }),
+    children
   ] });
 }
 function RoadBand({ world, className, children }) {
@@ -13107,83 +13359,6 @@ const __iconNode = [
   ]
 ];
 const Star = createLucideIcon("star", __iconNode);
-const SHIP_SPECS = {
-  // TWINBURN: nothing weak, and the longest beam.
-  "AT-01": {
-    hull: 3,
-    sideThrust: 100,
-    crashKeep: 0.58,
-    hitGuardSeconds: 1.8,
-    launchSpeed: [8, 10, 12, 14],
-    recovery: [0.72, 0.96, 1.2, 1.44],
-    acceleration: [2.8, 3.35, 3.9, 4.45],
-    boostAcceleration: [4.2, 4.75, 5.3, 5.85],
-    boostKick: 14,
-    boostSpeed: [1, 1.2, 1.4, 1.6],
-    boostSeconds: [5, 5, 5, 5],
-    beamRange: [62, 80, 98, 116],
-    beamDamage: [1.5, 2, 3, 6],
-    beamVelocity: [96, 112, 128, 144]
-  },
-  // APEX WEDGE: takes a hit and drives on, but moves over later and boosts slower.
-  "AT-02": {
-    hull: 4,
-    sideThrust: 92,
-    crashKeep: 0.74,
-    hitGuardSeconds: 2.4,
-    launchSpeed: [8, 10, 12, 14],
-    recovery: [1.2, 1.5, 1.8, 2.1],
-    acceleration: [2.4, 2.9, 3.4, 3.9],
-    boostAcceleration: [3.6, 4.1, 4.6, 5.1],
-    boostKick: 11,
-    boostSpeed: [0.9, 1.05, 1.2, 1.35],
-    boostSeconds: [5, 5, 5, 5],
-    beamRange: [60, 78, 96, 113],
-    beamDamage: [1.5, 2, 3, 6],
-    beamVelocity: [96, 112, 128, 144]
-  },
-  // CATAMARAN EVO: quickest to the side, boosts hardest and longest, and breaks soonest.
-  "AT-03": {
-    hull: 2,
-    sideThrust: 126,
-    crashKeep: 0.5,
-    hitGuardSeconds: 1.8,
-    launchSpeed: [9, 12, 15, 18],
-    recovery: [0.66, 0.9, 1.14, 1.38],
-    acceleration: [3.1, 3.7, 4.3, 4.9],
-    boostAcceleration: [5.2, 5.9, 6.6, 7.3],
-    boostKick: 18,
-    boostSpeed: [1.1, 1.3, 1.5, 1.75],
-    boostSeconds: [6, 6.5, 7, 7.5],
-    beamRange: [58, 76, 95, 114],
-    beamDamage: [1.5, 2, 3, 6],
-    beamVelocity: [100, 118, 136, 154]
-  },
-  // INTERCEPTOR FANG: jumps up to speed at once and is back there soonest after a hit, but it is
-  // as fragile as AT-03, has a lower top speed under boost and has to come closest to shoot.
-  "AT-X": {
-    hull: 2,
-    sideThrust: 118,
-    crashKeep: 0.46,
-    hitGuardSeconds: 1.8,
-    launchSpeed: [11, 15, 19, 23],
-    recovery: [1.2, 1.5, 1.8, 2.1],
-    acceleration: [4.2, 5, 5.8, 6.6],
-    boostAcceleration: [7, 8, 9, 10],
-    boostKick: 24,
-    boostSpeed: [1, 1.2, 1.4, 1.6],
-    boostSeconds: [5, 5, 5, 5],
-    beamRange: [56, 74, 92, 110],
-    beamDamage: [1.5, 2, 3, 6],
-    beamVelocity: [104, 124, 144, 164]
-  }
-};
-const SHIP_OFFERS = {
-  "AT-01": { price: 0, stars: 0 },
-  "AT-02": { price: 1e3, stars: 0 },
-  "AT-03": { price: 2e3, stars: 0 },
-  "AT-X": { price: 1500, stars: 150 }
-};
 const BADGES = [
   { id: "first-trace", title: "FIRST TRACE", detail: "CLEAR 1 STAGE", icon: Flag, achieved: ({ clearedStages }) => clearedStages >= 1 },
   { id: "city-escape", title: "CITY ESCAPE", detail: "CLEAR STAGE 10", icon: Building2, achieved: ({ cityCleared }) => cityCleared },
@@ -13198,8 +13373,8 @@ const BADGES = [
   { id: "no-impact", title: "NO IMPACT", detail: "COMING LATER", icon: ShieldCheck, achieved: () => false },
   { id: "wrecker", title: "WRECKER", detail: "COMING LATER", icon: Crosshair, achieved: () => false }
 ];
-function CollectionPanel({ profile, stage, onBack }) {
-  const totalStars = profile.stars.reduce((total, stars) => total + stars, 0);
+function CollectionPanel({ profile, stage, driving, onShip, onBack }) {
+  const totalStars = countStars(profile);
   const stats = {
     totalStars,
     clearedStages: profile.stars.filter((stars) => stars > 0).length,
@@ -13209,12 +13384,6 @@ function CollectionPanel({ profile, stage, onBack }) {
     lifetimeRings: profile.lifetimeRings
   };
   const earnedBadges = BADGES.filter((badge) => badge.achieved(stats)).length;
-  const vehicles = [
-    { id: "AT-01", model: "ship" },
-    { id: "AT-02", model: "ship-at02" },
-    { id: "AT-03", model: "ship-at03" },
-    { id: "AT-X", model: "ship-atx" }
-  ];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen badges", style: worldStyle(stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars: totalStars, rings: profile.walletRings }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "badges-head", children: [
@@ -13261,22 +13430,24 @@ function CollectionPanel({ profile, stage, onBack }) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: badge.detail })
       ] }, badge.id);
     }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "hangar", children: vehicles.map(({ id, model }) => {
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "hangar", children: SHIP_IDS.map((id) => {
       const { price, stars } = SHIP_OFFERS[id];
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: cx("hangar-bay", price === 0 && "hangar-bay--active", totalStars < stars && "hangar-bay--hidden"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", model }),
+      const status = shipStatus(profile, id, driving);
+      return /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: cx("hangar-bay", status === "driving" && "hangar-bay--active", (status === "hidden" || waitsForReveal(profile, id)) && "hangar-bay--hidden"), onClick: () => onShip(id), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
-        price === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "TWINBURN" }),
-        price > 0 && totalStars < stars && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        status === "driving" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "DRIVING" }),
+        status === "owned" && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "OWNED" }),
+        status === "hidden" && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
           stars,
           " STARS"
         ] }),
-        price > 0 && totalStars >= stars && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { "aria-label": `${price} rings`, children: [
+        (status === "forsale" || status === "short") && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { "aria-label": `${price} rings`, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
           " ",
           price.toLocaleString("en-US")
         ] })
-      ] }, id);
+      ] }) }, id);
     }) })
   ] });
 }
@@ -13288,6 +13459,2889 @@ function MusicCredit({ className = "" }) {
     " ",
     "Converted to AAC, volume adjusted."
   ] });
+}
+const COVER_MS = 210;
+const REVEAL_MS = 300;
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function useWipe() {
+  const [phase, setPhase] = reactExports.useState("idle");
+  const busy = reactExports.useRef(false);
+  const timer = reactExports.useRef(0);
+  const frame = reactExports.useRef(0);
+  reactExports.useEffect(() => () => {
+    window.clearTimeout(timer.current);
+    cancelAnimationFrame(frame.current);
+    busy.current = false;
+  }, []);
+  const navigate = reactExports.useCallback((action) => {
+    if (busy.current) return;
+    if (prefersReducedMotion()) {
+      action();
+      return;
+    }
+    busy.current = true;
+    setPhase("cover");
+    timer.current = window.setTimeout(() => {
+      action();
+      frame.current = requestAnimationFrame(() => {
+        frame.current = requestAnimationFrame(() => {
+          setPhase("reveal");
+          busy.current = false;
+          timer.current = window.setTimeout(() => setPhase("idle"), REVEAL_MS);
+        });
+      });
+    }, COVER_MS);
+  }, []);
+  return { phase, navigate };
+}
+class RoomEnvironment extends Scene {
+  constructor() {
+    super();
+    this.name = "RoomEnvironment";
+    this.position.y = -3.5;
+    const geometry = new BoxGeometry();
+    geometry.deleteAttribute("uv");
+    const roomMaterial = new MeshStandardMaterial({ side: BackSide });
+    const boxMaterial = new MeshStandardMaterial();
+    const mainLight = new PointLight(16777215, 900, 28, 2);
+    mainLight.position.set(0.418, 16.199, 0.3);
+    this.add(mainLight);
+    const room = new Mesh(geometry, roomMaterial);
+    room.position.set(-0.757, 13.219, 0.717);
+    room.scale.set(31.713, 28.305, 28.591);
+    this.add(room);
+    const boxes = new InstancedMesh(geometry, boxMaterial, 6);
+    const transform = new Object3D();
+    transform.position.set(-10.906, 2.009, 1.846);
+    transform.rotation.set(0, -0.195, 0);
+    transform.scale.set(2.328, 7.905, 4.651);
+    transform.updateMatrix();
+    boxes.setMatrixAt(0, transform.matrix);
+    transform.position.set(-5.607, -0.754, -0.758);
+    transform.rotation.set(0, 0.994, 0);
+    transform.scale.set(1.97, 1.534, 3.955);
+    transform.updateMatrix();
+    boxes.setMatrixAt(1, transform.matrix);
+    transform.position.set(6.167, 0.857, 7.803);
+    transform.rotation.set(0, 0.561, 0);
+    transform.scale.set(3.927, 6.285, 3.687);
+    transform.updateMatrix();
+    boxes.setMatrixAt(2, transform.matrix);
+    transform.position.set(-2.017, 0.018, 6.124);
+    transform.rotation.set(0, 0.333, 0);
+    transform.scale.set(2.002, 4.566, 2.064);
+    transform.updateMatrix();
+    boxes.setMatrixAt(3, transform.matrix);
+    transform.position.set(2.291, -0.756, -2.621);
+    transform.rotation.set(0, -0.286, 0);
+    transform.scale.set(1.546, 1.552, 1.496);
+    transform.updateMatrix();
+    boxes.setMatrixAt(4, transform.matrix);
+    transform.position.set(-2.193, -0.369, -5.547);
+    transform.rotation.set(0, 0.516, 0);
+    transform.scale.set(3.875, 3.487, 2.986);
+    transform.updateMatrix();
+    boxes.setMatrixAt(5, transform.matrix);
+    this.add(boxes);
+    const light1 = new Mesh(geometry, createAreaLightMaterial(50));
+    light1.position.set(-16.116, 14.37, 8.208);
+    light1.scale.set(0.1, 2.428, 2.739);
+    this.add(light1);
+    const light2 = new Mesh(geometry, createAreaLightMaterial(50));
+    light2.position.set(-16.109, 18.021, -8.207);
+    light2.scale.set(0.1, 2.425, 2.751);
+    this.add(light2);
+    const light3 = new Mesh(geometry, createAreaLightMaterial(17));
+    light3.position.set(14.904, 12.198, -1.832);
+    light3.scale.set(0.15, 4.265, 6.331);
+    this.add(light3);
+    const light4 = new Mesh(geometry, createAreaLightMaterial(43));
+    light4.position.set(-0.462, 8.89, 14.52);
+    light4.scale.set(4.38, 5.441, 0.088);
+    this.add(light4);
+    const light5 = new Mesh(geometry, createAreaLightMaterial(20));
+    light5.position.set(3.235, 11.486, -12.541);
+    light5.scale.set(2.5, 2, 0.1);
+    this.add(light5);
+    const light6 = new Mesh(geometry, createAreaLightMaterial(100));
+    light6.position.set(0, 20, 0);
+    light6.scale.set(1, 0.1, 1);
+    this.add(light6);
+  }
+  /**
+   * Frees internal resources. This method should be called
+   * when the environment is no longer required.
+   */
+  dispose() {
+    const resources = /* @__PURE__ */ new Set();
+    this.traverse((object) => {
+      if (object.isMesh) {
+        resources.add(object.geometry);
+        resources.add(object.material);
+      }
+    });
+    for (const resource of resources) {
+      resource.dispose();
+    }
+  }
+}
+function createAreaLightMaterial(intensity) {
+  const material = new MeshLambertMaterial({
+    color: 0,
+    emissive: 16777215,
+    emissiveIntensity: intensity
+  });
+  return material;
+}
+function mergeGeometries(geometries, useGroups = false) {
+  const isIndexed = geometries[0].index !== null;
+  const attributesUsed = new Set(Object.keys(geometries[0].attributes));
+  const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
+  const attributes = {};
+  const morphAttributes = {};
+  const morphTargetsRelative = geometries[0].morphTargetsRelative;
+  const mergedGeometry = new BufferGeometry();
+  let offset = 0;
+  for (let i = 0; i < geometries.length; ++i) {
+    const geometry = geometries[i];
+    let attributesCount = 0;
+    if (isIndexed !== (geometry.index !== null)) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
+      return null;
+    }
+    for (const name in geometry.attributes) {
+      if (!attributesUsed.has(name)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
+        return null;
+      }
+      if (attributes[name] === void 0) attributes[name] = [];
+      attributes[name].push(geometry.attributes[name]);
+      attributesCount++;
+    }
+    if (attributesCount !== attributesUsed.size) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
+      return null;
+    }
+    if (morphTargetsRelative !== geometry.morphTargetsRelative) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
+      return null;
+    }
+    for (const name in geometry.morphAttributes) {
+      if (!morphAttributesUsed.has(name)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
+        return null;
+      }
+      if (morphAttributes[name] === void 0) morphAttributes[name] = [];
+      morphAttributes[name].push(geometry.morphAttributes[name]);
+    }
+    if (useGroups) {
+      let count2;
+      if (isIndexed) {
+        count2 = geometry.index.count;
+      } else if (geometry.attributes.position !== void 0) {
+        count2 = geometry.attributes.position.count;
+      } else {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
+        return null;
+      }
+      mergedGeometry.addGroup(offset, count2, i);
+      offset += count2;
+    }
+  }
+  if (isIndexed) {
+    let indexOffset = 0;
+    const mergedIndex = [];
+    for (let i = 0; i < geometries.length; ++i) {
+      const index = geometries[i].index;
+      for (let j = 0; j < index.count; ++j) {
+        mergedIndex.push(index.getX(j) + indexOffset);
+      }
+      indexOffset += geometries[i].attributes.position.count;
+    }
+    mergedGeometry.setIndex(mergedIndex);
+  }
+  for (const name in attributes) {
+    const mergedAttribute = mergeAttributes(attributes[name]);
+    if (!mergedAttribute) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
+      return null;
+    }
+    mergedGeometry.setAttribute(name, mergedAttribute);
+  }
+  for (const name in morphAttributes) {
+    const numMorphTargets = morphAttributes[name][0].length;
+    if (numMorphTargets === 0) break;
+    mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
+    mergedGeometry.morphAttributes[name] = [];
+    for (let i = 0; i < numMorphTargets; ++i) {
+      const morphAttributesToMerge = [];
+      for (let j = 0; j < morphAttributes[name].length; ++j) {
+        morphAttributesToMerge.push(morphAttributes[name][j][i]);
+      }
+      const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
+      if (!mergedMorphAttribute) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
+        return null;
+      }
+      mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
+    }
+  }
+  return mergedGeometry;
+}
+function mergeAttributes(attributes) {
+  let TypedArray;
+  let itemSize;
+  let normalized;
+  let gpuType = -1;
+  let arrayLength = 0;
+  for (let i = 0; i < attributes.length; ++i) {
+    const attribute = attributes[i];
+    if (TypedArray === void 0) TypedArray = attribute.array.constructor;
+    if (TypedArray !== attribute.array.constructor) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
+      return null;
+    }
+    if (itemSize === void 0) itemSize = attribute.itemSize;
+    if (itemSize !== attribute.itemSize) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
+      return null;
+    }
+    if (normalized === void 0) normalized = attribute.normalized;
+    if (normalized !== attribute.normalized) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
+      return null;
+    }
+    if (gpuType === -1) gpuType = attribute.gpuType;
+    if (gpuType !== attribute.gpuType) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
+      return null;
+    }
+    arrayLength += attribute.count * itemSize;
+  }
+  const array = new TypedArray(arrayLength);
+  const result = new BufferAttribute(array, itemSize, normalized);
+  let offset = 0;
+  for (let i = 0; i < attributes.length; ++i) {
+    const attribute = attributes[i];
+    if (attribute.isInterleavedBufferAttribute) {
+      const tupleOffset = offset / itemSize;
+      for (let j = 0, l = attribute.count; j < l; j++) {
+        for (let c = 0; c < itemSize; c++) {
+          const value = attribute.getComponent(j, c);
+          result.setComponent(j + tupleOffset, c, value);
+        }
+      }
+    } else {
+      array.set(attribute.array, offset);
+    }
+    offset += attribute.count * itemSize;
+  }
+  if (gpuType !== void 0) {
+    result.gpuType = gpuType;
+  }
+  return result;
+}
+function toTrianglesDrawMode(geometry, drawMode) {
+  if (drawMode === TrianglesDrawMode) {
+    console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
+    return geometry;
+  }
+  if (drawMode === TriangleFanDrawMode || drawMode === TriangleStripDrawMode) {
+    let index = geometry.getIndex();
+    if (index === null) {
+      const indices = [];
+      const position = geometry.getAttribute("position");
+      if (position !== void 0) {
+        for (let i = 0; i < position.count; i++) {
+          indices.push(i);
+        }
+        geometry.setIndex(indices);
+        index = geometry.getIndex();
+      } else {
+        console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Undefined position attribute. Processing not possible.");
+        return geometry;
+      }
+    }
+    const numberOfTriangles = index.count - 2;
+    const newIndices = [];
+    if (drawMode === TriangleFanDrawMode) {
+      for (let i = 1; i <= numberOfTriangles; i++) {
+        newIndices.push(index.getX(0));
+        newIndices.push(index.getX(i));
+        newIndices.push(index.getX(i + 1));
+      }
+    } else {
+      for (let i = 0; i < numberOfTriangles; i++) {
+        if (i % 2 === 0) {
+          newIndices.push(index.getX(i));
+          newIndices.push(index.getX(i + 1));
+          newIndices.push(index.getX(i + 2));
+        } else {
+          newIndices.push(index.getX(i + 2));
+          newIndices.push(index.getX(i + 1));
+          newIndices.push(index.getX(i));
+        }
+      }
+    }
+    if (newIndices.length / 3 !== numberOfTriangles) {
+      console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unable to generate correct amount of triangles.");
+    }
+    const newGeometry = geometry.clone();
+    newGeometry.setIndex(newIndices);
+    newGeometry.clearGroups();
+    return newGeometry;
+  } else {
+    console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", drawMode);
+    return geometry;
+  }
+}
+function clone(source) {
+  const sourceLookup = /* @__PURE__ */ new Map();
+  const cloneLookup = /* @__PURE__ */ new Map();
+  const clone2 = source.clone();
+  parallelTraverse(source, clone2, function(sourceNode, clonedNode) {
+    sourceLookup.set(clonedNode, sourceNode);
+    cloneLookup.set(sourceNode, clonedNode);
+  });
+  clone2.traverse(function(node) {
+    if (!node.isSkinnedMesh) return;
+    const clonedMesh = node;
+    const sourceMesh = sourceLookup.get(node);
+    const sourceBones = sourceMesh.skeleton.bones;
+    clonedMesh.skeleton = sourceMesh.skeleton.clone();
+    clonedMesh.bindMatrix.copy(sourceMesh.bindMatrix);
+    clonedMesh.skeleton.bones = sourceBones.map(function(bone) {
+      return cloneLookup.get(bone);
+    });
+    clonedMesh.bind(clonedMesh.skeleton, clonedMesh.bindMatrix);
+  });
+  return clone2;
+}
+function parallelTraverse(a, b, callback) {
+  callback(a, b);
+  for (let i = 0; i < a.children.length; i++) {
+    parallelTraverse(a.children[i], b.children[i], callback);
+  }
+}
+class GLTFLoader extends Loader {
+  /**
+   * Constructs a new glTF loader.
+   *
+   * @param {LoadingManager} [manager] - The loading manager.
+   */
+  constructor(manager2) {
+    super(manager2);
+    this.dracoLoader = null;
+    this.ktx2Loader = null;
+    this.meshoptDecoder = null;
+    this.pluginCallbacks = [];
+    this.register(function(parser) {
+      return new GLTFMaterialsClearcoatExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsDispersionExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureBasisUExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureWebPExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureAVIFExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsSheenExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsTransmissionExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsVolumeExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsIorExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsEmissiveStrengthExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsSpecularExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsIridescenceExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsAnisotropyExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsBumpExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFLightsExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshoptCompression(parser, EXTENSIONS.EXT_MESHOPT_COMPRESSION);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshoptCompression(parser, EXTENSIONS.KHR_MESHOPT_COMPRESSION);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshGpuInstancing(parser);
+    });
+  }
+  /**
+   * Starts loading from the given URL and passes the loaded glTF asset
+   * to the `onLoad()` callback.
+   *
+   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
+   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
+   * @param {onProgressCallback} onProgress - Executed while the loading is in progress.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   */
+  load(url, onLoad, onProgress, onError) {
+    const scope = this;
+    let resourcePath;
+    if (this.resourcePath !== "") {
+      resourcePath = this.resourcePath;
+    } else if (this.path !== "") {
+      const relativeUrl = LoaderUtils.extractUrlBase(url);
+      resourcePath = LoaderUtils.resolveURL(relativeUrl, this.path);
+    } else {
+      resourcePath = LoaderUtils.extractUrlBase(url);
+    }
+    this.manager.itemStart(url);
+    const _onError = function(e) {
+      if (onError) {
+        onError(e);
+      } else {
+        console.error(e);
+      }
+      scope.manager.itemError(url);
+      scope.manager.itemEnd(url);
+    };
+    const loader2 = new FileLoader(this.manager);
+    loader2.setPath(this.path);
+    loader2.setResponseType("arraybuffer");
+    loader2.setRequestHeader(this.requestHeader);
+    loader2.setWithCredentials(this.withCredentials);
+    loader2.load(url, function(data) {
+      try {
+        scope.parse(data, resourcePath, function(gltf) {
+          onLoad(gltf);
+          scope.manager.itemEnd(url);
+        }, _onError);
+      } catch (e) {
+        _onError(e);
+      }
+    }, onProgress, _onError);
+  }
+  /**
+   * Sets the given Draco loader to this loader. Required for decoding assets
+   * compressed with the `KHR_draco_mesh_compression` extension.
+   *
+   * @param {DRACOLoader} dracoLoader - The Draco loader to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setDRACOLoader(dracoLoader) {
+    this.dracoLoader = dracoLoader;
+    return this;
+  }
+  /**
+   * Sets the given KTX2 loader to this loader. Required for loading KTX2
+   * compressed textures.
+   *
+   * @param {KTX2Loader} ktx2Loader - The KTX2 loader to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setKTX2Loader(ktx2Loader) {
+    this.ktx2Loader = ktx2Loader;
+    return this;
+  }
+  /**
+   * Sets the given meshopt decoder. Required for decoding assets
+   * compressed with the `EXT_meshopt_compression` extension.
+   *
+   * @param {Object} meshoptDecoder - The meshopt decoder to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setMeshoptDecoder(meshoptDecoder) {
+    this.meshoptDecoder = meshoptDecoder;
+    return this;
+  }
+  /**
+   * Registers a plugin callback. This API is internally used to implement the various
+   * glTF extensions but can also used by third-party code to add additional logic
+   * to the loader.
+   *
+   * @param {function(parser:GLTFParser)} callback - The callback function to register.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  register(callback) {
+    if (this.pluginCallbacks.indexOf(callback) === -1) {
+      this.pluginCallbacks.push(callback);
+    }
+    return this;
+  }
+  /**
+   * Unregisters a plugin callback.
+   *
+   * @param {Function} callback - The callback function to unregister.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  unregister(callback) {
+    if (this.pluginCallbacks.indexOf(callback) !== -1) {
+      this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(callback), 1);
+    }
+    return this;
+  }
+  /**
+   * Parses the given glTF data and returns the resulting group.
+   *
+   * @param {string|ArrayBuffer} data - The raw glTF data.
+   * @param {string} path - The URL base path.
+   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   */
+  parse(data, path, onLoad, onError) {
+    let json;
+    const extensions = {};
+    const plugins = {};
+    const textDecoder = new TextDecoder();
+    if (typeof data === "string") {
+      json = JSON.parse(data);
+    } else if (data instanceof ArrayBuffer) {
+      const magic = textDecoder.decode(new Uint8Array(data, 0, 4));
+      if (magic === BINARY_EXTENSION_HEADER_MAGIC) {
+        try {
+          extensions[EXTENSIONS.KHR_BINARY_GLTF] = new GLTFBinaryExtension(data);
+        } catch (error) {
+          if (onError) onError(error);
+          return;
+        }
+        json = JSON.parse(extensions[EXTENSIONS.KHR_BINARY_GLTF].content);
+      } else {
+        json = JSON.parse(textDecoder.decode(data));
+      }
+    } else {
+      json = data;
+    }
+    if (json.asset === void 0 || json.asset.version[0] < 2) {
+      if (onError) onError(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported."));
+      return;
+    }
+    const parser = new GLTFParser(json, {
+      path: path || this.resourcePath || "",
+      crossOrigin: this.crossOrigin,
+      requestHeader: this.requestHeader,
+      manager: this.manager,
+      ktx2Loader: this.ktx2Loader,
+      meshoptDecoder: this.meshoptDecoder
+    });
+    parser.fileLoader.setRequestHeader(this.requestHeader);
+    for (let i = 0; i < this.pluginCallbacks.length; i++) {
+      const plugin = this.pluginCallbacks[i](parser);
+      if (!plugin.name) console.error("THREE.GLTFLoader: Invalid plugin found: missing name");
+      plugins[plugin.name] = plugin;
+      extensions[plugin.name] = true;
+    }
+    if (json.extensionsUsed) {
+      for (let i = 0; i < json.extensionsUsed.length; ++i) {
+        const extensionName = json.extensionsUsed[i];
+        const extensionsRequired = json.extensionsRequired || [];
+        switch (extensionName) {
+          case EXTENSIONS.KHR_MATERIALS_UNLIT:
+            extensions[extensionName] = new GLTFMaterialsUnlitExtension();
+            break;
+          case EXTENSIONS.KHR_DRACO_MESH_COMPRESSION:
+            extensions[extensionName] = new GLTFDracoMeshCompressionExtension(json, this.dracoLoader);
+            break;
+          case EXTENSIONS.KHR_TEXTURE_TRANSFORM:
+            extensions[extensionName] = new GLTFTextureTransformExtension();
+            break;
+          case EXTENSIONS.KHR_MESH_QUANTIZATION:
+            extensions[extensionName] = new GLTFMeshQuantizationExtension();
+            break;
+          default:
+            if (extensionsRequired.indexOf(extensionName) >= 0 && plugins[extensionName] === void 0) {
+              console.warn('THREE.GLTFLoader: Unknown extension "' + extensionName + '".');
+            }
+        }
+      }
+    }
+    parser.setExtensions(extensions);
+    parser.setPlugins(plugins);
+    parser.parse(onLoad, onError);
+  }
+  /**
+   * Async version of {@link GLTFLoader#parse}.
+   *
+   * @async
+   * @param {string|ArrayBuffer} data - The raw glTF data.
+   * @param {string} path - The URL base path.
+   * @return {Promise<GLTFLoader~LoadObject>} A Promise that resolves with the loaded glTF when the parsing has been finished.
+   */
+  parseAsync(data, path) {
+    const scope = this;
+    return new Promise(function(resolve, reject) {
+      scope.parse(data, path, resolve, reject);
+    });
+  }
+}
+function GLTFRegistry() {
+  let objects = {};
+  return {
+    get: function(key) {
+      return objects[key];
+    },
+    add: function(key, object) {
+      objects[key] = object;
+    },
+    remove: function(key) {
+      delete objects[key];
+    },
+    removeAll: function() {
+      objects = {};
+    }
+  };
+}
+function getMaterialExtension(parser, materialIndex, extensionName) {
+  const materialDef = parser.json.materials[materialIndex];
+  if (materialDef.extensions && materialDef.extensions[extensionName]) {
+    return materialDef.extensions[extensionName];
+  }
+  return null;
+}
+const EXTENSIONS = {
+  KHR_BINARY_GLTF: "KHR_binary_glTF",
+  KHR_DRACO_MESH_COMPRESSION: "KHR_draco_mesh_compression",
+  KHR_LIGHTS_PUNCTUAL: "KHR_lights_punctual",
+  KHR_MATERIALS_CLEARCOAT: "KHR_materials_clearcoat",
+  KHR_MATERIALS_DISPERSION: "KHR_materials_dispersion",
+  KHR_MATERIALS_IOR: "KHR_materials_ior",
+  KHR_MATERIALS_SHEEN: "KHR_materials_sheen",
+  KHR_MATERIALS_SPECULAR: "KHR_materials_specular",
+  KHR_MATERIALS_TRANSMISSION: "KHR_materials_transmission",
+  KHR_MATERIALS_IRIDESCENCE: "KHR_materials_iridescence",
+  KHR_MATERIALS_ANISOTROPY: "KHR_materials_anisotropy",
+  KHR_MATERIALS_UNLIT: "KHR_materials_unlit",
+  KHR_MATERIALS_VOLUME: "KHR_materials_volume",
+  KHR_TEXTURE_BASISU: "KHR_texture_basisu",
+  KHR_TEXTURE_TRANSFORM: "KHR_texture_transform",
+  KHR_MESH_QUANTIZATION: "KHR_mesh_quantization",
+  KHR_MATERIALS_EMISSIVE_STRENGTH: "KHR_materials_emissive_strength",
+  EXT_MATERIALS_BUMP: "EXT_materials_bump",
+  EXT_TEXTURE_WEBP: "EXT_texture_webp",
+  EXT_TEXTURE_AVIF: "EXT_texture_avif",
+  EXT_MESHOPT_COMPRESSION: "EXT_meshopt_compression",
+  KHR_MESHOPT_COMPRESSION: "KHR_meshopt_compression",
+  EXT_MESH_GPU_INSTANCING: "EXT_mesh_gpu_instancing"
+};
+class GLTFLightsExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_LIGHTS_PUNCTUAL;
+    this.cache = { refs: {}, uses: {} };
+  }
+  _markDefs() {
+    const parser = this.parser;
+    const nodeDefs = this.parser.json.nodes || [];
+    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
+      const nodeDef = nodeDefs[nodeIndex];
+      if (nodeDef.extensions && nodeDef.extensions[this.name] && nodeDef.extensions[this.name].light !== void 0) {
+        parser._addNodeRef(this.cache, nodeDef.extensions[this.name].light);
+      }
+    }
+  }
+  _loadLight(lightIndex) {
+    const parser = this.parser;
+    const cacheKey = "light:" + lightIndex;
+    let dependency = parser.cache.get(cacheKey);
+    if (dependency) return dependency;
+    const json = parser.json;
+    const extensions = json.extensions && json.extensions[this.name] || {};
+    const lightDefs = extensions.lights || [];
+    const lightDef = lightDefs[lightIndex];
+    let lightNode;
+    const color = new Color(16777215);
+    if (lightDef.color !== void 0) color.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
+    const range = lightDef.range !== void 0 ? lightDef.range : 0;
+    switch (lightDef.type) {
+      case "directional":
+        lightNode = new DirectionalLight(color);
+        lightNode.target.position.set(0, 0, -1);
+        lightNode.add(lightNode.target);
+        break;
+      case "point":
+        lightNode = new PointLight(color);
+        lightNode.distance = range;
+        break;
+      case "spot":
+        lightNode = new SpotLight(color);
+        lightNode.distance = range;
+        lightDef.spot = lightDef.spot || {};
+        lightDef.spot.innerConeAngle = lightDef.spot.innerConeAngle !== void 0 ? lightDef.spot.innerConeAngle : 0;
+        lightDef.spot.outerConeAngle = lightDef.spot.outerConeAngle !== void 0 ? lightDef.spot.outerConeAngle : Math.PI / 4;
+        lightNode.angle = lightDef.spot.outerConeAngle;
+        lightNode.penumbra = 1 - lightDef.spot.innerConeAngle / lightDef.spot.outerConeAngle;
+        lightNode.target.position.set(0, 0, -1);
+        lightNode.add(lightNode.target);
+        break;
+      default:
+        throw new Error("THREE.GLTFLoader: Unexpected light type: " + lightDef.type);
+    }
+    lightNode.position.set(0, 0, 0);
+    assignExtrasToUserData(lightNode, lightDef);
+    if (lightDef.intensity !== void 0) lightNode.intensity = lightDef.intensity;
+    lightNode.name = parser.createUniqueName(lightDef.name || "light_" + lightIndex);
+    dependency = Promise.resolve(lightNode);
+    parser.cache.add(cacheKey, dependency);
+    return dependency;
+  }
+  getDependency(type, index) {
+    if (type !== "light") return;
+    return this._loadLight(index);
+  }
+  createNodeAttachment(nodeIndex) {
+    const self2 = this;
+    const parser = this.parser;
+    const json = parser.json;
+    const nodeDef = json.nodes[nodeIndex];
+    const lightDef = nodeDef.extensions && nodeDef.extensions[this.name] || {};
+    const lightIndex = lightDef.light;
+    if (lightIndex === void 0) return null;
+    return this._loadLight(lightIndex).then(function(light) {
+      return parser._getNodeRef(self2.cache, lightIndex, light);
+    });
+  }
+}
+class GLTFMaterialsUnlitExtension {
+  constructor() {
+    this.name = EXTENSIONS.KHR_MATERIALS_UNLIT;
+  }
+  getMaterialType() {
+    return MeshBasicMaterial;
+  }
+  extendParams(materialParams, materialDef, parser) {
+    const pending = [];
+    materialParams.color = new Color(1, 1, 1);
+    materialParams.opacity = 1;
+    const metallicRoughness = materialDef.pbrMetallicRoughness;
+    if (metallicRoughness) {
+      if (Array.isArray(metallicRoughness.baseColorFactor)) {
+        const array = metallicRoughness.baseColorFactor;
+        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
+        materialParams.opacity = array[3];
+      }
+      if (metallicRoughness.baseColorTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
+      }
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsEmissiveStrengthExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_EMISSIVE_STRENGTH;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    if (extension.emissiveStrength !== void 0) {
+      materialParams.emissiveIntensity = extension.emissiveStrength;
+    }
+    return Promise.resolve();
+  }
+}
+class GLTFMaterialsClearcoatExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_CLEARCOAT;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.clearcoatFactor !== void 0) {
+      materialParams.clearcoat = extension.clearcoatFactor;
+    }
+    if (extension.clearcoatTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatMap", extension.clearcoatTexture));
+    }
+    if (extension.clearcoatRoughnessFactor !== void 0) {
+      materialParams.clearcoatRoughness = extension.clearcoatRoughnessFactor;
+    }
+    if (extension.clearcoatRoughnessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatRoughnessMap", extension.clearcoatRoughnessTexture));
+    }
+    if (extension.clearcoatNormalTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatNormalMap", extension.clearcoatNormalTexture));
+      if (extension.clearcoatNormalTexture.scale !== void 0) {
+        const scale = extension.clearcoatNormalTexture.scale;
+        materialParams.clearcoatNormalScale = new Vector2(scale, scale);
+      }
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsDispersionExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_DISPERSION;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    materialParams.dispersion = extension.dispersion !== void 0 ? extension.dispersion : 0;
+    return Promise.resolve();
+  }
+}
+class GLTFMaterialsIridescenceExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_IRIDESCENCE;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.iridescenceFactor !== void 0) {
+      materialParams.iridescence = extension.iridescenceFactor;
+    }
+    if (extension.iridescenceTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "iridescenceMap", extension.iridescenceTexture));
+    }
+    if (extension.iridescenceIor !== void 0) {
+      materialParams.iridescenceIOR = extension.iridescenceIor;
+    }
+    if (materialParams.iridescenceThicknessRange === void 0) {
+      materialParams.iridescenceThicknessRange = [100, 400];
+    }
+    if (extension.iridescenceThicknessMinimum !== void 0) {
+      materialParams.iridescenceThicknessRange[0] = extension.iridescenceThicknessMinimum;
+    }
+    if (extension.iridescenceThicknessMaximum !== void 0) {
+      materialParams.iridescenceThicknessRange[1] = extension.iridescenceThicknessMaximum;
+    }
+    if (extension.iridescenceThicknessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "iridescenceThicknessMap", extension.iridescenceThicknessTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsSheenExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_SHEEN;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.sheenColor = new Color(0, 0, 0);
+    materialParams.sheenRoughness = 0;
+    materialParams.sheen = 1;
+    if (extension.sheenColorFactor !== void 0) {
+      const colorFactor = extension.sheenColorFactor;
+      materialParams.sheenColor.setRGB(colorFactor[0], colorFactor[1], colorFactor[2], LinearSRGBColorSpace);
+    }
+    if (extension.sheenRoughnessFactor !== void 0) {
+      materialParams.sheenRoughness = extension.sheenRoughnessFactor;
+    }
+    if (extension.sheenColorTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "sheenColorMap", extension.sheenColorTexture, SRGBColorSpace));
+    }
+    if (extension.sheenRoughnessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "sheenRoughnessMap", extension.sheenRoughnessTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsTransmissionExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_TRANSMISSION;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.transmissionFactor !== void 0) {
+      materialParams.transmission = extension.transmissionFactor;
+    }
+    if (extension.transmissionTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "transmissionMap", extension.transmissionTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsVolumeExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_VOLUME;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.thickness = extension.thicknessFactor !== void 0 ? extension.thicknessFactor : 0;
+    if (extension.thicknessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "thicknessMap", extension.thicknessTexture));
+    }
+    materialParams.attenuationDistance = extension.attenuationDistance || Infinity;
+    const colorArray = extension.attenuationColor || [1, 1, 1];
+    materialParams.attenuationColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsIorExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_IOR;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    materialParams.ior = extension.ior !== void 0 ? extension.ior : 1.5;
+    return Promise.resolve();
+  }
+}
+class GLTFMaterialsSpecularExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_SPECULAR;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.specularIntensity = extension.specularFactor !== void 0 ? extension.specularFactor : 1;
+    if (extension.specularTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "specularIntensityMap", extension.specularTexture));
+    }
+    const colorArray = extension.specularColorFactor || [1, 1, 1];
+    materialParams.specularColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
+    if (extension.specularColorTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "specularColorMap", extension.specularColorTexture, SRGBColorSpace));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsBumpExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_MATERIALS_BUMP;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.bumpScale = extension.bumpFactor !== void 0 ? extension.bumpFactor : 1;
+    if (extension.bumpTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "bumpMap", extension.bumpTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFMaterialsAnisotropyExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_ANISOTROPY;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.anisotropyStrength !== void 0) {
+      materialParams.anisotropy = extension.anisotropyStrength;
+    }
+    if (extension.anisotropyRotation !== void 0) {
+      materialParams.anisotropyRotation = extension.anisotropyRotation;
+    }
+    if (extension.anisotropyTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "anisotropyMap", extension.anisotropyTexture));
+    }
+    return Promise.all(pending);
+  }
+}
+class GLTFTextureBasisUExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_TEXTURE_BASISU;
+  }
+  loadTexture(textureIndex) {
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[this.name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[this.name];
+    const loader2 = parser.options.ktx2Loader;
+    if (!loader2) {
+      if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
+        throw new Error("THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures");
+      } else {
+        return null;
+      }
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader2);
+  }
+}
+class GLTFTextureWebPExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_TEXTURE_WEBP;
+  }
+  loadTexture(textureIndex) {
+    const name = this.name;
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[name];
+    const source = json.images[extension.source];
+    let loader2 = parser.textureLoader;
+    if (source.uri) {
+      const handler = parser.options.manager.getHandler(source.uri);
+      if (handler !== null) loader2 = handler;
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader2);
+  }
+}
+class GLTFTextureAVIFExtension {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_TEXTURE_AVIF;
+  }
+  loadTexture(textureIndex) {
+    const name = this.name;
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[name];
+    const source = json.images[extension.source];
+    let loader2 = parser.textureLoader;
+    if (source.uri) {
+      const handler = parser.options.manager.getHandler(source.uri);
+      if (handler !== null) loader2 = handler;
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader2);
+  }
+}
+class GLTFMeshoptCompression {
+  constructor(parser, name) {
+    this.name = name;
+    this.parser = parser;
+  }
+  loadBufferView(index) {
+    const json = this.parser.json;
+    const bufferView = json.bufferViews[index];
+    if (bufferView.extensions && bufferView.extensions[this.name]) {
+      const extensionDef = bufferView.extensions[this.name];
+      const buffer = this.parser.getDependency("buffer", extensionDef.buffer);
+      const decoder = this.parser.options.meshoptDecoder;
+      if (!decoder || !decoder.supported) {
+        if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
+          throw new Error("THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files");
+        } else {
+          return null;
+        }
+      }
+      return buffer.then(function(res) {
+        const byteOffset = extensionDef.byteOffset || 0;
+        const byteLength = extensionDef.byteLength || 0;
+        const count2 = extensionDef.count;
+        const stride = extensionDef.byteStride;
+        const source = new Uint8Array(res, byteOffset, byteLength);
+        if (decoder.decodeGltfBufferAsync) {
+          return decoder.decodeGltfBufferAsync(count2, stride, source, extensionDef.mode, extensionDef.filter).then(function(res2) {
+            return res2.buffer;
+          });
+        } else {
+          return decoder.ready.then(function() {
+            const result = new ArrayBuffer(count2 * stride);
+            decoder.decodeGltfBuffer(new Uint8Array(result), count2, stride, source, extensionDef.mode, extensionDef.filter);
+            return result;
+          });
+        }
+      });
+    } else {
+      return null;
+    }
+  }
+}
+class GLTFMeshGpuInstancing {
+  constructor(parser) {
+    this.name = EXTENSIONS.EXT_MESH_GPU_INSTANCING;
+    this.parser = parser;
+  }
+  createNodeMesh(nodeIndex) {
+    const json = this.parser.json;
+    const nodeDef = json.nodes[nodeIndex];
+    if (!nodeDef.extensions || !nodeDef.extensions[this.name] || nodeDef.mesh === void 0) {
+      return null;
+    }
+    const meshDef = json.meshes[nodeDef.mesh];
+    for (const primitive of meshDef.primitives) {
+      if (primitive.mode !== WEBGL_CONSTANTS.TRIANGLES && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_STRIP && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_FAN && primitive.mode !== void 0) {
+        return null;
+      }
+    }
+    const extensionDef = nodeDef.extensions[this.name];
+    const attributesDef = extensionDef.attributes;
+    const pending = [];
+    const attributes = {};
+    for (const key in attributesDef) {
+      pending.push(this.parser.getDependency("accessor", attributesDef[key]).then((accessor) => {
+        attributes[key] = accessor;
+        return attributes[key];
+      }));
+    }
+    if (pending.length < 1) {
+      return null;
+    }
+    pending.push(this.parser.createNodeMesh(nodeIndex));
+    return Promise.all(pending).then((results) => {
+      const nodeObject = results.pop();
+      const meshes = nodeObject.isGroup ? nodeObject.children : [nodeObject];
+      const count2 = results[0].count;
+      const instancedMeshes = [];
+      for (const mesh of meshes) {
+        const m = new Matrix4();
+        const p = new Vector3();
+        const q = new Quaternion();
+        const s = new Vector3(1, 1, 1);
+        const instancedMesh = new InstancedMesh(mesh.geometry, mesh.material, count2);
+        for (let i = 0; i < count2; i++) {
+          if (attributes.TRANSLATION) {
+            p.fromBufferAttribute(attributes.TRANSLATION, i);
+          }
+          if (attributes.ROTATION) {
+            q.fromBufferAttribute(attributes.ROTATION, i);
+          }
+          if (attributes.SCALE) {
+            s.fromBufferAttribute(attributes.SCALE, i);
+          }
+          instancedMesh.setMatrixAt(i, m.compose(p, q, s));
+        }
+        for (const attributeName in attributes) {
+          if (attributeName === "_COLOR_0") {
+            const attr = attributes[attributeName];
+            instancedMesh.instanceColor = new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized);
+          } else if (attributeName !== "TRANSLATION" && attributeName !== "ROTATION" && attributeName !== "SCALE") {
+            mesh.geometry.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+        Object3D.prototype.copy.call(instancedMesh, mesh);
+        this.parser.assignFinalMaterial(instancedMesh);
+        instancedMeshes.push(instancedMesh);
+      }
+      if (nodeObject.isGroup) {
+        nodeObject.clear();
+        nodeObject.add(...instancedMeshes);
+        return nodeObject;
+      }
+      return instancedMeshes[0];
+    });
+  }
+}
+const BINARY_EXTENSION_HEADER_MAGIC = "glTF";
+const BINARY_EXTENSION_HEADER_LENGTH = 12;
+const BINARY_EXTENSION_CHUNK_TYPES = { JSON: 1313821514, BIN: 5130562 };
+class GLTFBinaryExtension {
+  constructor(data) {
+    this.name = EXTENSIONS.KHR_BINARY_GLTF;
+    this.content = null;
+    this.body = null;
+    const headerView = new DataView(data, 0, BINARY_EXTENSION_HEADER_LENGTH);
+    const textDecoder = new TextDecoder();
+    this.header = {
+      magic: textDecoder.decode(new Uint8Array(data.slice(0, 4))),
+      version: headerView.getUint32(4, true),
+      length: headerView.getUint32(8, true)
+    };
+    if (this.header.magic !== BINARY_EXTENSION_HEADER_MAGIC) {
+      throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");
+    } else if (this.header.version < 2) {
+      throw new Error("THREE.GLTFLoader: Legacy binary file detected.");
+    }
+    const chunkContentsLength = this.header.length - BINARY_EXTENSION_HEADER_LENGTH;
+    const chunkView = new DataView(data, BINARY_EXTENSION_HEADER_LENGTH);
+    let chunkIndex = 0;
+    while (chunkIndex < chunkContentsLength) {
+      const chunkLength = chunkView.getUint32(chunkIndex, true);
+      chunkIndex += 4;
+      const chunkType = chunkView.getUint32(chunkIndex, true);
+      chunkIndex += 4;
+      if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.JSON) {
+        const contentArray = new Uint8Array(data, BINARY_EXTENSION_HEADER_LENGTH + chunkIndex, chunkLength);
+        this.content = textDecoder.decode(contentArray);
+      } else if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.BIN) {
+        const byteOffset = BINARY_EXTENSION_HEADER_LENGTH + chunkIndex;
+        this.body = data.slice(byteOffset, byteOffset + chunkLength);
+      }
+      chunkIndex += chunkLength;
+    }
+    if (this.content === null) {
+      throw new Error("THREE.GLTFLoader: JSON content not found.");
+    }
+  }
+}
+class GLTFDracoMeshCompressionExtension {
+  constructor(json, dracoLoader) {
+    if (!dracoLoader) {
+      throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");
+    }
+    this.name = EXTENSIONS.KHR_DRACO_MESH_COMPRESSION;
+    this.json = json;
+    this.dracoLoader = dracoLoader;
+    this.dracoLoader.preload();
+  }
+  decodePrimitive(primitive, parser) {
+    const json = this.json;
+    const dracoLoader = this.dracoLoader;
+    const bufferViewIndex = primitive.extensions[this.name].bufferView;
+    const gltfAttributeMap = primitive.extensions[this.name].attributes;
+    const threeAttributeMap = {};
+    const attributeNormalizedMap = {};
+    const attributeTypeMap = {};
+    for (const attributeName in gltfAttributeMap) {
+      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
+      threeAttributeMap[threeAttributeName] = gltfAttributeMap[attributeName];
+    }
+    for (const attributeName in primitive.attributes) {
+      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
+      if (gltfAttributeMap[attributeName] !== void 0) {
+        const accessorDef = json.accessors[primitive.attributes[attributeName]];
+        const componentType = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+        attributeTypeMap[threeAttributeName] = componentType.name;
+        attributeNormalizedMap[threeAttributeName] = accessorDef.normalized === true;
+      }
+    }
+    return parser.getDependency("bufferView", bufferViewIndex).then(function(bufferView) {
+      return new Promise(function(resolve, reject) {
+        dracoLoader.decodeDracoFile(bufferView, function(geometry) {
+          for (const attributeName in geometry.attributes) {
+            const attribute = geometry.attributes[attributeName];
+            const normalized = attributeNormalizedMap[attributeName];
+            if (normalized !== void 0) attribute.normalized = normalized;
+          }
+          resolve(geometry);
+        }, threeAttributeMap, attributeTypeMap, LinearSRGBColorSpace, reject);
+      });
+    });
+  }
+}
+class GLTFTextureTransformExtension {
+  constructor() {
+    this.name = EXTENSIONS.KHR_TEXTURE_TRANSFORM;
+  }
+  extendTexture(texture, transform) {
+    if ((transform.texCoord === void 0 || transform.texCoord === texture.channel) && transform.offset === void 0 && transform.rotation === void 0 && transform.scale === void 0) {
+      return texture;
+    }
+    texture = texture.clone();
+    if (transform.texCoord !== void 0) {
+      texture.channel = transform.texCoord;
+    }
+    if (transform.offset !== void 0) {
+      texture.offset.fromArray(transform.offset);
+    }
+    if (transform.rotation !== void 0) {
+      texture.rotation = transform.rotation;
+    }
+    if (transform.scale !== void 0) {
+      texture.repeat.fromArray(transform.scale);
+    }
+    texture.needsUpdate = true;
+    return texture;
+  }
+}
+class GLTFMeshQuantizationExtension {
+  constructor() {
+    this.name = EXTENSIONS.KHR_MESH_QUANTIZATION;
+  }
+}
+class GLTFCubicSplineInterpolant extends Interpolant {
+  constructor(parameterPositions, sampleValues, sampleSize, resultBuffer) {
+    super(parameterPositions, sampleValues, sampleSize, resultBuffer);
+  }
+  copySampleValue_(index) {
+    const result = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index * valueSize * 3 + valueSize;
+    for (let i = 0; i !== valueSize; i++) {
+      result[i] = values[offset + i];
+    }
+    return result;
+  }
+  interpolate_(i1, t0, t, t1) {
+    const result = this.resultBuffer;
+    const values = this.sampleValues;
+    const stride = this.valueSize;
+    const stride2 = stride * 2;
+    const stride3 = stride * 3;
+    const td = t1 - t0;
+    const p = (t - t0) / td;
+    const pp = p * p;
+    const ppp = pp * p;
+    const offset1 = i1 * stride3;
+    const offset0 = offset1 - stride3;
+    const s2 = -2 * ppp + 3 * pp;
+    const s3 = ppp - pp;
+    const s0 = 1 - s2;
+    const s1 = s3 - pp + p;
+    for (let i = 0; i !== stride; i++) {
+      const p0 = values[offset0 + i + stride];
+      const m0 = values[offset0 + i + stride2] * td;
+      const p1 = values[offset1 + i + stride];
+      const m1 = values[offset1 + i] * td;
+      result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
+    }
+    return result;
+  }
+}
+const _quaternion = new Quaternion();
+class GLTFCubicSplineQuaternionInterpolant extends GLTFCubicSplineInterpolant {
+  interpolate_(i1, t0, t, t1) {
+    const result = super.interpolate_(i1, t0, t, t1);
+    _quaternion.fromArray(result).normalize().toArray(result);
+    return result;
+  }
+}
+const WEBGL_CONSTANTS = {
+  POINTS: 0,
+  LINES: 1,
+  LINE_LOOP: 2,
+  LINE_STRIP: 3,
+  TRIANGLES: 4,
+  TRIANGLE_STRIP: 5,
+  TRIANGLE_FAN: 6
+};
+const WEBGL_COMPONENT_TYPES = {
+  5120: Int8Array,
+  5121: Uint8Array,
+  5122: Int16Array,
+  5123: Uint16Array,
+  5125: Uint32Array,
+  5126: Float32Array
+};
+const WEBGL_FILTERS = {
+  9728: NearestFilter,
+  9729: LinearFilter,
+  9984: NearestMipmapNearestFilter,
+  9985: LinearMipmapNearestFilter,
+  9986: NearestMipmapLinearFilter,
+  9987: LinearMipmapLinearFilter
+};
+const WEBGL_WRAPPINGS = {
+  33071: ClampToEdgeWrapping,
+  33648: MirroredRepeatWrapping,
+  10497: RepeatWrapping
+};
+const WEBGL_TYPE_SIZES = {
+  "SCALAR": 1,
+  "VEC2": 2,
+  "VEC3": 3,
+  "VEC4": 4,
+  "MAT2": 4,
+  "MAT3": 9,
+  "MAT4": 16
+};
+const ATTRIBUTES = {
+  POSITION: "position",
+  NORMAL: "normal",
+  TANGENT: "tangent",
+  TEXCOORD_0: "uv",
+  TEXCOORD_1: "uv1",
+  TEXCOORD_2: "uv2",
+  TEXCOORD_3: "uv3",
+  COLOR_0: "color",
+  WEIGHTS_0: "skinWeight",
+  JOINTS_0: "skinIndex"
+};
+const PATH_PROPERTIES = {
+  scale: "scale",
+  translation: "position",
+  rotation: "quaternion",
+  weights: "morphTargetInfluences"
+};
+const INTERPOLATION = {
+  CUBICSPLINE: void 0,
+  // We use a custom interpolant (GLTFCubicSplineInterpolation) for CUBICSPLINE tracks. Each
+  // keyframe track will be initialized with a default interpolation type, then modified.
+  LINEAR: InterpolateLinear,
+  STEP: InterpolateDiscrete
+};
+const ALPHA_MODES = {
+  OPAQUE: "OPAQUE",
+  MASK: "MASK",
+  BLEND: "BLEND"
+};
+function createDefaultMaterial(cache2) {
+  if (cache2["DefaultMaterial"] === void 0) {
+    cache2["DefaultMaterial"] = new MeshStandardMaterial({
+      color: 16777215,
+      emissive: 0,
+      metalness: 1,
+      roughness: 1,
+      transparent: false,
+      depthTest: true,
+      side: FrontSide
+    });
+  }
+  return cache2["DefaultMaterial"];
+}
+function addUnknownExtensionsToUserData(knownExtensions, object, objectDef) {
+  for (const name in objectDef.extensions) {
+    if (knownExtensions[name] === void 0) {
+      object.userData.gltfExtensions = object.userData.gltfExtensions || {};
+      object.userData.gltfExtensions[name] = objectDef.extensions[name];
+    }
+  }
+}
+function assignExtrasToUserData(object, gltfDef) {
+  if (gltfDef.extras !== void 0) {
+    if (typeof gltfDef.extras === "object") {
+      Object.assign(object.userData, gltfDef.extras);
+    } else {
+      console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, " + gltfDef.extras);
+    }
+  }
+}
+function addMorphTargets(geometry, targets, parser) {
+  let hasMorphPosition = false;
+  let hasMorphNormal = false;
+  let hasMorphColor = false;
+  for (let i = 0, il = targets.length; i < il; i++) {
+    const target = targets[i];
+    if (target.POSITION !== void 0) hasMorphPosition = true;
+    if (target.NORMAL !== void 0) hasMorphNormal = true;
+    if (target.COLOR_0 !== void 0) hasMorphColor = true;
+    if (hasMorphPosition && hasMorphNormal && hasMorphColor) break;
+  }
+  if (!hasMorphPosition && !hasMorphNormal && !hasMorphColor) return Promise.resolve(geometry);
+  const pendingPositionAccessors = [];
+  const pendingNormalAccessors = [];
+  const pendingColorAccessors = [];
+  for (let i = 0, il = targets.length; i < il; i++) {
+    const target = targets[i];
+    if (hasMorphPosition) {
+      const pendingAccessor = target.POSITION !== void 0 ? parser.getDependency("accessor", target.POSITION) : geometry.attributes.position;
+      pendingPositionAccessors.push(pendingAccessor);
+    }
+    if (hasMorphNormal) {
+      const pendingAccessor = target.NORMAL !== void 0 ? parser.getDependency("accessor", target.NORMAL) : geometry.attributes.normal;
+      pendingNormalAccessors.push(pendingAccessor);
+    }
+    if (hasMorphColor) {
+      const pendingAccessor = target.COLOR_0 !== void 0 ? parser.getDependency("accessor", target.COLOR_0) : geometry.attributes.color;
+      pendingColorAccessors.push(pendingAccessor);
+    }
+  }
+  return Promise.all([
+    Promise.all(pendingPositionAccessors),
+    Promise.all(pendingNormalAccessors),
+    Promise.all(pendingColorAccessors)
+  ]).then(function(accessors) {
+    const morphPositions = accessors[0];
+    const morphNormals = accessors[1];
+    const morphColors = accessors[2];
+    if (hasMorphPosition) geometry.morphAttributes.position = morphPositions;
+    if (hasMorphNormal) geometry.morphAttributes.normal = morphNormals;
+    if (hasMorphColor) geometry.morphAttributes.color = morphColors;
+    geometry.morphTargetsRelative = true;
+    return geometry;
+  });
+}
+function updateMorphTargets(mesh, meshDef) {
+  mesh.updateMorphTargets();
+  if (meshDef.weights !== void 0) {
+    for (let i = 0, il = meshDef.weights.length; i < il; i++) {
+      mesh.morphTargetInfluences[i] = meshDef.weights[i];
+    }
+  }
+  if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
+    const targetNames = meshDef.extras.targetNames;
+    if (mesh.morphTargetInfluences.length === targetNames.length) {
+      mesh.morphTargetDictionary = {};
+      for (let i = 0, il = targetNames.length; i < il; i++) {
+        mesh.morphTargetDictionary[targetNames[i]] = i;
+      }
+    } else {
+      console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
+    }
+  }
+}
+function createPrimitiveKey(primitiveDef) {
+  let geometryKey;
+  const dracoExtension = primitiveDef.extensions && primitiveDef.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION];
+  if (dracoExtension) {
+    geometryKey = "draco:" + dracoExtension.bufferView + ":" + dracoExtension.indices + ":" + createAttributesKey(dracoExtension.attributes);
+  } else {
+    geometryKey = primitiveDef.indices + ":" + createAttributesKey(primitiveDef.attributes) + ":" + primitiveDef.mode;
+  }
+  if (primitiveDef.targets !== void 0) {
+    for (let i = 0, il = primitiveDef.targets.length; i < il; i++) {
+      geometryKey += ":" + createAttributesKey(primitiveDef.targets[i]);
+    }
+  }
+  return geometryKey;
+}
+function createAttributesKey(attributes) {
+  let attributesKey = "";
+  const keys = Object.keys(attributes).sort();
+  for (let i = 0, il = keys.length; i < il; i++) {
+    attributesKey += keys[i] + ":" + attributes[keys[i]] + ";";
+  }
+  return attributesKey;
+}
+function getNormalizedComponentScale(constructor) {
+  switch (constructor) {
+    case Int8Array:
+      return 1 / 127;
+    case Uint8Array:
+      return 1 / 255;
+    case Int16Array:
+      return 1 / 32767;
+    case Uint16Array:
+      return 1 / 65535;
+    default:
+      throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.");
+  }
+}
+function getImageURIMimeType(uri) {
+  if (uri.search(/\.jpe?g($|\?)/i) > 0 || uri.search(/^data\:image\/jpeg/) === 0) return "image/jpeg";
+  if (uri.search(/\.webp($|\?)/i) > 0 || uri.search(/^data\:image\/webp/) === 0) return "image/webp";
+  if (uri.search(/\.ktx2($|\?)/i) > 0 || uri.search(/^data\:image\/ktx2/) === 0) return "image/ktx2";
+  return "image/png";
+}
+const _identityMatrix = new Matrix4();
+class GLTFParser {
+  constructor(json = {}, options = {}) {
+    this.json = json;
+    this.extensions = {};
+    this.plugins = {};
+    this.options = options;
+    this.cache = new GLTFRegistry();
+    this.associations = /* @__PURE__ */ new Map();
+    this.primitiveCache = {};
+    this.nodeCache = {};
+    this.meshCache = { refs: {}, uses: {} };
+    this.cameraCache = { refs: {}, uses: {} };
+    this.lightCache = { refs: {}, uses: {} };
+    this.sourceCache = {};
+    this.textureCache = {};
+    this.nodeNamesUsed = {};
+    let isSafari = false;
+    let safariVersion = -1;
+    let isFirefox = false;
+    let firefoxVersion = -1;
+    if (typeof navigator !== "undefined" && typeof navigator.userAgent !== "undefined") {
+      const userAgent = navigator.userAgent;
+      isSafari = /^((?!chrome|android).)*safari/i.test(userAgent) === true;
+      const safariMatch = userAgent.match(/Version\/(\d+)/);
+      safariVersion = isSafari && safariMatch ? parseInt(safariMatch[1], 10) : -1;
+      isFirefox = userAgent.indexOf("Firefox") > -1;
+      firefoxVersion = isFirefox ? userAgent.match(/Firefox\/([0-9]+)\./)[1] : -1;
+    }
+    if (typeof createImageBitmap === "undefined" || isSafari && safariVersion < 17 || isFirefox && firefoxVersion < 98) {
+      this.textureLoader = new TextureLoader(this.options.manager);
+    } else {
+      this.textureLoader = new ImageBitmapLoader(this.options.manager);
+    }
+    this.textureLoader.setCrossOrigin(this.options.crossOrigin);
+    this.textureLoader.setRequestHeader(this.options.requestHeader);
+    this.fileLoader = new FileLoader(this.options.manager);
+    this.fileLoader.setResponseType("arraybuffer");
+    if (this.options.crossOrigin === "use-credentials") {
+      this.fileLoader.setWithCredentials(true);
+    }
+  }
+  setExtensions(extensions) {
+    this.extensions = extensions;
+  }
+  setPlugins(plugins) {
+    this.plugins = plugins;
+  }
+  parse(onLoad, onError) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    this.cache.removeAll();
+    this.nodeCache = {};
+    this._invokeAll(function(ext) {
+      return ext._markDefs && ext._markDefs();
+    });
+    Promise.all(this._invokeAll(function(ext) {
+      return ext.beforeRoot && ext.beforeRoot();
+    })).then(function() {
+      return Promise.all([
+        parser.getDependencies("scene"),
+        parser.getDependencies("animation"),
+        parser.getDependencies("camera")
+      ]);
+    }).then(function(dependencies) {
+      const result = {
+        scene: dependencies[0][json.scene || 0],
+        scenes: dependencies[0],
+        animations: dependencies[1],
+        cameras: dependencies[2],
+        asset: json.asset,
+        parser,
+        userData: {}
+      };
+      addUnknownExtensionsToUserData(extensions, result, json);
+      assignExtrasToUserData(result, json);
+      return Promise.all(parser._invokeAll(function(ext) {
+        return ext.afterRoot && ext.afterRoot(result);
+      })).then(function() {
+        for (const scene of result.scenes) {
+          scene.updateMatrixWorld();
+        }
+        onLoad(result);
+      });
+    }).catch(onError);
+  }
+  /**
+   * Marks the special nodes/meshes in json for efficient parse.
+   *
+   * @private
+   */
+  _markDefs() {
+    const nodeDefs = this.json.nodes || [];
+    const skinDefs = this.json.skins || [];
+    const meshDefs = this.json.meshes || [];
+    for (let skinIndex = 0, skinLength = skinDefs.length; skinIndex < skinLength; skinIndex++) {
+      const joints = skinDefs[skinIndex].joints;
+      for (let i = 0, il = joints.length; i < il; i++) {
+        nodeDefs[joints[i]].isBone = true;
+      }
+    }
+    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
+      const nodeDef = nodeDefs[nodeIndex];
+      if (nodeDef.mesh !== void 0) {
+        this._addNodeRef(this.meshCache, nodeDef.mesh);
+        if (nodeDef.skin !== void 0) {
+          meshDefs[nodeDef.mesh].isSkinnedMesh = true;
+        }
+      }
+      if (nodeDef.camera !== void 0) {
+        this._addNodeRef(this.cameraCache, nodeDef.camera);
+      }
+    }
+  }
+  /**
+   * Counts references to shared node / Object3D resources. These resources
+   * can be reused, or "instantiated", at multiple nodes in the scene
+   * hierarchy. Mesh, Camera, and Light instances are instantiated and must
+   * be marked. Non-scenegraph resources (like Materials, Geometries, and
+   * Textures) can be reused directly and are not marked here.
+   *
+   * Example: CesiumMilkTruck sample model reuses "Wheel" meshes.
+   *
+   * @private
+   * @param {Object} cache
+   * @param {Object3D} index
+   */
+  _addNodeRef(cache2, index) {
+    if (index === void 0) return;
+    if (cache2.refs[index] === void 0) {
+      cache2.refs[index] = cache2.uses[index] = 0;
+    }
+    cache2.refs[index]++;
+  }
+  /**
+   * Returns a reference to a shared resource, cloning it if necessary.
+   *
+   * @private
+   * @param {Object} cache
+   * @param {number} index
+   * @param {Object} object
+   * @return {Object}
+   */
+  _getNodeRef(cache2, index, object) {
+    if (cache2.refs[index] <= 1) return object;
+    const ref = object.clone();
+    const updateMappings = (original, clone2) => {
+      const mappings = this.associations.get(original);
+      if (mappings != null) {
+        this.associations.set(clone2, mappings);
+      }
+      for (const [i, child] of original.children.entries()) {
+        updateMappings(child, clone2.children[i]);
+      }
+    };
+    updateMappings(object, ref);
+    ref.name += "_instance_" + cache2.uses[index]++;
+    return ref;
+  }
+  _invokeOne(func) {
+    const extensions = Object.values(this.plugins);
+    extensions.push(this);
+    for (let i = 0; i < extensions.length; i++) {
+      const result = func(extensions[i]);
+      if (result) return result;
+    }
+    return null;
+  }
+  _invokeAll(func) {
+    const extensions = Object.values(this.plugins);
+    extensions.unshift(this);
+    const pending = [];
+    for (let i = 0; i < extensions.length; i++) {
+      const result = func(extensions[i]);
+      if (result) pending.push(result);
+    }
+    return pending;
+  }
+  /**
+   * Requests the specified dependency asynchronously, with caching.
+   *
+   * @private
+   * @param {string} type
+   * @param {number} index
+   * @return {Promise<Object3D|Material|Texture|AnimationClip|ArrayBuffer|Object>}
+   */
+  getDependency(type, index) {
+    const cacheKey = type + ":" + index;
+    let dependency = this.cache.get(cacheKey);
+    if (!dependency) {
+      switch (type) {
+        case "scene":
+          dependency = this.loadScene(index);
+          break;
+        case "node":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadNode && ext.loadNode(index);
+          });
+          break;
+        case "mesh":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadMesh && ext.loadMesh(index);
+          });
+          break;
+        case "accessor":
+          dependency = this.loadAccessor(index);
+          break;
+        case "bufferView":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadBufferView && ext.loadBufferView(index);
+          });
+          break;
+        case "buffer":
+          dependency = this.loadBuffer(index);
+          break;
+        case "material":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadMaterial && ext.loadMaterial(index);
+          });
+          break;
+        case "texture":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadTexture && ext.loadTexture(index);
+          });
+          break;
+        case "skin":
+          dependency = this.loadSkin(index);
+          break;
+        case "animation":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadAnimation && ext.loadAnimation(index);
+          });
+          break;
+        case "camera":
+          dependency = this.loadCamera(index);
+          break;
+        default:
+          dependency = this._invokeOne(function(ext) {
+            return ext != this && ext.getDependency && ext.getDependency(type, index);
+          });
+          if (!dependency) {
+            throw new Error("Unknown type: " + type);
+          }
+          break;
+      }
+      this.cache.add(cacheKey, dependency);
+    }
+    return dependency;
+  }
+  /**
+   * Requests all dependencies of the specified type asynchronously, with caching.
+   *
+   * @private
+   * @param {string} type
+   * @return {Promise<Array<Object>>}
+   */
+  getDependencies(type) {
+    let dependencies = this.cache.get(type);
+    if (!dependencies) {
+      const parser = this;
+      const defs = this.json[type + (type === "mesh" ? "es" : "s")] || [];
+      dependencies = Promise.all(defs.map(function(def, index) {
+        return parser.getDependency(type, index);
+      }));
+      this.cache.add(type, dependencies);
+    }
+    return dependencies;
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
+   *
+   * @private
+   * @param {number} bufferIndex
+   * @return {Promise<ArrayBuffer>}
+   */
+  loadBuffer(bufferIndex) {
+    const bufferDef = this.json.buffers[bufferIndex];
+    const loader2 = this.fileLoader;
+    if (bufferDef.type && bufferDef.type !== "arraybuffer") {
+      throw new Error("THREE.GLTFLoader: " + bufferDef.type + " buffer type is not supported.");
+    }
+    if (bufferDef.uri === void 0 && bufferIndex === 0) {
+      return Promise.resolve(this.extensions[EXTENSIONS.KHR_BINARY_GLTF].body);
+    }
+    const options = this.options;
+    return new Promise(function(resolve, reject) {
+      loader2.load(LoaderUtils.resolveURL(bufferDef.uri, options.path), resolve, void 0, function() {
+        reject(new Error('THREE.GLTFLoader: Failed to load buffer "' + bufferDef.uri + '".'));
+      });
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
+   *
+   * @private
+   * @param {number} bufferViewIndex
+   * @return {Promise<ArrayBuffer>}
+   */
+  loadBufferView(bufferViewIndex) {
+    const bufferViewDef = this.json.bufferViews[bufferViewIndex];
+    return this.getDependency("buffer", bufferViewDef.buffer).then(function(buffer) {
+      const byteLength = bufferViewDef.byteLength || 0;
+      const byteOffset = bufferViewDef.byteOffset || 0;
+      return buffer.slice(byteOffset, byteOffset + byteLength);
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#accessors
+   *
+   * @private
+   * @param {number} accessorIndex
+   * @return {Promise<BufferAttribute|InterleavedBufferAttribute>}
+   */
+  loadAccessor(accessorIndex) {
+    const parser = this;
+    const json = this.json;
+    const accessorDef = this.json.accessors[accessorIndex];
+    if (accessorDef.bufferView === void 0 && accessorDef.sparse === void 0) {
+      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
+      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+      const normalized = accessorDef.normalized === true;
+      const array = new TypedArray(accessorDef.count * itemSize);
+      return Promise.resolve(new BufferAttribute(array, itemSize, normalized));
+    }
+    const pendingBufferViews = [];
+    if (accessorDef.bufferView !== void 0) {
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.bufferView));
+    } else {
+      pendingBufferViews.push(null);
+    }
+    if (accessorDef.sparse !== void 0) {
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.indices.bufferView));
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.values.bufferView));
+    }
+    return Promise.all(pendingBufferViews).then(function(bufferViews) {
+      const bufferView = bufferViews[0];
+      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
+      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+      const elementBytes = TypedArray.BYTES_PER_ELEMENT;
+      const itemBytes = elementBytes * itemSize;
+      const byteOffset = accessorDef.byteOffset || 0;
+      const byteStride = accessorDef.bufferView !== void 0 ? json.bufferViews[accessorDef.bufferView].byteStride : void 0;
+      const normalized = accessorDef.normalized === true;
+      let array, bufferAttribute;
+      if (byteStride && byteStride !== itemBytes) {
+        const ibSlice = Math.floor(byteOffset / byteStride);
+        const ibCacheKey = "InterleavedBuffer:" + accessorDef.bufferView + ":" + accessorDef.componentType + ":" + ibSlice + ":" + accessorDef.count;
+        let ib = parser.cache.get(ibCacheKey);
+        if (!ib) {
+          array = new TypedArray(bufferView, ibSlice * byteStride, accessorDef.count * byteStride / elementBytes);
+          ib = new InterleavedBuffer(array, byteStride / elementBytes);
+          parser.cache.add(ibCacheKey, ib);
+        }
+        bufferAttribute = new InterleavedBufferAttribute(ib, itemSize, byteOffset % byteStride / elementBytes, normalized);
+      } else {
+        if (bufferView === null) {
+          array = new TypedArray(accessorDef.count * itemSize);
+        } else {
+          array = new TypedArray(bufferView, byteOffset, accessorDef.count * itemSize);
+        }
+        bufferAttribute = new BufferAttribute(array, itemSize, normalized);
+      }
+      if (accessorDef.sparse !== void 0) {
+        const itemSizeIndices = WEBGL_TYPE_SIZES.SCALAR;
+        const TypedArrayIndices = WEBGL_COMPONENT_TYPES[accessorDef.sparse.indices.componentType];
+        const byteOffsetIndices = accessorDef.sparse.indices.byteOffset || 0;
+        const byteOffsetValues = accessorDef.sparse.values.byteOffset || 0;
+        const sparseIndices = new TypedArrayIndices(bufferViews[1], byteOffsetIndices, accessorDef.sparse.count * itemSizeIndices);
+        const sparseValues = new TypedArray(bufferViews[2], byteOffsetValues, accessorDef.sparse.count * itemSize);
+        if (bufferView !== null) {
+          bufferAttribute = new BufferAttribute(bufferAttribute.array.slice(), bufferAttribute.itemSize, bufferAttribute.normalized);
+        }
+        bufferAttribute.normalized = false;
+        for (let i = 0, il = sparseIndices.length; i < il; i++) {
+          const index = sparseIndices[i];
+          bufferAttribute.setX(index, sparseValues[i * itemSize]);
+          if (itemSize >= 2) bufferAttribute.setY(index, sparseValues[i * itemSize + 1]);
+          if (itemSize >= 3) bufferAttribute.setZ(index, sparseValues[i * itemSize + 2]);
+          if (itemSize >= 4) bufferAttribute.setW(index, sparseValues[i * itemSize + 3]);
+          if (itemSize >= 5) throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse BufferAttribute.");
+        }
+        bufferAttribute.normalized = normalized;
+      }
+      return bufferAttribute;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#textures
+   *
+   * @private
+   * @param {number} textureIndex
+   * @return {Promise<?Texture>}
+   */
+  loadTexture(textureIndex) {
+    const json = this.json;
+    const options = this.options;
+    const textureDef = json.textures[textureIndex];
+    const sourceIndex = textureDef.source;
+    const sourceDef = json.images[sourceIndex];
+    let loader2 = this.textureLoader;
+    if (sourceDef.uri) {
+      const handler = options.manager.getHandler(sourceDef.uri);
+      if (handler !== null) loader2 = handler;
+    }
+    return this.loadTextureImage(textureIndex, sourceIndex, loader2);
+  }
+  loadTextureImage(textureIndex, sourceIndex, loader2) {
+    const parser = this;
+    const json = this.json;
+    const textureDef = json.textures[textureIndex];
+    const sourceDef = json.images[sourceIndex];
+    const cacheKey = (sourceDef.uri || sourceDef.bufferView) + ":" + textureDef.sampler;
+    if (this.textureCache[cacheKey]) {
+      return this.textureCache[cacheKey];
+    }
+    const promise = this.loadImageSource(sourceIndex, loader2).then(function(texture) {
+      texture.flipY = false;
+      texture.name = textureDef.name || sourceDef.name || "";
+      if (texture.name === "" && typeof sourceDef.uri === "string" && sourceDef.uri.startsWith("data:image/") === false) {
+        texture.name = sourceDef.uri;
+      }
+      const samplers = json.samplers || {};
+      const sampler = samplers[textureDef.sampler] || {};
+      texture.magFilter = WEBGL_FILTERS[sampler.magFilter] || LinearFilter;
+      texture.minFilter = WEBGL_FILTERS[sampler.minFilter] || LinearMipmapLinearFilter;
+      texture.wrapS = WEBGL_WRAPPINGS[sampler.wrapS] || RepeatWrapping;
+      texture.wrapT = WEBGL_WRAPPINGS[sampler.wrapT] || RepeatWrapping;
+      texture.generateMipmaps = !texture.isCompressedTexture && texture.minFilter !== NearestFilter && texture.minFilter !== LinearFilter;
+      parser.associations.set(texture, { textures: textureIndex });
+      return texture;
+    }).catch(function() {
+      return null;
+    });
+    this.textureCache[cacheKey] = promise;
+    return promise;
+  }
+  loadImageSource(sourceIndex, loader2) {
+    const parser = this;
+    const json = this.json;
+    const options = this.options;
+    if (this.sourceCache[sourceIndex] !== void 0) {
+      return this.sourceCache[sourceIndex].then((texture) => texture.clone());
+    }
+    const sourceDef = json.images[sourceIndex];
+    const URL2 = self.URL || self.webkitURL;
+    let sourceURI = sourceDef.uri || "";
+    let isObjectURL = false;
+    if (sourceDef.bufferView !== void 0) {
+      sourceURI = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
+        isObjectURL = true;
+        const blob = new Blob([bufferView], { type: sourceDef.mimeType });
+        sourceURI = URL2.createObjectURL(blob);
+        return sourceURI;
+      });
+    } else if (sourceDef.uri === void 0) {
+      throw new Error("THREE.GLTFLoader: Image " + sourceIndex + " is missing URI and bufferView");
+    }
+    const promise = Promise.resolve(sourceURI).then(function(sourceURI2) {
+      return new Promise(function(resolve, reject) {
+        let onLoad = resolve;
+        if (loader2.isImageBitmapLoader === true) {
+          onLoad = function(imageBitmap) {
+            const texture = new Texture(imageBitmap);
+            texture.needsUpdate = true;
+            resolve(texture);
+          };
+        }
+        loader2.load(LoaderUtils.resolveURL(sourceURI2, options.path), onLoad, void 0, reject);
+      });
+    }).then(function(texture) {
+      if (isObjectURL === true) {
+        URL2.revokeObjectURL(sourceURI);
+      }
+      assignExtrasToUserData(texture, sourceDef);
+      texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType(sourceDef.uri);
+      return texture;
+    }).catch(function(error) {
+      console.error("THREE.GLTFLoader: Couldn't load texture", sourceURI);
+      throw error;
+    });
+    this.sourceCache[sourceIndex] = promise;
+    return promise;
+  }
+  /**
+   * Asynchronously assigns a texture to the given material parameters.
+   *
+   * @private
+   * @param {Object} materialParams
+   * @param {string} mapName
+   * @param {Object} mapDef
+   * @param {string} [colorSpace]
+   * @return {Promise<Texture>}
+   */
+  assignTexture(materialParams, mapName, mapDef, colorSpace) {
+    const parser = this;
+    return this.getDependency("texture", mapDef.index).then(function(texture) {
+      if (!texture) return null;
+      if (mapDef.texCoord !== void 0 && mapDef.texCoord > 0) {
+        texture = texture.clone();
+        texture.channel = mapDef.texCoord;
+      }
+      if (parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM]) {
+        const transform = mapDef.extensions !== void 0 ? mapDef.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM] : void 0;
+        if (transform) {
+          const gltfReference = parser.associations.get(texture);
+          texture = parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM].extendTexture(texture, transform);
+          parser.associations.set(texture, gltfReference);
+        }
+      }
+      if (colorSpace !== void 0) {
+        texture.colorSpace = colorSpace;
+      }
+      materialParams[mapName] = texture;
+      return texture;
+    });
+  }
+  /**
+   * Assigns final material to a Mesh, Line, or Points instance. The instance
+   * already has a material (generated from the glTF material options alone)
+   * but reuse of the same glTF material may require multiple threejs materials
+   * to accommodate different primitive types, defines, etc. New materials will
+   * be created if necessary, and reused from a cache.
+   *
+   * @private
+   * @param {Object3D} mesh Mesh, Line, or Points instance.
+   */
+  assignFinalMaterial(mesh) {
+    const geometry = mesh.geometry;
+    let material = mesh.material;
+    const useDerivativeTangents = geometry.attributes.tangent === void 0;
+    const useVertexColors = geometry.attributes.color !== void 0;
+    const useFlatShading = geometry.attributes.normal === void 0;
+    if (mesh.isPoints) {
+      const cacheKey = "PointsMaterial:" + material.uuid;
+      let pointsMaterial = this.cache.get(cacheKey);
+      if (!pointsMaterial) {
+        pointsMaterial = new PointsMaterial();
+        Material.prototype.copy.call(pointsMaterial, material);
+        pointsMaterial.color.copy(material.color);
+        pointsMaterial.map = material.map;
+        pointsMaterial.sizeAttenuation = false;
+        this.cache.add(cacheKey, pointsMaterial);
+      }
+      material = pointsMaterial;
+    } else if (mesh.isLine) {
+      const cacheKey = "LineBasicMaterial:" + material.uuid;
+      let lineMaterial = this.cache.get(cacheKey);
+      if (!lineMaterial) {
+        lineMaterial = new LineBasicMaterial();
+        Material.prototype.copy.call(lineMaterial, material);
+        lineMaterial.color.copy(material.color);
+        lineMaterial.map = material.map;
+        this.cache.add(cacheKey, lineMaterial);
+      }
+      material = lineMaterial;
+    }
+    if (useDerivativeTangents || useVertexColors || useFlatShading) {
+      let cacheKey = "ClonedMaterial:" + material.uuid + ":";
+      if (useDerivativeTangents) cacheKey += "derivative-tangents:";
+      if (useVertexColors) cacheKey += "vertex-colors:";
+      if (useFlatShading) cacheKey += "flat-shading:";
+      let cachedMaterial = this.cache.get(cacheKey);
+      if (!cachedMaterial) {
+        cachedMaterial = material.clone();
+        if (useVertexColors) cachedMaterial.vertexColors = true;
+        if (useFlatShading) cachedMaterial.flatShading = true;
+        if (useDerivativeTangents) {
+          if (cachedMaterial.normalScale) cachedMaterial.normalScale.y *= -1;
+          if (cachedMaterial.clearcoatNormalScale) cachedMaterial.clearcoatNormalScale.y *= -1;
+        }
+        this.cache.add(cacheKey, cachedMaterial);
+        this.associations.set(cachedMaterial, this.associations.get(material));
+      }
+      material = cachedMaterial;
+    }
+    mesh.material = material;
+  }
+  getMaterialType() {
+    return MeshStandardMaterial;
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#materials
+   *
+   * @private
+   * @param {number} materialIndex
+   * @return {Promise<Material>}
+   */
+  loadMaterial(materialIndex) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    const materialDef = json.materials[materialIndex];
+    let materialType;
+    const materialParams = {};
+    const materialExtensions = materialDef.extensions || {};
+    const pending = [];
+    if (materialExtensions[EXTENSIONS.KHR_MATERIALS_UNLIT]) {
+      const kmuExtension = extensions[EXTENSIONS.KHR_MATERIALS_UNLIT];
+      materialType = kmuExtension.getMaterialType();
+      pending.push(kmuExtension.extendParams(materialParams, materialDef, parser));
+    } else {
+      const metallicRoughness = materialDef.pbrMetallicRoughness || {};
+      materialParams.color = new Color(1, 1, 1);
+      materialParams.opacity = 1;
+      if (Array.isArray(metallicRoughness.baseColorFactor)) {
+        const array = metallicRoughness.baseColorFactor;
+        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
+        materialParams.opacity = array[3];
+      }
+      if (metallicRoughness.baseColorTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
+      }
+      materialParams.metalness = metallicRoughness.metallicFactor !== void 0 ? metallicRoughness.metallicFactor : 1;
+      materialParams.roughness = metallicRoughness.roughnessFactor !== void 0 ? metallicRoughness.roughnessFactor : 1;
+      if (metallicRoughness.metallicRoughnessTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "metalnessMap", metallicRoughness.metallicRoughnessTexture));
+        pending.push(parser.assignTexture(materialParams, "roughnessMap", metallicRoughness.metallicRoughnessTexture));
+      }
+      materialType = this._invokeOne(function(ext) {
+        return ext.getMaterialType && ext.getMaterialType(materialIndex);
+      });
+      pending.push(Promise.all(this._invokeAll(function(ext) {
+        return ext.extendMaterialParams && ext.extendMaterialParams(materialIndex, materialParams);
+      })));
+    }
+    if (materialDef.doubleSided === true) {
+      materialParams.side = DoubleSide;
+    }
+    const alphaMode = materialDef.alphaMode || ALPHA_MODES.OPAQUE;
+    if (alphaMode === ALPHA_MODES.BLEND) {
+      materialParams.transparent = true;
+      materialParams.depthWrite = false;
+    } else {
+      materialParams.transparent = false;
+      if (alphaMode === ALPHA_MODES.MASK) {
+        materialParams.alphaTest = materialDef.alphaCutoff !== void 0 ? materialDef.alphaCutoff : 0.5;
+      }
+    }
+    if (materialDef.normalTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "normalMap", materialDef.normalTexture));
+      materialParams.normalScale = new Vector2(1, 1);
+      if (materialDef.normalTexture.scale !== void 0) {
+        const scale = materialDef.normalTexture.scale;
+        materialParams.normalScale.set(scale, scale);
+      }
+    }
+    if (materialDef.occlusionTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "aoMap", materialDef.occlusionTexture));
+      if (materialDef.occlusionTexture.strength !== void 0) {
+        materialParams.aoMapIntensity = materialDef.occlusionTexture.strength;
+      }
+    }
+    if (materialDef.emissiveFactor !== void 0 && materialType !== MeshBasicMaterial) {
+      const emissiveFactor = materialDef.emissiveFactor;
+      materialParams.emissive = new Color().setRGB(emissiveFactor[0], emissiveFactor[1], emissiveFactor[2], LinearSRGBColorSpace);
+    }
+    if (materialDef.emissiveTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "emissiveMap", materialDef.emissiveTexture, SRGBColorSpace));
+    }
+    return Promise.all(pending).then(function() {
+      const material = new materialType(materialParams);
+      if (materialDef.name) material.name = materialDef.name;
+      assignExtrasToUserData(material, materialDef);
+      parser.associations.set(material, { materials: materialIndex });
+      if (materialDef.extensions) addUnknownExtensionsToUserData(extensions, material, materialDef);
+      return material;
+    });
+  }
+  /**
+   * When Object3D instances are targeted by animation, they need unique names.
+   *
+   * @private
+   * @param {string} originalName
+   * @return {string}
+   */
+  createUniqueName(originalName) {
+    const sanitizedName = PropertyBinding.sanitizeNodeName(originalName || "");
+    if (sanitizedName in this.nodeNamesUsed) {
+      return sanitizedName + "_" + ++this.nodeNamesUsed[sanitizedName];
+    } else {
+      this.nodeNamesUsed[sanitizedName] = 0;
+      return sanitizedName;
+    }
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#geometry
+   *
+   * Creates BufferGeometries from primitives.
+   *
+   * @private
+   * @param {Array<GLTF.Primitive>} primitives
+   * @return {Promise<Array<BufferGeometry>>}
+   */
+  loadGeometries(primitives) {
+    const parser = this;
+    const extensions = this.extensions;
+    const cache2 = this.primitiveCache;
+    function createDracoPrimitive(primitive) {
+      return extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(primitive, parser).then(function(geometry) {
+        return addPrimitiveAttributes(geometry, primitive, parser);
+      });
+    }
+    const pending = [];
+    for (let i = 0, il = primitives.length; i < il; i++) {
+      const primitive = primitives[i];
+      const cacheKey = createPrimitiveKey(primitive);
+      const cached = cache2[cacheKey];
+      if (cached) {
+        pending.push(cached.promise);
+      } else {
+        let geometryPromise;
+        if (primitive.extensions && primitive.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION]) {
+          geometryPromise = createDracoPrimitive(primitive);
+        } else {
+          geometryPromise = addPrimitiveAttributes(new BufferGeometry(), primitive, parser);
+        }
+        cache2[cacheKey] = { primitive, promise: geometryPromise };
+        pending.push(geometryPromise);
+      }
+    }
+    return Promise.all(pending);
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#meshes
+   *
+   * @private
+   * @param {number} meshIndex
+   * @return {Promise<Group|Mesh|SkinnedMesh|Line|Points>}
+   */
+  loadMesh(meshIndex) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    const meshDef = json.meshes[meshIndex];
+    const primitives = meshDef.primitives;
+    const pending = [];
+    for (let i = 0, il = primitives.length; i < il; i++) {
+      const material = primitives[i].material === void 0 ? createDefaultMaterial(this.cache) : this.getDependency("material", primitives[i].material);
+      pending.push(material);
+    }
+    pending.push(parser.loadGeometries(primitives));
+    return Promise.all(pending).then(function(results) {
+      const materials = results.slice(0, results.length - 1);
+      const geometries = results[results.length - 1];
+      const meshes = [];
+      for (let i = 0, il = geometries.length; i < il; i++) {
+        const geometry = geometries[i];
+        const primitive = primitives[i];
+        let mesh;
+        const material = materials[i];
+        if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
+          mesh = meshDef.isSkinnedMesh === true ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
+          if (mesh.isSkinnedMesh === true) {
+            mesh.normalizeSkinWeights();
+          }
+          if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP) {
+            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleStripDrawMode);
+          } else if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN) {
+            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleFanDrawMode);
+          }
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINES) {
+          mesh = new LineSegments(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) {
+          mesh = new Line(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) {
+          mesh = new LineLoop(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.POINTS) {
+          mesh = new Points(geometry, material);
+        } else {
+          throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
+        }
+        if (Object.keys(mesh.geometry.morphAttributes).length > 0) {
+          updateMorphTargets(mesh, meshDef);
+        }
+        mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
+        assignExtrasToUserData(mesh, meshDef);
+        if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh, primitive);
+        parser.assignFinalMaterial(mesh);
+        meshes.push(mesh);
+      }
+      for (let i = 0, il = meshes.length; i < il; i++) {
+        parser.associations.set(meshes[i], {
+          meshes: meshIndex,
+          primitives: i
+        });
+      }
+      if (meshes.length === 1) {
+        if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, meshes[0], meshDef);
+        return meshes[0];
+      }
+      const group = new Group();
+      if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, group, meshDef);
+      parser.associations.set(group, { meshes: meshIndex });
+      for (let i = 0, il = meshes.length; i < il; i++) {
+        group.add(meshes[i]);
+      }
+      return group;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#cameras
+   *
+   * @private
+   * @param {number} cameraIndex
+   * @return {Promise<Camera>|undefined}
+   */
+  loadCamera(cameraIndex) {
+    let camera;
+    const cameraDef = this.json.cameras[cameraIndex];
+    const params = cameraDef[cameraDef.type];
+    if (!params) {
+      console.warn("THREE.GLTFLoader: Missing camera parameters.");
+      return;
+    }
+    if (cameraDef.type === "perspective") {
+      camera = new PerspectiveCamera(MathUtils.radToDeg(params.yfov), params.aspectRatio || 1, params.znear || 1, params.zfar || 2e6);
+    } else if (cameraDef.type === "orthographic") {
+      camera = new OrthographicCamera(-params.xmag, params.xmag, params.ymag, -params.ymag, params.znear, params.zfar);
+    }
+    if (cameraDef.name) camera.name = this.createUniqueName(cameraDef.name);
+    assignExtrasToUserData(camera, cameraDef);
+    return Promise.resolve(camera);
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#skins
+   *
+   * @private
+   * @param {number} skinIndex
+   * @return {Promise<Skeleton>}
+   */
+  loadSkin(skinIndex) {
+    const skinDef = this.json.skins[skinIndex];
+    const pending = [];
+    for (let i = 0, il = skinDef.joints.length; i < il; i++) {
+      pending.push(this._loadNodeShallow(skinDef.joints[i]));
+    }
+    if (skinDef.inverseBindMatrices !== void 0) {
+      pending.push(this.getDependency("accessor", skinDef.inverseBindMatrices));
+    } else {
+      pending.push(null);
+    }
+    return Promise.all(pending).then(function(results) {
+      const inverseBindMatrices = results.pop();
+      const jointNodes = results;
+      const bones = [];
+      const boneInverses = [];
+      for (let i = 0, il = jointNodes.length; i < il; i++) {
+        const jointNode = jointNodes[i];
+        if (jointNode) {
+          bones.push(jointNode);
+          const mat = new Matrix4();
+          if (inverseBindMatrices !== null) {
+            mat.fromArray(inverseBindMatrices.array, i * 16);
+          }
+          boneInverses.push(mat);
+        } else {
+          console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i]);
+        }
+      }
+      return new Skeleton(bones, boneInverses);
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#animations
+   *
+   * @private
+   * @param {number} animationIndex
+   * @return {Promise<AnimationClip>}
+   */
+  loadAnimation(animationIndex) {
+    const json = this.json;
+    const parser = this;
+    const animationDef = json.animations[animationIndex];
+    const animationName = animationDef.name ? animationDef.name : "animation_" + animationIndex;
+    const pendingNodes = [];
+    const pendingInputAccessors = [];
+    const pendingOutputAccessors = [];
+    const pendingSamplers = [];
+    const pendingTargets = [];
+    for (let i = 0, il = animationDef.channels.length; i < il; i++) {
+      const channel = animationDef.channels[i];
+      const sampler = animationDef.samplers[channel.sampler];
+      const target = channel.target;
+      const name = target.node;
+      const input = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.input] : sampler.input;
+      const output = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.output] : sampler.output;
+      if (target.node === void 0) continue;
+      pendingNodes.push(this.getDependency("node", name));
+      pendingInputAccessors.push(this.getDependency("accessor", input));
+      pendingOutputAccessors.push(this.getDependency("accessor", output));
+      pendingSamplers.push(sampler);
+      pendingTargets.push(target);
+    }
+    return Promise.all([
+      Promise.all(pendingNodes),
+      Promise.all(pendingInputAccessors),
+      Promise.all(pendingOutputAccessors),
+      Promise.all(pendingSamplers),
+      Promise.all(pendingTargets)
+    ]).then(function(dependencies) {
+      const nodes = dependencies[0];
+      const inputAccessors = dependencies[1];
+      const outputAccessors = dependencies[2];
+      const samplers = dependencies[3];
+      const targets = dependencies[4];
+      const tracks = [];
+      for (let i = 0, il = nodes.length; i < il; i++) {
+        const node = nodes[i];
+        const inputAccessor = inputAccessors[i];
+        const outputAccessor = outputAccessors[i];
+        const sampler = samplers[i];
+        const target = targets[i];
+        if (node === void 0) continue;
+        if (node.updateMatrix) {
+          node.updateMatrix();
+        }
+        const createdTracks = parser._createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target);
+        if (createdTracks) {
+          for (let k = 0; k < createdTracks.length; k++) {
+            tracks.push(createdTracks[k]);
+          }
+        }
+      }
+      const animation = new AnimationClip(animationName, void 0, tracks);
+      assignExtrasToUserData(animation, animationDef);
+      return animation;
+    });
+  }
+  createNodeMesh(nodeIndex) {
+    const json = this.json;
+    const parser = this;
+    const nodeDef = json.nodes[nodeIndex];
+    if (nodeDef.mesh === void 0) return null;
+    return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh) {
+      const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh);
+      if (nodeDef.weights !== void 0) {
+        node.traverse(function(o) {
+          if (!o.isMesh) return;
+          for (let i = 0, il = nodeDef.weights.length; i < il; i++) {
+            o.morphTargetInfluences[i] = nodeDef.weights[i];
+          }
+        });
+      }
+      return node;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#nodes-and-hierarchy
+   *
+   * @private
+   * @param {number} nodeIndex
+   * @return {Promise<Object3D>}
+   */
+  loadNode(nodeIndex) {
+    const json = this.json;
+    const parser = this;
+    const nodeDef = json.nodes[nodeIndex];
+    const nodePending = parser._loadNodeShallow(nodeIndex);
+    const childPending = [];
+    const childrenDef = nodeDef.children || [];
+    for (let i = 0, il = childrenDef.length; i < il; i++) {
+      childPending.push(parser.getDependency("node", childrenDef[i]));
+    }
+    const skeletonPending = nodeDef.skin === void 0 ? Promise.resolve(null) : parser.getDependency("skin", nodeDef.skin);
+    return Promise.all([
+      nodePending,
+      Promise.all(childPending),
+      skeletonPending
+    ]).then(function(results) {
+      const node = results[0];
+      const children = results[1];
+      const skeleton = results[2];
+      if (skeleton !== null) {
+        node.traverse(function(mesh) {
+          if (!mesh.isSkinnedMesh) return;
+          mesh.bind(skeleton, _identityMatrix);
+        });
+      }
+      for (let i = 0, il = children.length; i < il; i++) {
+        node.add(children[i]);
+      }
+      if (node.userData.pivot !== void 0 && children.length > 0) {
+        const pivot = node.userData.pivot;
+        const pivotChild = children[0];
+        node.pivot = new Vector3().fromArray(pivot);
+        node.position.x -= pivot[0];
+        node.position.y -= pivot[1];
+        node.position.z -= pivot[2];
+        pivotChild.position.set(0, 0, 0);
+        delete node.userData.pivot;
+      }
+      return node;
+    });
+  }
+  // ._loadNodeShallow() parses a single node.
+  // skin and child nodes are created and added in .loadNode() (no '_' prefix).
+  _loadNodeShallow(nodeIndex) {
+    const json = this.json;
+    const extensions = this.extensions;
+    const parser = this;
+    if (this.nodeCache[nodeIndex] !== void 0) {
+      return this.nodeCache[nodeIndex];
+    }
+    const nodeDef = json.nodes[nodeIndex];
+    const nodeName = nodeDef.name ? parser.createUniqueName(nodeDef.name) : "";
+    const pending = [];
+    const meshPromise = parser._invokeOne(function(ext) {
+      return ext.createNodeMesh && ext.createNodeMesh(nodeIndex);
+    });
+    if (meshPromise) {
+      pending.push(meshPromise);
+    }
+    if (nodeDef.camera !== void 0) {
+      pending.push(parser.getDependency("camera", nodeDef.camera).then(function(camera) {
+        return parser._getNodeRef(parser.cameraCache, nodeDef.camera, camera);
+      }));
+    }
+    parser._invokeAll(function(ext) {
+      return ext.createNodeAttachment && ext.createNodeAttachment(nodeIndex);
+    }).forEach(function(promise) {
+      pending.push(promise);
+    });
+    this.nodeCache[nodeIndex] = Promise.all(pending).then(function(objects) {
+      let node;
+      if (nodeDef.isBone === true) {
+        node = new Bone();
+      } else if (objects.length > 1) {
+        node = new Group();
+      } else if (objects.length === 1) {
+        node = objects[0];
+      } else {
+        node = new Object3D();
+      }
+      if (node !== objects[0]) {
+        for (let i = 0, il = objects.length; i < il; i++) {
+          node.add(objects[i]);
+        }
+      }
+      if (nodeDef.name) {
+        node.userData.name = nodeDef.name;
+        node.name = nodeName;
+      }
+      assignExtrasToUserData(node, nodeDef);
+      if (nodeDef.extensions) addUnknownExtensionsToUserData(extensions, node, nodeDef);
+      if (nodeDef.matrix !== void 0) {
+        const matrix = new Matrix4();
+        matrix.fromArray(nodeDef.matrix);
+        node.applyMatrix4(matrix);
+      } else {
+        if (nodeDef.translation !== void 0) {
+          node.position.fromArray(nodeDef.translation);
+        }
+        if (nodeDef.rotation !== void 0) {
+          node.quaternion.fromArray(nodeDef.rotation);
+        }
+        if (nodeDef.scale !== void 0) {
+          node.scale.fromArray(nodeDef.scale);
+        }
+      }
+      if (!parser.associations.has(node)) {
+        parser.associations.set(node, {});
+      } else if (nodeDef.mesh !== void 0 && parser.meshCache.refs[nodeDef.mesh] > 1) {
+        const mapping = parser.associations.get(node);
+        parser.associations.set(node, { ...mapping });
+      }
+      parser.associations.get(node).nodes = nodeIndex;
+      return node;
+    });
+    return this.nodeCache[nodeIndex];
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#scenes
+   *
+   * @private
+   * @param {number} sceneIndex
+   * @return {Promise<Group>}
+   */
+  loadScene(sceneIndex) {
+    const extensions = this.extensions;
+    const sceneDef = this.json.scenes[sceneIndex];
+    const parser = this;
+    const scene = new Group();
+    if (sceneDef.name) scene.name = parser.createUniqueName(sceneDef.name);
+    assignExtrasToUserData(scene, sceneDef);
+    if (sceneDef.extensions) addUnknownExtensionsToUserData(extensions, scene, sceneDef);
+    const nodeIds = sceneDef.nodes || [];
+    const pending = [];
+    for (let i = 0, il = nodeIds.length; i < il; i++) {
+      pending.push(parser.getDependency("node", nodeIds[i]));
+    }
+    return Promise.all(pending).then(function(nodes) {
+      for (let i = 0, il = nodes.length; i < il; i++) {
+        const node = nodes[i];
+        if (node.parent !== null) {
+          scene.add(clone(node));
+        } else {
+          scene.add(node);
+        }
+      }
+      const reduceAssociations = (node) => {
+        const reducedAssociations = /* @__PURE__ */ new Map();
+        for (const [key, value] of parser.associations) {
+          if (key instanceof Material || key instanceof Texture) {
+            reducedAssociations.set(key, value);
+          }
+        }
+        node.traverse((node2) => {
+          const mappings = parser.associations.get(node2);
+          if (mappings != null) {
+            reducedAssociations.set(node2, mappings);
+          }
+        });
+        return reducedAssociations;
+      };
+      parser.associations = reduceAssociations(scene);
+      return scene;
+    });
+  }
+  _createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target) {
+    const tracks = [];
+    const targetName = node.name ? node.name : node.uuid;
+    const targetNames = [];
+    if (PATH_PROPERTIES[target.path] === PATH_PROPERTIES.weights) {
+      node.traverse(function(object) {
+        if (object.morphTargetInfluences) {
+          targetNames.push(object.name ? object.name : object.uuid);
+        }
+      });
+    } else {
+      targetNames.push(targetName);
+    }
+    let TypedKeyframeTrack;
+    switch (PATH_PROPERTIES[target.path]) {
+      case PATH_PROPERTIES.weights:
+        TypedKeyframeTrack = NumberKeyframeTrack;
+        break;
+      case PATH_PROPERTIES.rotation:
+        TypedKeyframeTrack = QuaternionKeyframeTrack;
+        break;
+      case PATH_PROPERTIES.translation:
+      case PATH_PROPERTIES.scale:
+        TypedKeyframeTrack = VectorKeyframeTrack;
+        break;
+      default:
+        switch (outputAccessor.itemSize) {
+          case 1:
+            TypedKeyframeTrack = NumberKeyframeTrack;
+            break;
+          case 2:
+          case 3:
+          default:
+            TypedKeyframeTrack = VectorKeyframeTrack;
+            break;
+        }
+        break;
+    }
+    const interpolation = sampler.interpolation !== void 0 ? INTERPOLATION[sampler.interpolation] : InterpolateLinear;
+    const outputArray = this._getArrayFromAccessor(outputAccessor);
+    for (let j = 0, jl = targetNames.length; j < jl; j++) {
+      const track = new TypedKeyframeTrack(
+        targetNames[j] + "." + PATH_PROPERTIES[target.path],
+        inputAccessor.array,
+        outputArray,
+        interpolation
+      );
+      if (sampler.interpolation === "CUBICSPLINE") {
+        this._createCubicSplineTrackInterpolant(track);
+      }
+      tracks.push(track);
+    }
+    return tracks;
+  }
+  _getArrayFromAccessor(accessor) {
+    let outputArray = accessor.array;
+    if (accessor.normalized) {
+      const scale = getNormalizedComponentScale(outputArray.constructor);
+      const scaled = new Float32Array(outputArray.length);
+      for (let j = 0, jl = outputArray.length; j < jl; j++) {
+        scaled[j] = outputArray[j] * scale;
+      }
+      outputArray = scaled;
+    }
+    return outputArray;
+  }
+  _createCubicSplineTrackInterpolant(track) {
+    track.createInterpolant = function InterpolantFactoryMethodGLTFCubicSpline(result) {
+      const interpolantType = this instanceof QuaternionKeyframeTrack ? GLTFCubicSplineQuaternionInterpolant : GLTFCubicSplineInterpolant;
+      return new interpolantType(this.times, this.values, this.getValueSize() / 3, result);
+    };
+    track.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline = true;
+  }
+}
+function computeBounds(geometry, primitiveDef, parser) {
+  const attributes = primitiveDef.attributes;
+  const box = new Box3();
+  if (attributes.POSITION !== void 0) {
+    const accessor = parser.json.accessors[attributes.POSITION];
+    const min = accessor.min;
+    const max = accessor.max;
+    if (min !== void 0 && max !== void 0) {
+      box.set(
+        new Vector3(min[0], min[1], min[2]),
+        new Vector3(max[0], max[1], max[2])
+      );
+      if (accessor.normalized) {
+        const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
+        box.min.multiplyScalar(boxScale);
+        box.max.multiplyScalar(boxScale);
+      }
+    } else {
+      console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
+      return;
+    }
+  } else {
+    return;
+  }
+  const targets = primitiveDef.targets;
+  if (targets !== void 0) {
+    const maxDisplacement = new Vector3();
+    const vector = new Vector3();
+    for (let i = 0, il = targets.length; i < il; i++) {
+      const target = targets[i];
+      if (target.POSITION !== void 0) {
+        const accessor = parser.json.accessors[target.POSITION];
+        const min = accessor.min;
+        const max = accessor.max;
+        if (min !== void 0 && max !== void 0) {
+          vector.setX(Math.max(Math.abs(min[0]), Math.abs(max[0])));
+          vector.setY(Math.max(Math.abs(min[1]), Math.abs(max[1])));
+          vector.setZ(Math.max(Math.abs(min[2]), Math.abs(max[2])));
+          if (accessor.normalized) {
+            const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
+            vector.multiplyScalar(boxScale);
+          }
+          maxDisplacement.max(vector);
+        } else {
+          console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
+        }
+      }
+    }
+    box.expandByVector(maxDisplacement);
+  }
+  geometry.boundingBox = box;
+  const sphere = new Sphere();
+  box.getCenter(sphere.center);
+  sphere.radius = box.min.distanceTo(box.max) / 2;
+  geometry.boundingSphere = sphere;
+}
+function addPrimitiveAttributes(geometry, primitiveDef, parser) {
+  const attributes = primitiveDef.attributes;
+  const pending = [];
+  function assignAttributeAccessor(accessorIndex, attributeName) {
+    return parser.getDependency("accessor", accessorIndex).then(function(accessor) {
+      geometry.setAttribute(attributeName, accessor);
+    });
+  }
+  for (const gltfAttributeName in attributes) {
+    const threeAttributeName = ATTRIBUTES[gltfAttributeName] || gltfAttributeName.toLowerCase();
+    if (threeAttributeName in geometry.attributes) continue;
+    pending.push(assignAttributeAccessor(attributes[gltfAttributeName], threeAttributeName));
+  }
+  if (primitiveDef.indices !== void 0 && !geometry.index) {
+    const accessor = parser.getDependency("accessor", primitiveDef.indices).then(function(accessor2) {
+      geometry.setIndex(accessor2);
+    });
+    pending.push(accessor);
+  }
+  if (ColorManagement.workingColorSpace !== LinearSRGBColorSpace && "COLOR_0" in attributes) {
+    console.warn(`THREE.GLTFLoader: Converting vertex colors from "srgb-linear" to "${ColorManagement.workingColorSpace}" not supported.`);
+  }
+  assignExtrasToUserData(geometry, primitiveDef);
+  computeBounds(geometry, primitiveDef, parser);
+  return Promise.all(pending).then(function() {
+    return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
+  });
+}
+function paintShip(model, ship, paint = "factory") {
+  model.userData.paint = `${ship}/${paint}`;
 }
 const SHIPS = {
   "AT-01": {
@@ -13319,75 +16373,726 @@ const SHIPS = {
     scan: { y: 0.1, step: 0.11, front: -1.85, rear: 1.65 }
   }
 };
-function currentShip() {
+function shipFromAddress() {
   var _a;
   const asked = (_a = new URLSearchParams(window.location.search).get("ship")) == null ? void 0 : _a.toUpperCase();
-  return asked && asked in SHIPS ? asked : "AT-01";
+  return asked && asked in SHIPS ? asked : null;
+}
+const FALLBACK_SAVE_KEY = "aftertrace-save-v4";
+const pauseListeners = /* @__PURE__ */ new Set();
+const resumeListeners = /* @__PURE__ */ new Set();
+const audioListeners = /* @__PURE__ */ new Set();
+let initialized = false;
+let paused = false;
+let audioEnabled = true;
+let firstFrameSent = false;
+let gameReadySent = false;
+function sdk() {
+  const candidate = typeof window !== "undefined" ? window.ytgame : void 0;
+  return candidate && candidate.IN_PLAYABLES_ENV ? candidate : null;
+}
+function setPaused(next) {
+  if (paused === next) return;
+  paused = next;
+  document.documentElement.classList.toggle("platform-paused", next);
+  const listeners = next ? pauseListeners : resumeListeners;
+  for (const listener of [...listeners]) {
+    try {
+      listener();
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+function setAudioEnabled(next) {
+  if (audioEnabled === next) return;
+  audioEnabled = next;
+  for (const listener of [...audioListeners]) {
+    try {
+      listener(next);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+function initPlatform() {
+  if (initialized) return;
+  initialized = true;
+  const yt = sdk();
+  if (!yt) return;
+  try {
+    audioEnabled = yt.system.isAudioEnabled();
+  } catch {
+    audioEnabled = true;
+  }
+  yt.system.onAudioEnabledChange((enabled) => setAudioEnabled(enabled));
+  yt.system.onPause(() => setPaused(true));
+  yt.system.onResume(() => setPaused(false));
+}
+const platform = {
+  get inPlayables() {
+    return sdk() !== null;
+  },
+  firstFrameReady() {
+    var _a;
+    if (firstFrameSent) return;
+    firstFrameSent = true;
+    (_a = sdk()) == null ? void 0 : _a.game.firstFrameReady();
+  },
+  // gameReady must follow firstFrameReady and must only be sent once the loading
+  // screen is gone and the menu accepts input.
+  gameReady() {
+    var _a;
+    if (gameReadySent) return;
+    if (!firstFrameSent) this.firstFrameReady();
+    gameReadySent = true;
+    (_a = sdk()) == null ? void 0 : _a.game.gameReady();
+  },
+  async loadData() {
+    const yt = sdk();
+    if (yt) {
+      const data = await yt.game.loadData();
+      return data ? data : null;
+    }
+    try {
+      return window.localStorage.getItem(FALLBACK_SAVE_KEY);
+    } catch {
+      return null;
+    }
+  },
+  async saveData(data) {
+    const yt = sdk();
+    if (yt) {
+      await yt.game.saveData(data);
+      return;
+    }
+    try {
+      window.localStorage.setItem(FALLBACK_SAVE_KEY, data);
+    } catch {
+    }
+  },
+  // Only the non-Playables fallback may read the pre-v4 localStorage keys, so a web
+  // player keeps their progress. Inside Playables every byte comes from loadData.
+  readLegacyLocalValue(key) {
+    if (sdk()) return null;
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  removeLegacyLocalValue(key) {
+    if (sdk()) return;
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+    }
+  },
+  isAudioEnabled() {
+    return audioEnabled;
+  },
+  onAudioEnabledChange(listener) {
+    audioListeners.add(listener);
+    return () => audioListeners.delete(listener);
+  },
+  isPaused() {
+    return paused;
+  },
+  onPause(listener) {
+    pauseListeners.add(listener);
+    return () => pauseListeners.delete(listener);
+  },
+  onResume(listener) {
+    resumeListeners.add(listener);
+    return () => resumeListeners.delete(listener);
+  },
+  async sendScore(value) {
+    const yt = sdk();
+    if (!(yt == null ? void 0 : yt.engagement)) return;
+    const score = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(value)));
+    try {
+      await yt.engagement.sendScore({ value: score });
+    } catch {
+    }
+  },
+  logError() {
+    var _a, _b;
+    try {
+      (_b = (_a = sdk()) == null ? void 0 : _a.health) == null ? void 0 : _b.logError();
+    } catch {
+    }
+  }
+};
+const PICTURE_EYES = { front: [-4.2, 1.85, -6.6], rear: [3.3, 2.15, 7] };
+const PICTURE_DISTANCE = { "AT-01": 1, "AT-02": 1.15, "AT-03": 1.15, "AT-X": 1.15 };
+const ECHOES = { front: [0.055, -0.06], rear: [-0.055, 0.075] };
+const TARGET = new THREE.Vector3(0, 0.2, 0);
+const TURN_SECONDS = 18;
+const SETTLE_SECONDS = 1.8;
+const ELEVATION = THREE.MathUtils.degToRad(21);
+const HIDDEN_EXPOSURE = 0.012;
+const EXPOSURE = 1;
+const POINT_SAMPLES = 2600;
+class Turntable {
+  constructor() {
+    __publicField(this, "renderer", new THREE.WebGLRenderer({ antialias: true, alpha: true }));
+    __publicField(this, "scene", new THREE.Scene());
+    __publicField(this, "camera", new THREE.PerspectiveCamera(24, 1, 0.5, 40));
+    __publicField(this, "flat", new THREE.MeshBasicMaterial({ blending: THREE.NoBlending, toneMapped: false }));
+    __publicField(this, "models", /* @__PURE__ */ new Map());
+    __publicField(this, "resizeObserver", new ResizeObserver(() => this.resize()));
+    __publicField(this, "show", null);
+    __publicField(this, "loaded", null);
+    __publicField(this, "frame", 0);
+    __publicField(this, "last", 0);
+    __publicField(this, "age", 0);
+    __publicField(this, "yaw", 0);
+    // The picture's frame, and the widest that the ship gets on its way round.
+    __publicField(this, "start", { zoom: 1, x: 0, y: 0, elevation: 0 });
+    __publicField(this, "endZoom", 1);
+    __publicField(this, "tick", (now) => {
+      if (!this.show) return;
+      this.frame = requestAnimationFrame(this.tick);
+      const delta = this.last ? Math.min(0.05, (now - this.last) / 1e3) : 0;
+      this.last = now;
+      if (platform.isPaused()) return;
+      this.age += delta;
+      this.yaw += delta * Math.PI * 2 / TURN_SECONDS * Math.min(1, this.age / SETTLE_SECONDS);
+      this.draw();
+    });
+    const { renderer, scene } = this;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.autoClear = false;
+    renderer.setClearColor(0, 0);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(room, 0.04).texture;
+    scene.environmentIntensity = 0.34;
+    room.dispose();
+    pmrem.dispose();
+    const key = new THREE.DirectionalLight(16773599, 3.1);
+    key.position.set(3, 6, 3.4);
+    const rim = new THREE.DirectionalLight(12047103, 1.7);
+    rim.position.set(-5, 3.2, -4);
+    scene.add(key, rim);
+  }
+  /** Shows a vehicle in a box until the function that it returns is called. */
+  open(show) {
+    this.show = show;
+    this.loaded = null;
+    void this.load(show.ship).then(async (loaded) => {
+      if (this.show !== show) return;
+      paintShip(loaded.turn, show.ship, show.paint);
+      for (const child of [...this.scene.children]) if (child instanceof THREE.Group) child.removeFromParent();
+      this.scene.add(loaded.turn);
+      this.loaded = loaded;
+      show.host.appendChild(this.renderer.domElement);
+      this.resizeObserver.observe(show.host);
+      this.resize();
+      this.begin();
+      await this.renderer.compileAsync(this.scene, this.camera);
+      if (this.show !== show) return;
+      this.last = 0;
+      this.draw();
+      show.onReady();
+      this.frame = requestAnimationFrame(this.tick);
+    }).catch(() => void 0);
+    return () => this.close(show);
+  }
+  close(show) {
+    if (this.show !== show) return;
+    this.show = null;
+    cancelAnimationFrame(this.frame);
+    this.resizeObserver.disconnect();
+    this.renderer.domElement.remove();
+    window.setTimeout(() => {
+      if (!this.show) this.release();
+    }, 1500);
+  }
+  // The menus are closed: the race needs the memory more.
+  release() {
+    for (const model of this.models.values()) void model.then(({ turn }) => {
+      turn.removeFromParent();
+      turn.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+        child.geometry.dispose();
+        for (const material of [child.material].flat()) {
+          for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+          material.dispose();
+        }
+      });
+    }).catch(() => void 0);
+    this.models.clear();
+    this.loaded = null;
+  }
+  load(ship) {
+    const known = this.models.get(ship);
+    if (known) return known;
+    const model = new GLTFLoader().loadAsync(`${"./"}${SHIPS[ship].file}`).then((gltf) => {
+      const root = gltf.scene.getObjectByName(SHIPS[ship].root);
+      if (!root) throw new Error(`${ship} has no root node`);
+      root.removeFromParent();
+      root.rotation.x = Math.PI / 2;
+      const turn = new THREE.Group();
+      turn.add(root);
+      turn.updateMatrixWorld(true);
+      const points = [];
+      const meshes = [];
+      turn.traverse((child) => {
+        if (child instanceof THREE.Mesh) meshes.push(child);
+      });
+      const total = meshes.reduce((sum, mesh) => sum + mesh.geometry.getAttribute("position").count, 0);
+      const step = Math.max(1, Math.floor(total / POINT_SAMPLES));
+      for (const mesh of meshes) {
+        const positions = mesh.geometry.getAttribute("position");
+        for (let index = 0; index < positions.count; index += step) points.push(new THREE.Vector3().fromBufferAttribute(positions, index).applyMatrix4(mesh.matrixWorld));
+        for (const material of [mesh.material].flat()) {
+          if (material instanceof THREE.MeshStandardMaterial) {
+            for (const texture of [material.map, material.roughnessMap]) if (texture) texture.anisotropy = 8;
+          }
+        }
+      }
+      return { turn, points };
+    });
+    model.catch(() => this.models.delete(ship));
+    this.models.set(ship, model);
+    return model;
+  }
+  resize() {
+    if (!this.show) return;
+    const { clientWidth, clientHeight } = this.show.host;
+    if (!clientWidth || !clientHeight) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
+    this.renderer.setSize(clientWidth, clientHeight);
+    this.camera.aspect = clientWidth / clientHeight;
+    if (this.loaded) {
+      this.fit();
+      this.draw();
+    }
+  }
+  begin() {
+    this.age = 0;
+    const [x, , z] = PICTURE_EYES[this.show.view];
+    this.yaw = -Math.atan2(x, z);
+    this.fit();
+  }
+  aim(elevation) {
+    const { camera } = this;
+    const [x, y, z] = PICTURE_EYES[this.show.view];
+    const distance = Math.hypot(x, y - TARGET.y, z) * PICTURE_DISTANCE[this.show.ship];
+    camera.position.set(0, TARGET.y + Math.sin(elevation) * distance, Math.cos(elevation) * distance);
+    camera.lookAt(TARGET);
+    camera.zoom = 1;
+    camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+  }
+  // Where the vehicle's outline falls, in the camera's own -1 to 1.
+  outline(yaw) {
+    const box = new THREE.Box2();
+    const point = new THREE.Vector3();
+    const flat = new THREE.Vector2();
+    const turned = new THREE.Matrix4().makeRotationY(yaw);
+    for (const source of this.loaded.points) {
+      point.copy(source).applyMatrix4(turned).project(this.camera);
+      box.expandByPoint(flat.set(point.x, point.y));
+    }
+    return box;
+  }
+  fit() {
+    const { host, view, ship } = this.show;
+    const [x, y, z] = PICTURE_EYES[view];
+    const scale = PICTURE_DISTANCE[ship];
+    const elevation = Math.atan2(y * scale - TARGET.y, Math.hypot(x, z) * scale);
+    const picture = host.parentElement.clientWidth / host.clientWidth;
+    this.aim(elevation);
+    const box = this.outline(-Math.atan2(x, z));
+    const zoom = picture * 2 / (box.max.x - box.min.x);
+    this.start = { zoom, x: (box.min.x + box.max.x) / 2 * zoom, y: (box.min.y + box.max.y) / 2 * zoom, elevation };
+    this.aim(ELEVATION);
+    let reach = 0;
+    for (let turn = 0; turn < 12; turn++) {
+      const { min, max } = this.outline(turn / 12 * Math.PI * 2);
+      reach = Math.max(reach, -min.x / picture, max.x / picture, -min.y, max.y);
+    }
+    this.endZoom = Math.min(zoom, 1 / reach);
+  }
+  draw() {
+    const { camera, renderer, scene, flat, start } = this;
+    const { host, view, hidden } = this.show;
+    const settled = THREE.MathUtils.smootherstep(this.age, 0, SETTLE_SECONDS);
+    this.aim(THREE.MathUtils.lerp(start.elevation, ELEVATION, settled));
+    camera.zoom = THREE.MathUtils.lerp(start.zoom, this.endZoom, settled);
+    this.loaded.turn.rotation.y = this.yaw;
+    const { clientWidth: width, clientHeight: height } = host;
+    const left = start.x * (1 - settled) * width / 2;
+    const top = -start.y * (1 - settled) * height / 2;
+    const shift = (x, y) => {
+      camera.setViewOffset(width, height, left - x, top - y, width, height);
+    };
+    const picture = host.parentElement;
+    const silhouette = (color, opacity, x, y) => {
+      shift(x, y);
+      flat.color.set(color);
+      flat.opacity = opacity;
+      scene.overrideMaterial = flat;
+      renderer.render(scene, camera);
+      renderer.clearDepth();
+    };
+    renderer.clear();
+    const [dx, dy] = ECHOES[view];
+    for (const step of [3, 2, 1]) silhouette(0, 0.34 - step * 0.08, dx * step * picture.clientWidth, dy * step * picture.clientHeight);
+    if (hidden) {
+      const rim = picture.clientWidth * -8e-3;
+      silhouette(getComputedStyle(host).getPropertyValue("--accent").trim() || "#ffffff", 1, rim, rim);
+    }
+    shift(0, 0);
+    scene.overrideMaterial = null;
+    renderer.toneMappingExposure = hidden ? HIDDEN_EXPOSURE : EXPOSURE;
+    renderer.render(scene, camera);
+  }
+}
+let turntable;
+function getTurntable() {
+  if (turntable === void 0) {
+    try {
+      turntable = new Turntable();
+    } catch {
+      turntable = null;
+    }
+  }
+  return turntable;
+}
+function TurningShip({ view, ship, hidden = false, still = false, paint = "factory", className }) {
+  const host = reactExports.useRef(null);
+  const [live, setLive] = reactExports.useState(false);
+  reactExports.useEffect(() => {
+    var _a;
+    if (still || !host.current || prefersReducedMotion()) return;
+    const close = (_a = getTurntable()) == null ? void 0 : _a.open({ host: host.current, ship, view, hidden, paint, onReady: () => setLive(true) });
+    return () => {
+      close == null ? void 0 : close();
+      setLive(false);
+    };
+  }, [view, ship, hidden, still, paint]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view, ship, className: cx(className, live && "ship--live"), children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: host, className: "ship-turntable" }) });
+}
+const COUNT_MS = 620;
+function useCount(value) {
+  const [shown, setShown] = reactExports.useState(value);
+  const from = reactExports.useRef(value);
+  reactExports.useEffect(() => {
+    const start = from.current;
+    if (start === value) return;
+    let frame = 0;
+    const begin = performance.now();
+    const duration = prefersReducedMotion() ? 0 : COUNT_MS;
+    const tick = (now) => {
+      const progress = duration === 0 ? 1 : Math.min(1, Math.max(0, (now - begin) / duration));
+      from.current = Math.round(start + (value - start) * (1 - (1 - progress) ** 3));
+      setShown(from.current);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return shown;
+}
+const SHIP_MOMENTS = { bought: 1700, revealed: 1500, chosen: 520 };
+const REVEAL_DELAY_MS = 520;
+const SWIPE_PX = 36;
+const BAY_NOTES = { driving: "DRIVING", owned: "OWNED" };
+const count = (value) => value.toLocaleString("en-US");
+function ShipPanel({ profile, stage, driving, initialShip = driving, onBuy, onChoose, onReveal, onSound, onRace, onBack }) {
+  const [selected, setSelected] = reactExports.useState(initialShip);
+  const [direction, setDirection] = reactExports.useState(1);
+  const [moment, setMoment] = reactExports.useState(null);
+  const bays = reactExports.useRef(/* @__PURE__ */ new Map());
+  const swipeStart = reactExports.useRef(null);
+  const stars = countStars(profile);
+  const rings = useCount(profile.walletRings);
+  const status = shipStatus(profile, selected, driving);
+  const waiting = waitsForReveal(profile, selected);
+  const shadowed = status === "hidden" || waiting;
+  const playing = (moment == null ? void 0 : moment.ship) === selected ? moment.kind : null;
+  const text = SHIP_TEXT[selected];
+  const offer = SHIP_OFFERS[selected];
+  const name = shadowed ? [selected, HIDDEN_NAME] : text.name;
+  const bars = shipBars(selected, profile.upgrades);
+  const rival = shipBars(driving, profile.upgrades);
+  reactExports.useEffect(() => {
+    for (const id of SHIP_IDS) new Image().src = `./ui/${SHIP_TEXT[id].picture}-f.webp`;
+  }, []);
+  reactExports.useEffect(() => {
+    if (!moment) return;
+    let left = SHIP_MOMENTS[moment.kind];
+    let last = performance.now();
+    let frame = requestAnimationFrame(function count2(now) {
+      left -= Math.min(250, Math.max(0, now - last));
+      last = now;
+      if (left > 0) frame = requestAnimationFrame(count2);
+      else setMoment(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [moment]);
+  reactExports.useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setTimeout(() => {
+      onSound("reveal");
+      onReveal(selected);
+      setMoment({ kind: "revealed", ship: selected });
+    }, prefersReducedMotion() ? 0 : REVEAL_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [onReveal, onSound, selected, waiting]);
+  const select = (id) => {
+    if (id === selected) return;
+    setDirection(SHIP_IDS.indexOf(id) > SHIP_IDS.indexOf(selected) ? 1 : -1);
+    setMoment(null);
+    setSelected(id);
+  };
+  const step = reactExports.useCallback((by) => {
+    var _a;
+    const next = SHIP_IDS[(SHIP_IDS.indexOf(selected) + by + SHIP_IDS.length) % SHIP_IDS.length];
+    (_a = bays.current.get(next)) == null ? void 0 : _a.click();
+  }, [selected]);
+  reactExports.useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (document.activeElement instanceof HTMLElement && document.activeElement.closest(".ships-bays")) document.activeElement.blur();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [step]);
+  const endSwipe = (event) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (start === null) return;
+    const travel = event.clientX - start;
+    if (Math.abs(travel) >= SWIPE_PX) step(travel < 0 ? 1 : -1);
+  };
+  const act = () => {
+    if (playing === "bought" || playing === "revealed") return;
+    if (status === "driving") onRace();
+    else if (status === "owned") {
+      onChoose(selected);
+      setMoment({ kind: "chosen", ship: selected });
+    } else if (status === "forsale" && onBuy(selected)) {
+      onSound("purchase");
+      setMoment({ kind: "bought", ship: selected });
+    }
+  };
+  const bought = playing === "bought";
+  const [label, description] = bought ? ["SOLD!", `${selected} is yours`] : status === "driving" ? ["RACE", `Race stage ${stage} in ${selected}`] : status === "owned" ? ["DRIVE IT", `Drive ${selected}`] : shadowed ? ["HIDDEN", `${selected} needs ${offer.stars} stars, you have ${stars}`] : status === "forsale" ? ["BUY", `Buy ${selected} for ${offer.price} rings`] : ["LOCKED", `${offer.price - profile.walletRings} more rings needed for ${selected}`];
+  const idle = shadowed || status === "short";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "main",
+    {
+      className: cx("ui screen ships", playing && `ships--${playing}`),
+      style: worldStyle(stage),
+      onPointerDown: (event) => {
+        swipeStart.current = event.clientX;
+      },
+      onPointerUp: endSwipe,
+      onPointerCancel: () => {
+        swipeStart.current = null;
+      },
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars, rings }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: cx("ships-title", direction > 0 ? "enter-right" : "enter-left"), children: name.map((line, index) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { "--letters": line.length }, children: [
+          line,
+          index === 0 && " "
+        ] }, line)) }, `${selected}-${shadowed}`),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(RoadBand, { world: getWorld(stage), className: "ships-band", children: [
+          bought && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ships-rush", "aria-hidden": "true", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ships-model", direction < 0 && "ships-model--back", shadowed && "ships-model--hidden"), children: [
+            playing === "revealed" && /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", ship: selected, className: "ships-shadow" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(TurningShip, { view: "front", ship: selected, hidden: shadowed, still: waiting || playing === "revealed", className: "ships-ship" }),
+            playing === "revealed" && /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ships-blade", "aria-hidden": "true" })
+          ] }, selected),
+          bought && /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "ships-stamp", role: "status", children: "IT'S YOURS!" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column ships-spec", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "ships-role", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: shadowed ? `${offer.stars} STARS` : text.role }),
+            !shadowed && selected !== driving && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              "VS ",
+              driving
+            ] })
+          ] }),
+          shadowed ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ships-stars", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, {}),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: stars }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                "/",
+                offer.stars
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--fill": Math.min(1, stars / offer.stars) } })
+          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("dl", { className: "ships-traits", children: SHIP_TRAITS.map((trait, index) => {
+            const [low, high] = [Math.min(bars[trait], rival[trait]), Math.max(bars[trait], rival[trait])];
+            const ahead = bars[trait] - rival[trait];
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { "--low": low, "--high": high, "--order": index }, className: cx(ahead > 0.01 && "is-ahead", ahead < -0.01 && "is-behind"), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { children: TRAIT_LABELS[trait] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("dd", { "aria-label": `${Math.round(bars[trait] * 100)} of 100`, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
+              ] })
+            ] }, trait);
+          }) }, selected),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "ships-line", children: shadowed ? "Bring home more stars, and it drives out of the shadow and goes on sale." : text.line }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ships-bays", children: SHIP_IDS.map((id) => {
+            const bayStatus = shipStatus(profile, id, driving);
+            const { price, stars: needed } = SHIP_OFFERS[id];
+            const isShadow = bayStatus === "hidden" || waitsForReveal(profile, id);
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              Plate,
+              {
+                ref: (node) => {
+                  if (node) bays.current.set(id, node);
+                  else bays.current.delete(id);
+                },
+                sfx: "move",
+                className: cx("ships-bay", id === selected && "is-selected", isShadow && "ships-bay--hidden", bayStatus === "driving" && "ships-bay--driving"),
+                "aria-pressed": id === selected,
+                onClick: () => select(id),
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "side", ship: id }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: id }),
+                  bayStatus === "hidden" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(StarMark, {}),
+                    " ",
+                    needed
+                  ] }) : bayStatus === "forsale" || bayStatus === "short" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+                    " ",
+                    count(price)
+                  ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: BAY_NOTES[bayStatus] })
+                ]
+              },
+              id
+            );
+          }) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Slab,
+          {
+            "data-first": true,
+            label,
+            sfx: status === "forsale" || bought ? "none" : void 0,
+            className: cx("ships-act", idle && "slab--idle", bought && "ships-act--sold"),
+            disabled: idle,
+            onClick: act,
+            "aria-label": description,
+            children: [
+              !bought && status === "driving" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+                  "STAGE ",
+                  stage.toString().padStart(2, "0")
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: getWorld(stage).name })
+              ] }),
+              !bought && !shadowed && (status === "forsale" || status === "short") && /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { className: "price", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+                count(offer.price)
+              ] }),
+              status === "short" && !shadowed && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                count(offer.price - profile.walletRings),
+                " MORE RINGS"
+              ] }),
+              status === "hidden" && /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                count(offer.stars - stars),
+                " MORE STARS"
+              ] })
+            ]
+          },
+          bought ? "sold" : status
+        )
+      ]
+    }
+  );
 }
 const OBSTACLE_POINTS = 6;
-const spec = SHIP_SPECS[currentShip()];
 const hitsToBreak = (damage) => {
   const hits = Math.ceil(OBSTACLE_POINTS / damage);
   return `${hits} ${hits === 1 ? "HIT" : "HITS"}`;
 };
-const STORE_UPGRADES = [
-  {
-    id: "drive",
-    title: "DRIVE RESPONSE",
-    category: "PROPULSION",
-    metric: "LAUNCH SPEED",
-    summary: "Quicker starts and faster recovery after a hit. Cruise top speed stays unchanged.",
-    levels: spec.launchSpeed.map((speed) => `${speed} KM/H`),
-    prices: [200, 450, 800]
-  },
-  {
-    id: "boost",
-    title: "BOOST SPEED",
-    category: "PROPULSION",
-    metric: "OVERDRIVE OUTPUT",
-    summary: "Raises the top speed of every boost.",
-    levels: spec.boostSpeed.map((scale) => `${Math.round(scale * 100)} %`),
-    prices: [250, 600, 1e3]
-  },
-  {
-    id: "weaponRange",
-    title: "BEAM RANGE",
-    category: "TWIN FIRE",
-    metric: "MAX RANGE",
-    summary: "Lets each beam travel farther before it dissipates.",
-    levels: spec.beamRange.map((range) => `${range} M`),
-    prices: [200, 500, 900]
-  },
-  {
-    id: "weaponPower",
-    title: "BEAM POWER",
-    category: "TWIN FIRE",
-    metric: "STANDARD BREAK",
-    summary: "Cuts the hits needed to destroy a standard obstacle.",
-    levels: spec.beamDamage.map(hitsToBreak),
-    prices: [300, 750, 1400]
-  },
-  {
-    id: "weaponVelocity",
-    title: "BEAM VELOCITY",
-    category: "TWIN FIRE",
-    metric: "PROJECTILE SPEED",
-    summary: "Gets shots to approaching obstacles sooner for a more responsive beam.",
-    levels: spec.beamVelocity.map((speed) => `${speed} M/S`),
-    prices: [200, 500, 900]
-  },
-  {
-    id: "magnet",
-    title: "MAGNET FIELD",
-    category: "MAGNET",
-    metric: "PULL RANGE",
-    summary: "A magnet pulls in every ring and item on the road, not only from the next lane.",
-    levels: ["1 LANE", "ALL LANES"],
-    prices: [900]
-  }
-];
+function listUpgrades(spec) {
+  return [
+    {
+      id: "drive",
+      title: "DRIVE RESPONSE",
+      category: "PROPULSION",
+      metric: "LAUNCH SPEED",
+      summary: "Quicker starts and faster recovery after a hit. Cruise top speed stays unchanged.",
+      levels: spec.launchSpeed.map((speed) => `${speed} KM/H`),
+      prices: [200, 450, 800]
+    },
+    {
+      id: "boost",
+      title: "BOOST SPEED",
+      category: "PROPULSION",
+      metric: "OVERDRIVE OUTPUT",
+      summary: spec.boostSeconds[3] > spec.boostSeconds[0] ? "Raises the top speed of every boost and makes it last longer." : "Raises the top speed of every boost.",
+      levels: spec.boostSpeed.map((scale) => `${Math.round(scale * 100)} %`),
+      prices: [250, 600, 1e3]
+    },
+    {
+      id: "weaponRange",
+      title: "BEAM RANGE",
+      category: "TWIN FIRE",
+      metric: "MAX RANGE",
+      summary: "Lets each beam travel farther before it dissipates.",
+      levels: spec.beamRange.map((range) => `${range} M`),
+      prices: [200, 500, 900]
+    },
+    {
+      id: "weaponPower",
+      title: "BEAM POWER",
+      category: "TWIN FIRE",
+      metric: "STANDARD BREAK",
+      summary: "Cuts the hits needed to destroy a standard obstacle.",
+      levels: spec.beamDamage.map(hitsToBreak),
+      prices: [300, 750, 1400]
+    },
+    {
+      id: "weaponVelocity",
+      title: "BEAM VELOCITY",
+      category: "TWIN FIRE",
+      metric: "PROJECTILE SPEED",
+      summary: "Gets shots to approaching obstacles sooner for a more responsive beam.",
+      levels: spec.beamVelocity.map((speed) => `${speed} M/S`),
+      prices: [200, 500, 900]
+    },
+    {
+      id: "magnet",
+      title: "MAGNET FIELD",
+      category: "MAGNET",
+      metric: "PULL RANGE",
+      summary: "A magnet pulls in every ring and item on the road, not only from the next lane.",
+      levels: ["1 LANE", "ALL LANES"],
+      prices: [900]
+    }
+  ];
+}
+const UPGRADES_BY_SHIP = Object.fromEntries(
+  Object.entries(SHIP_SPECS).map(([id, spec]) => [id, listUpgrades(spec)])
+);
+function storeUpgrades(ship) {
+  return UPGRADES_BY_SHIP[ship];
+}
 function purchaseStoreUpgrade(profile, id) {
-  const upgrade = STORE_UPGRADES.find((candidate) => candidate.id === id);
+  const upgrade = storeUpgrades(profile.ship).find((candidate) => candidate.id === id);
   if (!upgrade) return { status: "maxed", profile };
   const level = profile.upgrades[id];
   const price = upgrade.prices[level];
@@ -13417,10 +17122,11 @@ function Figure({ value }) {
     unit && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unit })
   ] });
 }
-function StorePanel({ profile, stage, onPurchase, onBack, initialUpgrade = "drive" }) {
+function StorePanel({ profile, stage, ship, onPurchase, onShips, onBack, initialUpgrade = "drive" }) {
   const [selected, setSelected] = reactExports.useState(initialUpgrade);
-  const [installed, setInstalled] = reactExports.useState(0);
-  const upgrade = STORE_UPGRADES.find(({ id }) => id === selected) ?? STORE_UPGRADES[0];
+  const model = reactExports.useRef(null);
+  const upgrades = storeUpgrades(ship);
+  const upgrade = upgrades.find(({ id }) => id === selected) ?? upgrades[0];
   const level = profile.upgrades[upgrade.id];
   const price = upgrade.prices[level];
   const maxed = price === void 0;
@@ -13429,7 +17135,9 @@ function StorePanel({ profile, stage, onPurchase, onBack, initialUpgrade = "driv
   const totalStars = profile.stars.reduce((total, stars) => total + stars, 0);
   const [first, second] = upgrade.title.split(" ");
   const purchase = () => {
-    if (onPurchase(upgrade.id) === "purchased") setInstalled((count) => count + 1);
+    var _a;
+    if (onPurchase(upgrade.id) !== "purchased" || prefersReducedMotion()) return;
+    (_a = model.current) == null ? void 0 : _a.animate([{ transform: "none" }, { transform: "scale(1.12)", offset: 0.4 }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" });
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen garage", style: worldStyle(stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack, stars: totalStars, rings: profile.walletRings }),
@@ -13438,7 +17146,13 @@ function StorePanel({ profile, stage, onPurchase, onBack, initialUpgrade = "driv
       /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: second })
     ] }, upgrade.id),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world: getWorld(stage), className: "garage-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", className: cx("garage-ship", installed > 0 && "garage-ship--fitted") }, installed) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(RoadBand, { world: getWorld(stage), className: "garage-band", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: model, className: "garage-ship", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TurningShip, { view: "rear", ship }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: "garage-swap", onClick: onShips, "aria-label": `Change ship. Driving ${ship}`, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: ship }),
+        " CHANGE SHIP"
+      ] })
+    ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "screen-column garage-spec", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "garage-metric", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: upgrade.metric }),
@@ -13454,7 +17168,7 @@ function StorePanel({ profile, stage, onPurchase, onBack, initialUpgrade = "driv
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "level-marks", "aria-label": `Level ${level} of ${upgrade.prices.length}`, children: upgrade.prices.map((_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < level ? "on" : index === level ? "next" : void 0 }, index)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "garage-summary", children: upgrade.summary }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "garage-tabs", children: STORE_UPGRADES.map(({ id, title }) => /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { sfx: "move", className: cx("garage-tab", id === upgrade.id && "is-selected"), "aria-pressed": id === upgrade.id, "aria-label": title, onClick: () => setSelected(id), children: TABS[id] }, id)) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "garage-tabs", children: upgrades.map(({ id, title }) => /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { sfx: "move", className: cx("garage-tab", id === upgrade.id && "is-selected"), "aria-pressed": id === upgrade.id, "aria-label": title, onClick: () => setSelected(id), children: TABS[id] }, id)) })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       Slab,
@@ -13486,19 +17200,42 @@ const WEATHER_LABELS = {
   snow: "SNOW",
   sandstorm: "SANDSTORM"
 };
-function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onStages, onPurchaseUpgrade, onResetProgress, onSettingsChange, initialView = "main" }) {
+function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navigate, onContinue, onStart, onTrial, onStages, onPurchaseUpgrade, ship, onBuyShip, onChooseShip, onRevealShip, onSound, onResetProgress, onSettingsChange, initialView = "main" }) {
   const [view, setView] = reactExports.useState(initialView);
+  const [shipsFrom, setShipsFrom] = reactExports.useState({ view: "main" });
   const world = getWorld(stage);
   const canContinue = Boolean(savedRun) || profile.unlockedStage > 1;
-  const totalStars = profile.stars.reduce((total, stars) => total + stars, 0);
+  const totalStars = countStars(profile);
   const open = (next) => navigate(() => setView(next));
+  const newShip = SHIP_IDS.find((id) => waitsForReveal(profile, id));
+  const openShips = (from, asked) => navigate(() => {
+    setShipsFrom({ view: from, ship: asked ?? newShip });
+    setView("ships");
+  });
   const purse = { stars: totalStars, rings: profile.walletRings };
   const requestStart = () => {
     if (savedRun) open("confirm");
     else navigate(onStart);
   };
-  if (view === "shop") return /* @__PURE__ */ jsxRuntimeExports.jsx(StorePanel, { profile, stage, onPurchase: onPurchaseUpgrade, onBack: () => open("main") });
-  if (view === "collection") return /* @__PURE__ */ jsxRuntimeExports.jsx(CollectionPanel, { profile, stage, onBack: () => open("main") });
+  if (view === "shop") return /* @__PURE__ */ jsxRuntimeExports.jsx(StorePanel, { profile, stage, ship, onPurchase: onPurchaseUpgrade, onShips: () => openShips("shop", ship), onBack: () => open("main") });
+  if (view === "collection") return /* @__PURE__ */ jsxRuntimeExports.jsx(CollectionPanel, { profile, stage, driving: ship, onShip: (id) => openShips("collection", id), onBack: () => open("main") });
+  if (view === "ships") {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(
+      ShipPanel,
+      {
+        profile,
+        stage,
+        driving: ship,
+        initialShip: shipsFrom.ship,
+        onBuy: onBuyShip,
+        onChoose: onChooseShip,
+        onReveal: onRevealShip,
+        onSound,
+        onRace: () => navigate(canContinue ? onContinue : onStart),
+        onBack: () => open(shipsFrom.view)
+      }
+    );
+  }
   if (view === "settings") {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "ui screen", style: worldStyle(stage), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(TopBar, { onBack: () => open("main"), ...purse }),
@@ -13536,7 +17273,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         stage,
         titleId: "overwrite-title",
         lines: ["START", "OVER?"],
-        body: `A new game begins at stage 1 and erases your run on stage ${(savedRun == null ? void 0 : savedRun.stage) ?? stage}. Stars, scores and upgrades stay.`,
+        body: `A new game begins at stage 1 and erases your run on stage ${(savedRun == null ? void 0 : savedRun.stage) ?? stage}. Stars, scores, ships and upgrades stay.`,
         confirmLabel: "NEW GAME",
         onCancel: () => open("main"),
         onConfirm: () => navigate(onStart)
@@ -13550,7 +17287,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         stage,
         titleId: "reset-title",
         lines: ["ERASE", "ALL?"],
-        body: "Every star, best score, unlocked stage, ring and upgrade goes, and so does the current run. This cannot be undone. Sound settings stay.",
+        body: "Every star, best score, unlocked stage, ring, ship and upgrade goes, and so does the current run. This cannot be undone. Sound settings stay.",
         confirmLabel: "ERASE ALL",
         onCancel: () => open("settings"),
         onConfirm: () => navigate(() => {
@@ -13566,7 +17303,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
       /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { className: "title-after enter-left", children: "AFTER" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { className: "title-trace enter-right", children: "TRACE" })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "title-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", className: "title-ship" }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "title-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "front", ship, className: "title-ship" }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "title-actions", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs(Slab, { "data-first": true, label: canContinue ? "CONTINUE" : "RACE", className: canContinue ? "slab--long" : void 0, onClick: canContinue ? () => navigate(onContinue) : requestStart, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
@@ -13579,7 +17316,11 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
       /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { className: "title-plates", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "plate-row", children: [
           canContinue && /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: requestStart, children: "NEW GAME" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => navigate(onTrial), children: "RING RUSH" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => navigate(onTrial), children: "RING RUSH" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(Plate, { className: newShip && "plate--news", onClick: () => openShips("main"), children: [
+            "SHIPS",
+            newShip && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "NEW" })
+          ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "plate-row", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { onClick: () => navigate(onStages), children: "STAGES" }),
@@ -13758,8 +17499,8 @@ class RouteCourse {
   takeUntil(distance) {
     while (this.builtTo <= distance) this.append();
     this.queue.sort((a, b) => a.at - b.at);
-    const count = this.queue.findIndex((item) => item.at > distance);
-    return this.queue.splice(0, count === -1 ? this.queue.length : count);
+    const count2 = this.queue.findIndex((item) => item.at > distance);
+    return this.queue.splice(0, count2 === -1 ? this.queue.length : count2);
   }
   // How many RINGs a line has, once all of it has been laid.
   getLineSize(line) {
@@ -13885,151 +17626,6 @@ class RouteCourse {
     return options[Math.floor(this.random() * options.length)];
   }
 }
-const FALLBACK_SAVE_KEY = "aftertrace-save-v4";
-const pauseListeners = /* @__PURE__ */ new Set();
-const resumeListeners = /* @__PURE__ */ new Set();
-const audioListeners = /* @__PURE__ */ new Set();
-let initialized = false;
-let paused = false;
-let audioEnabled = true;
-let firstFrameSent = false;
-let gameReadySent = false;
-function sdk() {
-  const candidate = typeof window !== "undefined" ? window.ytgame : void 0;
-  return candidate && candidate.IN_PLAYABLES_ENV ? candidate : null;
-}
-function setPaused(next) {
-  if (paused === next) return;
-  paused = next;
-  document.documentElement.classList.toggle("platform-paused", next);
-  const listeners = next ? pauseListeners : resumeListeners;
-  for (const listener of [...listeners]) {
-    try {
-      listener();
-    } catch (error) {
-      console.error(error);
-    }
-  }
-}
-function setAudioEnabled(next) {
-  if (audioEnabled === next) return;
-  audioEnabled = next;
-  for (const listener of [...audioListeners]) {
-    try {
-      listener(next);
-    } catch (error) {
-      console.error(error);
-    }
-  }
-}
-function initPlatform() {
-  if (initialized) return;
-  initialized = true;
-  const yt = sdk();
-  if (!yt) return;
-  try {
-    audioEnabled = yt.system.isAudioEnabled();
-  } catch {
-    audioEnabled = true;
-  }
-  yt.system.onAudioEnabledChange((enabled) => setAudioEnabled(enabled));
-  yt.system.onPause(() => setPaused(true));
-  yt.system.onResume(() => setPaused(false));
-}
-const platform = {
-  get inPlayables() {
-    return sdk() !== null;
-  },
-  firstFrameReady() {
-    var _a;
-    if (firstFrameSent) return;
-    firstFrameSent = true;
-    (_a = sdk()) == null ? void 0 : _a.game.firstFrameReady();
-  },
-  // gameReady must follow firstFrameReady and must only be sent once the loading
-  // screen is gone and the menu accepts input.
-  gameReady() {
-    var _a;
-    if (gameReadySent) return;
-    if (!firstFrameSent) this.firstFrameReady();
-    gameReadySent = true;
-    (_a = sdk()) == null ? void 0 : _a.game.gameReady();
-  },
-  async loadData() {
-    const yt = sdk();
-    if (yt) {
-      const data = await yt.game.loadData();
-      return data ? data : null;
-    }
-    try {
-      return window.localStorage.getItem(FALLBACK_SAVE_KEY);
-    } catch {
-      return null;
-    }
-  },
-  async saveData(data) {
-    const yt = sdk();
-    if (yt) {
-      await yt.game.saveData(data);
-      return;
-    }
-    try {
-      window.localStorage.setItem(FALLBACK_SAVE_KEY, data);
-    } catch {
-    }
-  },
-  // Only the non-Playables fallback may read the pre-v4 localStorage keys, so a web
-  // player keeps their progress. Inside Playables every byte comes from loadData.
-  readLegacyLocalValue(key) {
-    if (sdk()) return null;
-    try {
-      return window.localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  },
-  removeLegacyLocalValue(key) {
-    if (sdk()) return;
-    try {
-      window.localStorage.removeItem(key);
-    } catch {
-    }
-  },
-  isAudioEnabled() {
-    return audioEnabled;
-  },
-  onAudioEnabledChange(listener) {
-    audioListeners.add(listener);
-    return () => audioListeners.delete(listener);
-  },
-  isPaused() {
-    return paused;
-  },
-  onPause(listener) {
-    pauseListeners.add(listener);
-    return () => pauseListeners.delete(listener);
-  },
-  onResume(listener) {
-    resumeListeners.add(listener);
-    return () => resumeListeners.delete(listener);
-  },
-  async sendScore(value) {
-    const yt = sdk();
-    if (!(yt == null ? void 0 : yt.engagement)) return;
-    const score = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(value)));
-    try {
-      await yt.engagement.sendScore({ value: score });
-    } catch {
-    }
-  },
-  logError() {
-    var _a, _b;
-    try {
-      (_b = (_a = sdk()) == null ? void 0 : _a.health) == null ? void 0 : _b.logError();
-    } catch {
-    }
-  }
-};
 function subscribe(onChange) {
   const offPause = platform.onPause(onChange);
   const offResume = platform.onResume(onChange);
@@ -14075,7 +17671,7 @@ function getRandomClearMessage(stars) {
 function formatScore(value) {
   return Math.abs(value).toLocaleString("en-US");
 }
-function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
+function ResultPanel({ snapshot, ship, previousBestStars, previousBestScore, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
   const isCleared = snapshot.status === "cleared";
   const isTrial = snapshot.course === "route";
   const world = getWorld(snapshot.stage);
@@ -14210,7 +17806,7 @@ function ResultPanel({ snapshot, previousBestStars, previousBestScore, onAnnounc
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: isTrial ? "RING RUN" : world.name })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: "result-title", children: "CLEAR" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "result-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", className: "result-ship" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RoadBand, { world, className: "result-band", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ship, { view: "rear", ship, className: "result-ship" }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "div",
             {
@@ -14360,7 +17956,7 @@ function ActionButton({ className, label, onAct, children }) {
 }
 const SPEED_BAR_FULL = 135;
 const LAST_SECONDS = 10;
-function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
+function UIOverlay({ snapshot, ship, previousBestStars, previousBestScore, onJump, onBoost, onAnnounce, onHurry, onExit, onRetry, onNextStage }) {
   const remaining = Math.max(0, Math.ceil(snapshot.duration - snapshot.elapsed));
   const progress = Math.min(1, snapshot.elapsed / snapshot.duration);
   const isTerminal = snapshot.status === "gameover" || snapshot.status === "cleared";
@@ -14379,6 +17975,7 @@ function UIOverlay({ snapshot, previousBestStars, previousBestScore, onJump, onB
       ResultPanel,
       {
         snapshot,
+        ship,
         previousBestStars,
         previousBestScore,
         onAnnounce,
@@ -16520,208 +20117,6 @@ function applyBiomeLighting(rig, biome, theme, weather) {
   key.intensity = night ? 2.15 : sunset ? 2.35 : 2;
   renderer.toneMappingExposure = night ? 1.1 : 1.02;
 }
-function mergeGeometries(geometries, useGroups = false) {
-  const isIndexed = geometries[0].index !== null;
-  const attributesUsed = new Set(Object.keys(geometries[0].attributes));
-  const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
-  const attributes = {};
-  const morphAttributes = {};
-  const morphTargetsRelative = geometries[0].morphTargetsRelative;
-  const mergedGeometry = new BufferGeometry();
-  let offset = 0;
-  for (let i = 0; i < geometries.length; ++i) {
-    const geometry = geometries[i];
-    let attributesCount = 0;
-    if (isIndexed !== (geometry.index !== null)) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
-      return null;
-    }
-    for (const name in geometry.attributes) {
-      if (!attributesUsed.has(name)) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
-        return null;
-      }
-      if (attributes[name] === void 0) attributes[name] = [];
-      attributes[name].push(geometry.attributes[name]);
-      attributesCount++;
-    }
-    if (attributesCount !== attributesUsed.size) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
-      return null;
-    }
-    if (morphTargetsRelative !== geometry.morphTargetsRelative) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
-      return null;
-    }
-    for (const name in geometry.morphAttributes) {
-      if (!morphAttributesUsed.has(name)) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
-        return null;
-      }
-      if (morphAttributes[name] === void 0) morphAttributes[name] = [];
-      morphAttributes[name].push(geometry.morphAttributes[name]);
-    }
-    if (useGroups) {
-      let count;
-      if (isIndexed) {
-        count = geometry.index.count;
-      } else if (geometry.attributes.position !== void 0) {
-        count = geometry.attributes.position.count;
-      } else {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
-        return null;
-      }
-      mergedGeometry.addGroup(offset, count, i);
-      offset += count;
-    }
-  }
-  if (isIndexed) {
-    let indexOffset = 0;
-    const mergedIndex = [];
-    for (let i = 0; i < geometries.length; ++i) {
-      const index = geometries[i].index;
-      for (let j = 0; j < index.count; ++j) {
-        mergedIndex.push(index.getX(j) + indexOffset);
-      }
-      indexOffset += geometries[i].attributes.position.count;
-    }
-    mergedGeometry.setIndex(mergedIndex);
-  }
-  for (const name in attributes) {
-    const mergedAttribute = mergeAttributes(attributes[name]);
-    if (!mergedAttribute) {
-      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
-      return null;
-    }
-    mergedGeometry.setAttribute(name, mergedAttribute);
-  }
-  for (const name in morphAttributes) {
-    const numMorphTargets = morphAttributes[name][0].length;
-    if (numMorphTargets === 0) break;
-    mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
-    mergedGeometry.morphAttributes[name] = [];
-    for (let i = 0; i < numMorphTargets; ++i) {
-      const morphAttributesToMerge = [];
-      for (let j = 0; j < morphAttributes[name].length; ++j) {
-        morphAttributesToMerge.push(morphAttributes[name][j][i]);
-      }
-      const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
-      if (!mergedMorphAttribute) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
-        return null;
-      }
-      mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
-    }
-  }
-  return mergedGeometry;
-}
-function mergeAttributes(attributes) {
-  let TypedArray;
-  let itemSize;
-  let normalized;
-  let gpuType = -1;
-  let arrayLength = 0;
-  for (let i = 0; i < attributes.length; ++i) {
-    const attribute = attributes[i];
-    if (TypedArray === void 0) TypedArray = attribute.array.constructor;
-    if (TypedArray !== attribute.array.constructor) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
-      return null;
-    }
-    if (itemSize === void 0) itemSize = attribute.itemSize;
-    if (itemSize !== attribute.itemSize) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
-      return null;
-    }
-    if (normalized === void 0) normalized = attribute.normalized;
-    if (normalized !== attribute.normalized) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
-      return null;
-    }
-    if (gpuType === -1) gpuType = attribute.gpuType;
-    if (gpuType !== attribute.gpuType) {
-      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
-      return null;
-    }
-    arrayLength += attribute.count * itemSize;
-  }
-  const array = new TypedArray(arrayLength);
-  const result = new BufferAttribute(array, itemSize, normalized);
-  let offset = 0;
-  for (let i = 0; i < attributes.length; ++i) {
-    const attribute = attributes[i];
-    if (attribute.isInterleavedBufferAttribute) {
-      const tupleOffset = offset / itemSize;
-      for (let j = 0, l = attribute.count; j < l; j++) {
-        for (let c = 0; c < itemSize; c++) {
-          const value = attribute.getComponent(j, c);
-          result.setComponent(j + tupleOffset, c, value);
-        }
-      }
-    } else {
-      array.set(attribute.array, offset);
-    }
-    offset += attribute.count * itemSize;
-  }
-  if (gpuType !== void 0) {
-    result.gpuType = gpuType;
-  }
-  return result;
-}
-function toTrianglesDrawMode(geometry, drawMode) {
-  if (drawMode === TrianglesDrawMode) {
-    console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
-    return geometry;
-  }
-  if (drawMode === TriangleFanDrawMode || drawMode === TriangleStripDrawMode) {
-    let index = geometry.getIndex();
-    if (index === null) {
-      const indices = [];
-      const position = geometry.getAttribute("position");
-      if (position !== void 0) {
-        for (let i = 0; i < position.count; i++) {
-          indices.push(i);
-        }
-        geometry.setIndex(indices);
-        index = geometry.getIndex();
-      } else {
-        console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Undefined position attribute. Processing not possible.");
-        return geometry;
-      }
-    }
-    const numberOfTriangles = index.count - 2;
-    const newIndices = [];
-    if (drawMode === TriangleFanDrawMode) {
-      for (let i = 1; i <= numberOfTriangles; i++) {
-        newIndices.push(index.getX(0));
-        newIndices.push(index.getX(i));
-        newIndices.push(index.getX(i + 1));
-      }
-    } else {
-      for (let i = 0; i < numberOfTriangles; i++) {
-        if (i % 2 === 0) {
-          newIndices.push(index.getX(i));
-          newIndices.push(index.getX(i + 1));
-          newIndices.push(index.getX(i + 2));
-        } else {
-          newIndices.push(index.getX(i + 2));
-          newIndices.push(index.getX(i + 1));
-          newIndices.push(index.getX(i));
-        }
-      }
-    }
-    if (newIndices.length / 3 !== numberOfTriangles) {
-      console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unable to generate correct amount of triangles.");
-    }
-    const newGeometry = geometry.clone();
-    newGeometry.setIndex(newIndices);
-    newGeometry.clearGroups();
-    return newGeometry;
-  } else {
-    console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", drawMode);
-    return geometry;
-  }
-}
 const B$1 = "collapsed-block";
 const G$1 = "gutted-tower";
 const P$1 = "overgrown-plaza";
@@ -17133,17 +20528,17 @@ class AbandonedCityEnvironmentKit {
     const masses = [];
     const caps = [];
     for (const index of carried) {
-      const spec2 = specs[index];
+      const spec = specs[index];
       const variant = (parity + index * 2) % 4;
-      const height = Math.min(BACKDROP_MAX_HEIGHT, spec2.height * (0.76 + variant * 0.09));
+      const height = Math.min(BACKDROP_MAX_HEIGHT, spec.height * (0.76 + variant * 0.09));
       const stumpHeight = height * (0.42 + variant % 3 * 0.14);
-      const x = side * (BACKDROP_INNER + spec2.lateral + variant * 0.42);
-      const z = spec2.z + (variant - 1.5) * 0.45;
+      const x = side * (BACKDROP_INNER + spec.lateral + variant * 0.42);
+      const z = spec.z + (variant - 1.5) * 0.45;
       masses.push({
         x,
         y: height / 2 + GROUND_SURFACE_Y,
         z: z - 1.72,
-        sx: spec2.depth,
+        sx: spec.depth,
         sy: height,
         sz: 3.15
       });
@@ -17151,7 +20546,7 @@ class AbandonedCityEnvironmentKit {
         x: x + side * (0.34 + variant % 2 * 0.22),
         y: stumpHeight / 2 + GROUND_SURFACE_Y,
         z: z + 1.62,
-        sx: spec2.depth * (0.72 + variant % 2 * 0.12),
+        sx: spec.depth * (0.72 + variant % 2 * 0.12),
         sy: stumpHeight,
         sz: 2.55
       });
@@ -17159,16 +20554,16 @@ class AbandonedCityEnvironmentKit {
         x: x + side * (0.38 + variant % 2 * 0.2),
         y: stumpHeight + GROUND_SURFACE_Y + 0.16,
         z: z + 1.62,
-        sx: spec2.depth * (0.78 + variant % 2 * 0.08),
+        sx: spec.depth * (0.78 + variant % 2 * 0.08),
         sy: 0.32,
         sz: 2.66,
         rz: side * (variant % 2 === 0 ? 0.018 : -0.014)
       });
       caps.push({
-        x: x - side * spec2.depth * (0.12 + variant * 0.025),
+        x: x - side * spec.depth * (0.12 + variant * 0.025),
         y: height + GROUND_SURFACE_Y + 0.42,
         z: z - 1.72 - variant % 2 * 0.58,
-        sx: spec2.depth * (0.22 + variant % 2 * 0.1),
+        sx: spec.depth * (0.22 + variant % 2 * 0.1),
         sy: 0.78 + variant % 3 * 0.42,
         sz: 1.08,
         rz: side * (variant % 2 === 0 ? -0.035 : 0.028)
@@ -18765,25 +22160,25 @@ const SEA_MID_GAIN_HIGH = 1.25;
 const SEA_MID_FADE_NEAR = 58;
 const SEA_MID_FADE_FAR = 116;
 const seaSlopeRms = (specs) => Math.hypot(
-  ...specs.map((spec2) => spec2.amplitude * 2 * Math.PI / spec2.wavelength)
+  ...specs.map((spec) => spec.amplitude * 2 * Math.PI / spec.wavelength)
 );
 const SEA_MID_SLOPE_RMS = seaSlopeRms(SEA_MID_RIPPLE);
 const SEA_FINE_SLOPE_RMS = seaSlopeRms(SEA_FINE_RIPPLE);
-const SEA_SWELL_ENVELOPE = SEA_SWELL.reduce((sum, spec2) => sum + spec2.amplitude, 0);
+const SEA_SWELL_ENVELOPE = SEA_SWELL.reduce((sum, spec) => sum + spec.amplitude, 0);
 const SEA_SSS_HEIGHT_SCALE = 1 / (SEA_SWELL_ENVELOPE * SEA_SSS_CREST_FRACTION);
 const SEA_TIME_WRAP = 512;
 const SEA_TRAVEL_WRAP = 8192;
 const quantiseDrift = (rate, wavelength, wrap) => Math.max(1, Math.round(rate * wrap / wavelength)) * wavelength / wrap;
 const seaWaveSumGlsl = (name, specs) => {
-  const terms = specs.map((spec2) => {
-    const length = Math.hypot(spec2.direction[0], spec2.direction[1]);
-    const dirX = (spec2.direction[0] / length).toFixed(6);
-    const dirZ = (spec2.direction[1] / length).toFixed(6);
-    const timeDrift = quantiseDrift(spec2.timeDrift, spec2.wavelength, SEA_TIME_WRAP).toFixed(6);
-    const travelDrift = quantiseDrift(spec2.travelDrift, spec2.wavelength, SEA_TRAVEL_WRAP).toFixed(6);
+  const terms = specs.map((spec) => {
+    const length = Math.hypot(spec.direction[0], spec.direction[1]);
+    const dirX = (spec.direction[0] / length).toFixed(6);
+    const dirZ = (spec.direction[1] / length).toFixed(6);
+    const timeDrift = quantiseDrift(spec.timeDrift, spec.wavelength, SEA_TIME_WRAP).toFixed(6);
+    const travelDrift = quantiseDrift(spec.travelDrift, spec.wavelength, SEA_TRAVEL_WRAP).toFixed(6);
     return [
-      `    acc += coastSeaWave( p, vec2( ${dirX}, ${dirZ} ), ${spec2.wavelength.toFixed(4)},`,
-      `        ${spec2.amplitude.toFixed(5)}, time * ${timeDrift} + travel * ${travelDrift} );`
+      `    acc += coastSeaWave( p, vec2( ${dirX}, ${dirZ} ), ${spec.wavelength.toFixed(4)},`,
+      `        ${spec.amplitude.toFixed(5)}, time * ${timeDrift} + travel * ${travelDrift} );`
     ].join("\n");
   }).join("\n");
   return [
@@ -19215,18 +22610,18 @@ class CoastEnvironmentKit {
       1.1,
       center + towardBridge * 0.55
     );
-    for (const [index, spec2] of [
+    for (const [index, spec] of [
       { lateral: 9.4, size: 1.35, y: -3.7 },
       { lateral: 12.1, size: 1.05, y: -3.95 }
     ].entries()) {
       const boulder = this.addBox(
         group,
-        spec2.size,
-        spec2.size * 1.3,
-        spec2.size,
+        spec.size,
+        spec.size * 1.3,
+        spec.size,
         this.rockDark,
-        side * spec2.lateral,
-        spec2.y,
+        side * spec.lateral,
+        spec.y,
         center + towardBridge * (0.9 + index * 0.7)
       );
       boulder.rotation.set(0.22, side * (0.4 + index * 0.5), side * 0.16);
@@ -19711,15 +23106,15 @@ class CoastEnvironmentKit {
       { anchor: branchTips[3], offset: [0, 0, 0], scale: [0.37, 0.21, 0.3], yaw: -0.66 },
       { anchor: fork, offset: [lean * 0.12, 0.08, 0], scale: [0.31, 0.25, 0.27], yaw: 0.08 }
     ];
-    for (const [index, spec2] of crownSpecs.entries()) {
+    for (const [index, spec] of crownSpecs.entries()) {
       const crown = new THREE.Mesh(crownGeometry, this.foliage);
-      crown.position.copy(spec2.anchor).add(new THREE.Vector3(
-        spec2.offset[0] * height,
-        spec2.offset[1] * height,
-        spec2.offset[2] * height
+      crown.position.copy(spec.anchor).add(new THREE.Vector3(
+        spec.offset[0] * height,
+        spec.offset[1] * height,
+        spec.offset[2] * height
       ));
-      crown.scale.set(spec2.scale[0] * height, spec2.scale[1] * height, spec2.scale[2] * height);
-      crown.rotation.set(index % 2 === 0 ? 0.12 : -0.09, side * spec2.yaw, lean * 0.08);
+      crown.scale.set(spec.scale[0] * height, spec.scale[1] * height, spec.scale[2] * height);
+      crown.rotation.set(index % 2 === 0 ? 0.12 : -0.09, side * spec.yaw, lean * 0.08);
       crown.userData.sharedGeometry = true;
       tree.add(crown);
     }
@@ -19786,12 +23181,12 @@ class CoastEnvironmentKit {
     ];
     const carried = [[0, 1], [1, 2], [0, 2], [1], [0, 1, 2]][parity];
     for (const index of carried) {
-      const spec2 = specs[index];
+      const spec = specs[index];
       const mesh = new THREE.Mesh(
-        this.ridge(spec2.width, spec2.height, spec2.depth, index % 2 === 0 ? 0.22 : -0.18),
+        this.ridge(spec.width, spec.height, spec.depth, index % 2 === 0 ? 0.22 : -0.18),
         this.distant
       );
-      mesh.position.set(side * spec2.lateral, GROUND_TOP_Y - 0.4, spec2.z + (parity - 2) * 1.4);
+      mesh.position.set(side * spec.lateral, GROUND_TOP_Y - 0.4, spec.z + (parity - 2) * 1.4);
       mesh.userData.sharedGeometry = true;
       group.add(mesh);
     }
@@ -19982,17 +23377,17 @@ class CoastEnvironmentKit {
       { lateral: 13.9, z: 1.1, size: 1.2, y: -3.75 },
       { lateral: 15.2, z: 2.9, size: 0.95, y: -4.05 }
     ];
-    for (const [index, spec2] of specs.entries()) {
+    for (const [index, spec] of specs.entries()) {
       if (wrapIndex(variant + index, 3) === 2) continue;
       const block = this.addBox(
         group,
-        spec2.size,
-        spec2.size * 1.35,
-        spec2.size * 0.9,
+        spec.size,
+        spec.size * 1.35,
+        spec.size * 0.9,
         this.rockDark,
-        side * spec2.lateral,
-        spec2.y,
-        spec2.z
+        side * spec.lateral,
+        spec.y,
+        spec.z
       );
       block.rotation.set(0.2 + index * 0.11, side * (0.35 + index * 0.29), side * 0.19);
     }
@@ -20049,20 +23444,20 @@ class CoastEnvironmentKit {
       { lateral: 44, z: -3.4, width: 22, height: 5.2, depth: 13 },
       { lateral: 58, z: 2.6, width: 30, height: 7.8, depth: 16 }
     ];
-    for (const [index, spec2] of specs.entries()) {
+    for (const [index, spec] of specs.entries()) {
       if (index === 1 && parity === 2) continue;
       const mesh = new THREE.Mesh(
-        this.ridge(spec2.width, spec2.height + SEA_DROP - 1.6, spec2.depth, index === 0 ? 0.2 : -0.24),
+        this.ridge(spec.width, spec.height + SEA_DROP - 1.6, spec.depth, index === 0 ? 0.2 : -0.24),
         this.distant
       );
-      mesh.position.set(side * spec2.lateral, -SEA_DROP - 1.4, spec2.z + (parity - 1) * 1.8);
+      mesh.position.set(side * spec.lateral, -SEA_DROP - 1.4, spec.z + (parity - 1) * 1.8);
       mesh.userData.sharedGeometry = true;
       group.add(mesh);
-      const cap = new THREE.Mesh(this.ridge(spec2.width * 0.5, 0.7, spec2.depth * 0.4, 0), this.distantCap);
+      const cap = new THREE.Mesh(this.ridge(spec.width * 0.5, 0.7, spec.depth * 0.4, 0), this.distantCap);
       cap.position.set(
-        side * spec2.lateral,
-        -SEA_DROP - 1.4 + spec2.height + SEA_DROP - 1.9,
-        spec2.z + (parity - 1) * 1.8
+        side * spec.lateral,
+        -SEA_DROP - 1.4 + spec.height + SEA_DROP - 1.9,
+        spec.z + (parity - 1) * 1.8
       );
       cap.userData.sharedGeometry = true;
       group.add(cap);
@@ -20132,17 +23527,17 @@ class CoastEnvironmentKit {
   // Piecewise quadratic in u. Every segment's z control point is the segment
   // midpoint, so the bezier parameter is linear in u and each row slice samples
   // exactly the same curve its neighbours do.
-  suspensionCableY(u, spec2) {
-    if (u < spec2.anchorU1 || u > spec2.anchorU2) return null;
-    const sideControl = (spec2.anchorY + spec2.topY) / 2 - 2 * BRIDGE_SUS_SIDE_SAG;
-    const mainControl = 2 * spec2.midY - spec2.topY;
-    if (u <= spec2.towerU1) {
-      return this.quadraticY(u, spec2.anchorU1, spec2.towerU1, spec2.anchorY, sideControl, spec2.topY);
+  suspensionCableY(u, spec) {
+    if (u < spec.anchorU1 || u > spec.anchorU2) return null;
+    const sideControl = (spec.anchorY + spec.topY) / 2 - 2 * BRIDGE_SUS_SIDE_SAG;
+    const mainControl = 2 * spec.midY - spec.topY;
+    if (u <= spec.towerU1) {
+      return this.quadraticY(u, spec.anchorU1, spec.towerU1, spec.anchorY, sideControl, spec.topY);
     }
-    if (u < spec2.towerU2) {
-      return this.quadraticY(u, spec2.towerU1, spec2.towerU2, spec2.topY, mainControl, spec2.topY);
+    if (u < spec.towerU2) {
+      return this.quadraticY(u, spec.towerU1, spec.towerU2, spec.topY, mainControl, spec.topY);
     }
-    return this.quadraticY(u, spec2.towerU2, spec2.anchorU2, spec2.topY, sideControl, spec2.anchorY);
+    return this.quadraticY(u, spec.towerU2, spec.anchorU2, spec.topY, sideControl, spec.anchorY);
   }
   quadraticY(u, u0, u1, y0, controlY, y1) {
     const t = (u - u0) / (u1 - u0);
@@ -20153,21 +23548,21 @@ class CoastEnvironmentKit {
   }
   // This row's slice of the main cable. Slices reach past both row seams so
   // neighbouring tube ends overlap inside each other on the shared curve.
-  addSuspensionCableSlice(group, side, row, spec2) {
-    const from = Math.max(row - BRIDGE_SUS_SLICE_HALF, spec2.anchorU1);
-    const to = Math.min(row + BRIDGE_SUS_SLICE_HALF, spec2.anchorU2);
+  addSuspensionCableSlice(group, side, row, spec) {
+    const from = Math.max(row - BRIDGE_SUS_SLICE_HALF, spec.anchorU1);
+    const to = Math.min(row + BRIDGE_SUS_SLICE_HALF, spec.anchorU2);
     if (from >= to) return;
     const samples = 6;
     const points = [];
     for (let index = 0; index <= samples; index++) {
       const u = from + (to - from) * index / samples;
-      const y = this.suspensionCableY(u, spec2);
+      const y = this.suspensionCableY(u, spec);
       if (y === null) return;
       points.push(new THREE.Vector3(0, y, (row - u) * ROADSIDE_ROW_SPACING));
     }
     const curve = new THREE.CatmullRomCurve3(points);
     const geometry = this.geometry(
-      `suspension-cable:${Math.round(spec2.anchorU1 * 8)}:${Math.round(spec2.towerU1)}:${Math.round(spec2.towerU2)}:${row}`,
+      `suspension-cable:${Math.round(spec.anchorU1 * 8)}:${Math.round(spec.towerU1)}:${Math.round(spec.towerU2)}:${row}`,
       () => new THREE.TubeGeometry(curve, 10, BRIDGE_SUS_CABLE_RADIUS, 6)
     );
     const mesh = new THREE.Mesh(geometry, this.darkSteel);
@@ -20178,14 +23573,14 @@ class CoastEnvironmentKit {
   // Hangers on the 2.4 pitch, each landing on the same deck edge pedestal the
   // stayed bridge's anchors use. Hangers shorter than 0.6 would read as stubs
   // growing out of the parapet, so the anchor ends go without.
-  addSuspensionHangers(group, side, row, spec2) {
+  addSuspensionHangers(group, side, row, spec) {
     const bottomY = BRIDGE_PARAPET_BASE_TOP + 0.1;
     const hangers = [];
     for (let index = 0; index < 4; index++) {
       const localZ = -ROADSIDE_ROW_SPACING / 2 + BRIDGE_SUS_HANGER_SPACING * (index + 0.5);
       const u = row - localZ / ROADSIDE_ROW_SPACING;
-      if (Math.abs(u - spec2.towerU1) < 0.17 || Math.abs(u - spec2.towerU2) < 0.17) continue;
-      const topY = this.suspensionCableY(u, spec2);
+      if (Math.abs(u - spec.towerU1) < 0.17 || Math.abs(u - spec.towerU2) < 0.17) continue;
+      const topY = this.suspensionCableY(u, spec);
       if (topY === null || topY - bottomY < 0.6) continue;
       hangers.push({ z: localZ, topY });
     }
@@ -21345,12 +24740,12 @@ class DesertEnvironmentKit {
       { lateral: 17.8, z: 1.7, width: 13.2, height: 2.5, depth: 8.4, lean: -0.22 },
       { lateral: 25.2, z: -1.3, width: 10.4, height: 3.1, depth: 7.8, lean: 0.12 }
     ];
-    for (const [index, spec2] of specs.entries()) {
+    for (const [index, spec] of specs.entries()) {
       const mesh = new THREE.Mesh(
-        this.dune(spec2.width, spec2.height, spec2.depth, spec2.lean),
+        this.dune(spec.width, spec.height, spec.depth, spec.lean),
         (index + variant) % 2 === 0 ? this.sandLight : this.sand
       );
-      mesh.position.set(side * spec2.lateral, -0.04, spec2.z + (variant - 1) * 0.55);
+      mesh.position.set(side * spec.lateral, -0.04, spec.z + (variant - 1) * 0.55);
       mesh.rotation.y = side * (index % 2 === 0 ? -0.08 : 0.06);
       mesh.userData.sharedGeometry = true;
       group.add(mesh);
@@ -22254,8 +25649,8 @@ class FactoryEnvironmentKit {
     const elbowY = shoulderY + 0.44;
     const wristX = elbowX + roadDirection * 0.52;
     const wristY = elbowY - 0.42;
-    const turntable = this.addCylinder(arm, 0.24, 0.18, this.darkSteel, shoulderX, 1.31, z, "y", 12);
-    turntable.name = "machine_arm_turntable";
+    const turntable2 = this.addCylinder(arm, 0.24, 0.18, this.darkSteel, shoulderX, 1.31, z, "y", 12);
+    turntable2.name = "machine_arm_turntable";
     const shoulder = this.addCylinder(arm, 0.2, 0.34, this.fadedYellow, shoulderX, shoulderY, z, "z", 12);
     shoulder.name = "machine_arm_shoulder";
     const upperArm = this.addBox(arm, 0.88, 0.2, 0.24, this.fadedYellow, (shoulderX + elbowX) / 2, (shoulderY + elbowY) / 2, z);
@@ -23116,9 +26511,9 @@ function buildFactory(builder, random2) {
     const tone = 0.2 + random2() * 0.6;
     const kind = index % 4;
     if (kind === 0 || kind === 2) {
-      const count = 1 + Math.floor(random2() * 3);
-      for (let stack = 0; stack < count; stack++) {
-        const offset = (stack - (count - 1) / 2) * 6.5;
+      const count2 = 1 + Math.floor(random2() * 3);
+      for (let stack = 0; stack < count2; stack++) {
+        const offset = (stack - (count2 - 1) / 2) * 6.5;
         const height = (34 + random2() * 22) * centerDamp(azimuth);
         const radiusBottom = 1.5 + random2() * 1.2;
         builder.style(tone, haze);
@@ -25769,11 +29164,11 @@ class Environment {
       this.createRoadDeckBand(this.darkMaterial, ROAD_DECK_TRIM_PROFILES)
     ];
     for (const [biome, specs] of Object.entries(SHOULDER_STYLES)) {
-      const bands = specs.map((spec2) => {
-        const material = spec2.material === "dark" ? this.darkMaterial : spec2.material === "a" ? this.shoulderMaterialA : this.shoulderMaterialB;
-        const band = this.createRoadDeckBand(material, spec2.profiles);
-        band.meander = spec2.meander;
-        band.chipped = spec2.chipped;
+      const bands = specs.map((spec) => {
+        const material = spec.material === "dark" ? this.darkMaterial : spec.material === "a" ? this.shoulderMaterialA : this.shoulderMaterialB;
+        const band = this.createRoadDeckBand(material, spec.profiles);
+        band.meander = spec.meander;
+        band.chipped = spec.chipped;
         band.mesh.name = `road_shoulder_${biome}`;
         band.mesh.visible = biome === this.biome;
         return band;
@@ -26049,11 +29444,11 @@ class Environment {
     return { mesh, position, normal, faces };
   }
   createRoadDashes() {
-    const count = Math.ceil(this.roadQuadCount * this.roadRowPitch / ROAD_DASH_PERIOD) + 1;
+    const count2 = Math.ceil(this.roadQuadCount * this.roadRowPitch / ROAD_DASH_PERIOD) + 1;
     const dashes = new THREE.InstancedMesh(
       new THREE.BoxGeometry(0.09, 0.018, 1.44),
       this.laneDividerMaterial,
-      count * ROAD_DASH_LATERALS.length
+      count2 * ROAD_DASH_LATERALS.length
     );
     dashes.name = "road_lane_dashes";
     dashes.frustumCulled = false;
@@ -27021,24 +30416,24 @@ class Environment {
       [0, 1]
     ][parity % 5];
     for (const index of carried) {
-      const spec2 = massSpecs[index];
+      const spec = massSpecs[index];
       const variant = (parity + index * 2) % 4;
-      const height = spec2.height * (0.82 + variant * 0.09);
-      const width = spec2.width * (0.9 + variant % 3 * 0.07);
+      const height = spec.height * (0.82 + variant * 0.09);
+      const width = spec.width * (0.9 + variant % 3 * 0.07);
       const mass = new THREE.Mesh(
-        new THREE.BoxGeometry(spec2.depth, height, width),
+        new THREE.BoxGeometry(spec.depth, height, width),
         this.backdropMaterial
       );
       mass.position.set(
         // The lateral jitter has to stay small enough that the deepest mass plus
         // half its depth still lands on the block ground.
-        side * (roadEdge + spec2.lateral + variant * 0.4),
+        side * (roadEdge + spec.lateral + variant * 0.4),
         height / 2 - 0.03,
-        spec2.z + (variant - 1.5) * 0.9
+        spec.z + (variant - 1.5) * 0.9
       );
       group.add(mass);
       const cap = new THREE.Mesh(
-        new THREE.BoxGeometry(spec2.depth + 0.24, 0.34, width + 0.24),
+        new THREE.BoxGeometry(spec.depth + 0.24, 0.34, width + 0.24),
         this.backdropCapMaterial
       );
       cap.position.set(mass.position.x, height + 0.14, mass.position.z);
@@ -28578,8 +31973,8 @@ class ItemBursts {
     this.slash(colour, 7.5, 0.95, 0);
     this.slash(16777215, 6, 0.26, 0.05);
     this.show(kind);
-    const flanks = (count, draw) => {
-      for (let index = 0; index < count; index++) draw(index % 2 ? 1 : -1, (index + Math.random()) / count);
+    const flanks = (count2, draw) => {
+      for (let index = 0; index < count2; index++) draw(index % 2 ? 1 : -1, (index + Math.random()) / count2);
     };
     if (kind === "repair") {
       flanks(16, (side, step) => this.trail(colour, [side * (0.95 + Math.random() * 0.5), 0.1, 1.5 - step * 3], [side * 0.8, 4 + Math.random() * 3, 1.5], 1.5, 0.09, 0.42, { delay: step * 0.14, low: true }));
@@ -28651,8 +32046,8 @@ class ItemBursts {
     this.pop = null;
   }
   // Along the slant both ways, not all round.
-  throwShards(colour, count, reach, sweep = 0) {
-    for (let index = 0; index < count && this.shards.length < SHARDS; index++) {
+  throwShards(colour, count2, reach, sweep = 0) {
+    for (let index = 0; index < count2 && this.shards.length < SHARDS; index++) {
       const shade2 = index % 5 === 4 ? 724764 : index % 4 === 3 ? 16777215 : colour;
       const stray = (Math.random() + Math.random() - 1) * 0.55;
       this.shards.push({
@@ -28674,8 +32069,8 @@ class ItemBursts {
     this.trail(colour, [0, lift, 0.2], [0, 0, 0], length, width, 0.3, { delay, way: [x, y, 0] });
   }
   // Light on the road, running back under the car.
-  streamPast(colour, count) {
-    for (let index = 0; index < count; index++) {
+  streamPast(colour, count2) {
+    for (let index = 0; index < count2; index++) {
       const side = index % 2 ? 1 : -1;
       this.trail(colour, [side * (0.5 + Math.random() * 1.7), 0.06, -9 - Math.random() * 4], [0, 0, 44 + Math.random() * 14], 3.6, 0.13, 0.34, { low: true, delay: Math.random() * 0.12 });
     }
@@ -28715,7 +32110,7 @@ class ItemBursts {
     });
     this.finish(this.shardMesh, this.shards.length);
     this.trails = this.trails.filter((trail) => (trail.age += delta) < trail.life);
-    let count = 0;
+    let count2 = 0;
     for (const trail of this.trails) {
       if (trail.age <= 0) continue;
       trail.place.addScaledVector(trail.velocity, Math.min(delta, trail.age));
@@ -28734,10 +32129,10 @@ class ItemBursts {
       this.matrix.makeBasis(this.along, this.across, this.facing).setPosition(this.position);
       const open = Math.min(1, 0.25 + progress2 * 5);
       const thin = Math.max(0.02, (1 - progress2) ** 1.3);
-      this.trailMesh.setMatrixAt(count, this.matrix.scale(this.scale.set(trail.length * open, trail.width * thin, 1)));
-      this.trailMesh.setColorAt(count++, this.colour.copy(trail.colour).multiplyScalar(1 - progress2 ** 2));
+      this.trailMesh.setMatrixAt(count2, this.matrix.scale(this.scale.set(trail.length * open, trail.width * thin, 1)));
+      this.trailMesh.setColorAt(count2++, this.colour.copy(trail.colour).multiplyScalar(1 - progress2 ** 2));
     }
-    this.finish(this.trailMesh, count);
+    this.finish(this.trailMesh, count2);
     if (!this.pop) return;
     this.pop.age += delta;
     if (this.pop.age >= POP_SECONDS) return this.hidePop();
@@ -28750,22 +32145,22 @@ class ItemBursts {
     glyph.scale.set(swell * (0.3 + shut * 0.7), Math.max(0.01, swell * shut), swell);
     glyph.rotation.y = (1 - Math.min(1, progress / 0.34)) ** 2 * -Math.PI * 2;
   }
-  finish(mesh, count) {
-    mesh.count = count;
-    mesh.visible = count > 0;
+  finish(mesh, count2) {
+    mesh.count = count2;
+    mesh.visible = count2 > 0;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
-  createMesh(name, geometry, count, light) {
+  createMesh(name, geometry, count2, light) {
     const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({
       side: THREE.DoubleSide,
       fog: false,
       toneMapped: false,
       ...light && { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }
-    }), count);
+    }), count2);
     mesh.name = name;
     mesh.frustumCulled = false;
-    for (let index = 0; index < count; index++) mesh.setColorAt(index, this.colour.setRGB(1, 1, 1));
+    for (let index = 0; index < count2; index++) mesh.setColorAt(index, this.colour.setRGB(1, 1, 1));
     mesh.count = 0;
     this.root.add(mesh);
     return mesh;
@@ -29251,8 +32646,8 @@ class BlastEffects {
   // The car coming down hard: the air under it drives what lies on the road out to both sides,
   // where it is left behind. Pale mist off a wet road, dust off a dry one.
   touchDown(position, road, speed, strength, wet) {
-    const count = Math.round((wet ? 8 : 13) * strength);
-    for (let index = 0; index < count * 2; index++) {
+    const count2 = Math.round((wet ? 8 : 13) * strength);
+    for (let index = 0; index < count2 * 2; index++) {
       const side = index % 2 ? 1 : -1;
       const back = Math.random();
       this.spot.set(position.x + side * (0.7 + Math.random() * 0.5), road + 0.18, position.z + 1.4 - back * 2.8);
@@ -29396,2549 +32791,6 @@ function paintSheet() {
   texture.generateMipmaps = true;
   texture.needsUpdate = true;
   return texture;
-}
-function clone(source) {
-  const sourceLookup = /* @__PURE__ */ new Map();
-  const cloneLookup = /* @__PURE__ */ new Map();
-  const clone2 = source.clone();
-  parallelTraverse(source, clone2, function(sourceNode, clonedNode) {
-    sourceLookup.set(clonedNode, sourceNode);
-    cloneLookup.set(sourceNode, clonedNode);
-  });
-  clone2.traverse(function(node) {
-    if (!node.isSkinnedMesh) return;
-    const clonedMesh = node;
-    const sourceMesh = sourceLookup.get(node);
-    const sourceBones = sourceMesh.skeleton.bones;
-    clonedMesh.skeleton = sourceMesh.skeleton.clone();
-    clonedMesh.bindMatrix.copy(sourceMesh.bindMatrix);
-    clonedMesh.skeleton.bones = sourceBones.map(function(bone) {
-      return cloneLookup.get(bone);
-    });
-    clonedMesh.bind(clonedMesh.skeleton, clonedMesh.bindMatrix);
-  });
-  return clone2;
-}
-function parallelTraverse(a, b, callback) {
-  callback(a, b);
-  for (let i = 0; i < a.children.length; i++) {
-    parallelTraverse(a.children[i], b.children[i], callback);
-  }
-}
-class GLTFLoader extends Loader {
-  /**
-   * Constructs a new glTF loader.
-   *
-   * @param {LoadingManager} [manager] - The loading manager.
-   */
-  constructor(manager2) {
-    super(manager2);
-    this.dracoLoader = null;
-    this.ktx2Loader = null;
-    this.meshoptDecoder = null;
-    this.pluginCallbacks = [];
-    this.register(function(parser) {
-      return new GLTFMaterialsClearcoatExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsDispersionExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFTextureBasisUExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFTextureWebPExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFTextureAVIFExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsSheenExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsTransmissionExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsVolumeExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsIorExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsEmissiveStrengthExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsSpecularExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsIridescenceExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsAnisotropyExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMaterialsBumpExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFLightsExtension(parser);
-    });
-    this.register(function(parser) {
-      return new GLTFMeshoptCompression(parser, EXTENSIONS.EXT_MESHOPT_COMPRESSION);
-    });
-    this.register(function(parser) {
-      return new GLTFMeshoptCompression(parser, EXTENSIONS.KHR_MESHOPT_COMPRESSION);
-    });
-    this.register(function(parser) {
-      return new GLTFMeshGpuInstancing(parser);
-    });
-  }
-  /**
-   * Starts loading from the given URL and passes the loaded glTF asset
-   * to the `onLoad()` callback.
-   *
-   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
-   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
-   * @param {onProgressCallback} onProgress - Executed while the loading is in progress.
-   * @param {onErrorCallback} onError - Executed when errors occur.
-   */
-  load(url, onLoad, onProgress, onError) {
-    const scope = this;
-    let resourcePath;
-    if (this.resourcePath !== "") {
-      resourcePath = this.resourcePath;
-    } else if (this.path !== "") {
-      const relativeUrl = LoaderUtils.extractUrlBase(url);
-      resourcePath = LoaderUtils.resolveURL(relativeUrl, this.path);
-    } else {
-      resourcePath = LoaderUtils.extractUrlBase(url);
-    }
-    this.manager.itemStart(url);
-    const _onError = function(e) {
-      if (onError) {
-        onError(e);
-      } else {
-        console.error(e);
-      }
-      scope.manager.itemError(url);
-      scope.manager.itemEnd(url);
-    };
-    const loader2 = new FileLoader(this.manager);
-    loader2.setPath(this.path);
-    loader2.setResponseType("arraybuffer");
-    loader2.setRequestHeader(this.requestHeader);
-    loader2.setWithCredentials(this.withCredentials);
-    loader2.load(url, function(data) {
-      try {
-        scope.parse(data, resourcePath, function(gltf) {
-          onLoad(gltf);
-          scope.manager.itemEnd(url);
-        }, _onError);
-      } catch (e) {
-        _onError(e);
-      }
-    }, onProgress, _onError);
-  }
-  /**
-   * Sets the given Draco loader to this loader. Required for decoding assets
-   * compressed with the `KHR_draco_mesh_compression` extension.
-   *
-   * @param {DRACOLoader} dracoLoader - The Draco loader to set.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  setDRACOLoader(dracoLoader) {
-    this.dracoLoader = dracoLoader;
-    return this;
-  }
-  /**
-   * Sets the given KTX2 loader to this loader. Required for loading KTX2
-   * compressed textures.
-   *
-   * @param {KTX2Loader} ktx2Loader - The KTX2 loader to set.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  setKTX2Loader(ktx2Loader) {
-    this.ktx2Loader = ktx2Loader;
-    return this;
-  }
-  /**
-   * Sets the given meshopt decoder. Required for decoding assets
-   * compressed with the `EXT_meshopt_compression` extension.
-   *
-   * @param {Object} meshoptDecoder - The meshopt decoder to set.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  setMeshoptDecoder(meshoptDecoder) {
-    this.meshoptDecoder = meshoptDecoder;
-    return this;
-  }
-  /**
-   * Registers a plugin callback. This API is internally used to implement the various
-   * glTF extensions but can also used by third-party code to add additional logic
-   * to the loader.
-   *
-   * @param {function(parser:GLTFParser)} callback - The callback function to register.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  register(callback) {
-    if (this.pluginCallbacks.indexOf(callback) === -1) {
-      this.pluginCallbacks.push(callback);
-    }
-    return this;
-  }
-  /**
-   * Unregisters a plugin callback.
-   *
-   * @param {Function} callback - The callback function to unregister.
-   * @return {GLTFLoader} A reference to this loader.
-   */
-  unregister(callback) {
-    if (this.pluginCallbacks.indexOf(callback) !== -1) {
-      this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(callback), 1);
-    }
-    return this;
-  }
-  /**
-   * Parses the given glTF data and returns the resulting group.
-   *
-   * @param {string|ArrayBuffer} data - The raw glTF data.
-   * @param {string} path - The URL base path.
-   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
-   * @param {onErrorCallback} onError - Executed when errors occur.
-   */
-  parse(data, path, onLoad, onError) {
-    let json;
-    const extensions = {};
-    const plugins = {};
-    const textDecoder = new TextDecoder();
-    if (typeof data === "string") {
-      json = JSON.parse(data);
-    } else if (data instanceof ArrayBuffer) {
-      const magic = textDecoder.decode(new Uint8Array(data, 0, 4));
-      if (magic === BINARY_EXTENSION_HEADER_MAGIC) {
-        try {
-          extensions[EXTENSIONS.KHR_BINARY_GLTF] = new GLTFBinaryExtension(data);
-        } catch (error) {
-          if (onError) onError(error);
-          return;
-        }
-        json = JSON.parse(extensions[EXTENSIONS.KHR_BINARY_GLTF].content);
-      } else {
-        json = JSON.parse(textDecoder.decode(data));
-      }
-    } else {
-      json = data;
-    }
-    if (json.asset === void 0 || json.asset.version[0] < 2) {
-      if (onError) onError(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported."));
-      return;
-    }
-    const parser = new GLTFParser(json, {
-      path: path || this.resourcePath || "",
-      crossOrigin: this.crossOrigin,
-      requestHeader: this.requestHeader,
-      manager: this.manager,
-      ktx2Loader: this.ktx2Loader,
-      meshoptDecoder: this.meshoptDecoder
-    });
-    parser.fileLoader.setRequestHeader(this.requestHeader);
-    for (let i = 0; i < this.pluginCallbacks.length; i++) {
-      const plugin = this.pluginCallbacks[i](parser);
-      if (!plugin.name) console.error("THREE.GLTFLoader: Invalid plugin found: missing name");
-      plugins[plugin.name] = plugin;
-      extensions[plugin.name] = true;
-    }
-    if (json.extensionsUsed) {
-      for (let i = 0; i < json.extensionsUsed.length; ++i) {
-        const extensionName = json.extensionsUsed[i];
-        const extensionsRequired = json.extensionsRequired || [];
-        switch (extensionName) {
-          case EXTENSIONS.KHR_MATERIALS_UNLIT:
-            extensions[extensionName] = new GLTFMaterialsUnlitExtension();
-            break;
-          case EXTENSIONS.KHR_DRACO_MESH_COMPRESSION:
-            extensions[extensionName] = new GLTFDracoMeshCompressionExtension(json, this.dracoLoader);
-            break;
-          case EXTENSIONS.KHR_TEXTURE_TRANSFORM:
-            extensions[extensionName] = new GLTFTextureTransformExtension();
-            break;
-          case EXTENSIONS.KHR_MESH_QUANTIZATION:
-            extensions[extensionName] = new GLTFMeshQuantizationExtension();
-            break;
-          default:
-            if (extensionsRequired.indexOf(extensionName) >= 0 && plugins[extensionName] === void 0) {
-              console.warn('THREE.GLTFLoader: Unknown extension "' + extensionName + '".');
-            }
-        }
-      }
-    }
-    parser.setExtensions(extensions);
-    parser.setPlugins(plugins);
-    parser.parse(onLoad, onError);
-  }
-  /**
-   * Async version of {@link GLTFLoader#parse}.
-   *
-   * @async
-   * @param {string|ArrayBuffer} data - The raw glTF data.
-   * @param {string} path - The URL base path.
-   * @return {Promise<GLTFLoader~LoadObject>} A Promise that resolves with the loaded glTF when the parsing has been finished.
-   */
-  parseAsync(data, path) {
-    const scope = this;
-    return new Promise(function(resolve, reject) {
-      scope.parse(data, path, resolve, reject);
-    });
-  }
-}
-function GLTFRegistry() {
-  let objects = {};
-  return {
-    get: function(key) {
-      return objects[key];
-    },
-    add: function(key, object) {
-      objects[key] = object;
-    },
-    remove: function(key) {
-      delete objects[key];
-    },
-    removeAll: function() {
-      objects = {};
-    }
-  };
-}
-function getMaterialExtension(parser, materialIndex, extensionName) {
-  const materialDef = parser.json.materials[materialIndex];
-  if (materialDef.extensions && materialDef.extensions[extensionName]) {
-    return materialDef.extensions[extensionName];
-  }
-  return null;
-}
-const EXTENSIONS = {
-  KHR_BINARY_GLTF: "KHR_binary_glTF",
-  KHR_DRACO_MESH_COMPRESSION: "KHR_draco_mesh_compression",
-  KHR_LIGHTS_PUNCTUAL: "KHR_lights_punctual",
-  KHR_MATERIALS_CLEARCOAT: "KHR_materials_clearcoat",
-  KHR_MATERIALS_DISPERSION: "KHR_materials_dispersion",
-  KHR_MATERIALS_IOR: "KHR_materials_ior",
-  KHR_MATERIALS_SHEEN: "KHR_materials_sheen",
-  KHR_MATERIALS_SPECULAR: "KHR_materials_specular",
-  KHR_MATERIALS_TRANSMISSION: "KHR_materials_transmission",
-  KHR_MATERIALS_IRIDESCENCE: "KHR_materials_iridescence",
-  KHR_MATERIALS_ANISOTROPY: "KHR_materials_anisotropy",
-  KHR_MATERIALS_UNLIT: "KHR_materials_unlit",
-  KHR_MATERIALS_VOLUME: "KHR_materials_volume",
-  KHR_TEXTURE_BASISU: "KHR_texture_basisu",
-  KHR_TEXTURE_TRANSFORM: "KHR_texture_transform",
-  KHR_MESH_QUANTIZATION: "KHR_mesh_quantization",
-  KHR_MATERIALS_EMISSIVE_STRENGTH: "KHR_materials_emissive_strength",
-  EXT_MATERIALS_BUMP: "EXT_materials_bump",
-  EXT_TEXTURE_WEBP: "EXT_texture_webp",
-  EXT_TEXTURE_AVIF: "EXT_texture_avif",
-  EXT_MESHOPT_COMPRESSION: "EXT_meshopt_compression",
-  KHR_MESHOPT_COMPRESSION: "KHR_meshopt_compression",
-  EXT_MESH_GPU_INSTANCING: "EXT_mesh_gpu_instancing"
-};
-class GLTFLightsExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_LIGHTS_PUNCTUAL;
-    this.cache = { refs: {}, uses: {} };
-  }
-  _markDefs() {
-    const parser = this.parser;
-    const nodeDefs = this.parser.json.nodes || [];
-    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
-      const nodeDef = nodeDefs[nodeIndex];
-      if (nodeDef.extensions && nodeDef.extensions[this.name] && nodeDef.extensions[this.name].light !== void 0) {
-        parser._addNodeRef(this.cache, nodeDef.extensions[this.name].light);
-      }
-    }
-  }
-  _loadLight(lightIndex) {
-    const parser = this.parser;
-    const cacheKey = "light:" + lightIndex;
-    let dependency = parser.cache.get(cacheKey);
-    if (dependency) return dependency;
-    const json = parser.json;
-    const extensions = json.extensions && json.extensions[this.name] || {};
-    const lightDefs = extensions.lights || [];
-    const lightDef = lightDefs[lightIndex];
-    let lightNode;
-    const color = new Color(16777215);
-    if (lightDef.color !== void 0) color.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
-    const range = lightDef.range !== void 0 ? lightDef.range : 0;
-    switch (lightDef.type) {
-      case "directional":
-        lightNode = new DirectionalLight(color);
-        lightNode.target.position.set(0, 0, -1);
-        lightNode.add(lightNode.target);
-        break;
-      case "point":
-        lightNode = new PointLight(color);
-        lightNode.distance = range;
-        break;
-      case "spot":
-        lightNode = new SpotLight(color);
-        lightNode.distance = range;
-        lightDef.spot = lightDef.spot || {};
-        lightDef.spot.innerConeAngle = lightDef.spot.innerConeAngle !== void 0 ? lightDef.spot.innerConeAngle : 0;
-        lightDef.spot.outerConeAngle = lightDef.spot.outerConeAngle !== void 0 ? lightDef.spot.outerConeAngle : Math.PI / 4;
-        lightNode.angle = lightDef.spot.outerConeAngle;
-        lightNode.penumbra = 1 - lightDef.spot.innerConeAngle / lightDef.spot.outerConeAngle;
-        lightNode.target.position.set(0, 0, -1);
-        lightNode.add(lightNode.target);
-        break;
-      default:
-        throw new Error("THREE.GLTFLoader: Unexpected light type: " + lightDef.type);
-    }
-    lightNode.position.set(0, 0, 0);
-    assignExtrasToUserData(lightNode, lightDef);
-    if (lightDef.intensity !== void 0) lightNode.intensity = lightDef.intensity;
-    lightNode.name = parser.createUniqueName(lightDef.name || "light_" + lightIndex);
-    dependency = Promise.resolve(lightNode);
-    parser.cache.add(cacheKey, dependency);
-    return dependency;
-  }
-  getDependency(type, index) {
-    if (type !== "light") return;
-    return this._loadLight(index);
-  }
-  createNodeAttachment(nodeIndex) {
-    const self2 = this;
-    const parser = this.parser;
-    const json = parser.json;
-    const nodeDef = json.nodes[nodeIndex];
-    const lightDef = nodeDef.extensions && nodeDef.extensions[this.name] || {};
-    const lightIndex = lightDef.light;
-    if (lightIndex === void 0) return null;
-    return this._loadLight(lightIndex).then(function(light) {
-      return parser._getNodeRef(self2.cache, lightIndex, light);
-    });
-  }
-}
-class GLTFMaterialsUnlitExtension {
-  constructor() {
-    this.name = EXTENSIONS.KHR_MATERIALS_UNLIT;
-  }
-  getMaterialType() {
-    return MeshBasicMaterial;
-  }
-  extendParams(materialParams, materialDef, parser) {
-    const pending = [];
-    materialParams.color = new Color(1, 1, 1);
-    materialParams.opacity = 1;
-    const metallicRoughness = materialDef.pbrMetallicRoughness;
-    if (metallicRoughness) {
-      if (Array.isArray(metallicRoughness.baseColorFactor)) {
-        const array = metallicRoughness.baseColorFactor;
-        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
-        materialParams.opacity = array[3];
-      }
-      if (metallicRoughness.baseColorTexture !== void 0) {
-        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
-      }
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsEmissiveStrengthExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_EMISSIVE_STRENGTH;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    if (extension.emissiveStrength !== void 0) {
-      materialParams.emissiveIntensity = extension.emissiveStrength;
-    }
-    return Promise.resolve();
-  }
-}
-class GLTFMaterialsClearcoatExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_CLEARCOAT;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.clearcoatFactor !== void 0) {
-      materialParams.clearcoat = extension.clearcoatFactor;
-    }
-    if (extension.clearcoatTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "clearcoatMap", extension.clearcoatTexture));
-    }
-    if (extension.clearcoatRoughnessFactor !== void 0) {
-      materialParams.clearcoatRoughness = extension.clearcoatRoughnessFactor;
-    }
-    if (extension.clearcoatRoughnessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "clearcoatRoughnessMap", extension.clearcoatRoughnessTexture));
-    }
-    if (extension.clearcoatNormalTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "clearcoatNormalMap", extension.clearcoatNormalTexture));
-      if (extension.clearcoatNormalTexture.scale !== void 0) {
-        const scale = extension.clearcoatNormalTexture.scale;
-        materialParams.clearcoatNormalScale = new Vector2(scale, scale);
-      }
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsDispersionExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_DISPERSION;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    materialParams.dispersion = extension.dispersion !== void 0 ? extension.dispersion : 0;
-    return Promise.resolve();
-  }
-}
-class GLTFMaterialsIridescenceExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_IRIDESCENCE;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.iridescenceFactor !== void 0) {
-      materialParams.iridescence = extension.iridescenceFactor;
-    }
-    if (extension.iridescenceTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "iridescenceMap", extension.iridescenceTexture));
-    }
-    if (extension.iridescenceIor !== void 0) {
-      materialParams.iridescenceIOR = extension.iridescenceIor;
-    }
-    if (materialParams.iridescenceThicknessRange === void 0) {
-      materialParams.iridescenceThicknessRange = [100, 400];
-    }
-    if (extension.iridescenceThicknessMinimum !== void 0) {
-      materialParams.iridescenceThicknessRange[0] = extension.iridescenceThicknessMinimum;
-    }
-    if (extension.iridescenceThicknessMaximum !== void 0) {
-      materialParams.iridescenceThicknessRange[1] = extension.iridescenceThicknessMaximum;
-    }
-    if (extension.iridescenceThicknessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "iridescenceThicknessMap", extension.iridescenceThicknessTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsSheenExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_SHEEN;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.sheenColor = new Color(0, 0, 0);
-    materialParams.sheenRoughness = 0;
-    materialParams.sheen = 1;
-    if (extension.sheenColorFactor !== void 0) {
-      const colorFactor = extension.sheenColorFactor;
-      materialParams.sheenColor.setRGB(colorFactor[0], colorFactor[1], colorFactor[2], LinearSRGBColorSpace);
-    }
-    if (extension.sheenRoughnessFactor !== void 0) {
-      materialParams.sheenRoughness = extension.sheenRoughnessFactor;
-    }
-    if (extension.sheenColorTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "sheenColorMap", extension.sheenColorTexture, SRGBColorSpace));
-    }
-    if (extension.sheenRoughnessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "sheenRoughnessMap", extension.sheenRoughnessTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsTransmissionExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_TRANSMISSION;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.transmissionFactor !== void 0) {
-      materialParams.transmission = extension.transmissionFactor;
-    }
-    if (extension.transmissionTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "transmissionMap", extension.transmissionTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsVolumeExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_VOLUME;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.thickness = extension.thicknessFactor !== void 0 ? extension.thicknessFactor : 0;
-    if (extension.thicknessTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "thicknessMap", extension.thicknessTexture));
-    }
-    materialParams.attenuationDistance = extension.attenuationDistance || Infinity;
-    const colorArray = extension.attenuationColor || [1, 1, 1];
-    materialParams.attenuationColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsIorExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_IOR;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    materialParams.ior = extension.ior !== void 0 ? extension.ior : 1.5;
-    return Promise.resolve();
-  }
-}
-class GLTFMaterialsSpecularExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_SPECULAR;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.specularIntensity = extension.specularFactor !== void 0 ? extension.specularFactor : 1;
-    if (extension.specularTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "specularIntensityMap", extension.specularTexture));
-    }
-    const colorArray = extension.specularColorFactor || [1, 1, 1];
-    materialParams.specularColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
-    if (extension.specularColorTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "specularColorMap", extension.specularColorTexture, SRGBColorSpace));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsBumpExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.EXT_MATERIALS_BUMP;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    materialParams.bumpScale = extension.bumpFactor !== void 0 ? extension.bumpFactor : 1;
-    if (extension.bumpTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "bumpMap", extension.bumpTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFMaterialsAnisotropyExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_MATERIALS_ANISOTROPY;
-  }
-  getMaterialType(materialIndex) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    return extension !== null ? MeshPhysicalMaterial : null;
-  }
-  extendMaterialParams(materialIndex, materialParams) {
-    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
-    if (extension === null) return Promise.resolve();
-    const pending = [];
-    if (extension.anisotropyStrength !== void 0) {
-      materialParams.anisotropy = extension.anisotropyStrength;
-    }
-    if (extension.anisotropyRotation !== void 0) {
-      materialParams.anisotropyRotation = extension.anisotropyRotation;
-    }
-    if (extension.anisotropyTexture !== void 0) {
-      pending.push(this.parser.assignTexture(materialParams, "anisotropyMap", extension.anisotropyTexture));
-    }
-    return Promise.all(pending);
-  }
-}
-class GLTFTextureBasisUExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.KHR_TEXTURE_BASISU;
-  }
-  loadTexture(textureIndex) {
-    const parser = this.parser;
-    const json = parser.json;
-    const textureDef = json.textures[textureIndex];
-    if (!textureDef.extensions || !textureDef.extensions[this.name]) {
-      return null;
-    }
-    const extension = textureDef.extensions[this.name];
-    const loader2 = parser.options.ktx2Loader;
-    if (!loader2) {
-      if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
-        throw new Error("THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures");
-      } else {
-        return null;
-      }
-    }
-    return parser.loadTextureImage(textureIndex, extension.source, loader2);
-  }
-}
-class GLTFTextureWebPExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.EXT_TEXTURE_WEBP;
-  }
-  loadTexture(textureIndex) {
-    const name = this.name;
-    const parser = this.parser;
-    const json = parser.json;
-    const textureDef = json.textures[textureIndex];
-    if (!textureDef.extensions || !textureDef.extensions[name]) {
-      return null;
-    }
-    const extension = textureDef.extensions[name];
-    const source = json.images[extension.source];
-    let loader2 = parser.textureLoader;
-    if (source.uri) {
-      const handler = parser.options.manager.getHandler(source.uri);
-      if (handler !== null) loader2 = handler;
-    }
-    return parser.loadTextureImage(textureIndex, extension.source, loader2);
-  }
-}
-class GLTFTextureAVIFExtension {
-  constructor(parser) {
-    this.parser = parser;
-    this.name = EXTENSIONS.EXT_TEXTURE_AVIF;
-  }
-  loadTexture(textureIndex) {
-    const name = this.name;
-    const parser = this.parser;
-    const json = parser.json;
-    const textureDef = json.textures[textureIndex];
-    if (!textureDef.extensions || !textureDef.extensions[name]) {
-      return null;
-    }
-    const extension = textureDef.extensions[name];
-    const source = json.images[extension.source];
-    let loader2 = parser.textureLoader;
-    if (source.uri) {
-      const handler = parser.options.manager.getHandler(source.uri);
-      if (handler !== null) loader2 = handler;
-    }
-    return parser.loadTextureImage(textureIndex, extension.source, loader2);
-  }
-}
-class GLTFMeshoptCompression {
-  constructor(parser, name) {
-    this.name = name;
-    this.parser = parser;
-  }
-  loadBufferView(index) {
-    const json = this.parser.json;
-    const bufferView = json.bufferViews[index];
-    if (bufferView.extensions && bufferView.extensions[this.name]) {
-      const extensionDef = bufferView.extensions[this.name];
-      const buffer = this.parser.getDependency("buffer", extensionDef.buffer);
-      const decoder = this.parser.options.meshoptDecoder;
-      if (!decoder || !decoder.supported) {
-        if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
-          throw new Error("THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files");
-        } else {
-          return null;
-        }
-      }
-      return buffer.then(function(res) {
-        const byteOffset = extensionDef.byteOffset || 0;
-        const byteLength = extensionDef.byteLength || 0;
-        const count = extensionDef.count;
-        const stride = extensionDef.byteStride;
-        const source = new Uint8Array(res, byteOffset, byteLength);
-        if (decoder.decodeGltfBufferAsync) {
-          return decoder.decodeGltfBufferAsync(count, stride, source, extensionDef.mode, extensionDef.filter).then(function(res2) {
-            return res2.buffer;
-          });
-        } else {
-          return decoder.ready.then(function() {
-            const result = new ArrayBuffer(count * stride);
-            decoder.decodeGltfBuffer(new Uint8Array(result), count, stride, source, extensionDef.mode, extensionDef.filter);
-            return result;
-          });
-        }
-      });
-    } else {
-      return null;
-    }
-  }
-}
-class GLTFMeshGpuInstancing {
-  constructor(parser) {
-    this.name = EXTENSIONS.EXT_MESH_GPU_INSTANCING;
-    this.parser = parser;
-  }
-  createNodeMesh(nodeIndex) {
-    const json = this.parser.json;
-    const nodeDef = json.nodes[nodeIndex];
-    if (!nodeDef.extensions || !nodeDef.extensions[this.name] || nodeDef.mesh === void 0) {
-      return null;
-    }
-    const meshDef = json.meshes[nodeDef.mesh];
-    for (const primitive of meshDef.primitives) {
-      if (primitive.mode !== WEBGL_CONSTANTS.TRIANGLES && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_STRIP && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_FAN && primitive.mode !== void 0) {
-        return null;
-      }
-    }
-    const extensionDef = nodeDef.extensions[this.name];
-    const attributesDef = extensionDef.attributes;
-    const pending = [];
-    const attributes = {};
-    for (const key in attributesDef) {
-      pending.push(this.parser.getDependency("accessor", attributesDef[key]).then((accessor) => {
-        attributes[key] = accessor;
-        return attributes[key];
-      }));
-    }
-    if (pending.length < 1) {
-      return null;
-    }
-    pending.push(this.parser.createNodeMesh(nodeIndex));
-    return Promise.all(pending).then((results) => {
-      const nodeObject = results.pop();
-      const meshes = nodeObject.isGroup ? nodeObject.children : [nodeObject];
-      const count = results[0].count;
-      const instancedMeshes = [];
-      for (const mesh of meshes) {
-        const m = new Matrix4();
-        const p = new Vector3();
-        const q = new Quaternion();
-        const s = new Vector3(1, 1, 1);
-        const instancedMesh = new InstancedMesh(mesh.geometry, mesh.material, count);
-        for (let i = 0; i < count; i++) {
-          if (attributes.TRANSLATION) {
-            p.fromBufferAttribute(attributes.TRANSLATION, i);
-          }
-          if (attributes.ROTATION) {
-            q.fromBufferAttribute(attributes.ROTATION, i);
-          }
-          if (attributes.SCALE) {
-            s.fromBufferAttribute(attributes.SCALE, i);
-          }
-          instancedMesh.setMatrixAt(i, m.compose(p, q, s));
-        }
-        for (const attributeName in attributes) {
-          if (attributeName === "_COLOR_0") {
-            const attr = attributes[attributeName];
-            instancedMesh.instanceColor = new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized);
-          } else if (attributeName !== "TRANSLATION" && attributeName !== "ROTATION" && attributeName !== "SCALE") {
-            mesh.geometry.setAttribute(attributeName, attributes[attributeName]);
-          }
-        }
-        Object3D.prototype.copy.call(instancedMesh, mesh);
-        this.parser.assignFinalMaterial(instancedMesh);
-        instancedMeshes.push(instancedMesh);
-      }
-      if (nodeObject.isGroup) {
-        nodeObject.clear();
-        nodeObject.add(...instancedMeshes);
-        return nodeObject;
-      }
-      return instancedMeshes[0];
-    });
-  }
-}
-const BINARY_EXTENSION_HEADER_MAGIC = "glTF";
-const BINARY_EXTENSION_HEADER_LENGTH = 12;
-const BINARY_EXTENSION_CHUNK_TYPES = { JSON: 1313821514, BIN: 5130562 };
-class GLTFBinaryExtension {
-  constructor(data) {
-    this.name = EXTENSIONS.KHR_BINARY_GLTF;
-    this.content = null;
-    this.body = null;
-    const headerView = new DataView(data, 0, BINARY_EXTENSION_HEADER_LENGTH);
-    const textDecoder = new TextDecoder();
-    this.header = {
-      magic: textDecoder.decode(new Uint8Array(data.slice(0, 4))),
-      version: headerView.getUint32(4, true),
-      length: headerView.getUint32(8, true)
-    };
-    if (this.header.magic !== BINARY_EXTENSION_HEADER_MAGIC) {
-      throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");
-    } else if (this.header.version < 2) {
-      throw new Error("THREE.GLTFLoader: Legacy binary file detected.");
-    }
-    const chunkContentsLength = this.header.length - BINARY_EXTENSION_HEADER_LENGTH;
-    const chunkView = new DataView(data, BINARY_EXTENSION_HEADER_LENGTH);
-    let chunkIndex = 0;
-    while (chunkIndex < chunkContentsLength) {
-      const chunkLength = chunkView.getUint32(chunkIndex, true);
-      chunkIndex += 4;
-      const chunkType = chunkView.getUint32(chunkIndex, true);
-      chunkIndex += 4;
-      if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.JSON) {
-        const contentArray = new Uint8Array(data, BINARY_EXTENSION_HEADER_LENGTH + chunkIndex, chunkLength);
-        this.content = textDecoder.decode(contentArray);
-      } else if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.BIN) {
-        const byteOffset = BINARY_EXTENSION_HEADER_LENGTH + chunkIndex;
-        this.body = data.slice(byteOffset, byteOffset + chunkLength);
-      }
-      chunkIndex += chunkLength;
-    }
-    if (this.content === null) {
-      throw new Error("THREE.GLTFLoader: JSON content not found.");
-    }
-  }
-}
-class GLTFDracoMeshCompressionExtension {
-  constructor(json, dracoLoader) {
-    if (!dracoLoader) {
-      throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");
-    }
-    this.name = EXTENSIONS.KHR_DRACO_MESH_COMPRESSION;
-    this.json = json;
-    this.dracoLoader = dracoLoader;
-    this.dracoLoader.preload();
-  }
-  decodePrimitive(primitive, parser) {
-    const json = this.json;
-    const dracoLoader = this.dracoLoader;
-    const bufferViewIndex = primitive.extensions[this.name].bufferView;
-    const gltfAttributeMap = primitive.extensions[this.name].attributes;
-    const threeAttributeMap = {};
-    const attributeNormalizedMap = {};
-    const attributeTypeMap = {};
-    for (const attributeName in gltfAttributeMap) {
-      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
-      threeAttributeMap[threeAttributeName] = gltfAttributeMap[attributeName];
-    }
-    for (const attributeName in primitive.attributes) {
-      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
-      if (gltfAttributeMap[attributeName] !== void 0) {
-        const accessorDef = json.accessors[primitive.attributes[attributeName]];
-        const componentType = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
-        attributeTypeMap[threeAttributeName] = componentType.name;
-        attributeNormalizedMap[threeAttributeName] = accessorDef.normalized === true;
-      }
-    }
-    return parser.getDependency("bufferView", bufferViewIndex).then(function(bufferView) {
-      return new Promise(function(resolve, reject) {
-        dracoLoader.decodeDracoFile(bufferView, function(geometry) {
-          for (const attributeName in geometry.attributes) {
-            const attribute = geometry.attributes[attributeName];
-            const normalized = attributeNormalizedMap[attributeName];
-            if (normalized !== void 0) attribute.normalized = normalized;
-          }
-          resolve(geometry);
-        }, threeAttributeMap, attributeTypeMap, LinearSRGBColorSpace, reject);
-      });
-    });
-  }
-}
-class GLTFTextureTransformExtension {
-  constructor() {
-    this.name = EXTENSIONS.KHR_TEXTURE_TRANSFORM;
-  }
-  extendTexture(texture, transform) {
-    if ((transform.texCoord === void 0 || transform.texCoord === texture.channel) && transform.offset === void 0 && transform.rotation === void 0 && transform.scale === void 0) {
-      return texture;
-    }
-    texture = texture.clone();
-    if (transform.texCoord !== void 0) {
-      texture.channel = transform.texCoord;
-    }
-    if (transform.offset !== void 0) {
-      texture.offset.fromArray(transform.offset);
-    }
-    if (transform.rotation !== void 0) {
-      texture.rotation = transform.rotation;
-    }
-    if (transform.scale !== void 0) {
-      texture.repeat.fromArray(transform.scale);
-    }
-    texture.needsUpdate = true;
-    return texture;
-  }
-}
-class GLTFMeshQuantizationExtension {
-  constructor() {
-    this.name = EXTENSIONS.KHR_MESH_QUANTIZATION;
-  }
-}
-class GLTFCubicSplineInterpolant extends Interpolant {
-  constructor(parameterPositions, sampleValues, sampleSize, resultBuffer) {
-    super(parameterPositions, sampleValues, sampleSize, resultBuffer);
-  }
-  copySampleValue_(index) {
-    const result = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index * valueSize * 3 + valueSize;
-    for (let i = 0; i !== valueSize; i++) {
-      result[i] = values[offset + i];
-    }
-    return result;
-  }
-  interpolate_(i1, t0, t, t1) {
-    const result = this.resultBuffer;
-    const values = this.sampleValues;
-    const stride = this.valueSize;
-    const stride2 = stride * 2;
-    const stride3 = stride * 3;
-    const td = t1 - t0;
-    const p = (t - t0) / td;
-    const pp = p * p;
-    const ppp = pp * p;
-    const offset1 = i1 * stride3;
-    const offset0 = offset1 - stride3;
-    const s2 = -2 * ppp + 3 * pp;
-    const s3 = ppp - pp;
-    const s0 = 1 - s2;
-    const s1 = s3 - pp + p;
-    for (let i = 0; i !== stride; i++) {
-      const p0 = values[offset0 + i + stride];
-      const m0 = values[offset0 + i + stride2] * td;
-      const p1 = values[offset1 + i + stride];
-      const m1 = values[offset1 + i] * td;
-      result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
-    }
-    return result;
-  }
-}
-const _quaternion = new Quaternion();
-class GLTFCubicSplineQuaternionInterpolant extends GLTFCubicSplineInterpolant {
-  interpolate_(i1, t0, t, t1) {
-    const result = super.interpolate_(i1, t0, t, t1);
-    _quaternion.fromArray(result).normalize().toArray(result);
-    return result;
-  }
-}
-const WEBGL_CONSTANTS = {
-  POINTS: 0,
-  LINES: 1,
-  LINE_LOOP: 2,
-  LINE_STRIP: 3,
-  TRIANGLES: 4,
-  TRIANGLE_STRIP: 5,
-  TRIANGLE_FAN: 6
-};
-const WEBGL_COMPONENT_TYPES = {
-  5120: Int8Array,
-  5121: Uint8Array,
-  5122: Int16Array,
-  5123: Uint16Array,
-  5125: Uint32Array,
-  5126: Float32Array
-};
-const WEBGL_FILTERS = {
-  9728: NearestFilter,
-  9729: LinearFilter,
-  9984: NearestMipmapNearestFilter,
-  9985: LinearMipmapNearestFilter,
-  9986: NearestMipmapLinearFilter,
-  9987: LinearMipmapLinearFilter
-};
-const WEBGL_WRAPPINGS = {
-  33071: ClampToEdgeWrapping,
-  33648: MirroredRepeatWrapping,
-  10497: RepeatWrapping
-};
-const WEBGL_TYPE_SIZES = {
-  "SCALAR": 1,
-  "VEC2": 2,
-  "VEC3": 3,
-  "VEC4": 4,
-  "MAT2": 4,
-  "MAT3": 9,
-  "MAT4": 16
-};
-const ATTRIBUTES = {
-  POSITION: "position",
-  NORMAL: "normal",
-  TANGENT: "tangent",
-  TEXCOORD_0: "uv",
-  TEXCOORD_1: "uv1",
-  TEXCOORD_2: "uv2",
-  TEXCOORD_3: "uv3",
-  COLOR_0: "color",
-  WEIGHTS_0: "skinWeight",
-  JOINTS_0: "skinIndex"
-};
-const PATH_PROPERTIES = {
-  scale: "scale",
-  translation: "position",
-  rotation: "quaternion",
-  weights: "morphTargetInfluences"
-};
-const INTERPOLATION = {
-  CUBICSPLINE: void 0,
-  // We use a custom interpolant (GLTFCubicSplineInterpolation) for CUBICSPLINE tracks. Each
-  // keyframe track will be initialized with a default interpolation type, then modified.
-  LINEAR: InterpolateLinear,
-  STEP: InterpolateDiscrete
-};
-const ALPHA_MODES = {
-  OPAQUE: "OPAQUE",
-  MASK: "MASK",
-  BLEND: "BLEND"
-};
-function createDefaultMaterial(cache2) {
-  if (cache2["DefaultMaterial"] === void 0) {
-    cache2["DefaultMaterial"] = new MeshStandardMaterial({
-      color: 16777215,
-      emissive: 0,
-      metalness: 1,
-      roughness: 1,
-      transparent: false,
-      depthTest: true,
-      side: FrontSide
-    });
-  }
-  return cache2["DefaultMaterial"];
-}
-function addUnknownExtensionsToUserData(knownExtensions, object, objectDef) {
-  for (const name in objectDef.extensions) {
-    if (knownExtensions[name] === void 0) {
-      object.userData.gltfExtensions = object.userData.gltfExtensions || {};
-      object.userData.gltfExtensions[name] = objectDef.extensions[name];
-    }
-  }
-}
-function assignExtrasToUserData(object, gltfDef) {
-  if (gltfDef.extras !== void 0) {
-    if (typeof gltfDef.extras === "object") {
-      Object.assign(object.userData, gltfDef.extras);
-    } else {
-      console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, " + gltfDef.extras);
-    }
-  }
-}
-function addMorphTargets(geometry, targets, parser) {
-  let hasMorphPosition = false;
-  let hasMorphNormal = false;
-  let hasMorphColor = false;
-  for (let i = 0, il = targets.length; i < il; i++) {
-    const target = targets[i];
-    if (target.POSITION !== void 0) hasMorphPosition = true;
-    if (target.NORMAL !== void 0) hasMorphNormal = true;
-    if (target.COLOR_0 !== void 0) hasMorphColor = true;
-    if (hasMorphPosition && hasMorphNormal && hasMorphColor) break;
-  }
-  if (!hasMorphPosition && !hasMorphNormal && !hasMorphColor) return Promise.resolve(geometry);
-  const pendingPositionAccessors = [];
-  const pendingNormalAccessors = [];
-  const pendingColorAccessors = [];
-  for (let i = 0, il = targets.length; i < il; i++) {
-    const target = targets[i];
-    if (hasMorphPosition) {
-      const pendingAccessor = target.POSITION !== void 0 ? parser.getDependency("accessor", target.POSITION) : geometry.attributes.position;
-      pendingPositionAccessors.push(pendingAccessor);
-    }
-    if (hasMorphNormal) {
-      const pendingAccessor = target.NORMAL !== void 0 ? parser.getDependency("accessor", target.NORMAL) : geometry.attributes.normal;
-      pendingNormalAccessors.push(pendingAccessor);
-    }
-    if (hasMorphColor) {
-      const pendingAccessor = target.COLOR_0 !== void 0 ? parser.getDependency("accessor", target.COLOR_0) : geometry.attributes.color;
-      pendingColorAccessors.push(pendingAccessor);
-    }
-  }
-  return Promise.all([
-    Promise.all(pendingPositionAccessors),
-    Promise.all(pendingNormalAccessors),
-    Promise.all(pendingColorAccessors)
-  ]).then(function(accessors) {
-    const morphPositions = accessors[0];
-    const morphNormals = accessors[1];
-    const morphColors = accessors[2];
-    if (hasMorphPosition) geometry.morphAttributes.position = morphPositions;
-    if (hasMorphNormal) geometry.morphAttributes.normal = morphNormals;
-    if (hasMorphColor) geometry.morphAttributes.color = morphColors;
-    geometry.morphTargetsRelative = true;
-    return geometry;
-  });
-}
-function updateMorphTargets(mesh, meshDef) {
-  mesh.updateMorphTargets();
-  if (meshDef.weights !== void 0) {
-    for (let i = 0, il = meshDef.weights.length; i < il; i++) {
-      mesh.morphTargetInfluences[i] = meshDef.weights[i];
-    }
-  }
-  if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
-    const targetNames = meshDef.extras.targetNames;
-    if (mesh.morphTargetInfluences.length === targetNames.length) {
-      mesh.morphTargetDictionary = {};
-      for (let i = 0, il = targetNames.length; i < il; i++) {
-        mesh.morphTargetDictionary[targetNames[i]] = i;
-      }
-    } else {
-      console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
-    }
-  }
-}
-function createPrimitiveKey(primitiveDef) {
-  let geometryKey;
-  const dracoExtension = primitiveDef.extensions && primitiveDef.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION];
-  if (dracoExtension) {
-    geometryKey = "draco:" + dracoExtension.bufferView + ":" + dracoExtension.indices + ":" + createAttributesKey(dracoExtension.attributes);
-  } else {
-    geometryKey = primitiveDef.indices + ":" + createAttributesKey(primitiveDef.attributes) + ":" + primitiveDef.mode;
-  }
-  if (primitiveDef.targets !== void 0) {
-    for (let i = 0, il = primitiveDef.targets.length; i < il; i++) {
-      geometryKey += ":" + createAttributesKey(primitiveDef.targets[i]);
-    }
-  }
-  return geometryKey;
-}
-function createAttributesKey(attributes) {
-  let attributesKey = "";
-  const keys = Object.keys(attributes).sort();
-  for (let i = 0, il = keys.length; i < il; i++) {
-    attributesKey += keys[i] + ":" + attributes[keys[i]] + ";";
-  }
-  return attributesKey;
-}
-function getNormalizedComponentScale(constructor) {
-  switch (constructor) {
-    case Int8Array:
-      return 1 / 127;
-    case Uint8Array:
-      return 1 / 255;
-    case Int16Array:
-      return 1 / 32767;
-    case Uint16Array:
-      return 1 / 65535;
-    default:
-      throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.");
-  }
-}
-function getImageURIMimeType(uri) {
-  if (uri.search(/\.jpe?g($|\?)/i) > 0 || uri.search(/^data\:image\/jpeg/) === 0) return "image/jpeg";
-  if (uri.search(/\.webp($|\?)/i) > 0 || uri.search(/^data\:image\/webp/) === 0) return "image/webp";
-  if (uri.search(/\.ktx2($|\?)/i) > 0 || uri.search(/^data\:image\/ktx2/) === 0) return "image/ktx2";
-  return "image/png";
-}
-const _identityMatrix = new Matrix4();
-class GLTFParser {
-  constructor(json = {}, options = {}) {
-    this.json = json;
-    this.extensions = {};
-    this.plugins = {};
-    this.options = options;
-    this.cache = new GLTFRegistry();
-    this.associations = /* @__PURE__ */ new Map();
-    this.primitiveCache = {};
-    this.nodeCache = {};
-    this.meshCache = { refs: {}, uses: {} };
-    this.cameraCache = { refs: {}, uses: {} };
-    this.lightCache = { refs: {}, uses: {} };
-    this.sourceCache = {};
-    this.textureCache = {};
-    this.nodeNamesUsed = {};
-    let isSafari = false;
-    let safariVersion = -1;
-    let isFirefox = false;
-    let firefoxVersion = -1;
-    if (typeof navigator !== "undefined" && typeof navigator.userAgent !== "undefined") {
-      const userAgent = navigator.userAgent;
-      isSafari = /^((?!chrome|android).)*safari/i.test(userAgent) === true;
-      const safariMatch = userAgent.match(/Version\/(\d+)/);
-      safariVersion = isSafari && safariMatch ? parseInt(safariMatch[1], 10) : -1;
-      isFirefox = userAgent.indexOf("Firefox") > -1;
-      firefoxVersion = isFirefox ? userAgent.match(/Firefox\/([0-9]+)\./)[1] : -1;
-    }
-    if (typeof createImageBitmap === "undefined" || isSafari && safariVersion < 17 || isFirefox && firefoxVersion < 98) {
-      this.textureLoader = new TextureLoader(this.options.manager);
-    } else {
-      this.textureLoader = new ImageBitmapLoader(this.options.manager);
-    }
-    this.textureLoader.setCrossOrigin(this.options.crossOrigin);
-    this.textureLoader.setRequestHeader(this.options.requestHeader);
-    this.fileLoader = new FileLoader(this.options.manager);
-    this.fileLoader.setResponseType("arraybuffer");
-    if (this.options.crossOrigin === "use-credentials") {
-      this.fileLoader.setWithCredentials(true);
-    }
-  }
-  setExtensions(extensions) {
-    this.extensions = extensions;
-  }
-  setPlugins(plugins) {
-    this.plugins = plugins;
-  }
-  parse(onLoad, onError) {
-    const parser = this;
-    const json = this.json;
-    const extensions = this.extensions;
-    this.cache.removeAll();
-    this.nodeCache = {};
-    this._invokeAll(function(ext) {
-      return ext._markDefs && ext._markDefs();
-    });
-    Promise.all(this._invokeAll(function(ext) {
-      return ext.beforeRoot && ext.beforeRoot();
-    })).then(function() {
-      return Promise.all([
-        parser.getDependencies("scene"),
-        parser.getDependencies("animation"),
-        parser.getDependencies("camera")
-      ]);
-    }).then(function(dependencies) {
-      const result = {
-        scene: dependencies[0][json.scene || 0],
-        scenes: dependencies[0],
-        animations: dependencies[1],
-        cameras: dependencies[2],
-        asset: json.asset,
-        parser,
-        userData: {}
-      };
-      addUnknownExtensionsToUserData(extensions, result, json);
-      assignExtrasToUserData(result, json);
-      return Promise.all(parser._invokeAll(function(ext) {
-        return ext.afterRoot && ext.afterRoot(result);
-      })).then(function() {
-        for (const scene of result.scenes) {
-          scene.updateMatrixWorld();
-        }
-        onLoad(result);
-      });
-    }).catch(onError);
-  }
-  /**
-   * Marks the special nodes/meshes in json for efficient parse.
-   *
-   * @private
-   */
-  _markDefs() {
-    const nodeDefs = this.json.nodes || [];
-    const skinDefs = this.json.skins || [];
-    const meshDefs = this.json.meshes || [];
-    for (let skinIndex = 0, skinLength = skinDefs.length; skinIndex < skinLength; skinIndex++) {
-      const joints = skinDefs[skinIndex].joints;
-      for (let i = 0, il = joints.length; i < il; i++) {
-        nodeDefs[joints[i]].isBone = true;
-      }
-    }
-    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
-      const nodeDef = nodeDefs[nodeIndex];
-      if (nodeDef.mesh !== void 0) {
-        this._addNodeRef(this.meshCache, nodeDef.mesh);
-        if (nodeDef.skin !== void 0) {
-          meshDefs[nodeDef.mesh].isSkinnedMesh = true;
-        }
-      }
-      if (nodeDef.camera !== void 0) {
-        this._addNodeRef(this.cameraCache, nodeDef.camera);
-      }
-    }
-  }
-  /**
-   * Counts references to shared node / Object3D resources. These resources
-   * can be reused, or "instantiated", at multiple nodes in the scene
-   * hierarchy. Mesh, Camera, and Light instances are instantiated and must
-   * be marked. Non-scenegraph resources (like Materials, Geometries, and
-   * Textures) can be reused directly and are not marked here.
-   *
-   * Example: CesiumMilkTruck sample model reuses "Wheel" meshes.
-   *
-   * @private
-   * @param {Object} cache
-   * @param {Object3D} index
-   */
-  _addNodeRef(cache2, index) {
-    if (index === void 0) return;
-    if (cache2.refs[index] === void 0) {
-      cache2.refs[index] = cache2.uses[index] = 0;
-    }
-    cache2.refs[index]++;
-  }
-  /**
-   * Returns a reference to a shared resource, cloning it if necessary.
-   *
-   * @private
-   * @param {Object} cache
-   * @param {number} index
-   * @param {Object} object
-   * @return {Object}
-   */
-  _getNodeRef(cache2, index, object) {
-    if (cache2.refs[index] <= 1) return object;
-    const ref = object.clone();
-    const updateMappings = (original, clone2) => {
-      const mappings = this.associations.get(original);
-      if (mappings != null) {
-        this.associations.set(clone2, mappings);
-      }
-      for (const [i, child] of original.children.entries()) {
-        updateMappings(child, clone2.children[i]);
-      }
-    };
-    updateMappings(object, ref);
-    ref.name += "_instance_" + cache2.uses[index]++;
-    return ref;
-  }
-  _invokeOne(func) {
-    const extensions = Object.values(this.plugins);
-    extensions.push(this);
-    for (let i = 0; i < extensions.length; i++) {
-      const result = func(extensions[i]);
-      if (result) return result;
-    }
-    return null;
-  }
-  _invokeAll(func) {
-    const extensions = Object.values(this.plugins);
-    extensions.unshift(this);
-    const pending = [];
-    for (let i = 0; i < extensions.length; i++) {
-      const result = func(extensions[i]);
-      if (result) pending.push(result);
-    }
-    return pending;
-  }
-  /**
-   * Requests the specified dependency asynchronously, with caching.
-   *
-   * @private
-   * @param {string} type
-   * @param {number} index
-   * @return {Promise<Object3D|Material|Texture|AnimationClip|ArrayBuffer|Object>}
-   */
-  getDependency(type, index) {
-    const cacheKey = type + ":" + index;
-    let dependency = this.cache.get(cacheKey);
-    if (!dependency) {
-      switch (type) {
-        case "scene":
-          dependency = this.loadScene(index);
-          break;
-        case "node":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadNode && ext.loadNode(index);
-          });
-          break;
-        case "mesh":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadMesh && ext.loadMesh(index);
-          });
-          break;
-        case "accessor":
-          dependency = this.loadAccessor(index);
-          break;
-        case "bufferView":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadBufferView && ext.loadBufferView(index);
-          });
-          break;
-        case "buffer":
-          dependency = this.loadBuffer(index);
-          break;
-        case "material":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadMaterial && ext.loadMaterial(index);
-          });
-          break;
-        case "texture":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadTexture && ext.loadTexture(index);
-          });
-          break;
-        case "skin":
-          dependency = this.loadSkin(index);
-          break;
-        case "animation":
-          dependency = this._invokeOne(function(ext) {
-            return ext.loadAnimation && ext.loadAnimation(index);
-          });
-          break;
-        case "camera":
-          dependency = this.loadCamera(index);
-          break;
-        default:
-          dependency = this._invokeOne(function(ext) {
-            return ext != this && ext.getDependency && ext.getDependency(type, index);
-          });
-          if (!dependency) {
-            throw new Error("Unknown type: " + type);
-          }
-          break;
-      }
-      this.cache.add(cacheKey, dependency);
-    }
-    return dependency;
-  }
-  /**
-   * Requests all dependencies of the specified type asynchronously, with caching.
-   *
-   * @private
-   * @param {string} type
-   * @return {Promise<Array<Object>>}
-   */
-  getDependencies(type) {
-    let dependencies = this.cache.get(type);
-    if (!dependencies) {
-      const parser = this;
-      const defs = this.json[type + (type === "mesh" ? "es" : "s")] || [];
-      dependencies = Promise.all(defs.map(function(def, index) {
-        return parser.getDependency(type, index);
-      }));
-      this.cache.add(type, dependencies);
-    }
-    return dependencies;
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
-   *
-   * @private
-   * @param {number} bufferIndex
-   * @return {Promise<ArrayBuffer>}
-   */
-  loadBuffer(bufferIndex) {
-    const bufferDef = this.json.buffers[bufferIndex];
-    const loader2 = this.fileLoader;
-    if (bufferDef.type && bufferDef.type !== "arraybuffer") {
-      throw new Error("THREE.GLTFLoader: " + bufferDef.type + " buffer type is not supported.");
-    }
-    if (bufferDef.uri === void 0 && bufferIndex === 0) {
-      return Promise.resolve(this.extensions[EXTENSIONS.KHR_BINARY_GLTF].body);
-    }
-    const options = this.options;
-    return new Promise(function(resolve, reject) {
-      loader2.load(LoaderUtils.resolveURL(bufferDef.uri, options.path), resolve, void 0, function() {
-        reject(new Error('THREE.GLTFLoader: Failed to load buffer "' + bufferDef.uri + '".'));
-      });
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
-   *
-   * @private
-   * @param {number} bufferViewIndex
-   * @return {Promise<ArrayBuffer>}
-   */
-  loadBufferView(bufferViewIndex) {
-    const bufferViewDef = this.json.bufferViews[bufferViewIndex];
-    return this.getDependency("buffer", bufferViewDef.buffer).then(function(buffer) {
-      const byteLength = bufferViewDef.byteLength || 0;
-      const byteOffset = bufferViewDef.byteOffset || 0;
-      return buffer.slice(byteOffset, byteOffset + byteLength);
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#accessors
-   *
-   * @private
-   * @param {number} accessorIndex
-   * @return {Promise<BufferAttribute|InterleavedBufferAttribute>}
-   */
-  loadAccessor(accessorIndex) {
-    const parser = this;
-    const json = this.json;
-    const accessorDef = this.json.accessors[accessorIndex];
-    if (accessorDef.bufferView === void 0 && accessorDef.sparse === void 0) {
-      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
-      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
-      const normalized = accessorDef.normalized === true;
-      const array = new TypedArray(accessorDef.count * itemSize);
-      return Promise.resolve(new BufferAttribute(array, itemSize, normalized));
-    }
-    const pendingBufferViews = [];
-    if (accessorDef.bufferView !== void 0) {
-      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.bufferView));
-    } else {
-      pendingBufferViews.push(null);
-    }
-    if (accessorDef.sparse !== void 0) {
-      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.indices.bufferView));
-      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.values.bufferView));
-    }
-    return Promise.all(pendingBufferViews).then(function(bufferViews) {
-      const bufferView = bufferViews[0];
-      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
-      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
-      const elementBytes = TypedArray.BYTES_PER_ELEMENT;
-      const itemBytes = elementBytes * itemSize;
-      const byteOffset = accessorDef.byteOffset || 0;
-      const byteStride = accessorDef.bufferView !== void 0 ? json.bufferViews[accessorDef.bufferView].byteStride : void 0;
-      const normalized = accessorDef.normalized === true;
-      let array, bufferAttribute;
-      if (byteStride && byteStride !== itemBytes) {
-        const ibSlice = Math.floor(byteOffset / byteStride);
-        const ibCacheKey = "InterleavedBuffer:" + accessorDef.bufferView + ":" + accessorDef.componentType + ":" + ibSlice + ":" + accessorDef.count;
-        let ib = parser.cache.get(ibCacheKey);
-        if (!ib) {
-          array = new TypedArray(bufferView, ibSlice * byteStride, accessorDef.count * byteStride / elementBytes);
-          ib = new InterleavedBuffer(array, byteStride / elementBytes);
-          parser.cache.add(ibCacheKey, ib);
-        }
-        bufferAttribute = new InterleavedBufferAttribute(ib, itemSize, byteOffset % byteStride / elementBytes, normalized);
-      } else {
-        if (bufferView === null) {
-          array = new TypedArray(accessorDef.count * itemSize);
-        } else {
-          array = new TypedArray(bufferView, byteOffset, accessorDef.count * itemSize);
-        }
-        bufferAttribute = new BufferAttribute(array, itemSize, normalized);
-      }
-      if (accessorDef.sparse !== void 0) {
-        const itemSizeIndices = WEBGL_TYPE_SIZES.SCALAR;
-        const TypedArrayIndices = WEBGL_COMPONENT_TYPES[accessorDef.sparse.indices.componentType];
-        const byteOffsetIndices = accessorDef.sparse.indices.byteOffset || 0;
-        const byteOffsetValues = accessorDef.sparse.values.byteOffset || 0;
-        const sparseIndices = new TypedArrayIndices(bufferViews[1], byteOffsetIndices, accessorDef.sparse.count * itemSizeIndices);
-        const sparseValues = new TypedArray(bufferViews[2], byteOffsetValues, accessorDef.sparse.count * itemSize);
-        if (bufferView !== null) {
-          bufferAttribute = new BufferAttribute(bufferAttribute.array.slice(), bufferAttribute.itemSize, bufferAttribute.normalized);
-        }
-        bufferAttribute.normalized = false;
-        for (let i = 0, il = sparseIndices.length; i < il; i++) {
-          const index = sparseIndices[i];
-          bufferAttribute.setX(index, sparseValues[i * itemSize]);
-          if (itemSize >= 2) bufferAttribute.setY(index, sparseValues[i * itemSize + 1]);
-          if (itemSize >= 3) bufferAttribute.setZ(index, sparseValues[i * itemSize + 2]);
-          if (itemSize >= 4) bufferAttribute.setW(index, sparseValues[i * itemSize + 3]);
-          if (itemSize >= 5) throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse BufferAttribute.");
-        }
-        bufferAttribute.normalized = normalized;
-      }
-      return bufferAttribute;
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#textures
-   *
-   * @private
-   * @param {number} textureIndex
-   * @return {Promise<?Texture>}
-   */
-  loadTexture(textureIndex) {
-    const json = this.json;
-    const options = this.options;
-    const textureDef = json.textures[textureIndex];
-    const sourceIndex = textureDef.source;
-    const sourceDef = json.images[sourceIndex];
-    let loader2 = this.textureLoader;
-    if (sourceDef.uri) {
-      const handler = options.manager.getHandler(sourceDef.uri);
-      if (handler !== null) loader2 = handler;
-    }
-    return this.loadTextureImage(textureIndex, sourceIndex, loader2);
-  }
-  loadTextureImage(textureIndex, sourceIndex, loader2) {
-    const parser = this;
-    const json = this.json;
-    const textureDef = json.textures[textureIndex];
-    const sourceDef = json.images[sourceIndex];
-    const cacheKey = (sourceDef.uri || sourceDef.bufferView) + ":" + textureDef.sampler;
-    if (this.textureCache[cacheKey]) {
-      return this.textureCache[cacheKey];
-    }
-    const promise = this.loadImageSource(sourceIndex, loader2).then(function(texture) {
-      texture.flipY = false;
-      texture.name = textureDef.name || sourceDef.name || "";
-      if (texture.name === "" && typeof sourceDef.uri === "string" && sourceDef.uri.startsWith("data:image/") === false) {
-        texture.name = sourceDef.uri;
-      }
-      const samplers = json.samplers || {};
-      const sampler = samplers[textureDef.sampler] || {};
-      texture.magFilter = WEBGL_FILTERS[sampler.magFilter] || LinearFilter;
-      texture.minFilter = WEBGL_FILTERS[sampler.minFilter] || LinearMipmapLinearFilter;
-      texture.wrapS = WEBGL_WRAPPINGS[sampler.wrapS] || RepeatWrapping;
-      texture.wrapT = WEBGL_WRAPPINGS[sampler.wrapT] || RepeatWrapping;
-      texture.generateMipmaps = !texture.isCompressedTexture && texture.minFilter !== NearestFilter && texture.minFilter !== LinearFilter;
-      parser.associations.set(texture, { textures: textureIndex });
-      return texture;
-    }).catch(function() {
-      return null;
-    });
-    this.textureCache[cacheKey] = promise;
-    return promise;
-  }
-  loadImageSource(sourceIndex, loader2) {
-    const parser = this;
-    const json = this.json;
-    const options = this.options;
-    if (this.sourceCache[sourceIndex] !== void 0) {
-      return this.sourceCache[sourceIndex].then((texture) => texture.clone());
-    }
-    const sourceDef = json.images[sourceIndex];
-    const URL2 = self.URL || self.webkitURL;
-    let sourceURI = sourceDef.uri || "";
-    let isObjectURL = false;
-    if (sourceDef.bufferView !== void 0) {
-      sourceURI = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
-        isObjectURL = true;
-        const blob = new Blob([bufferView], { type: sourceDef.mimeType });
-        sourceURI = URL2.createObjectURL(blob);
-        return sourceURI;
-      });
-    } else if (sourceDef.uri === void 0) {
-      throw new Error("THREE.GLTFLoader: Image " + sourceIndex + " is missing URI and bufferView");
-    }
-    const promise = Promise.resolve(sourceURI).then(function(sourceURI2) {
-      return new Promise(function(resolve, reject) {
-        let onLoad = resolve;
-        if (loader2.isImageBitmapLoader === true) {
-          onLoad = function(imageBitmap) {
-            const texture = new Texture(imageBitmap);
-            texture.needsUpdate = true;
-            resolve(texture);
-          };
-        }
-        loader2.load(LoaderUtils.resolveURL(sourceURI2, options.path), onLoad, void 0, reject);
-      });
-    }).then(function(texture) {
-      if (isObjectURL === true) {
-        URL2.revokeObjectURL(sourceURI);
-      }
-      assignExtrasToUserData(texture, sourceDef);
-      texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType(sourceDef.uri);
-      return texture;
-    }).catch(function(error) {
-      console.error("THREE.GLTFLoader: Couldn't load texture", sourceURI);
-      throw error;
-    });
-    this.sourceCache[sourceIndex] = promise;
-    return promise;
-  }
-  /**
-   * Asynchronously assigns a texture to the given material parameters.
-   *
-   * @private
-   * @param {Object} materialParams
-   * @param {string} mapName
-   * @param {Object} mapDef
-   * @param {string} [colorSpace]
-   * @return {Promise<Texture>}
-   */
-  assignTexture(materialParams, mapName, mapDef, colorSpace) {
-    const parser = this;
-    return this.getDependency("texture", mapDef.index).then(function(texture) {
-      if (!texture) return null;
-      if (mapDef.texCoord !== void 0 && mapDef.texCoord > 0) {
-        texture = texture.clone();
-        texture.channel = mapDef.texCoord;
-      }
-      if (parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM]) {
-        const transform = mapDef.extensions !== void 0 ? mapDef.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM] : void 0;
-        if (transform) {
-          const gltfReference = parser.associations.get(texture);
-          texture = parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM].extendTexture(texture, transform);
-          parser.associations.set(texture, gltfReference);
-        }
-      }
-      if (colorSpace !== void 0) {
-        texture.colorSpace = colorSpace;
-      }
-      materialParams[mapName] = texture;
-      return texture;
-    });
-  }
-  /**
-   * Assigns final material to a Mesh, Line, or Points instance. The instance
-   * already has a material (generated from the glTF material options alone)
-   * but reuse of the same glTF material may require multiple threejs materials
-   * to accommodate different primitive types, defines, etc. New materials will
-   * be created if necessary, and reused from a cache.
-   *
-   * @private
-   * @param {Object3D} mesh Mesh, Line, or Points instance.
-   */
-  assignFinalMaterial(mesh) {
-    const geometry = mesh.geometry;
-    let material = mesh.material;
-    const useDerivativeTangents = geometry.attributes.tangent === void 0;
-    const useVertexColors = geometry.attributes.color !== void 0;
-    const useFlatShading = geometry.attributes.normal === void 0;
-    if (mesh.isPoints) {
-      const cacheKey = "PointsMaterial:" + material.uuid;
-      let pointsMaterial = this.cache.get(cacheKey);
-      if (!pointsMaterial) {
-        pointsMaterial = new PointsMaterial();
-        Material.prototype.copy.call(pointsMaterial, material);
-        pointsMaterial.color.copy(material.color);
-        pointsMaterial.map = material.map;
-        pointsMaterial.sizeAttenuation = false;
-        this.cache.add(cacheKey, pointsMaterial);
-      }
-      material = pointsMaterial;
-    } else if (mesh.isLine) {
-      const cacheKey = "LineBasicMaterial:" + material.uuid;
-      let lineMaterial = this.cache.get(cacheKey);
-      if (!lineMaterial) {
-        lineMaterial = new LineBasicMaterial();
-        Material.prototype.copy.call(lineMaterial, material);
-        lineMaterial.color.copy(material.color);
-        lineMaterial.map = material.map;
-        this.cache.add(cacheKey, lineMaterial);
-      }
-      material = lineMaterial;
-    }
-    if (useDerivativeTangents || useVertexColors || useFlatShading) {
-      let cacheKey = "ClonedMaterial:" + material.uuid + ":";
-      if (useDerivativeTangents) cacheKey += "derivative-tangents:";
-      if (useVertexColors) cacheKey += "vertex-colors:";
-      if (useFlatShading) cacheKey += "flat-shading:";
-      let cachedMaterial = this.cache.get(cacheKey);
-      if (!cachedMaterial) {
-        cachedMaterial = material.clone();
-        if (useVertexColors) cachedMaterial.vertexColors = true;
-        if (useFlatShading) cachedMaterial.flatShading = true;
-        if (useDerivativeTangents) {
-          if (cachedMaterial.normalScale) cachedMaterial.normalScale.y *= -1;
-          if (cachedMaterial.clearcoatNormalScale) cachedMaterial.clearcoatNormalScale.y *= -1;
-        }
-        this.cache.add(cacheKey, cachedMaterial);
-        this.associations.set(cachedMaterial, this.associations.get(material));
-      }
-      material = cachedMaterial;
-    }
-    mesh.material = material;
-  }
-  getMaterialType() {
-    return MeshStandardMaterial;
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#materials
-   *
-   * @private
-   * @param {number} materialIndex
-   * @return {Promise<Material>}
-   */
-  loadMaterial(materialIndex) {
-    const parser = this;
-    const json = this.json;
-    const extensions = this.extensions;
-    const materialDef = json.materials[materialIndex];
-    let materialType;
-    const materialParams = {};
-    const materialExtensions = materialDef.extensions || {};
-    const pending = [];
-    if (materialExtensions[EXTENSIONS.KHR_MATERIALS_UNLIT]) {
-      const kmuExtension = extensions[EXTENSIONS.KHR_MATERIALS_UNLIT];
-      materialType = kmuExtension.getMaterialType();
-      pending.push(kmuExtension.extendParams(materialParams, materialDef, parser));
-    } else {
-      const metallicRoughness = materialDef.pbrMetallicRoughness || {};
-      materialParams.color = new Color(1, 1, 1);
-      materialParams.opacity = 1;
-      if (Array.isArray(metallicRoughness.baseColorFactor)) {
-        const array = metallicRoughness.baseColorFactor;
-        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
-        materialParams.opacity = array[3];
-      }
-      if (metallicRoughness.baseColorTexture !== void 0) {
-        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
-      }
-      materialParams.metalness = metallicRoughness.metallicFactor !== void 0 ? metallicRoughness.metallicFactor : 1;
-      materialParams.roughness = metallicRoughness.roughnessFactor !== void 0 ? metallicRoughness.roughnessFactor : 1;
-      if (metallicRoughness.metallicRoughnessTexture !== void 0) {
-        pending.push(parser.assignTexture(materialParams, "metalnessMap", metallicRoughness.metallicRoughnessTexture));
-        pending.push(parser.assignTexture(materialParams, "roughnessMap", metallicRoughness.metallicRoughnessTexture));
-      }
-      materialType = this._invokeOne(function(ext) {
-        return ext.getMaterialType && ext.getMaterialType(materialIndex);
-      });
-      pending.push(Promise.all(this._invokeAll(function(ext) {
-        return ext.extendMaterialParams && ext.extendMaterialParams(materialIndex, materialParams);
-      })));
-    }
-    if (materialDef.doubleSided === true) {
-      materialParams.side = DoubleSide;
-    }
-    const alphaMode = materialDef.alphaMode || ALPHA_MODES.OPAQUE;
-    if (alphaMode === ALPHA_MODES.BLEND) {
-      materialParams.transparent = true;
-      materialParams.depthWrite = false;
-    } else {
-      materialParams.transparent = false;
-      if (alphaMode === ALPHA_MODES.MASK) {
-        materialParams.alphaTest = materialDef.alphaCutoff !== void 0 ? materialDef.alphaCutoff : 0.5;
-      }
-    }
-    if (materialDef.normalTexture !== void 0 && materialType !== MeshBasicMaterial) {
-      pending.push(parser.assignTexture(materialParams, "normalMap", materialDef.normalTexture));
-      materialParams.normalScale = new Vector2(1, 1);
-      if (materialDef.normalTexture.scale !== void 0) {
-        const scale = materialDef.normalTexture.scale;
-        materialParams.normalScale.set(scale, scale);
-      }
-    }
-    if (materialDef.occlusionTexture !== void 0 && materialType !== MeshBasicMaterial) {
-      pending.push(parser.assignTexture(materialParams, "aoMap", materialDef.occlusionTexture));
-      if (materialDef.occlusionTexture.strength !== void 0) {
-        materialParams.aoMapIntensity = materialDef.occlusionTexture.strength;
-      }
-    }
-    if (materialDef.emissiveFactor !== void 0 && materialType !== MeshBasicMaterial) {
-      const emissiveFactor = materialDef.emissiveFactor;
-      materialParams.emissive = new Color().setRGB(emissiveFactor[0], emissiveFactor[1], emissiveFactor[2], LinearSRGBColorSpace);
-    }
-    if (materialDef.emissiveTexture !== void 0 && materialType !== MeshBasicMaterial) {
-      pending.push(parser.assignTexture(materialParams, "emissiveMap", materialDef.emissiveTexture, SRGBColorSpace));
-    }
-    return Promise.all(pending).then(function() {
-      const material = new materialType(materialParams);
-      if (materialDef.name) material.name = materialDef.name;
-      assignExtrasToUserData(material, materialDef);
-      parser.associations.set(material, { materials: materialIndex });
-      if (materialDef.extensions) addUnknownExtensionsToUserData(extensions, material, materialDef);
-      return material;
-    });
-  }
-  /**
-   * When Object3D instances are targeted by animation, they need unique names.
-   *
-   * @private
-   * @param {string} originalName
-   * @return {string}
-   */
-  createUniqueName(originalName) {
-    const sanitizedName = PropertyBinding.sanitizeNodeName(originalName || "");
-    if (sanitizedName in this.nodeNamesUsed) {
-      return sanitizedName + "_" + ++this.nodeNamesUsed[sanitizedName];
-    } else {
-      this.nodeNamesUsed[sanitizedName] = 0;
-      return sanitizedName;
-    }
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#geometry
-   *
-   * Creates BufferGeometries from primitives.
-   *
-   * @private
-   * @param {Array<GLTF.Primitive>} primitives
-   * @return {Promise<Array<BufferGeometry>>}
-   */
-  loadGeometries(primitives) {
-    const parser = this;
-    const extensions = this.extensions;
-    const cache2 = this.primitiveCache;
-    function createDracoPrimitive(primitive) {
-      return extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(primitive, parser).then(function(geometry) {
-        return addPrimitiveAttributes(geometry, primitive, parser);
-      });
-    }
-    const pending = [];
-    for (let i = 0, il = primitives.length; i < il; i++) {
-      const primitive = primitives[i];
-      const cacheKey = createPrimitiveKey(primitive);
-      const cached = cache2[cacheKey];
-      if (cached) {
-        pending.push(cached.promise);
-      } else {
-        let geometryPromise;
-        if (primitive.extensions && primitive.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION]) {
-          geometryPromise = createDracoPrimitive(primitive);
-        } else {
-          geometryPromise = addPrimitiveAttributes(new BufferGeometry(), primitive, parser);
-        }
-        cache2[cacheKey] = { primitive, promise: geometryPromise };
-        pending.push(geometryPromise);
-      }
-    }
-    return Promise.all(pending);
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#meshes
-   *
-   * @private
-   * @param {number} meshIndex
-   * @return {Promise<Group|Mesh|SkinnedMesh|Line|Points>}
-   */
-  loadMesh(meshIndex) {
-    const parser = this;
-    const json = this.json;
-    const extensions = this.extensions;
-    const meshDef = json.meshes[meshIndex];
-    const primitives = meshDef.primitives;
-    const pending = [];
-    for (let i = 0, il = primitives.length; i < il; i++) {
-      const material = primitives[i].material === void 0 ? createDefaultMaterial(this.cache) : this.getDependency("material", primitives[i].material);
-      pending.push(material);
-    }
-    pending.push(parser.loadGeometries(primitives));
-    return Promise.all(pending).then(function(results) {
-      const materials = results.slice(0, results.length - 1);
-      const geometries = results[results.length - 1];
-      const meshes = [];
-      for (let i = 0, il = geometries.length; i < il; i++) {
-        const geometry = geometries[i];
-        const primitive = primitives[i];
-        let mesh;
-        const material = materials[i];
-        if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
-          mesh = meshDef.isSkinnedMesh === true ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
-          if (mesh.isSkinnedMesh === true) {
-            mesh.normalizeSkinWeights();
-          }
-          if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP) {
-            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleStripDrawMode);
-          } else if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN) {
-            mesh.geometry = toTrianglesDrawMode(mesh.geometry, TriangleFanDrawMode);
-          }
-        } else if (primitive.mode === WEBGL_CONSTANTS.LINES) {
-          mesh = new LineSegments(geometry, material);
-        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) {
-          mesh = new Line(geometry, material);
-        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) {
-          mesh = new LineLoop(geometry, material);
-        } else if (primitive.mode === WEBGL_CONSTANTS.POINTS) {
-          mesh = new Points(geometry, material);
-        } else {
-          throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
-        }
-        if (Object.keys(mesh.geometry.morphAttributes).length > 0) {
-          updateMorphTargets(mesh, meshDef);
-        }
-        mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
-        assignExtrasToUserData(mesh, meshDef);
-        if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh, primitive);
-        parser.assignFinalMaterial(mesh);
-        meshes.push(mesh);
-      }
-      for (let i = 0, il = meshes.length; i < il; i++) {
-        parser.associations.set(meshes[i], {
-          meshes: meshIndex,
-          primitives: i
-        });
-      }
-      if (meshes.length === 1) {
-        if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, meshes[0], meshDef);
-        return meshes[0];
-      }
-      const group = new Group();
-      if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, group, meshDef);
-      parser.associations.set(group, { meshes: meshIndex });
-      for (let i = 0, il = meshes.length; i < il; i++) {
-        group.add(meshes[i]);
-      }
-      return group;
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#cameras
-   *
-   * @private
-   * @param {number} cameraIndex
-   * @return {Promise<Camera>|undefined}
-   */
-  loadCamera(cameraIndex) {
-    let camera;
-    const cameraDef = this.json.cameras[cameraIndex];
-    const params = cameraDef[cameraDef.type];
-    if (!params) {
-      console.warn("THREE.GLTFLoader: Missing camera parameters.");
-      return;
-    }
-    if (cameraDef.type === "perspective") {
-      camera = new PerspectiveCamera(MathUtils.radToDeg(params.yfov), params.aspectRatio || 1, params.znear || 1, params.zfar || 2e6);
-    } else if (cameraDef.type === "orthographic") {
-      camera = new OrthographicCamera(-params.xmag, params.xmag, params.ymag, -params.ymag, params.znear, params.zfar);
-    }
-    if (cameraDef.name) camera.name = this.createUniqueName(cameraDef.name);
-    assignExtrasToUserData(camera, cameraDef);
-    return Promise.resolve(camera);
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#skins
-   *
-   * @private
-   * @param {number} skinIndex
-   * @return {Promise<Skeleton>}
-   */
-  loadSkin(skinIndex) {
-    const skinDef = this.json.skins[skinIndex];
-    const pending = [];
-    for (let i = 0, il = skinDef.joints.length; i < il; i++) {
-      pending.push(this._loadNodeShallow(skinDef.joints[i]));
-    }
-    if (skinDef.inverseBindMatrices !== void 0) {
-      pending.push(this.getDependency("accessor", skinDef.inverseBindMatrices));
-    } else {
-      pending.push(null);
-    }
-    return Promise.all(pending).then(function(results) {
-      const inverseBindMatrices = results.pop();
-      const jointNodes = results;
-      const bones = [];
-      const boneInverses = [];
-      for (let i = 0, il = jointNodes.length; i < il; i++) {
-        const jointNode = jointNodes[i];
-        if (jointNode) {
-          bones.push(jointNode);
-          const mat = new Matrix4();
-          if (inverseBindMatrices !== null) {
-            mat.fromArray(inverseBindMatrices.array, i * 16);
-          }
-          boneInverses.push(mat);
-        } else {
-          console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i]);
-        }
-      }
-      return new Skeleton(bones, boneInverses);
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#animations
-   *
-   * @private
-   * @param {number} animationIndex
-   * @return {Promise<AnimationClip>}
-   */
-  loadAnimation(animationIndex) {
-    const json = this.json;
-    const parser = this;
-    const animationDef = json.animations[animationIndex];
-    const animationName = animationDef.name ? animationDef.name : "animation_" + animationIndex;
-    const pendingNodes = [];
-    const pendingInputAccessors = [];
-    const pendingOutputAccessors = [];
-    const pendingSamplers = [];
-    const pendingTargets = [];
-    for (let i = 0, il = animationDef.channels.length; i < il; i++) {
-      const channel = animationDef.channels[i];
-      const sampler = animationDef.samplers[channel.sampler];
-      const target = channel.target;
-      const name = target.node;
-      const input = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.input] : sampler.input;
-      const output = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.output] : sampler.output;
-      if (target.node === void 0) continue;
-      pendingNodes.push(this.getDependency("node", name));
-      pendingInputAccessors.push(this.getDependency("accessor", input));
-      pendingOutputAccessors.push(this.getDependency("accessor", output));
-      pendingSamplers.push(sampler);
-      pendingTargets.push(target);
-    }
-    return Promise.all([
-      Promise.all(pendingNodes),
-      Promise.all(pendingInputAccessors),
-      Promise.all(pendingOutputAccessors),
-      Promise.all(pendingSamplers),
-      Promise.all(pendingTargets)
-    ]).then(function(dependencies) {
-      const nodes = dependencies[0];
-      const inputAccessors = dependencies[1];
-      const outputAccessors = dependencies[2];
-      const samplers = dependencies[3];
-      const targets = dependencies[4];
-      const tracks = [];
-      for (let i = 0, il = nodes.length; i < il; i++) {
-        const node = nodes[i];
-        const inputAccessor = inputAccessors[i];
-        const outputAccessor = outputAccessors[i];
-        const sampler = samplers[i];
-        const target = targets[i];
-        if (node === void 0) continue;
-        if (node.updateMatrix) {
-          node.updateMatrix();
-        }
-        const createdTracks = parser._createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target);
-        if (createdTracks) {
-          for (let k = 0; k < createdTracks.length; k++) {
-            tracks.push(createdTracks[k]);
-          }
-        }
-      }
-      const animation = new AnimationClip(animationName, void 0, tracks);
-      assignExtrasToUserData(animation, animationDef);
-      return animation;
-    });
-  }
-  createNodeMesh(nodeIndex) {
-    const json = this.json;
-    const parser = this;
-    const nodeDef = json.nodes[nodeIndex];
-    if (nodeDef.mesh === void 0) return null;
-    return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh) {
-      const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh);
-      if (nodeDef.weights !== void 0) {
-        node.traverse(function(o) {
-          if (!o.isMesh) return;
-          for (let i = 0, il = nodeDef.weights.length; i < il; i++) {
-            o.morphTargetInfluences[i] = nodeDef.weights[i];
-          }
-        });
-      }
-      return node;
-    });
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#nodes-and-hierarchy
-   *
-   * @private
-   * @param {number} nodeIndex
-   * @return {Promise<Object3D>}
-   */
-  loadNode(nodeIndex) {
-    const json = this.json;
-    const parser = this;
-    const nodeDef = json.nodes[nodeIndex];
-    const nodePending = parser._loadNodeShallow(nodeIndex);
-    const childPending = [];
-    const childrenDef = nodeDef.children || [];
-    for (let i = 0, il = childrenDef.length; i < il; i++) {
-      childPending.push(parser.getDependency("node", childrenDef[i]));
-    }
-    const skeletonPending = nodeDef.skin === void 0 ? Promise.resolve(null) : parser.getDependency("skin", nodeDef.skin);
-    return Promise.all([
-      nodePending,
-      Promise.all(childPending),
-      skeletonPending
-    ]).then(function(results) {
-      const node = results[0];
-      const children = results[1];
-      const skeleton = results[2];
-      if (skeleton !== null) {
-        node.traverse(function(mesh) {
-          if (!mesh.isSkinnedMesh) return;
-          mesh.bind(skeleton, _identityMatrix);
-        });
-      }
-      for (let i = 0, il = children.length; i < il; i++) {
-        node.add(children[i]);
-      }
-      if (node.userData.pivot !== void 0 && children.length > 0) {
-        const pivot = node.userData.pivot;
-        const pivotChild = children[0];
-        node.pivot = new Vector3().fromArray(pivot);
-        node.position.x -= pivot[0];
-        node.position.y -= pivot[1];
-        node.position.z -= pivot[2];
-        pivotChild.position.set(0, 0, 0);
-        delete node.userData.pivot;
-      }
-      return node;
-    });
-  }
-  // ._loadNodeShallow() parses a single node.
-  // skin and child nodes are created and added in .loadNode() (no '_' prefix).
-  _loadNodeShallow(nodeIndex) {
-    const json = this.json;
-    const extensions = this.extensions;
-    const parser = this;
-    if (this.nodeCache[nodeIndex] !== void 0) {
-      return this.nodeCache[nodeIndex];
-    }
-    const nodeDef = json.nodes[nodeIndex];
-    const nodeName = nodeDef.name ? parser.createUniqueName(nodeDef.name) : "";
-    const pending = [];
-    const meshPromise = parser._invokeOne(function(ext) {
-      return ext.createNodeMesh && ext.createNodeMesh(nodeIndex);
-    });
-    if (meshPromise) {
-      pending.push(meshPromise);
-    }
-    if (nodeDef.camera !== void 0) {
-      pending.push(parser.getDependency("camera", nodeDef.camera).then(function(camera) {
-        return parser._getNodeRef(parser.cameraCache, nodeDef.camera, camera);
-      }));
-    }
-    parser._invokeAll(function(ext) {
-      return ext.createNodeAttachment && ext.createNodeAttachment(nodeIndex);
-    }).forEach(function(promise) {
-      pending.push(promise);
-    });
-    this.nodeCache[nodeIndex] = Promise.all(pending).then(function(objects) {
-      let node;
-      if (nodeDef.isBone === true) {
-        node = new Bone();
-      } else if (objects.length > 1) {
-        node = new Group();
-      } else if (objects.length === 1) {
-        node = objects[0];
-      } else {
-        node = new Object3D();
-      }
-      if (node !== objects[0]) {
-        for (let i = 0, il = objects.length; i < il; i++) {
-          node.add(objects[i]);
-        }
-      }
-      if (nodeDef.name) {
-        node.userData.name = nodeDef.name;
-        node.name = nodeName;
-      }
-      assignExtrasToUserData(node, nodeDef);
-      if (nodeDef.extensions) addUnknownExtensionsToUserData(extensions, node, nodeDef);
-      if (nodeDef.matrix !== void 0) {
-        const matrix = new Matrix4();
-        matrix.fromArray(nodeDef.matrix);
-        node.applyMatrix4(matrix);
-      } else {
-        if (nodeDef.translation !== void 0) {
-          node.position.fromArray(nodeDef.translation);
-        }
-        if (nodeDef.rotation !== void 0) {
-          node.quaternion.fromArray(nodeDef.rotation);
-        }
-        if (nodeDef.scale !== void 0) {
-          node.scale.fromArray(nodeDef.scale);
-        }
-      }
-      if (!parser.associations.has(node)) {
-        parser.associations.set(node, {});
-      } else if (nodeDef.mesh !== void 0 && parser.meshCache.refs[nodeDef.mesh] > 1) {
-        const mapping = parser.associations.get(node);
-        parser.associations.set(node, { ...mapping });
-      }
-      parser.associations.get(node).nodes = nodeIndex;
-      return node;
-    });
-    return this.nodeCache[nodeIndex];
-  }
-  /**
-   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#scenes
-   *
-   * @private
-   * @param {number} sceneIndex
-   * @return {Promise<Group>}
-   */
-  loadScene(sceneIndex) {
-    const extensions = this.extensions;
-    const sceneDef = this.json.scenes[sceneIndex];
-    const parser = this;
-    const scene = new Group();
-    if (sceneDef.name) scene.name = parser.createUniqueName(sceneDef.name);
-    assignExtrasToUserData(scene, sceneDef);
-    if (sceneDef.extensions) addUnknownExtensionsToUserData(extensions, scene, sceneDef);
-    const nodeIds = sceneDef.nodes || [];
-    const pending = [];
-    for (let i = 0, il = nodeIds.length; i < il; i++) {
-      pending.push(parser.getDependency("node", nodeIds[i]));
-    }
-    return Promise.all(pending).then(function(nodes) {
-      for (let i = 0, il = nodes.length; i < il; i++) {
-        const node = nodes[i];
-        if (node.parent !== null) {
-          scene.add(clone(node));
-        } else {
-          scene.add(node);
-        }
-      }
-      const reduceAssociations = (node) => {
-        const reducedAssociations = /* @__PURE__ */ new Map();
-        for (const [key, value] of parser.associations) {
-          if (key instanceof Material || key instanceof Texture) {
-            reducedAssociations.set(key, value);
-          }
-        }
-        node.traverse((node2) => {
-          const mappings = parser.associations.get(node2);
-          if (mappings != null) {
-            reducedAssociations.set(node2, mappings);
-          }
-        });
-        return reducedAssociations;
-      };
-      parser.associations = reduceAssociations(scene);
-      return scene;
-    });
-  }
-  _createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target) {
-    const tracks = [];
-    const targetName = node.name ? node.name : node.uuid;
-    const targetNames = [];
-    if (PATH_PROPERTIES[target.path] === PATH_PROPERTIES.weights) {
-      node.traverse(function(object) {
-        if (object.morphTargetInfluences) {
-          targetNames.push(object.name ? object.name : object.uuid);
-        }
-      });
-    } else {
-      targetNames.push(targetName);
-    }
-    let TypedKeyframeTrack;
-    switch (PATH_PROPERTIES[target.path]) {
-      case PATH_PROPERTIES.weights:
-        TypedKeyframeTrack = NumberKeyframeTrack;
-        break;
-      case PATH_PROPERTIES.rotation:
-        TypedKeyframeTrack = QuaternionKeyframeTrack;
-        break;
-      case PATH_PROPERTIES.translation:
-      case PATH_PROPERTIES.scale:
-        TypedKeyframeTrack = VectorKeyframeTrack;
-        break;
-      default:
-        switch (outputAccessor.itemSize) {
-          case 1:
-            TypedKeyframeTrack = NumberKeyframeTrack;
-            break;
-          case 2:
-          case 3:
-          default:
-            TypedKeyframeTrack = VectorKeyframeTrack;
-            break;
-        }
-        break;
-    }
-    const interpolation = sampler.interpolation !== void 0 ? INTERPOLATION[sampler.interpolation] : InterpolateLinear;
-    const outputArray = this._getArrayFromAccessor(outputAccessor);
-    for (let j = 0, jl = targetNames.length; j < jl; j++) {
-      const track = new TypedKeyframeTrack(
-        targetNames[j] + "." + PATH_PROPERTIES[target.path],
-        inputAccessor.array,
-        outputArray,
-        interpolation
-      );
-      if (sampler.interpolation === "CUBICSPLINE") {
-        this._createCubicSplineTrackInterpolant(track);
-      }
-      tracks.push(track);
-    }
-    return tracks;
-  }
-  _getArrayFromAccessor(accessor) {
-    let outputArray = accessor.array;
-    if (accessor.normalized) {
-      const scale = getNormalizedComponentScale(outputArray.constructor);
-      const scaled = new Float32Array(outputArray.length);
-      for (let j = 0, jl = outputArray.length; j < jl; j++) {
-        scaled[j] = outputArray[j] * scale;
-      }
-      outputArray = scaled;
-    }
-    return outputArray;
-  }
-  _createCubicSplineTrackInterpolant(track) {
-    track.createInterpolant = function InterpolantFactoryMethodGLTFCubicSpline(result) {
-      const interpolantType = this instanceof QuaternionKeyframeTrack ? GLTFCubicSplineQuaternionInterpolant : GLTFCubicSplineInterpolant;
-      return new interpolantType(this.times, this.values, this.getValueSize() / 3, result);
-    };
-    track.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline = true;
-  }
-}
-function computeBounds(geometry, primitiveDef, parser) {
-  const attributes = primitiveDef.attributes;
-  const box = new Box3();
-  if (attributes.POSITION !== void 0) {
-    const accessor = parser.json.accessors[attributes.POSITION];
-    const min = accessor.min;
-    const max = accessor.max;
-    if (min !== void 0 && max !== void 0) {
-      box.set(
-        new Vector3(min[0], min[1], min[2]),
-        new Vector3(max[0], max[1], max[2])
-      );
-      if (accessor.normalized) {
-        const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
-        box.min.multiplyScalar(boxScale);
-        box.max.multiplyScalar(boxScale);
-      }
-    } else {
-      console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
-      return;
-    }
-  } else {
-    return;
-  }
-  const targets = primitiveDef.targets;
-  if (targets !== void 0) {
-    const maxDisplacement = new Vector3();
-    const vector = new Vector3();
-    for (let i = 0, il = targets.length; i < il; i++) {
-      const target = targets[i];
-      if (target.POSITION !== void 0) {
-        const accessor = parser.json.accessors[target.POSITION];
-        const min = accessor.min;
-        const max = accessor.max;
-        if (min !== void 0 && max !== void 0) {
-          vector.setX(Math.max(Math.abs(min[0]), Math.abs(max[0])));
-          vector.setY(Math.max(Math.abs(min[1]), Math.abs(max[1])));
-          vector.setZ(Math.max(Math.abs(min[2]), Math.abs(max[2])));
-          if (accessor.normalized) {
-            const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
-            vector.multiplyScalar(boxScale);
-          }
-          maxDisplacement.max(vector);
-        } else {
-          console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
-        }
-      }
-    }
-    box.expandByVector(maxDisplacement);
-  }
-  geometry.boundingBox = box;
-  const sphere = new Sphere();
-  box.getCenter(sphere.center);
-  sphere.radius = box.min.distanceTo(box.max) / 2;
-  geometry.boundingSphere = sphere;
-}
-function addPrimitiveAttributes(geometry, primitiveDef, parser) {
-  const attributes = primitiveDef.attributes;
-  const pending = [];
-  function assignAttributeAccessor(accessorIndex, attributeName) {
-    return parser.getDependency("accessor", accessorIndex).then(function(accessor) {
-      geometry.setAttribute(attributeName, accessor);
-    });
-  }
-  for (const gltfAttributeName in attributes) {
-    const threeAttributeName = ATTRIBUTES[gltfAttributeName] || gltfAttributeName.toLowerCase();
-    if (threeAttributeName in geometry.attributes) continue;
-    pending.push(assignAttributeAccessor(attributes[gltfAttributeName], threeAttributeName));
-  }
-  if (primitiveDef.indices !== void 0 && !geometry.index) {
-    const accessor = parser.getDependency("accessor", primitiveDef.indices).then(function(accessor2) {
-      geometry.setIndex(accessor2);
-    });
-    pending.push(accessor);
-  }
-  if (ColorManagement.workingColorSpace !== LinearSRGBColorSpace && "COLOR_0" in attributes) {
-    console.warn(`THREE.GLTFLoader: Converting vertex colors from "srgb-linear" to "${ColorManagement.workingColorSpace}" not supported.`);
-  }
-  assignExtrasToUserData(geometry, primitiveDef);
-  computeBounds(geometry, primitiveDef, parser);
-  return Promise.all(pending).then(function() {
-    return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
-  });
 }
 const MARKS = 4;
 const COOL_SECONDS = 3;
@@ -32150,11 +33002,11 @@ async function loadCityObstacles(url) {
 function joinPiece(meshes, order) {
   const geometries = meshes.map((mesh) => {
     const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
-    const count = geometry.getAttribute("position").count;
+    const count2 = geometry.getAttribute("position").count;
     const name = mesh.material.name;
     const role = name.endsWith("_core") ? 1 : name.endsWith("_lamp") ? 2 : 0;
-    const part = new Float32Array(count * 2);
-    for (let index = 0; index < count; index++) part.set([role, order], index * 2);
+    const part = new Float32Array(count2 * 2);
+    for (let index = 0; index < count2; index++) part.set([role, order], index * 2);
     geometry.setAttribute("atPart", new THREE.BufferAttribute(part, 2));
     geometry.setAttribute("atHome", geometry.getAttribute("position").clone());
     for (const key of Object.keys(geometry.attributes)) {
@@ -32220,9 +33072,9 @@ class DebrisChips {
     this.mesh.geometry = ragged ? this.splinter : this.slab;
     this.mesh.receiveShadow = ragged;
   }
-  blast({ bounds, colours, glow, hot = 0, count, force, carry, size, seconds }) {
+  blast({ bounds, colours, glow, hot = 0, count: count2, force, carry, size, seconds }) {
     bounds.getCenter(this.centre);
-    for (let index = 0; index < count; index++) {
+    for (let index = 0; index < count2; index++) {
       const chip = this.pool.pop();
       if (!chip) return;
       chip.position.set(
@@ -32467,10 +33319,10 @@ function drawStar(context, size) {
 function drawBurst(context, size) {
   const half = size / 2;
   context.translate(half, half);
-  const count = 17;
+  const count2 = 17;
   let seed = 7;
   const random2 = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (let index = 0; index < count; index++) {
+  for (let index = 0; index < count2; index++) {
     const from = half * (0.1 + random2() * 0.24);
     const to = half * (index % 3 === 0 ? 0.86 + random2() * 0.14 : 0.42 + random2() * 0.4);
     const width = half * (0.018 + random2() * 0.04);
@@ -32479,7 +33331,7 @@ function drawBurst(context, size) {
     beam.addColorStop(0.3, "rgba(255,255,255,0.95)");
     beam.addColorStop(1, "rgba(255,255,255,0)");
     context.save();
-    context.rotate((index + (random2() - 0.5) * 1.1) / count * Math.PI * 2);
+    context.rotate((index + (random2() - 0.5) * 1.1) / count2 * Math.PI * 2);
     context.fillStyle = beam;
     context.beginPath();
     context.moveTo(from, 0);
@@ -32769,8 +33621,8 @@ class ImpactSparks {
     this.mesh.count = 0;
     scene.add(this.mesh);
   }
-  emit(position, carry, count, side = 0, energy = 1) {
-    for (let index = 0; index < count; index++) {
+  emit(position, carry, count2, side = 0, energy = 1) {
+    for (let index = 0; index < count2; index++) {
       const spark = this.pool.pop();
       if (!spark) return;
       const angle = Math.random() * Math.PI * 2;
@@ -33720,12 +34572,12 @@ class ObstacleManager {
     return !this.entities.some((entity) => entity.object.position.z >= minZ && entity.object.position.z <= maxZ);
   }
   addRingCluster(lane) {
-    const count = RING_CLUSTER_MIN_SIZE + Math.floor(Math.random() * RING_CLUSTER_SIZE_VARIATION);
-    const firstOffset = (count - 1) * RING_SPACING * 0.5;
+    const count2 = RING_CLUSTER_MIN_SIZE + Math.floor(Math.random() * RING_CLUSTER_SIZE_VARIATION);
+    const firstOffset = (count2 - 1) * RING_SPACING * 0.5;
     const phase = Math.random() * Math.PI * 2;
     const groupRate = 0.96 + Math.random() * 0.08;
-    for (let index = 0; index < count; index++) {
-      const sequenceOffset = count > 1 ? index / (count - 1) - 0.5 : 0;
+    for (let index = 0; index < count2; index++) {
+      const sequenceOffset = count2 > 1 ? index / (count2 - 1) - 0.5 : 0;
       this.addEntity("ring", lane, firstOffset - index * RING_SPACING, {
         phase: phase - index * RING_PHASE_STEP,
         rate: groupRate * (1 + sequenceOffset * 0.024)
@@ -34643,9 +35495,9 @@ class ObstacleManager {
       const base = this.solidObstacle(new THREE.BoxGeometry(1.18, 0.18, 0.86), dark);
       base.position.y = -0.46;
       group.add(base);
-      const turntable = this.solidObstacle(new THREE.CylinderGeometry(0.4, 0.48, 0.18, 14), steel);
-      turntable.position.y = -0.31;
-      group.add(turntable);
+      const turntable2 = this.solidObstacle(new THREE.CylinderGeometry(0.4, 0.48, 0.18, 14), steel);
+      turntable2.position.y = -0.31;
+      group.add(turntable2);
       const rotor = new THREE.Group();
       rotor.name = "obstacle_rotor";
       rotor.position.y = -0.08;
@@ -35698,9 +36550,9 @@ class BlinkEffect {
   start(from, to) {
     this.age = 0;
     this.echoes = this.echoes.filter((echo) => echo.age >= 0);
-    const count = THREE.MathUtils.clamp(Math.round(Math.abs(to - from) / ECHO_SPACING), 2, MAX_ECHOES_PER_BLINK);
-    for (let index = 0; index < count; index++) {
-      const share = index / count;
+    const count2 = THREE.MathUtils.clamp(Math.round(Math.abs(to - from) / ECHO_SPACING), 2, MAX_ECHOES_PER_BLINK);
+    for (let index = 0; index < count2; index++) {
+      const share = index / count2;
       const passed = 0.5 - Math.sin(Math.asin(1 - 2 * share) / 3);
       this.echoes.push({
         age: -passed * this.duration,
@@ -36494,78 +37346,6 @@ class ThrusterJetEffect {
     this.geometry.dispose();
     this.noiseTexture.dispose();
   }
-}
-const SHIP_HANDLING = {
-  // Light and lively, but it catches itself in one motion.
-  "AT-01": {
-    roll: [19, 0.74],
-    yaw: [16, 0.85],
-    heave: [15, 0.7],
-    boosters: [24, 0.5],
-    bankThrust: 36e-4,
-    bankSpeed: 0.017,
-    counterBank: 0.45,
-    yawSpeed: 0.021,
-    dip: 0.04,
-    boosterLag: 8e-3,
-    capture: 22,
-    cameraLean: 0.85,
-    landing: 1
-  },
-  // A heavy wedge: the lean builds late, goes deep and is slow to come back.
-  "AT-02": {
-    roll: [11.5, 0.74],
-    yaw: [10, 0.85],
-    heave: [9.5, 0.62],
-    boosters: [17, 0.6],
-    bankThrust: 42e-4,
-    bankSpeed: 0.027,
-    counterBank: 0.2,
-    yawSpeed: 0.027,
-    dip: 0.105,
-    boosterLag: 0.013,
-    capture: 16,
-    cameraLean: 1.15,
-    landing: 1.15
-  },
-  // Rides level: it slides across on its cushion and eases into the lane.
-  "AT-03": {
-    roll: [15, 1],
-    yaw: [13, 1],
-    heave: [12, 1],
-    boosters: [20, 0.9],
-    bankThrust: 4e-4,
-    bankSpeed: 42e-4,
-    counterBank: 0,
-    yawSpeed: 7e-3,
-    dip: 8e-3,
-    boosterLag: 3e-3,
-    capture: 15,
-    cameraLean: 0.45,
-    landing: 0.75
-  },
-  // The hidden one is simply in the next lane. Its `sideThrust` only matters after a crash.
-  "AT-X": {
-    roll: [26, 0.9],
-    yaw: [24, 0.9],
-    heave: [20, 0.9],
-    boosters: [28, 0.7],
-    bankThrust: 12e-4,
-    bankSpeed: 9e-3,
-    counterBank: 0,
-    yawSpeed: 6e-3,
-    dip: 0.02,
-    boosterLag: 4e-3,
-    capture: 24,
-    cameraLean: 0.7,
-    landing: 0.7,
-    blink: 0.075
-  }
-};
-function handlingOf(ship) {
-  var _a;
-  const asked = (_a = new URLSearchParams(window.location.search).get("handling")) == null ? void 0 : _a.toUpperCase();
-  return asked && asked in SHIP_HANDLING ? SHIP_HANDLING[asked] : SHIP_HANDLING[ship];
 }
 const STEP = 1 / 240;
 const SIDE_BRAKE_SHARE = 0.82;
@@ -37845,9 +38625,23 @@ class Player {
       for (const material of materials) material.dispose();
     });
   }
+  // The model's pictures are its own. Swapping vehicles would otherwise leave each one's on the card.
+  disposeModelTextures() {
+    const textures = /* @__PURE__ */ new Set();
+    this.vehicleRoot.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      for (const material of [child.material].flat()) {
+        for (const value of Object.values(material)) {
+          if (value instanceof THREE.Texture && value !== this.environmentMap) textures.add(value);
+        }
+      }
+    });
+    for (const texture of textures) texture.dispose();
+  }
   dispose() {
     var _a, _b;
     this.disposed = true;
+    this.disposeModelTextures();
     this.finishAfterimage.dispose();
     (_a = this.blink) == null ? void 0 : _a.dispose();
     this.thrusterJet.dispose();
@@ -38905,6 +39699,10 @@ class GameAudio {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const mixVolume = this.volume * this.sfxMixBoost;
+    if (kind === "purchase" || kind === "reveal") {
+      this.playShipMoment(context, kind, mixVolume);
+      return;
+    }
     const notes = kind === "move" ? [1180] : kind === "confirm" ? [660, 1320] : [760, 430];
     notes.forEach((frequency, index) => {
       const start = context.currentTime + index * 0.045;
@@ -38920,6 +39718,57 @@ class GameAudio {
       tone.stop(start + length + 0.01);
     });
     if (kind === "confirm") this.playResultStamp(0, 0.55);
+  }
+  // A vehicle bought, or one stepping out of the shadow: thrust that climbs, then the blow that the
+  // picture lands on. SHIP_MOMENTS in ShipPanel.tsx and the animations in ui.css keep the same time.
+  playShipMoment(context, kind, mixVolume) {
+    const start = context.currentTime;
+    const climb = kind === "purchase" ? 0.4 : 0.76;
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * (climb + 0.1)), context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+    const air = context.createBufferSource();
+    const airFilter = context.createBiquadFilter();
+    const airGain = context.createGain();
+    air.buffer = buffer;
+    airFilter.type = "bandpass";
+    airFilter.Q.value = 1.1;
+    airFilter.frequency.setValueAtTime(260, start);
+    airFilter.frequency.exponentialRampToValueAtTime(3400, start + climb);
+    airGain.gain.setValueAtTime(0.012 * mixVolume, start);
+    airGain.gain.exponentialRampToValueAtTime(0.2 * mixVolume, start + climb);
+    airGain.gain.exponentialRampToValueAtTime(1e-3, start + climb + 0.09);
+    air.connect(airFilter).connect(airGain).connect(context.destination);
+    air.start(start);
+    const engine = context.createOscillator();
+    const engineFilter = context.createBiquadFilter();
+    const engineGain = context.createGain();
+    engine.type = "sawtooth";
+    engine.frequency.setValueAtTime(52, start);
+    engine.frequency.exponentialRampToValueAtTime(210, start + climb);
+    engineFilter.type = "lowpass";
+    engineFilter.frequency.setValueAtTime(240, start);
+    engineFilter.frequency.exponentialRampToValueAtTime(1500, start + climb);
+    engineGain.gain.setValueAtTime(0.02 * mixVolume, start);
+    engineGain.gain.exponentialRampToValueAtTime(0.1 * mixVolume, start + climb);
+    engineGain.gain.exponentialRampToValueAtTime(1e-3, start + climb + 0.12);
+    engine.connect(engineFilter).connect(engineGain).connect(context.destination);
+    engine.start(start);
+    engine.stop(start + climb + 0.13);
+    if (kind === "purchase") this.playResultStamp(0, 1.1);
+    this.playNewRecordStamp(climb);
+    for (const [index, frequency] of (kind === "purchase" ? [440, 660, 880] : [330, 495]).entries()) {
+      const at = start + climb + 0.05 + index * 0.06;
+      const tone = context.createOscillator();
+      const gain = context.createGain();
+      tone.type = "square";
+      tone.frequency.setValueAtTime(frequency, at);
+      gain.gain.setValueAtTime(0.04 * mixVolume, at);
+      gain.gain.exponentialRampToValueAtTime(8e-4, at + 0.26);
+      tone.connect(gain).connect(context.destination);
+      tone.start(at);
+      tone.stop(at + 0.27);
+    }
   }
   playCountdown(go) {
     const context = this.context;
@@ -39226,6 +40075,7 @@ const GRADE_SHADER = {
   )
 };
 const ENVIRONMENT_CAPTURE_POSITION = new THREE.Vector3(0, 1.4, -6);
+const SHIP_SWAP_DELAY_MS = 1800;
 class Game {
   constructor(container, onSnapshot, options) {
     __publicField(this, "scene", new THREE.Scene());
@@ -39269,6 +40119,9 @@ class Game {
     __publicField(this, "isRunning", true);
     __publicField(this, "animationId", 0);
     __publicField(this, "hp");
+    __publicField(this, "ship");
+    __publicField(this, "nextShip");
+    __publicField(this, "shipTimer", 0);
     __publicField(this, "spec");
     __publicField(this, "stage", 1);
     __publicField(this, "stageDefinition", getStageDefinition(1));
@@ -39697,8 +40550,8 @@ class Game {
     this.onSnapshot = onSnapshot;
     this.audio = new GameAudio(options.sfxVolume, options.bgmVolume, options.muted ?? !platform.isAudioEnabled());
     this.upgrades = { ...options.upgrades };
-    const ship = options.ship ?? "AT-01";
-    this.spec = SHIP_SPECS[ship];
+    this.ship = this.nextShip = options.ship ?? "AT-01";
+    this.spec = SHIP_SPECS[this.ship];
     this.hp = this.spec.hull;
     const mobileRenderer = window.matchMedia("(pointer: coarse)").matches && Math.min(window.screen.width, window.screen.height) < 700;
     this.maxPixelRatio = Math.min(window.devicePixelRatio, mobileRenderer ? 1.5 : 2);
@@ -39746,7 +40599,7 @@ class Game {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.sunShadow = new SunShadow(this.keyLight, this.scene, mobileRenderer ? 1024 : 2048);
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.player = new Player(this.scene, SHIPS[ship], this.spec.sideThrust, handlingOf(ship));
+    this.player = this.createPlayer();
     this.environment = new Environment(this.scene);
     this.itemBursts = new ItemBursts(this.scene);
     this.magnetArcs = new MagnetArcs(this.scene);
@@ -39767,6 +40620,28 @@ class Game {
     this.bindEvents();
     this.publishSnapshot();
     this.animate();
+  }
+  createPlayer() {
+    return new Player(this.scene, SHIPS[this.ship], this.spec.sideThrust, handlingOf(this.ship));
+  }
+  // Picks the vehicle for the next run. The swap costs a model load and its shaders, so it waits
+  // until the screen it was picked on has had its moment, or until a stage is entered.
+  setShip(ship) {
+    this.nextShip = ship;
+    window.clearTimeout(this.shipTimer);
+    if (ship === this.ship) return;
+    this.shipTimer = window.setTimeout(() => {
+      if (this.status === "ready") this.applyStage(this.stage, this.weather);
+    }, SHIP_SWAP_DELAY_MS);
+  }
+  fitShip() {
+    window.clearTimeout(this.shipTimer);
+    if (this.nextShip === this.ship) return;
+    this.ship = this.nextShip;
+    this.spec = SHIP_SPECS[this.ship];
+    this.hp = this.spec.hull;
+    this.player.dispose();
+    this.player = this.createPlayer();
   }
   bindEvents() {
     window.addEventListener("keydown", this.onKeyDown);
@@ -40103,6 +40978,7 @@ class Game {
     this.environment.setWeather(weather);
   }
   applyStage(stage, weather) {
+    this.fitShip();
     this.stageDefinition = getStageDefinition(stage);
     this.stage = this.stageDefinition.stage;
     this.duration = this.stageDefinition.duration;
@@ -40414,12 +41290,12 @@ class Game {
       magnet: THREE.MathUtils.clamp(Math.floor(upgrades.magnet), 0, MAGNET_FIELDS.length - 1)
     };
   }
-  playResultStamps(count, newRecord = false) {
-    for (let index = 0; index < count; index++) {
+  playResultStamps(count2, newRecord = false) {
+    for (let index = 0; index < count2; index++) {
       this.audio.playResultStamp(getResultStarImpactDelayMs(index) / 1e3, 1 + index * 0.35);
     }
     if (!newRecord) return;
-    const stampDelay = getResultRecordStampDelayMs(count) / 1e3;
+    const stampDelay = getResultRecordStampDelayMs(count2) / 1e3;
     this.audio.playNewRecordStamp(stampDelay);
   }
   // A new record is the one time two lines run on: "Clear!", then "New record!".
@@ -40611,6 +41487,7 @@ class Game {
     window.removeEventListener("pointerup", this.onPointerRelease);
     window.removeEventListener("pointercancel", this.onPointerRelease);
     window.clearTimeout(this.resizeTimer);
+    window.clearTimeout(this.shipTimer);
     cancelAnimationFrame(this.animationId);
     this.disposed = true;
     this.veil.remove();
@@ -40632,11 +41509,12 @@ class Game {
     this.renderer.dispose();
   }
 }
-const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, settings, previewActive, covered, previewStage, previewWeather, upgrades }, ref) {
+const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, settings, previewActive, covered, previewStage, previewWeather, upgrades, ship }, ref) {
   const mountRef = reactExports.useRef(null);
   const gameRef = reactExports.useRef(null);
   const settingsRef = reactExports.useRef(settings);
   const upgradesRef = reactExports.useRef(upgrades);
+  const shipRef = reactExports.useRef(ship);
   reactExports.useImperativeHandle(ref, () => ({
     startFreshRun: (weather) => {
       var _a;
@@ -40650,9 +41528,9 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
       var _a;
       return (_a = gameRef.current) == null ? void 0 : _a.enterPreview(stage, weather);
     },
-    playResultStamps: (count, newRecord) => {
+    playResultStamps: (count2, newRecord) => {
       var _a;
-      return (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(count, newRecord);
+      return (_a = gameRef.current) == null ? void 0 : _a.playResultStamps(count2, newRecord);
     },
     announceResult: (praise, newRecord, delay) => {
       var _a;
@@ -40695,7 +41573,7 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
       sfxVolume: settingsRef.current.sfxVolume,
       bgmVolume: settingsRef.current.bgmVolume,
       upgrades: upgradesRef.current,
-      ship: currentShip()
+      ship: shipRef.current
     });
     const handleVisibilityChange = () => {
       if (gameRef.current) {
@@ -40739,6 +41617,11 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
   }, [upgrades]);
   reactExports.useEffect(() => {
     var _a;
+    shipRef.current = ship;
+    (_a = gameRef.current) == null ? void 0 : _a.setShip(ship);
+  }, [ship]);
+  reactExports.useEffect(() => {
+    var _a;
     (_a = gameRef.current) == null ? void 0 : _a.setCovered(covered);
   }, [covered]);
   reactExports.useEffect(() => {
@@ -40761,7 +41644,10 @@ const DEFAULT_PROFILE = {
   bestScores: Array.from({ length: STAGE_COUNT }, () => 0),
   walletRings: 0,
   lifetimeRings: 0,
-  upgrades: { ...DEFAULT_PLAYER_UPGRADES }
+  upgrades: { ...DEFAULT_PLAYER_UPGRADES },
+  ships: [STARTER_SHIP],
+  ship: STARTER_SHIP,
+  revealed: []
 };
 let saveDocument = createDefaultDocument();
 let loadState = "pending";
@@ -40871,7 +41757,12 @@ function mergeDocuments(remote, local) {
       bestScores: remote.profile.bestScores.map((value, index) => Math.max(value, local.profile.bestScores[index] ?? 0)),
       walletRings: Math.max(remote.profile.walletRings, local.profile.walletRings),
       lifetimeRings: Math.max(remote.profile.lifetimeRings, local.profile.lifetimeRings),
-      upgrades
+      upgrades,
+      ...normalizeShips({
+        ships: [...remote.profile.ships, ...local.profile.ships],
+        ship: local.profile.ship === STARTER_SHIP ? remote.profile.ship : local.profile.ship,
+        revealed: [...remote.profile.revealed, ...local.profile.revealed]
+      })
     },
     run: local.run ?? remote.run,
     audio: local.audio
@@ -40988,7 +41879,8 @@ function normalizeProfile(value) {
       weaponPower: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponPower, legacyWeaponLevel),
       weaponVelocity: migrateWeaponLevel(savedUpgrades == null ? void 0 : savedUpgrades.weaponVelocity, legacyWeaponLevel),
       magnet: Math.min(1, normalizeUpgradeLevel(savedUpgrades == null ? void 0 : savedUpgrades.magnet))
-    }
+    },
+    ...normalizeShips(profile)
   };
 }
 function normalizeRun(value) {
@@ -41045,42 +41937,6 @@ function rollWeather(stage = 1, random2 = Math.random) {
     if (value <= 0) return weather;
   }
   return allowed[allowed.length - 1] ?? "clear";
-}
-const COVER_MS = 210;
-const REVEAL_MS = 300;
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-function useWipe() {
-  const [phase, setPhase] = reactExports.useState("idle");
-  const busy = reactExports.useRef(false);
-  const timer = reactExports.useRef(0);
-  const frame = reactExports.useRef(0);
-  reactExports.useEffect(() => () => {
-    window.clearTimeout(timer.current);
-    cancelAnimationFrame(frame.current);
-    busy.current = false;
-  }, []);
-  const navigate = reactExports.useCallback((action) => {
-    if (busy.current) return;
-    if (prefersReducedMotion()) {
-      action();
-      return;
-    }
-    busy.current = true;
-    setPhase("cover");
-    timer.current = window.setTimeout(() => {
-      action();
-      frame.current = requestAnimationFrame(() => {
-        frame.current = requestAnimationFrame(() => {
-          setPhase("reveal");
-          busy.current = false;
-          timer.current = window.setTimeout(() => setPhase("idle"), REVEAL_MS);
-        });
-      });
-    }, COVER_MS);
-  }, []);
-  return { phase, navigate };
 }
 const ARROWS = {
   ArrowUp: [0, -1],
@@ -41146,6 +42002,8 @@ function App() {
   const [snapshot, setSnapshot] = reactExports.useState(INITIAL_GAME_SNAPSHOT);
   const [savedRun, setSavedRun] = reactExports.useState(() => loadSavedRun());
   const [profile, setProfile] = reactExports.useState(() => loadProfile());
+  const [tryout, setTryout] = reactExports.useState(shipFromAddress);
+  const ship = tryout ?? profile.ship;
   const [audioSettings, setAudioSettings] = reactExports.useState(() => loadAudioSettings());
   const [plannedWeather, setPlannedWeather] = reactExports.useState(() => rollWeather((savedRun == null ? void 0 : savedRun.stage) ?? profile.unlockedStage));
   const [previousBestStars, setPreviousBestStars] = reactExports.useState(0);
@@ -41287,6 +42145,30 @@ function App() {
     }
     return result.status;
   }, [profile]);
+  const purchaseShip = reactExports.useCallback((id) => {
+    const result = buyShip(profile, id);
+    if (result.status !== "purchased") return false;
+    saveProfile(result.profile);
+    void flushSave();
+    setProfile(result.profile);
+    setTryout(null);
+    return true;
+  }, [profile]);
+  const pickShip = reactExports.useCallback((id) => {
+    const updated = chooseShip(profile, id);
+    saveProfile(updated);
+    setProfile(updated);
+    setTryout(null);
+  }, [profile]);
+  const showShip = reactExports.useCallback((id) => {
+    const updated = revealShip(profile, id);
+    saveProfile(updated);
+    setProfile(updated);
+  }, [profile]);
+  const playUi = reactExports.useCallback((kind) => {
+    var _a;
+    return (_a = gameRef.current) == null ? void 0 : _a.playUi(kind);
+  }, []);
   reactExports.useEffect(() => {
     if (screen !== "game") return;
     const handleEscape = (event) => {
@@ -41321,7 +42203,8 @@ function App() {
         covered: screen !== "game",
         previewStage,
         previewWeather,
-        upgrades: profile.upgrades
+        upgrades: profile.upgrades,
+        ship
       }
     ),
     screen === "menu" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -41339,6 +42222,11 @@ function App() {
         onTrial: beginTrial,
         onStages: openStageSelect,
         onPurchaseUpgrade: purchaseUpgrade,
+        ship,
+        onBuyShip: purchaseShip,
+        onChooseShip: pickShip,
+        onRevealShip: showShip,
+        onSound: playUi,
         onResetProgress: resetAllProgress,
         onSettingsChange: updateSettings
       }
@@ -41346,6 +42234,7 @@ function App() {
       UIOverlay,
       {
         snapshot,
+        ship,
         previousBestStars,
         previousBestScore,
         onJump: () => {

@@ -985,6 +985,30 @@ button:disabled {
   position: relative;
 }
 
+.ship-turntable {
+  aspect-ratio: 1.55;
+  opacity: 0;
+  pointer-events: none;
+  width: 124%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.ship-turntable canvas {
+  animation: 2.6s ease-in-out infinite ship-hover;
+  display: block;
+}
+
+.ship--live .ship-turntable {
+  opacity: 1;
+}
+
+.ship--live > img {
+  visibility: hidden;
+}
+
 .ship--front {
   --dx: 1.1;
   --dy: -1.2;
@@ -1458,10 +1482,6 @@ button:disabled {
   translate: -48% -54%;
 }
 
-.garage-ship--fitted {
-  animation: fitted .42s var(--kick) both;
-}
-
 .garage-spec {
   flex: none;
 }
@@ -1551,7 +1571,7 @@ button:disabled {
 }
 
 .garage-buy .slab-label {
-  font-size: calc(var(--u) * 13);
+  font-size: calc(var(--u) * 11.6);
 }
 
 .garage-buy .slab-twin {
@@ -1571,6 +1591,441 @@ button:disabled {
 
 .garage-buy .price .ring-mark {
   color: var(--gold);
+}
+
+.ships {
+  touch-action: pan-y;
+}
+
+.ships-title {
+  z-index: 1;
+  margin-top: calc(var(--u) * 2.5);
+  padding-left: calc(var(--u) * 6.5);
+  flex: none;
+  position: relative;
+}
+
+.ships-title span {
+  width: max-content;
+  font-size: calc(var(--u) * min(19, 130 / var(--letters)));
+  line-height: .86;
+  display: block;
+}
+
+.ships-title span + span {
+  color: var(--paper);
+  text-shadow: -.055em 0 0 var(--ink), -.11em 0 0 var(--echo-1), -.165em 0 0 var(--echo-2);
+}
+
+.ships-band {
+  margin-block: calc(var(--u) * 8) calc(var(--u) * 9);
+  flex: 1;
+}
+
+.ships-model {
+  width: min(calc(var(--u) * 98), calc(var(--u) * 84 + var(--spare) * .5));
+  animation: ship-turn-in .42s var(--snap) both;
+  --from: 1;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -52%;
+}
+
+.ships-model--back {
+  --from: -1;
+}
+
+.ships-ship .ship-body {
+  animation: 2.6s ease-in-out infinite ship-hover;
+}
+
+.ships-model--hidden .ship-body, .ships-shadow .ship-body {
+  filter: brightness(.09) drop-shadow(calc(var(--u) * -.7) calc(var(--u) * -.7) 0 var(--accent));
+  animation: none;
+}
+
+.ships-shadow {
+  position: absolute;
+  inset: 0;
+}
+
+.ships-spec {
+  flex: none;
+  position: relative;
+}
+
+.ships-role {
+  margin: 0 0 calc(var(--u) * 2.4);
+  justify-content: space-between;
+  align-items: center;
+  display: flex;
+}
+
+.ships-role b {
+  isolation: isolate;
+  color: var(--accent);
+  font-size: calc(var(--u) * 4.6);
+  padding: .28em .7em;
+  position: relative;
+}
+
+.ships-role b:before {
+  content: "";
+  z-index: -1;
+  background: var(--ink);
+  transform: skewX(var(--slant));
+  position: absolute;
+  inset: 0;
+}
+
+.ships-role small {
+  font-size: var(--small);
+}
+
+.ships-traits {
+  gap: calc(var(--u) * 1.1);
+  margin: 0;
+  display: grid;
+}
+
+.ships-traits div {
+  grid-template-columns: calc(var(--u) * 17) minmax(0, 1fr);
+  align-items: center;
+  display: grid;
+}
+
+.ships-traits dt {
+  font-size: max(11px, calc(var(--u) * 3.9));
+}
+
+.ships-traits dd {
+  height: calc(var(--u) * 3.3);
+  margin: 0 calc(var(--u) * 1) 0 0;
+  background: var(--ink);
+  position: relative;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .ships-traits dd {
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+.ships-traits dd {
+  transform: skewX(var(--slant));
+}
+
+.ships-traits i {
+  background: var(--ink);
+  transform: scaleX(var(--low));
+  transform-origin: 0;
+  animation: bar-fill .38s calc(.12s + var(--order) * 45ms) var(--snap) both;
+  position: absolute;
+  inset: 0;
+}
+
+.ships-traits i + i {
+  inset: 0 calc((1 - var(--high)) * 100%) 0 calc(var(--low) * 100%);
+  animation: bar-fill .26s calc(.36s + var(--order) * 45ms) var(--snap) both;
+  background: none;
+  transform: none;
+}
+
+.ships-traits .is-ahead i + i {
+  background: var(--paper);
+}
+
+.ships-traits .is-behind i + i {
+  background: repeating-linear-gradient(90deg, var(--ink) 0 calc(var(--u) * .5), transparent 0 calc(var(--u) * 1.5));
+}
+
+.ships-stars p {
+  align-items: baseline;
+  margin: 0;
+  font-weight: 900;
+  display: flex;
+}
+
+.ships-stars .star-mark {
+  font-size: calc(var(--u) * 10);
+  align-self: center;
+  margin-right: .3em;
+}
+
+.ships-stars b {
+  font-size: calc(var(--u) * 17);
+  letter-spacing: -.03em;
+}
+
+.ships-stars span {
+  font-size: calc(var(--u) * 8);
+}
+
+.ships-stars > i {
+  height: calc(var(--u) * 4.4);
+  margin: calc(var(--u) * .9) calc(var(--u) * 1) 0;
+  background: linear-gradient(90deg, var(--ink) calc(var(--fill) * 100%), var(--ink) 0);
+  display: block;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .ships-stars > i {
+    background: linear-gradient(90deg, var(--ink) calc(var(--fill) * 100%), color-mix(in srgb, var(--ink) 18%, transparent) 0);
+  }
+}
+
+.ships-stars > i {
+  transform: skewX(var(--slant));
+}
+
+.ships-line {
+  min-height: 2.6em;
+  margin: calc(var(--u) * 2) 0;
+  font-size: max(12px, calc(var(--u) * 4.1));
+  text-wrap: balance;
+  align-items: center;
+  line-height: 1.3;
+  display: flex;
+}
+
+.ships-bays {
+  gap: calc(var(--u) * 2.2);
+  padding-inline: calc(var(--u) * 1.5);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid;
+}
+
+.ships-bay {
+  gap: calc(var(--u) * 1);
+  min-height: calc(var(--u) * 19);
+  --plate: var(--ink);
+  flex-direction: column;
+  padding: 0;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .ships-bay {
+    --plate: color-mix(in srgb, var(--ink) 13%, transparent);
+  }
+}
+
+.ships-bay .ship {
+  width: 96%;
+}
+
+.ships-bay .ship-echo {
+  display: none;
+}
+
+.ships-bay b {
+  font-size: calc(var(--u) * 4.4);
+}
+
+.ships-bay small {
+  font-size: max(10px, calc(var(--u) * 3));
+  align-items: center;
+  gap: .25em;
+  display: inline-flex;
+}
+
+.ships-bay--driving {
+  --plate: var(--paper);
+}
+
+.ships-bay.is-selected {
+  color: var(--accent);
+  --plate: var(--ink);
+}
+
+.ships-bay--hidden .ship-body {
+  filter: brightness(0);
+  opacity: .5;
+}
+
+.ships-bay--hidden.is-selected .ship-body, .ships-bay--hidden:focus-visible .ship-body {
+  filter: brightness(0) invert();
+}
+
+@media (hover: hover) {
+  .ships-bay--hidden:hover .ship-body {
+    filter: brightness(0) invert();
+  }
+}
+
+.ships-act {
+  height: calc(var(--u) * 21);
+  margin: calc(var(--u) * 4.5) 0 calc(var(--u) * 5);
+}
+
+.ships-act .slab-label {
+  font-size: calc(var(--u) * 14);
+}
+
+.ships-act.slab--idle .slab-label {
+  font-size: calc(var(--u) * 11);
+}
+
+.ships-act .slab-side b {
+  font-size: calc(var(--u) * 5.6);
+}
+
+.ships-act .slab-side .price {
+  color: inherit;
+  font-size: calc(var(--u) * 9);
+}
+
+.ships-act .price .ring-mark {
+  color: var(--gold);
+}
+
+.ships-act .slab-side ~ .slab-twin {
+  display: none;
+}
+
+.ships--bought .ships-ship {
+  animation: 1s both ship-bought;
+}
+
+.ships--bought .ships-title, .ships--bought .ships-spec, .ships--bought .ships-band {
+  animation: .46s .4s both record-shake;
+}
+
+.ships-stamp {
+  bottom: calc(var(--u) * -9);
+  isolation: isolate;
+  color: var(--accent);
+  font-size: calc(var(--u) * 12.5);
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  padding: .2em .55em .24em;
+  animation: .9s .13s both record-stamp;
+  position: absolute;
+  left: 50%;
+  transform: rotate(-6deg);
+}
+
+.ships-stamp:before {
+  content: "";
+  z-index: -1;
+  background: var(--ink);
+  transform: skewX(var(--slant));
+  position: absolute;
+  inset: 0;
+}
+
+.ships-rush {
+  inset: 0 calc(var(--u) * -4);
+  transform: skewY(var(--rise));
+  background: var(--accent);
+  animation: .42s ease-in 1.15s both rush-out;
+  position: absolute;
+  overflow: hidden;
+}
+
+.ships-rush i {
+  background: linear-gradient(90deg, transparent 0 8%, var(--paper) 8% 34%, transparent 34% 52%, var(--ink) 52% 66%, transparent 66%);
+  width: 180%;
+  height: 7%;
+  animation: .3s linear infinite rush;
+  position: absolute;
+  left: -40%;
+}
+
+.ships-rush i:first-child {
+  top: 8%;
+}
+
+.ships-rush i:nth-child(2) {
+  animation-duration: .23s;
+  animation-delay: -90ms;
+  top: 27%;
+}
+
+.ships-rush i:nth-child(3) {
+  height: 4%;
+  animation-delay: -190ms;
+  top: 47%;
+}
+
+.ships-rush i:nth-child(4) {
+  animation-duration: .26s;
+  animation-delay: -40ms;
+  top: 64%;
+}
+
+.ships-rush i:nth-child(5) {
+  height: 4%;
+  animation-delay: -140ms;
+  top: 85%;
+}
+
+.ships-act--sold {
+  color: var(--ink);
+  --slab: var(--accent);
+  --slab-mark: var(--ink);
+}
+
+.ships--chosen .ships-ship {
+  animation: fitted .42s var(--kick) both;
+}
+
+.ships--revealed .ships-ship {
+  animation: .62s cubic-bezier(.5, 0, .7, 1) .14s both ship-uncover;
+}
+
+.ships--revealed .ships-shadow {
+  animation: .62s cubic-bezier(.5, 0, .7, 1) .14s both shadow-cover;
+}
+
+.ships-blade {
+  background: var(--paper);
+  width: 7%;
+  box-shadow: calc(var(--u) * 2.4) 0 0 var(--accent);
+  transform: skewX(var(--slant));
+  animation: .62s cubic-bezier(.5, 0, .7, 1) .14s both blade-across;
+  position: absolute;
+  inset: -30% auto -30% 0;
+}
+
+.ships--revealed .ships-title {
+  transform-origin: 0;
+  animation: .7s .55s both cheer-slam;
+}
+
+.ships--revealed .ships-band, .ships--revealed .ships-act {
+  animation: .46s .76s both record-shake;
+}
+
+.ships--revealed .ships-traits, .ships--revealed .ships-role, .ships--revealed .ships-line {
+  animation: enter-right .32s .8s var(--snap) both;
+}
+
+.plate--news small {
+  top: calc(var(--u) * -2.4);
+  right: calc(var(--u) * -1);
+  background: var(--ink);
+  color: var(--accent);
+  font-size: max(10px, calc(var(--u) * 3.2));
+  animation: pop .42s .6s var(--kick) both;
+  padding: .2em .5em;
+  position: absolute;
+  transform: rotate(6deg);
+}
+
+.garage-swap {
+  right: calc(var(--u) * 5);
+  bottom: calc(var(--u) * -7);
+  min-height: calc(var(--u) * 9);
+  color: var(--paper);
+  font-size: max(11px, calc(var(--u) * 3.7));
+  --plate: var(--ink);
+  gap: .6em;
+  position: absolute;
+}
+
+.garage-swap b {
+  color: var(--accent);
 }
 
 .badges-head {
@@ -1680,8 +2135,23 @@ button:disabled {
   grid-template-columns: repeat(4, 1fr);
 }
 
+.hangar li {
+  min-width: 0;
+  display: grid;
+}
+
 .hangar-bay {
   height: calc(var(--u) * 23);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+
+.hangar-bay:focus-visible {
+  outline: calc(var(--u) * .9) solid var(--ink);
+  outline-offset: calc(var(--u) * -.9);
 }
 
 .hangar-bay .ship {
@@ -2904,6 +3374,109 @@ button:disabled {
   }
 }
 
+@keyframes ship-turn-in {
+  from {
+    transform: translate(calc(var(--from) * 90cqw), calc(var(--from) * -26cqh));
+  }
+}
+
+@keyframes ship-bought {
+  0% {
+    animation-timing-function: ease-out;
+    transform: none;
+  }
+
+  8% {
+    animation-timing-function: cubic-bezier(.7, 0, 1, .6);
+    transform: translate(3%, -4%);
+  }
+
+  22% {
+    animation-timing-function: step-end;
+    transform: translate(-130cqw, 40cqh);
+  }
+
+  23% {
+    animation-timing-function: cubic-bezier(.1, .7, .3, 1);
+    transform: translate(130cqw, -40cqh);
+  }
+
+  42% {
+    animation-timing-function: ease-out;
+    transform: translate(-3%, 4%)scale(1.1);
+  }
+
+  62%, 100% {
+    transform: none;
+  }
+}
+
+@keyframes rush {
+  from {
+    transform: translateX(26%);
+  }
+
+  to {
+    transform: translateX(-26%);
+  }
+}
+
+@keyframes rush-out {
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  from {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes bar-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ship-uncover {
+  from {
+    clip-path: polygon(-30% -30%, -10% -30%, -30% 130%, -50% 130%);
+  }
+
+  to {
+    clip-path: polygon(-30% -30%, 145% -30%, 125% 130%, -50% 130%);
+  }
+}
+
+@keyframes shadow-cover {
+  from {
+    clip-path: polygon(-10% -30%, 160% -30%, 160% 130%, -30% 130%);
+  }
+
+  to {
+    clip-path: polygon(145% -30%, 160% -30%, 160% 130%, 125% 130%);
+  }
+}
+
+@keyframes blade-across {
+  from {
+    opacity: 1;
+    left: -25%;
+  }
+
+  98% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    left: 130%;
+  }
+}
+
 @keyframes fitted {
   40% {
     transform: scale(1.12);
@@ -3250,16 +3823,16 @@ button:disabled {
     --u: min(.9cqh, .53cqw);
   }
 
-  .title-screen, .stage-select, .garage, .result-body {
+  .title-screen, .stage-select, .garage, .ships, .result-body {
     grid-template-columns: minmax(0, 1fr) var(--sheet);
     display: grid;
   }
 
-  .title-screen, .stage-select, .garage {
+  .title-screen, .stage-select, .garage, .ships {
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
 
-  .title-screen:before, .stage-select:before, .garage:before, .result-body:before {
+  .title-screen:before, .stage-select:before, .garage:before, .ships:before, .result-body:before {
     content: "";
     top: 0;
     right: calc(var(--u) * -16);
@@ -3273,7 +3846,7 @@ button:disabled {
     bottom: 0;
   }
 
-  .title-screen .top-bar, .stage-select .top-bar, .garage .top-bar {
+  .title-screen .top-bar, .stage-select .top-bar, .garage .top-bar, .ships .top-bar {
     grid-area: 1 / 1 / 2 / -1;
   }
 
@@ -3281,17 +3854,17 @@ button:disabled {
     height: calc(var(--u) * 14);
   }
 
-  .title-actions, .stage-info, .stage-go, .garage-spec, .garage-buy {
+  .title-actions, .stage-info, .stage-go, .garage-spec, .garage-buy, .ships-spec, .ships-act {
     z-index: 2;
     grid-column: 2;
     position: relative;
   }
 
-  .title-actions .slab, .stage-go, .garage-buy, .result-actions .slab {
+  .title-actions .slab, .stage-go, .garage-buy, .ships-act, .result-actions .slab {
     padding-left: calc(var(--u) * 7);
   }
 
-  .title-actions .slab:before, .stage-go:before, .garage-buy:before {
+  .title-actions .slab:before, .stage-go:before, .garage-buy:before, .ships-act:before {
     left: calc(var(--u) * 2);
   }
 
@@ -3501,6 +4074,72 @@ button:disabled {
 
   .garage-summary {
     margin-block: calc(var(--u) * 3);
+  }
+
+  .garage-swap {
+    right: auto;
+    bottom: calc(var(--u) * -6);
+    left: calc(var(--u) * 8);
+  }
+
+  .ships-title {
+    margin-top: calc(var(--u) * 16);
+    padding-left: calc(var(--u) * 8);
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: start;
+  }
+
+  .ships-title span {
+    font-size: calc(var(--u) * min(22, 132 / var(--letters)));
+  }
+
+  .ships-band {
+    margin: calc(var(--u) * 58 + var(--spare) * .2) calc(var(--u) * -18) calc(var(--u) * 13) 0;
+    grid-area: 1 / 1 / -1 / 2;
+  }
+
+  .ships-model {
+    width: min(calc(var(--u) * 118), 86%);
+    top: 42%;
+    left: 43%;
+  }
+
+  .ships-stamp {
+    bottom: calc(var(--u) * -8);
+    left: 38%;
+  }
+
+  .ships-spec {
+    grid-row: 2;
+    align-self: end;
+    width: 100%;
+  }
+
+  .ships-bays {
+    gap: calc(var(--u) * 1.8);
+  }
+
+  .ships-bay {
+    min-height: calc(var(--u) * 18);
+  }
+
+  .ships-act {
+    height: calc(var(--u) * 20);
+    margin-block: calc(var(--u) * 3.6) calc(var(--u) * 5);
+    padding-right: calc(var(--u) * 11);
+    grid-row: 3;
+  }
+
+  .ships-act .slab-label {
+    font-size: calc(var(--u) * 12.5);
+  }
+
+  .ships-act.slab--idle .slab-label {
+    font-size: calc(var(--u) * 10);
+  }
+
+  .ships-act .slab-side .price {
+    font-size: calc(var(--u) * 7.4);
   }
 
   .badges {
