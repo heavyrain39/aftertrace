@@ -17261,7 +17261,7 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
 }
 const OBSTACLE_POINTS = 6;
 const hitsToBreak = (damage) => {
-  if (damage > OBSTACLE_POINTS) return `${Math.floor(damage / OBSTACLE_POINTS)} IN A ROW`;
+  if (damage > OBSTACLE_POINTS) return `${Math.floor(damage / OBSTACLE_POINTS)} PIERCED`;
   const hits = Math.ceil(OBSTACLE_POINTS / damage);
   return `${hits} ${hits === 1 ? "HIT" : "HITS"}`;
 };
