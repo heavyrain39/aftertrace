@@ -36756,6 +36756,8 @@ const CLEAR_EXIT_EFFECTS_END = 0.985;
 const CLEAR_EXIT_VISIBLE_END = 0.992;
 const LANDING_REBOUND_TIME_SCALE = 0.9;
 const HOP_CLEARANCE = 0.8;
+const CHARGE_FLASH_SECONDS = 0.5;
+const CHARGE_FLASH_RISE = 0.12;
 const AURA_SKIPS = /* @__PURE__ */ new Set(["body_seam", "glass_dark", "emissive_cyan", "emissive_white", "thruster_orange", "thruster_hot"]);
 class Player {
   constructor(scene, ship = SHIPS["AT-01"], sideThrust, handling = SHIP_HANDLING["AT-01"]) {
@@ -36782,6 +36784,8 @@ class Player {
     __publicField(this, "boosted", false);
     __publicField(this, "boostStrength", 0);
     __publicField(this, "guard", 0);
+    __publicField(this, "chargeFlashTime", 0);
+    __publicField(this, "chargeLit", false);
     __publicField(this, "disposed", false);
     __publicField(this, "environmentMap", null);
     __publicField(this, "vehicleReady", false);
@@ -36807,6 +36811,7 @@ class Player {
     __publicField(this, "boostFlameColor", new THREE.Color(4172287));
     __publicField(this, "boostCoreColor", new THREE.Color(12576511));
     __publicField(this, "guardColor", new THREE.Color(15268863));
+    __publicField(this, "chargeColor", new THREE.Color(34559));
     __publicField(this, "repairGlow");
     __publicField(this, "repairGlowMaterial", new THREE.MeshBasicMaterial({
       color: 4388251,
@@ -37140,6 +37145,7 @@ class Player {
         seen.add(litByStreet(material));
         this.boostMaterials.push({
           material,
+          color: material.color.clone(),
           emissive: material.emissive.clone(),
           emissiveIntensity: material.emissiveIntensity
         });
@@ -37332,10 +37338,11 @@ class Player {
     }
     this.updateThrusterEffects(delta, pulse, propulsionPower);
     const exitEffectsVisible = this.clearExitProgress < CLEAR_EXIT_EFFECTS_END;
-    this.boostGlow.visible = (this.guard > 0 || this.boosted && this.boostStrength > 0.02) && exitEffectsVisible;
+    const flash = this.updateChargeFlash(delta);
+    this.boostGlow.visible = (flash > 0 || this.guard > 0 || this.boosted && this.boostStrength > 0.02) && exitEffectsVisible;
     const guarded = this.guard > 0 && !this.boosted;
-    this.boostGlowMaterial.color.copy(guarded ? this.guardColor : this.boostColor);
-    this.boostGlowMaterial.opacity = guarded ? 0.24 * this.guard : (0.08 + pulse * 0.065) * this.boostStrength;
+    this.boostGlowMaterial.color.copy(guarded ? this.guardColor : this.boostColor).lerp(this.chargeColor, flash);
+    this.boostGlowMaterial.opacity = (guarded ? 0.24 * this.guard : (0.08 + pulse * 0.065) * this.boostStrength) + 0.6 * flash;
     this.boostGlow.scale.setScalar(1.034 + pulse * 0.014);
     for (const light of this.boostLights) {
       light.intensity = this.boosted && exitEffectsVisible ? 3.6 * pulse * this.boostStrength : 0;
@@ -37352,11 +37359,26 @@ class Player {
         state.material.emissive.copy(state.emissive);
         state.material.emissiveIntensity = state.emissiveIntensity;
       }
+      if (flash > 0 || this.chargeLit) state.material.color.copy(state.color).lerp(this.chargeColor, 0.92 * flash);
+      if (flash > 0) {
+        state.material.emissive.lerp(this.chargeColor, 0.9 * flash);
+        state.material.emissiveIntensity += 1.6 * flash;
+      }
     }
+    this.chargeLit = flash > 0;
     this.updateRepairEffect(delta);
     (_a = this.blink) == null ? void 0 : _a.update(delta, this.mesh);
     this.vehicleRoot.visible = this.vehicleReady && !((_b = this.blink) == null ? void 0 : _b.bodyHidden) && (!this.invulnerable || this.crashBlinkDelay > 0 || Math.floor(this.elapsedTime * 15) % 2 === 0);
     this.updateLiftGlow(roadHeading, roadElevation);
+  }
+  // How strongly the ship is lit by the flash, from none to one: up at once, then dying away.
+  updateChargeFlash(delta) {
+    if (this.chargeFlashTime <= 0) return 0;
+    this.chargeFlashTime = Math.max(0, this.chargeFlashTime - delta);
+    const progress = 1 - this.chargeFlashTime / CHARGE_FLASH_SECONDS;
+    if (progress < CHARGE_FLASH_RISE) return progress / CHARGE_FLASH_RISE;
+    const left = (1 - progress) / (1 - CHARGE_FLASH_RISE);
+    return left * left;
   }
   updateRepairEffect(delta) {
     if (this.repairTime <= 0) return;
@@ -37735,12 +37757,18 @@ class Player {
   setGuard(seconds) {
     this.guard = THREE.MathUtils.clamp(seconds / 0.4, 0, 1);
   }
+  // The nozzles stay as they are, so that only a boost going off has the flame.
+  flashCharge() {
+    if (!this.chargeLit) for (const state of this.boostMaterials) state.color.copy(state.material.color);
+    this.chargeFlashTime = CHARGE_FLASH_SECONDS;
+  }
   setInvulnerable(value) {
     this.invulnerable = value;
     if (!value) this.vehicleRoot.visible = this.vehicleReady;
   }
   // The flames burst out and turn blue the moment a boost starts.
   igniteBoost() {
+    this.chargeFlashTime = 0;
     this.setBoosted(true);
     this.thrusterJet.ignite();
     this.trailEmissionAccumulators[0] += 16;
@@ -37765,6 +37793,7 @@ class Player {
     this.mesh.visible = true;
     this.mesh.rotation.set(0, 0, 0);
     this.guard = 0;
+    this.chargeFlashTime = 0;
     this.repairTime = 0;
     this.gapFallActive = false;
     this.gapFallElapsed = 0;
@@ -39836,7 +39865,9 @@ class Game {
     this.magnetTime = Math.max(0, this.magnetTime - delta);
     this.obstacleManager.setMagnet(this.magnetTime > 0 ? MAGNET_FIELDS[this.upgrades.magnet] : null, this.player.getJumpHeight());
   }
-  gainBoostCharge(slots, pickedUp = false) {
+  // A filled charge is called out and flashes over the ship, whether RINGs or an item filled it.
+  // Setting one off has no words, only the flame and the engine, so the two cannot be mixed up.
+  gainBoostCharge(slots) {
     if (this.boostStock >= BOOST_STOCK_MAX) return;
     this.boostCharge += slots;
     if (this.boostCharge < 0.999) return;
@@ -39844,8 +39875,9 @@ class Game {
     const full = this.boostStock >= BOOST_STOCK_MAX;
     this.boostCharge = full ? 0 : Math.max(0, this.boostCharge - 1);
     this.audio.playPickup("overdrive");
-    if (full) this.audio.callOut("FULL BOOST", ...pickedUp ? ["BOOST"] : []);
-    else if (pickedUp) this.audio.callOut("BOOST");
+    if (full) this.audio.callOut("FULL BOOST", "BOOST");
+    else this.audio.callOut("BOOST");
+    this.player.flashCharge();
     this.message = full ? "BOOST FULL" : "BOOST +1";
     this.messageTime = 0.9;
   }
@@ -39950,7 +39982,7 @@ class Game {
       if (this.course === "route") {
         this.collectBurst("overdrive");
         this.addScore(200, "pickup");
-        this.gainBoostCharge(1, true);
+        this.gainBoostCharge(1);
         return;
       }
       this.launchBurst(true);
