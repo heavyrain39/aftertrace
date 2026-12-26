@@ -20293,6 +20293,7 @@ class ChargeGauge {
     __publicField(this, "x", 0);
     __publicField(this, "y", 0);
     __publicField(this, "placed", false);
+    __publicField(this, "screen", 0);
     __publicField(this, "level", -1);
     __publicField(this, "stock", 0);
     // What a boost just took, still lit in white while it runs out.
@@ -20316,6 +20317,8 @@ class ChargeGauge {
       this.spent = 0;
       return;
     }
+    if (width / height !== this.screen) this.placed = false;
+    this.screen = width / height;
     this.anchor.set(position.x, position.y + TAIL_HEIGHT, position.z + SHIPS[ship].scan.rear).project(camera);
     const x = (this.anchor.x + 1) / 2 * width;
     const y = Math.min((1 - this.anchor.y) / 2, LOWEST) * height;
@@ -20323,7 +20326,7 @@ class ChargeGauge {
     this.y = this.placed ? THREE.MathUtils.damp(this.y, y, FOLLOW_Y, delta) : y;
     this.placed = true;
     const lean = THREE.MathUtils.clamp((x - this.x) / width * LEAN, -MAX_LEAN, MAX_LEAN);
-    element.style.transform = `translate3d(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px, 0) rotate(${lean.toFixed(2)}deg)`;
+    element.style.setProperty("--at-ship", `translate3d(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px, 0) rotate(${lean.toFixed(2)}deg)`);
     const level = stock + charge;
     if (this.level >= 0 && stock < this.stock) {
       this.spent = Math.max(this.spent, this.level);

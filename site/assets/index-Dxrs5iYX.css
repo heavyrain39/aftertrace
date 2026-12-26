@@ -2869,9 +2869,10 @@ button:disabled {
 
 .charge {
   opacity: 0;
-  will-change: transform;
   width: 0;
   height: 0;
+  transform: var(--at-ship);
+  will-change: transform;
   transition: opacity .2s linear;
   position: absolute;
   top: 0;
@@ -4454,6 +4455,18 @@ button:disabled {
 
   .hud--trial .hud-bottom {
     padding-bottom: calc(var(--u) * 33);
+  }
+
+  .charge {
+    top: auto;
+    bottom: calc(var(--u) * 2.4);
+    left: 50%;
+    transform: none;
+  }
+
+  .charge-wing {
+    top: auto;
+    bottom: 0;
   }
 
   .hud-action {
