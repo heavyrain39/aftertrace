@@ -4797,7 +4797,7 @@ button:disabled {
 
   .result-title {
     padding-left: calc(var(--u) * 9);
-    font-size: calc(var(--u) * 29);
+    font-size: min(calc(var(--u) * 29), 14.6cqw);
     grid-area: 2 / 1;
   }
 
@@ -4851,6 +4851,10 @@ button:disabled {
 
   .result-actions .slab-label {
     font-size: calc(var(--u) * 13.5);
+  }
+
+  .result--lesson .licence {
+    column-gap: calc(var(--u) * 4);
   }
 
   .result--lesson .licence b {
