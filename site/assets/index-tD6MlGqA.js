@@ -12935,13 +12935,13 @@ class ThrusterJetEffect {
 }
 const SHIP_PAINTS = {
   factory: { name: "FACTORY IVORY", swatch: ["#E4DFD2", "#2B2D31", "#E8743B"], price: 0 },
-  wisteria: { name: "WISTERIA MIST", swatch: ["#9B93C4", "#D4DCDA", "#5A4C80"], price: 300, glow: 9728255 },
-  vermilion: { name: "VERMILION SNOW", swatch: ["#D9381E", "#E6E8E4", "#1F3348"], price: 300 },
-  lime: { name: "LIME THUNDER", swatch: ["#C4E212", "#1F1D29"], price: 300, glow: 13958960 },
-  midnight: { name: "MIDNIGHT NEON", swatch: ["#0F2C6C", "#0A1026", "#FF4AA0"], price: 300, glow: 16730788, neon: 2.6 },
-  ice: { name: "MIDNIGHT ICE", swatch: ["#0F2C6C", "#0A1026", "#7CC4FF"], price: 300, glow: 9425151, neon: 2.6 },
-  amber: { name: "AMBER NIGHT", swatch: ["#F6B800", "#1F1D29"], price: 300, glow: 16760896 },
-  beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#A85A1C"], price: 1e3, glow: 3538864, plated: true, whiteHot: true }
+  wisteria: { name: "WISTERIA MIST", swatch: ["#9B93C4", "#D4DCDA", "#5A4C80"], price: 2100, glow: 9728255 },
+  vermilion: { name: "VERMILION SNOW", swatch: ["#D9381E", "#E6E8E4", "#1F3348"], price: 2100 },
+  lime: { name: "LIME THUNDER", swatch: ["#C4E212", "#1F1D29"], price: 2100, glow: 13958960 },
+  midnight: { name: "MIDNIGHT NEON", swatch: ["#0F2C6C", "#0A1026", "#FF4AA0"], price: 2100, glow: 16730788, neon: 2.6 },
+  ice: { name: "MIDNIGHT ICE", swatch: ["#0F2C6C", "#0A1026", "#7CC4FF"], price: 2100, glow: 9425151, neon: 2.6 },
+  amber: { name: "AMBER NIGHT", swatch: ["#F6B800", "#1F1D29"], price: 2100, glow: 16760896 },
+  beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#A85A1C"], price: 7e3, glow: 3538864, plated: true, whiteHot: true }
 };
 const PAINT_IDS = Object.keys(SHIP_PAINTS);
 const REVISION = "1.0";
@@ -13161,9 +13161,9 @@ const SHIP_SPECS = {
 };
 const SHIP_OFFERS = {
   "AT-01": { price: 0, stars: 0 },
-  "AT-02": { price: 1e3, stars: 0 },
-  "AT-03": { price: 2e3, stars: 0 },
-  "AT-X": { price: 1500, stars: 150 }
+  "AT-02": { price: 7e3, stars: 0 },
+  "AT-03": { price: 14e3, stars: 0 },
+  "AT-X": { price: 10500, stars: 150 }
 };
 const SHIP_HANDLING = {
   // Light and lively, but it catches itself in one motion.
@@ -17442,12 +17442,12 @@ class Turntable {
   release() {
     for (const model of this.models.values()) void model.then((loaded) => {
       var _a;
-      const { turn } = loaded;
-      wearPaint(turn, "factory", null, true);
+      const { turn: turn2 } = loaded;
+      wearPaint(turn2, "factory", null, true);
       (_a = loaded.coat) == null ? void 0 : _a.dispose();
       loaded.paint = null;
-      turn.removeFromParent();
-      turn.traverse((child) => {
+      turn2.removeFromParent();
+      turn2.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return;
         child.geometry.dispose();
         for (const material of [child.material].flat()) {
@@ -17468,12 +17468,12 @@ class Turntable {
       if (!root) throw new Error(`${ship} has no root node`);
       root.removeFromParent();
       root.rotation.x = Math.PI / 2;
-      const turn = new THREE.Group();
-      turn.add(root);
-      turn.updateMatrixWorld(true);
+      const turn2 = new THREE.Group();
+      turn2.add(root);
+      turn2.updateMatrixWorld(true);
       const points = [];
       const meshes = [];
-      turn.traverse((child) => {
+      turn2.traverse((child) => {
         if (child instanceof THREE.Mesh) meshes.push(child);
       });
       const total = meshes.reduce((sum, mesh) => sum + mesh.geometry.getAttribute("position").count, 0);
@@ -17487,7 +17487,7 @@ class Turntable {
           }
         }
       }
-      return { turn, points, paint: "factory", dressed: Promise.resolve(), coat: null };
+      return { turn: turn2, points, paint: "factory", dressed: Promise.resolve(), coat: null };
     });
     model.catch(() => this.models.delete(ship));
     this.models.set(ship, model);
@@ -17547,8 +17547,8 @@ class Turntable {
     this.start = { zoom, x: (box.min.x + box.max.x) / 2 * zoom, y: (box.min.y + box.max.y) / 2 * zoom, elevation };
     this.aim(ELEVATION);
     let reach = 0;
-    for (let turn = 0; turn < 12; turn++) {
-      const { min, max } = this.outline(turn / 12 * Math.PI * 2);
+    for (let turn2 = 0; turn2 < 12; turn2++) {
+      const { min, max } = this.outline(turn2 / 12 * Math.PI * 2);
       reach = Math.max(reach, -min.x / picture, max.x / picture, -min.y, max.y);
     }
     this.endZoom = Math.min(zoom, 1 / reach);
@@ -18158,7 +18158,7 @@ function listUpgrades(ship, spec) {
       metric: "LAUNCH SPEED",
       summary: "Quicker starts and faster recovery after a hit. Cruise top speed stays unchanged.",
       levels: spec.launchSpeed.map((speed) => `${speed} KM/H`),
-      prices: [200, 450, 800]
+      prices: [1400, 3200, 5600]
     },
     {
       id: "steer",
@@ -18167,7 +18167,7 @@ function listUpgrades(ship, spec) {
       metric: "LANE CHANGE",
       summary: SHIP_HANDLING[ship].blink ? "Shorter teleports that leave more light behind, and a faster way back after a hit." : "Crosses to the next lane sooner, so you can dodge later.",
       levels: spec.steering.map((pace) => `${Math.round(laneChangeSeconds(spec.sideThrust, SHIP_HANDLING[ship], pace) * 1e3)} MS`),
-      prices: [200, 450, 800]
+      prices: [1400, 3200, 5600]
     },
     {
       id: "boost",
@@ -18176,7 +18176,7 @@ function listUpgrades(ship, spec) {
       metric: "OVERDRIVE OUTPUT",
       summary: spec.boostSeconds[3] > spec.boostSeconds[0] ? "Raises the top speed of every boost and makes it last longer." : "Raises the top speed of every boost.",
       levels: spec.boostSpeed.map((scale) => `${Math.round(scale * 100)} %`),
-      prices: [250, 600, 1e3]
+      prices: [1800, 4200, 7e3]
     },
     {
       id: "armor",
@@ -18185,7 +18185,7 @@ function listUpgrades(ship, spec) {
       metric: "SAFE TIME AFTER A HIT",
       summary: "A hit still costs one hull, but you keep more speed and stay safe for longer.",
       levels: spec.hitGuardSeconds.map((seconds) => `${seconds.toFixed(1)} SEC`),
-      prices: [250, 600, 1e3]
+      prices: [1800, 4200, 7e3]
     },
     {
       id: "weaponRange",
@@ -18194,7 +18194,7 @@ function listUpgrades(ship, spec) {
       metric: "MAX RANGE",
       summary: "Lets each beam travel farther before it dissipates.",
       levels: spec.beamRange.map((range) => `${range} M`),
-      prices: [200, 500, 900]
+      prices: [1400, 3500, 6300]
     },
     {
       id: "weaponPower",
@@ -18203,7 +18203,7 @@ function listUpgrades(ship, spec) {
       metric: "STANDARD BREAK",
       summary: spec.beamDamage[3] > OBSTACLE_POINTS ? "Breaks an obstacle in fewer hits, then goes through several with one." : "Cuts the hits needed to destroy a standard obstacle.",
       levels: spec.beamDamage.map(hitsToBreak),
-      prices: [300, 750, 1400]
+      prices: [2100, 5200, 9800]
     },
     {
       id: "weaponVelocity",
@@ -18212,7 +18212,7 @@ function listUpgrades(ship, spec) {
       metric: "PROJECTILE SPEED",
       summary: "Gets shots to approaching obstacles sooner for a more responsive beam.",
       levels: spec.beamVelocity.map((speed) => `${speed} M/S`),
-      prices: [200, 500, 900]
+      prices: [1400, 3500, 6300]
     },
     {
       id: "magnet",
@@ -18221,7 +18221,7 @@ function listUpgrades(ship, spec) {
       metric: "PULL RANGE",
       summary: "A magnet pulls in every ring and item on the road, not only from the next lane.",
       levels: ["1 LANE", "ALL LANES"],
-      prices: [900]
+      prices: [6300]
     }
   ];
 }
@@ -18393,7 +18393,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "STEER" }),
           touch ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Tap or hold the left or right side, or swipe that way." }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "RING RUSH only: tap JUMP or swipe up to jump, tap BOOST to boost." })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Tap JUMP or swipe up to jump, tap BOOST to boost." })
           ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Tap or hold the left or right side." }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
@@ -18404,7 +18404,6 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
               " or the arrow keys."
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-              "RING RUSH only: ",
               /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" }),
               " jumps, ",
               /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W" }),
@@ -18601,7 +18600,6 @@ const ROUTE_SPAWN_AHEAD = 160;
 const ROUTE_TUNNELS = [{ at: 1500, length: 422.4 }, { at: 3600, length: 422.4 }];
 const TUNNEL_NOTICE = 260;
 const ROUTE_LINE_BONUS = 5;
-const ROUTE_BIG_RING_VALUE = 5;
 const ROUTE_RING_SCORE = 20;
 const ROUTE_STAR_SCORE = 56e3;
 const BOOST_STOCK_MAX = 3;
@@ -18609,14 +18607,14 @@ const BOOST_USE_SECONDS = 3;
 const BOOST_RINGS_PER_SLOT = 150;
 const HOP = { velocity: 8, gravity: 20 };
 const HOP_SECONDS = 2 * HOP.velocity / HOP.gravity;
-const RING_STEP$1 = 6;
-const FIRST_RING_AT = 96;
-const FIRST_ROW_AT$1 = 210;
-const SLIDE_LENGTH$1 = 20;
-const ROW_LEAD = 18;
-const ROW_HOLD = 14;
-const LINE_MIN = 14;
-const LINE_VARIATION = 12;
+const RING_STEP$2 = 6;
+const FIRST_RING_AT$1 = 96;
+const FIRST_ROW_AT$2 = 210;
+const SLIDE_LENGTH$2 = 20;
+const ROW_LEAD$1 = 18;
+const ROW_HOLD$1 = 14;
+const LINE_MIN$1 = 14;
+const LINE_VARIATION$1 = 12;
 const LINE_BREAK = 4;
 const HOP_CLEARING = 36;
 const HOP_RINGS_AT = [0, 4.5, 9, 13.5, 18, 22.5];
@@ -18626,8 +18624,8 @@ const FEAST_EVERY = 1250;
 const BOOST_EVERY = 1300;
 const EXTRA_EVERY = 1300;
 const MAGNET_EVERY = 1700;
-const LOW_VARIANTS$1 = [0, 2, 3];
-const LANES$1 = [-1, 0, 1];
+const LOW_VARIANTS$2 = [0, 2, 3];
+const LANES$2 = [-1, 0, 1];
 function hopRings(hopLength) {
   return HOP_RINGS_AT.map((beyond) => {
     const flown = (beyond / hopLength + 0.5) * HOP_SECONDS;
@@ -18637,19 +18635,19 @@ function hopRings(hopLength) {
 class RouteCourse {
   constructor(cruiseSpeed, random2 = Math.random) {
     __publicField(this, "queue", []);
-    __publicField(this, "rowAt", FIRST_ROW_AT$1);
+    __publicField(this, "rowAt", FIRST_ROW_AT$2);
     __publicField(this, "rowCount", 0);
     __publicField(this, "previousRow", "dodge");
     // Everything up to here has been laid.
-    __publicField(this, "builtTo", FIRST_RING_AT);
+    __publicField(this, "builtTo", FIRST_RING_AT$1);
     __publicField(this, "lane", 0);
     __publicField(this, "lineLane", 0);
-    __publicField(this, "nextRingAt", FIRST_RING_AT);
+    __publicField(this, "nextRingAt", FIRST_RING_AT$1);
     __publicField(this, "line", 1);
     __publicField(this, "lineLeft", 22);
     __publicField(this, "breakLeft", 0);
     __publicField(this, "nextFeastAt", 1050);
-    __publicField(this, "nextBoostAt", FIRST_ROW_AT$1);
+    __publicField(this, "nextBoostAt", FIRST_ROW_AT$2);
     __publicField(this, "nextExtraAt", 800);
     __publicField(this, "nextMagnetAt", 1250);
     __publicField(this, "nextGateAt", 1900);
@@ -18677,40 +18675,40 @@ class RouteCourse {
     const start = this.builtTo;
     const progress = Math.min(1, rowAt / FULL_PRESSURE_AT);
     const moves = [];
-    const room = rowAt - ROW_LEAD - start;
-    if (room > SLIDE_LENGTH$1 * 3.4 && this.random() < 0.6) {
-      this.lane = this.pick(LANES$1.filter((lane) => Math.abs(lane - this.lane) === 1));
+    const room = rowAt - ROW_LEAD$1 - start;
+    if (room > SLIDE_LENGTH$2 * 3.4 && this.random() < 0.6) {
+      this.lane = this.pick(LANES$2.filter((lane) => Math.abs(lane - this.lane) === 1));
       moves.push({ at: start + 4, lane: this.lane });
     }
     if (row === "dodge") {
-      const far = room > SLIDE_LENGTH$1 * (moves.length > 0 ? 4.4 : 2.6);
+      const far = room > SLIDE_LENGTH$2 * (moves.length > 0 ? 4.4 : 2.6);
       const from = this.lane;
-      const open = this.pick(LANES$1.filter((lane) => lane !== from && (far || Math.abs(lane - from) === 1)));
-      moves.push({ at: rowAt - ROW_LEAD - Math.abs(open - from) * SLIDE_LENGTH$1, lane: open });
+      const open = this.pick(LANES$2.filter((lane) => lane !== from && (far || Math.abs(lane - from) === 1)));
+      moves.push({ at: rowAt - ROW_LEAD$1 - Math.abs(open - from) * SLIDE_LENGTH$2, lane: open });
       this.lane = open;
-      const other = LANES$1.find((lane) => lane !== open && lane !== from);
+      const other = LANES$2.find((lane) => lane !== open && lane !== from);
       this.addBlock(from, rowAt);
       if (this.random() < 0.15 + progress * 0.6) this.addBlock(other, rowAt);
     } else {
       this.addBlock(this.lane, rowAt, true);
-      for (const lane of LANES$1) {
+      for (const lane of LANES$2) {
         if (lane !== this.lane && row === "gate") this.addBlock(lane, rowAt, true);
       }
       if (row === "hop") {
-        const beside = this.pick(LANES$1.filter((lane) => lane !== this.lane));
+        const beside = this.pick(LANES$2.filter((lane) => lane !== this.lane));
         if (this.random() < 0.45) this.addBlock(beside, rowAt);
       }
     }
-    const end = rowAt + Math.max(ROW_HOLD, row === "dodge" ? 0 : this.hopLength / 2 + 4);
+    const end = rowAt + Math.max(ROW_HOLD$1, row === "dodge" ? 0 : this.hopLength / 2 + 4);
     const feast = rowAt >= this.nextFeastAt;
     const stretchEnd = feast ? end + FEAST_LENGTH : end;
-    this.layLine(stretchEnd, moves, row === "dodge" ? null : rowAt, feast ? end : Infinity, row === "hop" && this.random() < 0.4);
+    this.layLine(stretchEnd, moves, row === "dodge" ? null : rowAt, feast ? end : Infinity);
     if (feast) this.nextFeastAt += FEAST_EVERY;
     else this.layItem(rowAt, end + 6);
     this.builtTo = stretchEnd;
     this.previousRow = row;
     this.rowCount++;
-    this.rowAt = stretchEnd + ROW_LEAD + SLIDE_LENGTH$1 * (2.7 - progress * 0.9 + this.random() * 1.3);
+    this.rowAt = stretchEnd + ROW_LEAD$1 + SLIDE_LENGTH$2 * (2.7 - progress * 0.9 + this.random() * 1.3);
   }
   pickRow(at) {
     if (this.rowCount < 2) return "dodge";
@@ -18721,23 +18719,23 @@ class RouteCourse {
     }
     return this.random() < (this.previousRow === "dodge" ? 0.45 : 0.2) ? "hop" : "dodge";
   }
-  layLine(end, moves, hopOver, feastFrom, crowned) {
+  layLine(end, moves, hopOver, feastFrom) {
     let target2 = this.lineLane;
     let next = 0;
     let hung = false;
-    for (; this.nextRingAt < end; this.nextRingAt += RING_STEP$1) {
+    for (; this.nextRingAt < end; this.nextRingAt += RING_STEP$2) {
       const at = this.nextRingAt;
       while (next < moves.length && at >= moves[next].at) target2 = moves[next++].lane;
-      const step = RING_STEP$1 / SLIDE_LENGTH$1;
+      const step = RING_STEP$2 / SLIDE_LENGTH$2;
       this.lineLane += Math.max(-step, Math.min(step, target2 - this.lineLane));
       if (hopOver !== null && at > hopOver - HOP_CLEARING && at < hopOver + this.hopLength / 2) {
-        if (!hung) this.hangHopRings(hopOver, crowned);
+        if (!hung) this.hangHopRings(hopOver);
         hung = true;
         continue;
       }
       const feasting = at >= feastFrom;
       if (feasting) {
-        for (const lane of LANES$1) {
+        for (const lane of LANES$2) {
           if (Math.abs(lane - this.lineLane) > 0.5) this.queue.push({ kind: "ring", lane, at });
         }
       }
@@ -18749,18 +18747,14 @@ class RouteCourse {
       this.countRing();
       if (--this.lineLeft <= 0 && !feasting) {
         this.line++;
-        this.lineLeft = LINE_MIN + Math.floor(this.random() * LINE_VARIATION);
+        this.lineLeft = LINE_MIN$1 + Math.floor(this.random() * LINE_VARIATION$1);
         this.breakLeft = LINE_BREAK;
       }
     }
   }
-  hangHopRings(hopOver, crowned) {
+  hangHopRings(hopOver) {
     for (const { beyond, lift } of hopRings(this.hopLength)) {
       const place = { lane: this.lineLane, at: hopOver + beyond, lift };
-      if (crowned && beyond === 0) {
-        this.queue.push({ kind: "bigRing", ...place });
-        continue;
-      }
       this.queue.push({ kind: "ring", line: this.line, ...place });
       this.countRing();
       this.lineLeft--;
@@ -18775,14 +18769,14 @@ class RouteCourse {
     if (rowAt < Math.min(this.nextBoostAt, this.nextExtraAt, this.nextMagnetAt)) return;
     const kind = rowAt >= this.nextBoostAt ? "boost" : rowAt >= this.nextMagnetAt ? "magnet" : "extra";
     const first = this.rowCount === 0;
-    const beside = LANES$1.filter((lane) => Math.abs(lane - this.lane) === 1);
+    const beside = LANES$2.filter((lane) => Math.abs(lane - this.lane) === 1);
     this.queue.push({ kind, lane: first ? this.lane : this.pick(beside), at });
     if (kind === "boost") this.nextBoostAt = rowAt + BOOST_EVERY;
     else if (kind === "magnet") this.nextMagnetAt = rowAt + MAGNET_EVERY;
     else this.nextExtraAt = rowAt + EXTRA_EVERY;
   }
   addBlock(lane, at, hop = false) {
-    this.queue.push({ kind: "block", lane, at, variant: this.pick(LOW_VARIANTS$1), hop });
+    this.queue.push({ kind: "block", lane, at, variant: this.pick(LOW_VARIANTS$2), hop });
   }
   pick(options) {
     return options[Math.floor(this.random() * options.length)];
@@ -18985,7 +18979,7 @@ function ResultPanel({ snapshot, ship, paint, previousBestStars, previousBestSco
   const scoreRows = [
     { label: "DRIVE", value: snapshot.scoreBreakdown.drive },
     { label: "WRECK", value: snapshot.scoreBreakdown.wreck },
-    { label: isTrial ? "JUMP" : "AIRTIME", value: snapshot.scoreBreakdown.airborne },
+    { label: "JUMP", value: snapshot.scoreBreakdown.airborne },
     { label: "PICKUP", value: snapshot.scoreBreakdown.pickup },
     { label: "×2 BONUS", value: snapshot.scoreBreakdown.multiplier },
     { label: snapshot.impacts === 0 ? "CLEAN RUN" : "IMPACT", value: snapshot.scoreBreakdown.integrityAdjustment }
@@ -18993,7 +18987,7 @@ function ResultPanel({ snapshot, ship, paint, previousBestStars, previousBestSco
   const stats = [
     { label: "HULL", value: snapshot.hp === snapshot.maxHp ? "FULL" : `${snapshot.hp}/${snapshot.maxHp}` },
     { label: "HITS", value: animatedValue(snapshot.impacts, 0).toString() },
-    isTrial ? { label: "JUMPS", value: animatedValue(snapshot.airborneCount, 1).toString() } : { label: "AIR", value: `${(animatedValue(snapshot.airtime * 100, 1) / 100).toFixed(1)}S` },
+    { label: "JUMPS", value: animatedValue(snapshot.airborneCount, 1).toString() },
     { label: "WRECKS", value: animatedValue(snapshot.wreckedCount, 2).toString() },
     isTrial ? { label: "LINES", value: animatedValue(snapshot.linesCompleted, 3).toString() } : { label: "KM", value: (animatedValue(snapshot.distance, 3) / 1e3).toFixed(2) }
   ];
@@ -19141,7 +19135,6 @@ function TutorialResult({ stage, ship, paint, onAnnounce, onExit, onRace }) {
 }
 function readCue(message) {
   if (!message) return null;
-  if (message === "BOOST ON") return { text: "BOOST!", tone: "boost", size: "banner" };
   if (message === "BOOST LAUNCH") return { text: message, tone: "boost", size: "banner" };
   if (message === "TWIN FIRE") return { text: message, tone: "energy", size: "banner" };
   if (message === "SCORE x2") return { text: "SCORE ×2", tone: "double", size: "banner" };
@@ -19154,7 +19147,7 @@ function readCue(message) {
   if (message === "AIRTIME") return { text: message, tone: "energy", size: "tag" };
   if (message.startsWith("AIRTIME ")) return { text: message.replace("AIRTIME ", "AIR "), tone: "energy", size: "tag" };
   if (message === "BOOST +1" || message === "BOOST FULL") return { text: message, tone: "boost", size: "tag" };
-  if (message.startsWith("RING +") || message.startsWith("LINE +")) return { text: message, tone: "gold", size: "tag" };
+  if (message.startsWith("LINE +")) return { text: message, tone: "gold", size: "tag" };
   return { text: message, tone: "danger", size: "banner" };
 }
 function useTickingNumber(targetValue, oneByOne = false, snapToTarget = false, fastDropToZero = false) {
@@ -19253,9 +19246,9 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
       snapshot.status
     );
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", isTrial && "hud--trial", lesson && "hud--lesson", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", lesson && "hud--lesson", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hit", "aria-hidden": "true" }),
-    isTrial && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "charge", ref: chargeGaugeRef, "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "charge", ref: chargeGaugeRef, "aria-hidden": "true", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "charge-wing", children: Array.from({ length: BOOST_STOCK_MAX }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--index": index } }, index)) }),
       lesson && !lesson.finished && (lesson.step === "charge" || lesson.step === "boost" && snapshot.boostStock > 0) && /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "charge-tag", children: lesson.step === "charge" ? "BOOST GAUGE" : "BOOST READY" }, lesson.step)
     ] }),
@@ -19277,10 +19270,10 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
       /* @__PURE__ */ jsxRuntimeExports.jsx(Plate, { className: "hud-menu", sfx: "back", onClick: onExit, children: "MENU" }),
       !lesson && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-clock", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cx("hud-plate hud-plate--right", remaining <= LAST_SECONDS && snapshot.status === "running" && "is-closing"), "aria-label": `${remaining} seconds left`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Digits, { value: remaining.toString() }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("hud-rings", isTrial && "hud-rings--trial"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-rings", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
           snapshot.ringsCollected
-        ] }, isTrial ? snapshot.ringsCollected : void 0)
+        ] }, snapshot.ringsCollected)
       ] })
     ] }),
     snapshot.status === "countdown" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -19321,24 +19314,22 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "KM/H" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--left": Math.min(1, snapshot.speed / SPEED_BAR_FULL) } })
       ] }),
-      isTrial && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        (!lesson || lesson.index >= 3) && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          ActionButton,
-          {
-            action: "boost",
-            className: cx(snapshot.boostStock > 0 && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
-            label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
-            onAct: onBoost,
-            children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "BOOST" }),
-              !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" })
-            ]
-          }
-        ),
-        (!lesson || lesson.index >= 1) && /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { action: "jump", className: cx((lesson == null ? void 0 : lesson.step) === "jump" && lesson.now && "is-asked"), label: "Jump", onAct: onJump, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "JUMP" }),
-          !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
-        ] })
+      (!lesson || lesson.index >= 3) && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        ActionButton,
+        {
+          action: "boost",
+          className: cx(snapshot.boostStock > 0 && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
+          label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
+          onAct: onBoost,
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "BOOST" }),
+            !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" })
+          ]
+        }
+      ),
+      (!lesson || lesson.index >= 1) && /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { action: "jump", className: cx((lesson == null ? void 0 : lesson.step) === "jump" && lesson.now && "is-asked"), label: "Jump", onAct: onJump, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "JUMP" }),
+        !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
       ] })
     ] })
   ] });
@@ -22936,47 +22927,47 @@ class AbandonedCityEnvironmentKit {
   createSuccessionTree(side, lateral, z, height, variant) {
     const tree = new THREE.Group();
     tree.name = "abandoned_city_succession_tree";
-    const turn = wrapIndex$1(variant, 3);
-    const sway = turn === 1 ? -1 : 1;
+    const turn2 = wrapIndex$1(variant, 3);
+    const sway = turn2 === 1 ? -1 : 1;
     const x = side * lateral;
     const ground = GROUND_SURFACE_Y + 0.015;
     const root = new THREE.Vector3(x, ground, z);
     const collar = new THREE.Vector3(x + side * height * 0.012, ground + height * 0.08, z);
     const lower = new THREE.Vector3(
-      x + side * height * (0.025 + turn * 8e-3),
+      x + side * height * (0.025 + turn2 * 8e-3),
       ground + height * 0.34,
       z + sway * height * 0.025
     );
     const fork = new THREE.Vector3(
-      x - side * height * (0.012 + turn * 0.01),
+      x - side * height * (0.012 + turn2 * 0.01),
       ground + height * 0.63,
       z - sway * height * 0.02
     );
     const leader = new THREE.Vector3(
-      x + side * height * (0.06 + turn * 0.012),
+      x + side * height * (0.06 + turn2 * 0.012),
       ground + height,
-      z - sway * height * (0.07 - turn * 0.012)
+      z - sway * height * (0.07 - turn2 * 0.012)
     );
     const roadJoint = lower.clone().lerp(fork, 0.42);
     const roadTip = new THREE.Vector3(
-      x - side * height * (0.19 + turn * 0.025),
-      ground + height * (0.72 + turn * 0.025),
+      x - side * height * (0.19 + turn2 * 0.025),
+      ground + height * (0.72 + turn2 * 0.025),
       z + sway * height * 0.12
     );
     const outerTip = new THREE.Vector3(
-      x + side * height * (0.22 - turn * 0.025),
-      ground + height * (0.78 - turn * 0.02),
+      x + side * height * (0.22 - turn2 * 0.025),
+      ground + height * (0.78 - turn2 * 0.02),
       z - sway * height * 0.13
     );
     const rearTip = new THREE.Vector3(
       x + side * height * 0.035,
       ground + height * 0.83,
-      z - sway * height * (0.23 + turn * 0.015)
+      z - sway * height * (0.23 + turn2 * 0.015)
     );
     const frontTip = new THREE.Vector3(
       x - side * height * 0.045,
       ground + height * 0.76,
-      z + sway * height * (0.24 - turn * 0.012)
+      z + sway * height * (0.24 - turn2 * 0.012)
     );
     const roadTwigA = roadTip.clone().add(new THREE.Vector3(-side * height * 0.09, height * 0.09, sway * height * 0.035));
     const roadTwigB = roadTip.clone().add(new THREE.Vector3(side * height * 0.025, height * 0.07, -sway * height * 0.09));
@@ -23006,7 +22997,7 @@ class AbandonedCityEnvironmentKit {
       { start: collar, end: new THREE.Vector3(x, ground + 0.01, z + sway * height * 0.17), radius: height * 0.028 }
     ];
     this.addInstancedBranches(tree, branches, this.bark, 8);
-    const crownScale = 0.95 + turn * 0.05;
+    const crownScale = 0.95 + turn2 * 0.05;
     const lobe = (dx, dy, dz, sx, sy, sz, yaw) => ({
       x: x + side * height * dx,
       y: ground + height * dy,
@@ -23089,16 +23080,16 @@ class AbandonedCityEnvironmentKit {
     ];
     this.addInstancedBranches(group, branches, this.bark, 9);
     const leafLift = variant % 3 * 0.035;
-    const leaf = (anchor, dx, dy, dz, sx, sy, sz, turn) => ({
+    const leaf = (anchor, dx, dy, dz, sx, sy, sz, turn2) => ({
       x: anchor.x + side * dx,
       y: anchor.y + dy + leafLift,
       z: anchor.z + zSway * dz,
       sx,
       sy,
       sz,
-      rx: zSway * turn * 0.35,
-      ry: side * turn,
-      rz: side * turn * 0.25
+      rx: zSway * turn2 * 0.35,
+      ry: side * turn2,
+      rz: side * turn2 * 0.25
     });
     const lightLeaves = [
       leaf(leader, 0, 0.16, 0, 1.5, 0.95, 1.2, 0.08),
@@ -24975,7 +24966,7 @@ class CoastEnvironmentKit {
     ];
     for (const [index, spec] of specs.entries()) {
       if (wrapIndex(variant + index, 3) === 2) continue;
-      const block = this.addBox(
+      const block2 = this.addBox(
         group,
         spec.size,
         spec.size * 1.35,
@@ -24985,7 +24976,7 @@ class CoastEnvironmentKit {
         spec.y,
         spec.z
       );
-      block.rotation.set(0.2 + index * 0.11, side * (0.35 + index * 0.29), side * 0.19);
+      block2.rotation.set(0.2 + index * 0.11, side * (0.35 + index * 0.29), side * 0.19);
     }
   }
   createGuardrail(side, lateral, height) {
@@ -29519,12 +29510,12 @@ function buildDayPortal(builder, kit) {
     builder.box(kit.paleStone, side * x, 0, 0.5, 1.5, 0.9, 1.3);
     builder.box(kit.paleStone, side * x, 0.9, 0.45, 1.36, 0.12, 1.1);
     builder.casting = false;
-    for (let block = 0; block < 12; block++) {
-      const tone = 0.92 + hash$3(block * 3.9 + side * x) * 0.16;
+    for (let block2 = 0; block2 < 12; block2++) {
+      const tone = 0.92 + hash$3(block2 * 3.9 + side * x) * 0.16;
       builder.tint = { r: tone, g: tone, b: tone * 0.98 };
-      const y = 1.02 + block * 0.82;
-      const half = block % 2 ? 0.55 : 0.61;
-      addStone(builder, kit.paleStone, [[side * x - half, y + 0.01], [side * x + half, y + 0.01], [side * x + half, y + 0.81], [side * x - half, y + 0.81]], 0.12, block % 2 ? 0.78 : 0.86, 0.04);
+      const y = 1.02 + block2 * 0.82;
+      const half = block2 % 2 ? 0.55 : 0.61;
+      addStone(builder, kit.paleStone, [[side * x - half, y + 0.01], [side * x + half, y + 0.01], [side * x + half, y + 0.81], [side * x - half, y + 0.81]], 0.12, block2 % 2 ? 0.78 : 0.86, 0.04);
     }
     builder.tint = { r: 1, g: 1, b: 1 };
     builder.casting = true;
@@ -29612,18 +29603,18 @@ const RIDGE = 27.5;
 const LOW = 13;
 function buildWorksPortal(site) {
   const { f, m, builder } = site;
-  const block = site.block.bind(site);
+  const block2 = site.block.bind(site);
   f.tinted(8360843, () => addWall(builder, m.cladding, 46, LOW, TUBE.radius + 0.05, 0.05, 8));
   for (const side of [-1, 1]) {
     for (let bay = 0; bay < 5; bay++) {
       const x = side * (11.2 + bay * 7.4);
-      block(m.concrete, x, 0, 0.3, 7.34, 3.1, 0.7, { bevel: 0.08, base: true });
-      block(m.concrete, x - side * 3.55, 0, 0.62, 0.8, 3.7, 0.9, { bevel: 0.1, base: true });
+      block2(m.concrete, x, 0, 0.3, 7.34, 3.1, 0.7, { bevel: 0.08, base: true });
+      block2(m.concrete, x - side * 3.55, 0, 0.62, 0.8, 3.7, 0.9, { bevel: 0.1, base: true });
       f.beam(m.steel, [x - side * 3.55, 3.6, 0.5], [x - side * 3.55, LOW, 0.5], 0.36, 0.44, 0.06);
     }
     site.gable(m.lights, side < 0 ? -44 : 13.4, side < 0 ? -13.4 : 44, 8.9, 10.7, 0.1, 6.4, 0.2, 0.02);
     f.fine(() => {
-      for (const y of [8.8, 10.75]) block(m.steel, side * 28.7, y, 0.16, 30.8, 0.12, 0.2, { bevel: 0.02 });
+      for (const y of [8.8, 10.75]) block2(m.steel, side * 28.7, y, 0.16, 30.8, 0.12, 0.2, { bevel: 0.02 });
     });
   }
   addBand(builder, m.dark, TUBE.radius - 0.05, TUBE.radius + 0.3, -0.3, 0.5);
@@ -29658,9 +29649,9 @@ function buildWorksPortal(site) {
   });
   for (const side of [-1, 1]) {
     const x = side * 9.7;
-    block(m.concrete, x, 0, 1.3, 1.9, 0.7, 2.2, { bevel: 0.1, base: true });
+    block2(m.concrete, x, 0, 1.3, 1.9, 0.7, 2.2, { bevel: 0.1, base: true });
     for (const dx of [-0.5, 0.5]) for (const z of [0.7, 1.9]) f.beam(m.rust, [x + dx, 0.7, z], [x + dx, LOW + 0.2, z], 0.24, 0.24, 0.05);
-    for (let band = 0; band < 9; band++) block(band % 2 ? m.dark : m.hazard, x, 0.72 + band * 0.3, 1.3, 1.34, 0.3, 1.54, { bevel: 0.02, base: true });
+    for (let band = 0; band < 9; band++) block2(band % 2 ? m.dark : m.hazard, x, 0.72 + band * 0.3, 1.3, 1.34, 0.3, 1.54, { bevel: 0.02, base: true });
     f.fine(() => {
       for (let lace = 0; lace < 9; lace++) {
         const [y0, y1] = [3.6 + lace * 1.04, 3.6 + (lace + 1) * 1.04];
@@ -29669,14 +29660,14 @@ function buildWorksPortal(site) {
         f.bar(m.rust, [x - side * 0.55, y0, 1.3 - 0.6 * flip], [x - side * 0.55, y1, 1.3 + 0.6 * flip], 0.05, 0.12);
       }
     });
-    block(m.steel, x, LOW + 0.1, 1.3, 1.7, 0.22, 1.7, { bevel: 0.03, base: true });
+    block2(m.steel, x, LOW + 0.1, 1.3, 1.7, 0.22, 1.7, { bevel: 0.03, base: true });
   }
   f.truss(m.rust, [-9.4, LOW - 0.55, 1.75], [9.4, LOW - 0.55, 1.75], 1.5, 0.6, 12, 0.16);
   for (const x of [-7.2, -3.6, 0, 3.6, 7.2]) {
     f.bar(m.steel, [x, LOW - 0.9, 2.1], [x, LOW - 1.25, 2.75], 0.07);
     site.lampHead(x, LOW - 1.35, 2.8, 0.46);
   }
-  block(m.grating, 0, LOW + 0.32, 1.5, 33, 0.1, 1.5, { bevel: 0.01, base: true });
+  block2(m.grating, 0, LOW + 0.32, 1.5, 33, 0.1, 1.5, { bevel: 0.01, base: true });
   f.fine(() => {
     f.rail(m.yellow, [[-16.4, LOW + 0.42, 0.9], [-16.4, LOW + 0.42, 2.22], [16.4, LOW + 0.42, 2.22], [16.4, LOW + 0.42, 0.9]], 1.1, 1.6, 0.06);
     for (let bracket = -5; bracket <= 5; bracket++) if (Math.abs(bracket) !== 3) f.bar(m.steel, [bracket * 3.2, LOW - 0.5, 0.2], [bracket * 3.2, LOW + 0.3, 2.1], 0.1);
@@ -29709,9 +29700,9 @@ function buildWorksPortal(site) {
   });
   f.tinted(6969936, () => {
     for (const side of [-1, 1]) f.panel(m.cladding, [[side * (HALL + 0.5), EAVES - 0.1, 0.6], [side * (HALL + 0.5), EAVES - 0.1, -depth], [0, RIDGE, -depth], [0, RIDGE, 0.6]], [side * 0.28, 0.96, 0], [[0, 0], [depth / 8, 0], [depth / 8, 2], [0, 2]]);
-    block(m.cladding, 0, RIDGE + 1.7, -depth / 2 + 0.2, 6.4, 0.3, depth + 0.4, { bevel: 0.05, tile: 8, base: true });
+    block2(m.cladding, 0, RIDGE + 1.7, -depth / 2 + 0.2, 6.4, 0.3, depth + 0.4, { bevel: 0.05, tile: 8, base: true });
   });
-  f.tinted(8360843, () => block(m.cladding, 0, RIDGE - 1.3, -depth / 2, 5.4, 3, depth - 0.4, { bevel: 0.04, tile: 8, base: true }));
+  f.tinted(8360843, () => block2(m.cladding, 0, RIDGE - 1.3, -depth / 2, 5.4, 3, depth - 0.4, { bevel: 0.04, tile: 8, base: true }));
   site.gable(m.lights, -2.4, 2.4, RIDGE, RIDGE + 1.4, -0.12, 6.4, 0.1, 0.02);
   site.gable(m.lights, -HALL + 1.4, HALL - 1.4, 17.5, 19.1, 0.06, 6.4, 0, 0.02);
   for (let post = -4; post <= 4; post++) {
@@ -29719,7 +29710,7 @@ function buildWorksPortal(site) {
     f.beam(m.steel, [x, LOW + 0.1, 0.16], [x, EAVES + (RIDGE - EAVES) * (1 - Math.abs(x) / HALL) - 0.2, 0.16], 0.26, 0.32, 0.05);
   }
   f.fine(() => {
-    for (const y of [17.35, 19.15]) block(m.steel, 0, y, 0.14, HALL * 2, 0.16, 0.22, { bevel: 0.02 });
+    for (const y of [17.35, 19.15]) block2(m.steel, 0, y, 0.14, HALL * 2, 0.16, 0.22, { bevel: 0.02 });
   });
   for (const side of [-1, 1]) f.bar(m.rust, [side * (HALL + 0.4), EAVES - 0.25, 0.5], [0, RIDGE - 0.1, 0.5], 0.3, 0.42);
   addLetters(builder, m.white, "TRACE", 20.2, 0.4, 2, 0.3);
@@ -29788,14 +29779,14 @@ class Forms {
     const normal = [];
     const uv = [];
     const index = [];
-    const turn = new THREE.Matrix4().makeRotationY(yaw).multiply(new THREE.Matrix4().makeRotationX(pitch));
+    const turn2 = new THREE.Matrix4().makeRotationY(yaw).multiply(new THREE.Matrix4().makeRotationX(pitch));
     const p = new THREE.Vector3();
     const n = new THREE.Vector3();
     const face = (corners, out, map) => {
       const start = position.length / 3;
-      n.set(out[0], out[1], out[2]).normalize().transformDirection(turn);
+      n.set(out[0], out[1], out[2]).normalize().transformDirection(turn2);
       for (const corner of corners) {
-        p.set(corner[0], corner[1], corner[2]).applyMatrix4(turn);
+        p.set(corner[0], corner[1], corner[2]).applyMatrix4(turn2);
         position.push(x + p.x, y + p.y, z + p.z);
         normal.push(n.x, n.y, n.z);
         const [a, b2] = map(corner);
@@ -30416,11 +30407,11 @@ function storageTank(s, d, z, radius, height, hex, band) {
     f.turned(band, x, z, [[radius + 0.02, height * 0.8], [radius + 0.02, height * 0.92]], { segments: 32 });
   });
   const facing = s.side === 1 ? Math.PI : 0;
-  const turn = Math.min(2.3, height * 1.5 / radius);
-  const start = facing + s.side * turn * 0.5;
+  const turn2 = Math.min(2.3, height * 1.5 / radius);
+  const start = facing + s.side * turn2 * 0.5;
   const steps = 22;
   const at = (t, r, lift) => {
-    const a = start - s.side * turn * t;
+    const a = start - s.side * turn2 * t;
     return [x + Math.cos(a) * r, 0.4 + (height - 0.4) * t + lift, z + Math.sin(a) * r];
   };
   f.fine(() => {
@@ -31395,9 +31386,9 @@ function grow$1(species, seed) {
   const top = new THREE.Vector3(fork.x + spread(0.25), trunk + species.leader, fork.z + spread(0.25));
   tube(wood, [fork, top], [radius * 0.8, radius * 0.22], 4, [0.75, 0.45]);
   const masses = [];
-  const turn = next() * 6.28;
+  const turn2 = next() * 6.28;
   for (let limb = 0; limb < species.limbs; limb++) {
-    const angle = turn + limb * 2.39996 + spread(0.3);
+    const angle = turn2 + limb * 2.39996 + spread(0.3);
     const out = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
     const climb = species.leader > 2 ? limb / species.limbs * 0.9 : -0.12 * next();
     const start = climb > 0 ? fork.clone().lerp(top, climb) : new THREE.Vector3().lerpVectors(waist, fork, 1 + climb * 2);
@@ -31583,9 +31574,9 @@ class RealFactoryKit {
         const plots = SECTIONS[name][side];
         const end = (leg + 1) * SECTION_ROWS;
         let last = -1;
-        for (let turn = 0; rows.length < end; turn++) {
+        for (let turn2 = 0; rows.length < end; turn2++) {
           const room = end - rows.length;
-          const seed = stage * 31 + leg * 17 + turn * 5 + side;
+          const seed = stage * 31 + leg * 17 + turn2 * 5 + side;
           let pick = -1;
           for (let tries = 0; tries < plots.length && pick < 0; tries++) {
             const candidate = (Math.floor(hash$2(seed) * plots.length) + tries) % plots.length;
@@ -31610,12 +31601,12 @@ class RealFactoryKit {
     }
   }
   strip(row) {
-    for (const block of [...row.children]) {
-      row.remove(block);
-      const id = block.userData.block;
+    for (const block2 of [...row.children]) {
+      row.remove(block2);
+      const id = block2.userData.block;
       const waiting = this.idle.get(id);
-      if (waiting) waiting.push(block);
-      else this.idle.set(id, [block]);
+      if (waiting) waiting.push(block2);
+      else this.idle.set(id, [block2]);
     }
   }
   take(id) {
@@ -31656,12 +31647,12 @@ class RealFactoryKit {
       builder.strip(this.yard, side * front, side * (inner + 40), YARD_TOP, ROADSIDE_GROUND_LENGTH, 0.66, 0.6);
       if (site.rail) this.addGuardRail(site);
     }
-    const block = new THREE.Group();
-    block.name = id;
-    block.userData.block = id;
-    builder.build(block, this.shadowProxy);
-    this.blocks.set(id, block);
-    this.library.add(block);
+    const block2 = new THREE.Group();
+    block2.name = id;
+    block2.userData.block = id;
+    builder.build(block2, this.shadowProxy);
+    this.blocks.set(id, block2);
+    this.library.add(block2);
   }
   // The front of the hall a tunnel goes in under (see factoryPortal).
   createTunnelPortal() {
@@ -31723,7 +31714,7 @@ class RealFactoryKit {
   }
   dispose() {
     var _a;
-    for (const block of this.blocks.values()) for (const mesh of block.children) mesh.geometry.dispose();
+    for (const block2 of this.blocks.values()) for (const mesh of block2.children) mesh.geometry.dispose();
     const sheets = Object.values(this.surfaces).filter((surface) => surface instanceof THREE.Material);
     for (const material of [this.road, this.kerb, this.edge, this.yard, this.painted, this.leaves, this.shadowProxy, ...sheets]) material.dispose();
     (_a = this.surfaces.fence.alphaMap) == null ? void 0 : _a.dispose();
@@ -32268,8 +32259,8 @@ class Lining {
   // A panel standing off the wall on hidden clips: its face follows the bore, its edges are
   // turned back, so the joint between two of them is a real gap.
   panel(paint, from, to, z0, z1, radius, depth, bevel, steps = 3) {
-    const turn = bevel / radius;
-    const angles = Array.from({ length: steps + 1 }, (_, step) => THREE.MathUtils.lerp(from + turn, to - turn, step / steps));
+    const turn2 = bevel / radius;
+    const angles = Array.from({ length: steps + 1 }, (_, step) => THREE.MathUtils.lerp(from + turn2, to - turn2, step / steps));
     const [near, far] = [Math.max(z0, z1), Math.min(z0, z1)];
     this.grid(paint, 1, steps, (row, column2) => {
       const angle = angles[column2];
@@ -32283,8 +32274,8 @@ class Lining {
       this.face(paint, [point(angle, radius, near - bevel), point(edge, radius + bevel, near), point(edge, radius + bevel, far), point(angle, radius, far + bevel)], out);
       this.face(paint, [point(edge, radius + bevel, near), point(edge, radius + depth, near), point(edge, radius + depth, far), point(edge, radius + bevel, far)], [Math.cos(angle) * sign, -Math.sin(angle) * sign, 0]);
     };
-    edges(from + turn, from, -1);
-    edges(to - turn, to, 1);
+    edges(from + turn2, from, -1);
+    edges(to - turn2, to, 1);
     for (const [z, inner, sign] of [[near, near - bevel, 1], [far, far + bevel, -1]]) for (let step = 0; step < steps; step++) {
       const [a, b] = [angles[step], angles[step + 1]];
       const [ea, eb] = [step === 0 ? from : a, step === steps - 1 ? to : b];
@@ -32321,9 +32312,9 @@ const SIDES = [-1, 1];
 function addWalkway(lining, stone, slab, metal, rail, drain) {
   const wall = Math.sin(FOOT) * TUBE.radius + 0.05;
   for (const side of SIDES) {
-    for (let block = 0; block < MODULE / 1.2; block++) {
-      const z = -block * 1.2;
-      lining.shade = 0.86 + hash(block * 3.7 + side) * 0.2;
+    for (let block2 = 0; block2 < MODULE / 1.2; block2++) {
+      const z = -block2 * 1.2;
+      lining.shade = 0.86 + hash(block2 * 3.7 + side) * 0.2;
       lining.bar(stone, [[side * (EDGE$1 - 0.03), 0], [side * (EDGE$1 - 0.03), WALK - 0.05], [side * (EDGE$1 + 0.03), WALK], [side * (EDGE$1 + 0.24), WALK], [side * (EDGE$1 + 0.24), 0]], z - 0.012, z - 1.188);
     }
     lining.shade = 1;
@@ -33040,10 +33031,10 @@ class SkylineBuilder {
     __publicField(this, "floor", 2);
     this.oneSided = oneSided;
   }
-  place(azimuth, radius, turn, seed, clear, floor) {
+  place(azimuth, radius, turn2, seed, clear, floor) {
     this.x = Math.sin(azimuth) * radius;
     this.z = -Math.cos(azimuth) * radius;
-    this.yaw = turn - azimuth;
+    this.yaw = turn2 - azimuth;
     this.seed = seed;
     this.clear = clear;
     this.floor = floor;
@@ -33104,8 +33095,8 @@ class SkylineBuilder {
       for (let side = 0; side < sides; side++) {
         const middle = (side + 0.5) / sides * Math.PI * 2;
         if (!this.faces(Math.sin(middle), Math.cos(middle), x + Math.sin(middle) * r0, z + Math.cos(middle) * r0)) continue;
-        const corner = (turn, radius2, y2) => {
-          const angle = turn / sides * Math.PI * 2;
+        const corner = (turn2, radius2, y2) => {
+          const angle = turn2 / sides * Math.PI * 2;
           this.vertex(x + Math.sin(angle) * radius2, y2, z + Math.cos(angle) * radius2, Math.sin(angle), 0, Math.cos(angle), 0, 0, part);
         };
         corner(side, r0, y0);
@@ -33145,8 +33136,8 @@ function buildSkyline(stage) {
     const slim = height > 34 ? 0.82 : 1.15;
     const width = (5.5 + random2() * 6) * slim;
     const depth = (5.5 + random2() * 5) * slim;
-    const turn = (random2() < 0.5 ? -1 : 1) * (12 + random2() * 26) * DEG;
-    builder.place(azimuth, radius, turn, random2(), clear * THREE.MathUtils.lerp(0.7, 1, open), floor * (0.92 + random2() * 0.2));
+    const turn2 = (random2() < 0.5 ? -1 : 1) * (12 + random2() * 26) * DEG;
+    builder.place(azimuth, radius, turn2, random2(), clear * THREE.MathUtils.lerp(0.7, 1, open), floor * (0.92 + random2() * 0.2));
     const kind = random2();
     let top = height;
     let w = width;
@@ -36741,8 +36732,8 @@ function createSlivers() {
   for (let index = 0; index < 3; index++) {
     const angle = index * Math.PI * 2 / 3;
     const corners = [[-0.42, -0.11], [0.28, -0.11], [0.42, 0.11], [-0.28, 0.11]].map(([along, y]) => {
-      const turn = angle + along / 1.4;
-      return [Math.cos(turn) * 1.4, y, Math.sin(turn) * 1.4];
+      const turn2 = angle + along / 1.4;
+      return [Math.cos(turn2) * 1.4, y, Math.sin(turn2) * 1.4];
     });
     for (const corner of [0, 1, 2, 0, 2, 3]) positions.push(...corners[corner]);
   }
@@ -36794,7 +36785,7 @@ function animateItem({ glyph, slivers, mark }, time) {
   mark.rotation.z = -time * 2.4;
 }
 const KINDS = ["repair", "overdrive", "weapon", "doubleScore", "magnet"];
-const GOLD = 16755484;
+const GOLD$1 = 16755484;
 const SHARDS = 96;
 const TRAILS = 96;
 const SLANT = 0.62;
@@ -36863,8 +36854,7 @@ class ItemBursts {
     }
   }
   // A boost going off: the air ahead tears into lines that rush past the car on every side.
-  // One picked up and spent at once shows its figure too.
-  launch(pickedUp) {
+  launch() {
     const colour = ITEM_COLOURS.overdrive;
     this.slant = -this.slant;
     this.throwShards(colour, 24, 3.6, 13);
@@ -36875,7 +36865,6 @@ class ItemBursts {
       const shade2 = index % 5 === 0 ? 16777215 : index % 3 === 0 ? 9425151 : colour;
       this.trail(shade2, place, [side * 1.5, 0, 74 + Math.random() * 30], 5 + Math.random() * 5, low ? 0.16 : 0.1, 0.36, { low, delay: Math.random() * 0.22 });
     }
-    if (pickedUp) this.show("overdrive");
   }
   // Down from a big jump. On a wet road the hull throws two sheets of water aside; the dust
   // of a dry one is smoke, and comes from the blast effects.
@@ -36894,15 +36883,15 @@ class ItemBursts {
       );
     }
   }
-  // A big RING, or the last one of a line: gold crossing itself, and flecks flung up from it.
-  reward(big) {
-    this.slash(GOLD, big ? 6.5 : 4.6, big ? 0.7 : 0.5, 0);
+  // The last RING of a line: gold crossing itself, and flecks flung up from it.
+  reward() {
+    this.slash(GOLD$1, 4.6, 0.5, 0);
     this.slant = -this.slant;
-    this.slash(big ? 16777215 : GOLD, big ? 5.6 : 3.8, big ? 0.24 : 0.3, 0.06);
-    this.throwShards(GOLD, big ? 16 : 8, big ? 2.8 : 2.2);
-    for (let index = 0; index < (big ? 22 : 12); index++) {
+    this.slash(GOLD$1, 3.8, 0.3, 0.06);
+    this.throwShards(GOLD$1, 8, 2.2);
+    for (let index = 0; index < 12; index++) {
       const spread = (Math.random() - 0.5) * 2;
-      this.trail(GOLD, [spread * 0.9, 0.5, -0.4], [spread * 5, 4 + Math.random() * 4.5, 1 + Math.random() * 3], 0.55, 0.1, 0.5, { fall: 13, delay: Math.random() * 0.06 });
+      this.trail(GOLD$1, [spread * 0.9, 0.5, -0.4], [spread * 5, 4 + Math.random() * 4.5, 1 + Math.random() * 3], 0.55, 0.1, 0.5, { fall: 13, delay: Math.random() * 0.06 });
     }
   }
   show(kind) {
@@ -37063,7 +37052,7 @@ function createTrail() {
 }
 const SPUTTER_SECONDS = 2.2;
 const STRIKE_SECONDS = 0.3;
-const SEGMENTS = 48;
+const SEGMENTS$1 = 48;
 const FIELD = 0;
 const CURRENT = 1;
 const POLE = 2;
@@ -37228,9 +37217,9 @@ class MagnetArcs {
     const geometry = new THREE.InstancedBufferGeometry();
     const position = [];
     const index = [];
-    for (let step = 0; step <= SEGMENTS; step++) {
-      position.push(-1, step / SEGMENTS, 0, 1, step / SEGMENTS, 0);
-      if (step < SEGMENTS) index.push(step * 2, step * 2 + 1, step * 2 + 2, step * 2 + 1, step * 2 + 3, step * 2 + 2);
+    for (let step = 0; step <= SEGMENTS$1; step++) {
+      position.push(-1, step / SEGMENTS$1, 0, 1, step / SEGMENTS$1, 0);
+      if (step < SEGMENTS$1) index.push(step * 2, step * 2 + 1, step * 2 + 2, step * 2 + 1, step * 2 + 3, step * 2 + 2);
     }
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
     geometry.setAttribute("aStrand", new THREE.InstancedBufferAttribute(new Float32Array(STRANDS), 3));
@@ -38667,6 +38656,137 @@ class ObstacleOutlines {
     this.material.dispose();
   }
 }
+const SEGMENTS = 56;
+const CLAWS = 6;
+const LUGS = 36;
+const HAIRLINE_RADIUS = 0.413;
+const GOLD = new THREE.Color(16758054);
+const PALE_GOLD = new THREE.Color(16767370);
+const BRONZE = new THREE.Color(10508818);
+function turn(profile) {
+  const positions = [];
+  const normals = [];
+  const colours = [];
+  const indices = [];
+  profile.forEach(([radius, z, colour], corner) => {
+    const [nextRadius, nextZ] = profile[(corner + 1) % profile.length];
+    const length = Math.hypot(nextRadius - radius, nextZ - z);
+    const outward = (nextZ - z) / length;
+    const forward = (radius - nextRadius) / length;
+    for (let segment = 0; segment < SEGMENTS; segment++) {
+      const start = positions.length / 3;
+      for (const step of [segment, segment + 1]) {
+        const angle = step / SEGMENTS * Math.PI * 2;
+        const x = Math.cos(angle);
+        const y = Math.sin(angle);
+        for (const [r, depth] of [[radius, z], [nextRadius, nextZ]]) {
+          positions.push(x * r, y * r, depth);
+          normals.push(x * outward, y * outward, forward);
+          colours.push(colour.r, colour.g, colour.b);
+        }
+      }
+      indices.push(start, start + 2, start + 1, start + 1, start + 2, start + 3);
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+  geometry.setIndex(indices);
+  return geometry;
+}
+function block(size, radius, angle, colour, taper = 1) {
+  const geometry = new THREE.BoxGeometry(...size);
+  const position = geometry.getAttribute("position");
+  for (let index = 0; index < position.count; index++) {
+    if (position.getX(index) * Math.sign(size[0]) > 0) {
+      position.setY(index, position.getY(index) * taper);
+      position.setZ(index, position.getZ(index) * taper);
+    }
+  }
+  geometry.computeVertexNormals();
+  geometry.translate(radius, 0, 0);
+  geometry.rotateZ(angle);
+  geometry.deleteAttribute("uv");
+  const colours = new Float32Array(position.count * 3);
+  for (let index = 0; index < position.count; index++) colour.toArray(colours, index * 3);
+  geometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
+  return geometry;
+}
+const BAND = [
+  [0.452, -0.05, PALE_GOLD],
+  [0.474, -0.088, GOLD],
+  [0.512, -0.102, BRONZE],
+  [0.519, -0.09, BRONZE],
+  [0.531, -0.09, BRONZE],
+  [0.538, -0.1, GOLD],
+  [0.566, -0.078, PALE_GOLD],
+  [0.578, -0.046, GOLD],
+  [0.574, -0.034, BRONZE],
+  [0.55, -0.028, BRONZE],
+  [0.55, 0.028, BRONZE],
+  [0.574, 0.034, GOLD],
+  [0.578, 0.046, PALE_GOLD],
+  [0.566, 0.078, GOLD],
+  [0.538, 0.1, BRONZE],
+  [0.531, 0.09, BRONZE],
+  [0.519, 0.09, BRONZE],
+  [0.512, 0.102, GOLD],
+  [0.474, 0.088, PALE_GOLD],
+  [0.452, 0.05, GOLD]
+];
+const WIRE = [
+  [0.356, -0.012, GOLD],
+  [0.372, -0.038, PALE_GOLD],
+  [0.386, -0.03, GOLD],
+  [0.39, 0, GOLD],
+  [0.386, 0.03, PALE_GOLD],
+  [0.372, 0.038, GOLD],
+  [0.356, 0.012, PALE_GOLD]
+];
+function buildGold() {
+  const parts = [turn(BAND), turn(WIRE)];
+  for (let index = 0; index < LUGS; index++) {
+    parts.push(block([0.03, 0.044, 0.056], 0.562, index / LUGS * Math.PI * 2, PALE_GOLD, 0.72));
+  }
+  for (let index = 0; index < CLAWS; index++) {
+    parts.push(block([-0.084, 0.05, 0.1], 0.42, (index + 0.5) / CLAWS * Math.PI * 2, GOLD, 0.5));
+  }
+  const merged = mergeGeometries(parts);
+  parts.forEach((part) => part.dispose());
+  return merged;
+}
+function createRing() {
+  const group = new THREE.Group();
+  group.name = "road_ring";
+  const rotor = new THREE.Group();
+  rotor.name = "ring_rotor";
+  const body = new THREE.Mesh(buildGold(), new THREE.MeshStandardMaterial({
+    color: 16777215,
+    vertexColors: true,
+    emissive: 8139008,
+    emissiveIntensity: 0.62,
+    metalness: 0.8,
+    roughness: 0.2
+  }));
+  body.name = "ring_body";
+  const light = new THREE.Mesh(
+    new THREE.TorusGeometry(HAIRLINE_RADIUS, 8e-3, 5, 48),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color().setRGB(3.2, 2.05, 0.66),
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false
+    })
+  );
+  light.name = "ring_light";
+  rotor.add(body, light);
+  group.add(rotor);
+  group.scale.setScalar(1.08);
+  return group;
+}
 const COUNT = 36;
 const DANGER = 16723821;
 const JUMP = 5108223;
@@ -38695,9 +38815,11 @@ class RoadSigns {
     this.slab.count = this.arrow.count = 0;
   }
   // `appear` runs from 0 to 1 as the obstacle comes out of the haze.
-  mark({ x, z }, width, appear, hop) {
-    this.colour.set(DANGER).multiplyScalar(0.95);
-    this.lay(this.slab, x, z + SLAB_LENGTH * 0.5 - 1.2, width * appear, SLAB_LENGTH);
+  mark({ x, z }, width, appear, hop, slab) {
+    if (slab) {
+      this.colour.set(DANGER).multiplyScalar(0.95);
+      this.lay(this.slab, x, z + SLAB_LENGTH * 0.5 - 1.2, width * appear, SLAB_LENGTH);
+    }
     if (!hop) return;
     JUMP_ARROWS_AT.forEach((ahead, index) => {
       const beat = (this.clock * 2.6 + index / 3) % 1;
@@ -38807,28 +38929,248 @@ function drawArrow(context, size) {
   context.fillStyle = "#fff";
   chevron2(0.035);
 }
+const STAGE_RINGS_PER_SLOT = 100;
+const STAGE_RING_SCORE = 10;
+const CLIFF_LENGTH = 112;
+const JUMP_EVERY = 9;
+const CLIFF_CLEARING_SECONDS = 4.6;
+const FIRST_ROW_AT$1 = 185;
+const RING_STEP$1 = 6;
+const FIRST_RING_AT = 90;
+const SLIDE_LENGTH$1 = 20;
+const ROW_LEAD = 18;
+const ROW_HOLD = 14;
+const LINE_MIN = 12;
+const LINE_VARIATION = 9;
+const BREAK_MIN = 9;
+const BREAK_VARIATION = 7;
+const JUMP_NOTICE = 84;
+const HOP_CHANCE = 0.42;
+const RAMP_CHANCE = 0.7;
+const ITEM_ROOM = 5;
+const RAMP_FLIGHT = { velocity: 7.2, gravity: 8.8 };
+const CLIFF_FLIGHT = { velocity: 8.15, gravity: 8 };
+const RAMP_SPEED = 1.5;
+const FLIGHT_RING_STEP = 13;
+const TUNNEL_AFTER_ROWS = 3;
+const TUNNEL_AHEAD = 145;
+const TUNNEL_LENGTHS = [422.4, 288];
+const TUNNEL_CLEARANCE = 50;
+const LAST_TUNNEL_JUMP = 18;
+const LANES$1 = [-1, 0, 1];
+const LOW_VARIANTS$1 = [0, 2, 3];
+class StageCourse {
+  constructor(stage, random2 = Math.random) {
+    __publicField(this, "queue", []);
+    __publicField(this, "taken", 0);
+    __publicField(this, "rows", []);
+    __publicField(this, "random");
+    __publicField(this, "cruise");
+    this.random = random2;
+    this.cruise = stage.cruiseSpeed;
+    this.layRows(stage, stage.duration * stage.overdriveSpeed * 1.3);
+    this.layTunnels();
+    this.layRings();
+    this.queue.sort((a, b) => a.at - b.at);
+  }
+  takeUntil(distance) {
+    const from = this.taken;
+    while (this.taken < this.queue.length && this.queue[this.taken].at <= distance) this.taken++;
+    return this.queue.slice(from, this.taken);
+  }
+  getLineSize() {
+    return void 0;
+  }
+  layRows(stage, length) {
+    let at = FIRST_ROW_AT$1;
+    let count2 = 0;
+    let budget = stage.pickupBudget;
+    let cliff = this.random() < 0.5 ? JUMP_EVERY : JUMP_EVERY * 2;
+    const recent = [];
+    while (at < length) {
+      const pattern = this.pickPattern(stage, recent);
+      pattern.forEach((source, index) => {
+        var _a, _b;
+        const row = { at, count: count2, obstacles: source.obstacles, variant: count2 % 5, ramp: null, cliff: false, item: null, hop: null };
+        this.rows.push(row);
+        if (source.obstacles.length > 0) count2++;
+        row.count = count2;
+        if (count2 >= cliff) {
+          cliff = Infinity;
+          row.cliff = true;
+          row.obstacles = [];
+          this.queue.push({ kind: "cliff", lane: 0, at });
+          at += CLIFF_CLEARING_SECONDS * this.cruise;
+          return;
+        }
+        const open = LANES$1.filter((lane) => !source.obstacles.includes(lane));
+        if (count2 > 0 && count2 % JUMP_EVERY === 0 && !source.reward && open.length > 0) {
+          row.ramp = this.pick(open);
+          this.queue.push({ kind: "ramp", lane: row.ramp, at: at + 2.8 });
+        } else if (budget > 0 && (source.reward || count2 % 4 === 0)) {
+          row.item = ((_a = source.reward) == null ? void 0 : _a.lane) ?? this.pick(open);
+          this.queue.push({ kind: "pickup", lane: row.item, at: at + (source.reward ? 0 : 2.4), want: ((_b = source.reward) == null ? void 0 : _b.kind) ?? "adaptive" });
+          budget--;
+        }
+        const seconds = stage.rowCadence + (source.interval - 1) * 0.3 + this.random() * 0.18 + (index === pattern.length - 1 ? stage.patternGap : 0);
+        at += seconds * this.cruise;
+      });
+    }
+  }
+  pickPattern(stage, recent) {
+    const fresh = stage.patternIds.filter((id2) => !recent.includes(id2));
+    const id = this.pick(fresh.length > 0 ? fresh : stage.patternIds);
+    recent.push(id);
+    if (recent.length > 2) recent.shift();
+    const mirror = this.random() < 0.5 ? -1 : 1;
+    return getPatternDefinition(id).rows.map((row) => ({
+      ...row,
+      obstacles: row.obstacles.map((lane) => lane * mirror),
+      reward: row.reward ? { ...row.reward, lane: row.reward.lane * mirror } : void 0
+    }));
+  }
+  layTunnels() {
+    const isJump = (row) => row.cliff || row.ramp !== null;
+    for (let count2 = JUMP_EVERY; count2 <= LAST_TUNNEL_JUMP; count2 += JUMP_EVERY) {
+      const row = this.rows.find((candidate) => candidate.count === count2 + TUNNEL_AFTER_ROWS);
+      if (!row) return;
+      const next = this.rows.find((candidate) => candidate.at > row.at && isJump(candidate));
+      const at = row.at + TUNNEL_AHEAD;
+      const length = TUNNEL_LENGTHS.find((metres) => !next || at + metres + TUNNEL_CLEARANCE < next.at);
+      if (length) this.queue.push({ kind: "tunnel", lane: 0, at: row.at, length, ahead: TUNNEL_AHEAD });
+    }
+  }
+  // First the way the line takes, then the RINGs along it.
+  layRings() {
+    const { rows, cruise } = this;
+    const hopLength = cruise * HOP_SECONDS;
+    const moves = [];
+    const bare = [];
+    const wanted = [];
+    let lane = 0;
+    let free = FIRST_RING_AT;
+    rows.forEach((row, index) => {
+      var _a;
+      if (row.at < free + ROW_LEAD) {
+        if (row.at + ROW_HOLD <= free) return;
+        bare.push({ from: free - 1, to: row.at + ROW_HOLD });
+        free = row.at + ROW_HOLD;
+        return;
+      }
+      const room = row.at - ROW_LEAD - free;
+      const reach = Math.floor(room / SLIDE_LENGTH$1);
+      const next = ((_a = rows[index + 1]) == null ? void 0 : _a.at) ?? Infinity;
+      const go = (to) => {
+        const across = Math.abs(to - lane);
+        if (across === 0) return;
+        if (across > reach) bare.push({ from: free, to: row.at + ROW_HOLD });
+        moves.push({ at: across > reach ? free : row.at - ROW_LEAD - across * SLIDE_LENGTH$1, lane: to, jump: across > reach });
+        lane = to;
+      };
+      if (row.cliff) {
+        wanted.push({ from: row.at - JUMP_NOTICE, to: row.at });
+        free = this.hangFlight(row.at, lane, CLIFF_FLIGHT);
+        bare.push({ from: row.at - 5, to: free });
+        return;
+      }
+      if (row.ramp !== null && Math.abs(row.ramp - lane) <= reach && this.random() < RAMP_CHANCE) {
+        go(row.ramp);
+        const at = row.at + 2.8;
+        wanted.push({ from: at - JUMP_NOTICE, to: at });
+        free = this.hangFlight(at, lane, RAMP_FLIGHT);
+        bare.push({ from: at - 5, to: free });
+        return;
+      }
+      const open = LANES$1.filter((candidate) => !row.obstacles.includes(candidate));
+      if (room > SLIDE_LENGTH$1 * 3.4 && this.random() < 0.4) {
+        const aside = this.pick(LANES$1.filter((candidate) => Math.abs(candidate - lane) === 1));
+        if (open.some((candidate) => Math.abs(candidate - aside) * SLIDE_LENGTH$1 + SLIDE_LENGTH$1 * 1.6 < room)) {
+          moves.push({ at: free + 4, lane: aside, jump: false });
+          lane = aside;
+        }
+      }
+      const shut = row.obstacles.includes(lane);
+      const canHop = shut && index >= 3 && row.item !== lane && next - row.at > hopLength / 2 + ROW_LEAD + SLIDE_LENGTH$1 + 10;
+      if (canHop && this.random() < HOP_CHANCE) {
+        row.hop = lane;
+        row.variant = this.pick(LOW_VARIANTS$1);
+        wanted.push({ from: row.at - JUMP_NOTICE, to: row.at + hopLength / 2 + 24 });
+        bare.push({ from: row.at - HOP_CLEARING, to: row.at + hopLength / 2 });
+        for (const { beyond, lift } of hopRings(hopLength)) this.queue.push({ kind: "ring", lane, at: row.at + beyond, lift });
+        free = row.at + hopLength / 2 + 4;
+        return;
+      }
+      const beside = open.filter((candidate) => candidate !== lane);
+      const near = beside.filter((candidate) => Math.abs(candidate - lane) <= reach);
+      if (shut) go(this.pick(near.length > 0 ? near : beside));
+      else if (near.length > 0 && this.random() < 0.6) go(this.pick(near));
+      free = row.at + ROW_HOLD;
+    });
+    for (const { at, obstacles, variant, hop } of rows) {
+      for (const blocked of obstacles) this.queue.push({ kind: "block", lane: blocked, at, variant, hop: blocked === hop });
+    }
+    this.layLine(moves, bare, wanted);
+  }
+  layLine(moves, bare, wanted) {
+    moves.sort((a, b) => a.at - b.at);
+    const inside = (stretches, at) => stretches.some(({ from, to }) => at > from && at < to);
+    const items = this.queue.filter(({ kind }) => kind === "pickup");
+    const end = this.rows[this.rows.length - 1].at;
+    const step = RING_STEP$1 / SLIDE_LENGTH$1;
+    let next = 0;
+    let target2 = 0;
+    let lane = 0;
+    let left = LINE_MIN + LINE_VARIATION;
+    let rest = 0;
+    for (let at = FIRST_RING_AT; at < end; at += RING_STEP$1) {
+      while (next < moves.length && at >= moves[next].at) {
+        target2 = moves[next].lane;
+        if (moves[next].jump) lane = target2;
+        next++;
+      }
+      lane += Math.max(-step, Math.min(step, target2 - lane));
+      if (inside(bare, at)) continue;
+      if (inside(wanted, at)) {
+        rest = 0;
+        left = Math.max(left, 4);
+      } else if (rest > 0) {
+        rest--;
+        continue;
+      }
+      if (!items.some((item) => Math.abs(item.at - at) < ITEM_ROOM && Math.abs(item.lane - lane) < 0.6)) {
+        this.queue.push({ kind: "ring", lane, at });
+      }
+      if (--left > 0) continue;
+      left = LINE_MIN + Math.floor(this.random() * LINE_VARIATION);
+      rest = BREAK_MIN + Math.floor(this.random() * BREAK_VARIATION);
+    }
+  }
+  // RINGs along the way a car flies off a ramp. Returns where the line can touch down.
+  hangFlight(from, lane, { velocity, gravity }) {
+    const speed = this.cruise * RAMP_SPEED;
+    const length = 2 * velocity / gravity * speed;
+    for (let ahead = FLIGHT_RING_STEP * 1.2; ahead < length * 0.94; ahead += FLIGHT_RING_STEP) {
+      const flown = ahead / speed;
+      this.queue.push({ kind: "ring", lane, at: from + ahead, lift: velocity * flown - gravity * flown * flown * 0.5, launchedAt: from });
+    }
+    return from + length + 16;
+  }
+  pick(options) {
+    return options[Math.floor(this.random() * options.length)];
+  }
+}
 const PROJECTILE_OBSTACLE_HIT_RADIUS = 1.05;
-const JUMP_GAP_LENGTH = 112;
 const MODEL_OBSTACLE_SCALE = 1.5;
-const GAP_RAMP_RECOVERY_SECONDS = 3.8;
 const OBSTACLE_HP = 6;
 const JOLT_DECAY = 13;
 const BEAM_COLOR = 2744050;
 const SHARD_FADE_SECONDS = 0.35;
-const RING_CLUSTER_MIN_SIZE = 3;
-const RING_CLUSTER_SIZE_VARIATION = 3;
-const RING_SPACING = 4.2;
 const RING_HEIGHT = 1.02;
-const BIG_RING_HEIGHT = 1.3;
-const RING_PHASE_STEP = 0.38;
-const RING_SPAWN_INTERVAL_MIN = 1.55;
-const RING_SPAWN_INTERVAL_VARIATION = 0.9;
-const RING_PATTERN_GUARD_SECONDS = 0.52;
-const RING_ROW_CLEARANCE = 30;
 const SPAWN_FADE_DISTANCE = 23;
-const ROUTE_RING_RADIUS = 1;
-const ROUTE_RING_REACH = 0.95;
+const RING_RADIUS = 1;
+const RING_REACH_HEIGHT = 0.95;
 const RING_PULL_AHEAD = 30;
+const FLIGHT_PULL_LANES = 0.75;
 const MAGNET_RUSH = 16;
 const MAGNET_FIELDS = [{ lanes: 1.35, ahead: 34 }, { lanes: Infinity, ahead: 52 }];
 const HOP_CLEAR_SCORE = 200;
@@ -38837,7 +39179,7 @@ const OBSTACLE_HALF_WIDTH = 1.05;
 const OBSTACLE_TOP = 1.95;
 const RING_REACH = 0.62;
 const SIGN_WIDTH = 2.2;
-const ROUTE_RING_POOL = "routeRing";
+const RING_POOL_SIZE = 80;
 const UNIT_SIZE = new THREE.Vector3(1, 1, 1);
 function getShardColour(mesh) {
   const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
@@ -38867,24 +39209,11 @@ class ObstacleManager {
     __publicField(this, "springGeometry", null);
     __publicField(this, "scoreTextures", /* @__PURE__ */ new Map());
     __publicField(this, "laneWidth", LANE_WIDTH);
-    __publicField(this, "spawnZ", -102);
-    __publicField(this, "patternTimer", 0.35);
-    __publicField(this, "pendingRows", []);
-    __publicField(this, "recentPatternIds", []);
     __publicField(this, "stageDefinition", getStageDefinition(1));
-    __publicField(this, "remainingPickupBudget", this.stageDefinition.pickupBudget);
-    __publicField(this, "rowCount", 0);
     __publicField(this, "pickupSpawnCount", 0);
     __publicField(this, "spawnedOverdrive", false);
     __publicField(this, "lastPickupKind", null);
     __publicField(this, "samePickupStreak", 0);
-    __publicField(this, "ringSpawnTimer", 0.55);
-    __publicField(this, "ringSpawnSuppressionTime", 0);
-    __publicField(this, "lastRingLane", null);
-    __publicField(this, "gapRampRowTarget", 9);
-    // Row that brought the last tunnel.
-    __publicField(this, "tunnelRow", 0);
-    __publicField(this, "spawnedGapRamp", false);
     __publicField(this, "spawning", true);
     __publicField(this, "nextFireSide", -1);
     __publicField(this, "courseMode", "classic");
@@ -38896,6 +39225,8 @@ class ObstacleManager {
     // Height of the car above the road, and whether its boost gauge has room.
     __publicField(this, "playerHeight", 0);
     __publicField(this, "boostPull", false);
+    __publicField(this, "hopping", false);
+    __publicField(this, "flying", false);
     __publicField(this, "magnet", null);
     __publicField(this, "boostFull", false);
     __publicField(this, "eye", new THREE.Vector3(0, 3.55, 6.3));
@@ -39008,18 +39339,18 @@ class ObstacleManager {
         entries.push({ key: `obstacle:${this.obstacleStyle()}:${variant}`, object: this.instantiateTemplate(this.getObstacleTemplate(variant, biome)) });
       }
       entries.push({ key: "ramp", object: this.instantiateTemplate(this.getRampTemplate()) });
-      for (const kind of ["repair", "overdrive", "weapon", "doubleScore", "magnet", "ring"]) {
+      for (const kind of ["repair", "overdrive", "weapon", "doubleScore", "magnet"]) {
         entries.push({ key: kind, object: this.instantiateTemplate(this.getItemTemplate(kind)) });
       }
-      if (this.courseMode !== "route") continue;
-      for (const { object } of entries) {
-        object.traverse((child) => {
-          if (child instanceof THREE.Mesh && anatomyOf(child)) this.outlines.prepare(child);
-        });
+      if (this.courseMode === "route") {
+        for (const { object } of entries) {
+          object.traverse((child) => {
+            if (child instanceof THREE.Mesh && anatomyOf(child)) this.outlines.prepare(child);
+          });
+        }
       }
-      entries.push({ key: "bigRing", object: this.instantiateTemplate(this.getItemTemplate("bigRing")) });
-      for (let index = 0; index < 40; index++) {
-        entries.push({ key: ROUTE_RING_POOL, object: this.acquireEntity("ring", 0, ROUTE_RING_POOL) });
+      for (let index = 0; index < RING_POOL_SIZE / 2; index++) {
+        entries.push({ key: "ring", object: this.acquireEntity("ring", 0, "ring") });
       }
     }
     entries.forEach((entry, index) => {
@@ -39083,19 +39414,10 @@ class ObstacleManager {
   configureStage(definition) {
     this.stageDefinition = definition;
     this.ready = this.loadStyleModels();
-    this.remainingPickupBudget = definition.pickupBudget;
-    this.pendingRows = [];
-    this.recentPatternIds = [];
     this.pickupSpawnCount = 0;
     this.spawnedOverdrive = false;
     this.lastPickupKind = null;
     this.samePickupStreak = 0;
-    this.ringSpawnTimer = 0.55;
-    this.ringSpawnSuppressionTime = 0;
-    this.lastRingLane = null;
-    this.gapRampRowTarget = Math.random() < 0.5 ? 9 : 18;
-    this.spawnedGapRamp = false;
-    this.tunnelRow = 0;
   }
   update(delta, speed, playerX, canSmash, allowRepair, allowDoubleScore, allowWeapon, previousPlayerX = playerX, scoreMultiplier = 1, playerAirborne = false, playerZ = 0, previousPlayerZ = playerZ, showScorePopups = true) {
     const events = [];
@@ -39108,8 +39430,6 @@ class ObstacleManager {
     }
     const fullWidthGapRampRow = gapRampCount === 3;
     let fullWidthGapRampCrossed = false;
-    const onRoute = this.courseMode === "route";
-    const farZ = onRoute ? -ROUTE_SPAWN_AHEAD : this.spawnZ;
     for (let index = this.entities.length - 1; index >= 0; index--) {
       const entity = this.entities[index];
       const previousZ = entity.object.position.z;
@@ -39126,10 +39446,10 @@ class ObstacleManager {
       entity.spawnFade = Math.min(1, entity.spawnFade + delta * 1.7);
       const horizonFade = THREE.MathUtils.smoothstep(
         entity.object.position.z,
-        farZ,
-        farZ + SPAWN_FADE_DISTANCE
+        -ROUTE_SPAWN_AHEAD,
+        -ROUTE_SPAWN_AHEAD + SPAWN_FADE_DISTANCE
       );
-      if (onRoute && entity.kind === "ring") {
+      if (entity.kind === "ring") {
         entity.veil = THREE.MathUtils.damp(entity.veil, pulled || this.boostPull ? 0 : this.hidesObstacle(entity), 16, delta);
         if (entity.veil < 0.01) entity.veil = 0;
       }
@@ -39141,7 +39461,7 @@ class ObstacleManager {
       if (entity.kind !== "obstacle" && entity.kind !== "ramp" && entity.kind !== "gapRamp") {
         const floatWave = Math.sin(entity.spin * 3.8 + entity.floatPhase);
         const springWave = Math.sin(entity.spin * 7.6 + entity.floatPhase) * 0.012;
-        const isRing = entity.kind === "ring" || entity.kind === "bigRing";
+        const isRing = entity.kind === "ring";
         const floatAmount = isRing ? 0.035 : 0.085;
         const pulseAmount = isRing ? 0.012 : 0.032;
         entity.object.position.y = groundY + floatWave * floatAmount;
@@ -39151,7 +39471,7 @@ class ObstacleManager {
       if (entity.hp < entity.maxHp) for (const material of entity.spawnMaterials) coolWounds(material, delta);
       if (entity.item) animateItem(entity.item, entity.spin);
       if (entity.ringRotor) {
-        const rotation = entity.spin * 2.45 * entity.ringRotationRate + entity.ringRotationPhase;
+        const rotation = entity.spin * 2.45 + entity.ringRotationPhase;
         entity.ringRotor.rotation.y = rotation;
         entity.ringRotor.rotation.x = Math.sin(rotation * 0.46) * 0.055;
       }
@@ -39161,19 +39481,19 @@ class ObstacleManager {
         entity.rampArrowGlow.scale.setScalar(1 + pulse * 0.055);
       }
       if (entity.rotor) entity.rotor.rotation.y += delta * 1.7;
-      const collisionRadius = entity.kind === "obstacle" ? 0.6 : entity.kind === "ramp" || entity.kind === "gapRamp" ? 0.72 : entity.kind === "ring" || entity.kind === "bigRing" ? onRoute ? ROUTE_RING_RADIUS : 0.68 : 0.82;
+      const collisionRadius = entity.kind === "obstacle" ? 0.6 : entity.kind === "ramp" || entity.kind === "gapRamp" ? 0.72 : entity.kind === "ring" ? RING_RADIUS : 0.82;
       if (fullWidthGapRampRow && entity.kind === "gapRamp" && this.crossesPlayerDepth(previousZ, currentZ, previousPlayerZ, playerZ)) {
         fullWidthGapRampCrossed = true;
       }
       if (!entity.collided && this.intersectsPlayer(entity.lane, previousZ, currentZ, previousPlayerX, playerX, collisionRadius, previousPlayerZ, playerZ)) {
         if (entity.kind === "obstacle" && playerAirborne) {
-          if (onRoute && previousZ < playerZ && currentZ >= playerZ) {
+          if (this.hopping && previousZ < playerZ && currentZ >= playerZ) {
             events.push("cleared");
             if (showScorePopups) this.createScorePopup(entity.object.position, HOP_CLEAR_SCORE * scoreMultiplier);
           }
           continue;
         }
-        if (onRoute && !pulled && this.isOutOfReach(entity)) continue;
+        if (!pulled && this.isOutOfReach(entity)) continue;
         entity.collided = true;
         if (entity.kind === "obstacle") {
           const offset = entity.object.position.x - playerX;
@@ -39208,20 +39528,9 @@ class ObstacleManager {
     this.blasts.update(delta, speed, this.roadOffset, this.roadElevation);
     tickObstacleLamps(delta);
     this.updateScorePopups(delta, speed);
-    if (onRoute) {
-      this.markObstacles(delta);
-      this.courseDistance += speed * delta;
-      if (this.spawning) this.spawnCourse(allowRepair, allowWeapon);
-    } else if (this.spawning) {
-      this.patternTimer -= delta;
-      this.ringSpawnTimer -= delta;
-      this.ringSpawnSuppressionTime = Math.max(0, this.ringSpawnSuppressionTime - delta);
-      if (this.patternTimer <= 0) {
-        this.spawnNextPatternRow(allowRepair, allowDoubleScore, allowWeapon);
-      } else if (this.ringSpawnTimer <= 0 && this.ringSpawnSuppressionTime <= 0 && this.patternTimer >= RING_PATTERN_GUARD_SECONDS && this.canSpawnRingCluster()) {
-        this.addRingCluster(this.selectRingLane(playerX, playerZ));
-      }
-    }
+    this.markObstacles(delta);
+    this.courseDistance += speed * delta;
+    if (this.spawning) this.spawnCourse(allowRepair, allowDoubleScore, allowWeapon);
     return events;
   }
   crossesPlayerDepth(previousZ, currentZ, previousPlayerZ = 0, playerZ = 0) {
@@ -39252,12 +39561,14 @@ class ObstacleManager {
     const endDistance = lateralDistance(end);
     return Math.min(Math.abs(startDistance), Math.abs(middleDistance), Math.abs(endDistance)) <= radius || startDistance * middleDistance <= 0 || middleDistance * endDistance <= 0;
   }
-  // Called every frame of a trial run. Once the gauge is full the road offers no more boosts:
-  // the ones already standing on it turn into big RINGs.
-  setRouteState(boostFull, boosting, eye) {
+  // Called every frame of a run. Once the gauge is full the road offers no more boosts: the
+  // ones already standing on it turn into something else.
+  setDriveState({ boostFull, boosting, hopping, flying, eye }) {
     this.eye.copy(eye);
     this.boostPull = boosting;
     this.boostFull = boostFull;
+    this.hopping = hopping;
+    this.flying = flying;
     if (!boostFull) return;
     for (let index = this.entities.length - 1; index >= 0; index--) {
       const { kind, lane, object } = this.entities[index];
@@ -39265,7 +39576,7 @@ class ObstacleManager {
       const z = object.position.z;
       this.flashes.contact(object.position, object.position.x - this.roadOffset(z), 16758062, 0.7);
       this.removeEntity(index);
-      this.addEntity("bigRing", lane, z - this.spawnZ).spawnFade = 1;
+      this.addEntity(this.selectPickup("adaptive", false, true, true), lane, z).spawnFade = 1;
     }
   }
   // Whether a RING nearer the driver covers part of an obstacle down the road. Seen from the
@@ -39286,12 +39597,14 @@ class ObstacleManager {
     return 0;
   }
   markObstacles(delta) {
+    const onRoute = this.courseMode === "route";
     this.signs.begin(delta);
     this.outlines.begin();
     for (const { kind, object, lane, hop, spawnAppearance } of this.entities) {
       if (kind !== "obstacle") continue;
       const appear = Math.max(0, spawnAppearance);
-      this.signs.mark({ x: lane * this.laneWidth, z: object.position.z }, SIGN_WIDTH, appear, hop);
+      this.signs.mark({ x: lane * this.laneWidth, z: object.position.z }, SIGN_WIDTH, appear, hop, onRoute);
+      if (!onRoute) continue;
       object.traverse((child) => {
         if (child instanceof THREE.Mesh && anatomyOf(child)) this.outlines.trace(child, appear);
       });
@@ -39300,8 +39613,7 @@ class ObstacleManager {
     this.outlines.end();
   }
   isOutOfReach(entity) {
-    const lift = entity.kind === "ring" ? entity.baseY - RING_HEIGHT : entity.kind === "bigRing" ? entity.baseY - BIG_RING_HEIGHT : null;
-    return lift !== null && Math.abs(lift - this.playerHeight) > ROUTE_RING_REACH;
+    return entity.kind === "ring" && Math.abs(entity.baseY - RING_HEIGHT - this.playerHeight) > RING_REACH_HEIGHT;
   }
   // Called every frame of a run, with nothing once the magnet has run out.
   setMagnet(field, playerHeight = 0) {
@@ -39316,43 +39628,41 @@ class ObstacleManager {
     const playerLane = (playerX - this.roadOffset(0)) / this.laneWidth;
     if (!this.magnet) entity.caught = false;
     else if (!entity.caught) entity.caught = ahead < this.magnet.ahead && Math.abs(entity.lane - playerLane) <= this.magnet.lanes;
-    if (!entity.caught && !(this.boostPull && kind === "ring" && ahead < RING_PULL_AHEAD)) return false;
-    const restHeight = kind === "ring" ? RING_HEIGHT : kind === "bigRing" ? BIG_RING_HEIGHT : ITEM_HEIGHT;
+    const drawn = kind === "ring" && ahead < RING_PULL_AHEAD && (this.boostPull || this.flying && Math.abs(entity.lane - playerLane) < FLIGHT_PULL_LANES);
+    if (!entity.caught && !drawn) return false;
+    const restHeight = kind === "ring" ? RING_HEIGHT : ITEM_HEIGHT;
     entity.lane = THREE.MathUtils.damp(entity.lane, playerLane, 14, delta);
     entity.baseY = THREE.MathUtils.damp(entity.baseY, restHeight + this.playerHeight, 14, delta);
     if (entity.caught) object.position.z += MAGNET_RUSH * delta;
     return true;
   }
-  spawnCourse(allowRepair, allowWeapon) {
+  spawnCourse(allowRepair, allowDoubleScore, allowWeapon) {
     if (!this.course) {
-      this.course = this.lessonCourse ?? new RouteCourse(this.stageDefinition.cruiseSpeed);
+      this.course = this.lessonCourse ?? (this.courseMode === "route" ? new RouteCourse(this.stageDefinition.cruiseSpeed) : new StageCourse(this.stageDefinition));
       this.courseDistance = 0;
     }
     for (const item of this.course.takeUntil(this.courseDistance + ROUTE_SPAWN_AHEAD)) {
-      this.addCourseItem(item, allowRepair, allowWeapon);
+      this.addCourseItem(item, allowRepair, allowDoubleScore, allowWeapon);
     }
   }
-  addCourseItem(item, allowRepair, allowWeapon) {
-    const zOffset = this.courseDistance - item.at - this.spawnZ;
-    if (item.kind === "block") {
-      this.addEntity("obstacle", item.lane, zOffset, void 0, item.variant).hop = item.hop ?? false;
-      return;
-    }
-    if (item.kind === "boost") {
-      this.addEntity(this.boostFull ? "bigRing" : "overdrive", item.lane, zOffset);
-      return;
-    }
-    if (item.kind === "extra") {
-      this.addEntity(allowRepair ? "repair" : allowWeapon ? "weapon" : "doubleScore", item.lane, zOffset);
-      return;
-    }
-    if (item.kind === "magnet") {
-      this.addEntity("magnet", item.lane, zOffset);
-      return;
-    }
-    const ring = this.addEntity(item.kind, item.lane, zOffset, { phase: -item.at * 0.12, rate: 1 }, void 0, item.kind === "ring" ? ROUTE_RING_POOL : void 0);
-    ring.baseY += item.lift ?? 0;
-    ring.line = item.line ?? null;
+  addCourseItem(item, allowRepair, allowDoubleScore, allowWeapon) {
+    const z = this.courseDistance - item.at;
+    const { kind, lane } = item;
+    if (kind === "block") this.addEntity("obstacle", lane, z, item.variant).hop = item.hop ?? false;
+    else if (kind === "boost") this.addEntity(this.boostFull ? this.selectPickup("adaptive", allowRepair, allowDoubleScore, allowWeapon) : "overdrive", lane, z);
+    else if (kind === "extra") this.addEntity(allowRepair ? "repair" : allowWeapon ? "weapon" : "doubleScore", lane, z);
+    else if (kind === "pickup") this.addEntity(this.selectPickup(item.want ?? "adaptive", allowRepair, allowDoubleScore, allowWeapon), lane, z);
+    else if (kind === "tunnel") this.scheduleTunnel((item.ahead ?? 0) - z, item.length ?? 0);
+    else if (kind === "cliff") {
+      for (const side of [-1, 0, 1]) this.addEntity("gapRamp", side, z);
+      this.scheduleJumpGap(1.5 - z, CLIFF_LENGTH);
+    } else if (kind === "ring") {
+      const ring = this.addEntity("ring", lane, z);
+      ring.ringRotationPhase = -item.at * 0.12;
+      ring.baseY += item.lift ?? 0;
+      if (item.launchedAt !== void 0) ring.baseY += this.roadElevation(this.courseDistance - item.launchedAt) - this.roadElevation(z);
+      ring.line = item.line ?? null;
+    } else this.addEntity(kind, lane, z);
   }
   // True when this was the last ring of a line with none missed.
   collectLineRing(line) {
@@ -39361,75 +39671,14 @@ class ObstacleManager {
     this.lineProgress.set(line, collected);
     return collected === ((_a = this.course) == null ? void 0 : _a.getLineSize(line));
   }
-  spawnNextPatternRow(allowRepair, allowDoubleScore, allowWeapon) {
-    if (this.pendingRows.length === 0) this.queuePattern();
-    const row = this.pendingRows.shift();
-    if (!row) return;
-    const nextObstacleRow = row.obstacles.length > 0 ? this.rowCount + 1 : this.rowCount;
-    if (!this.spawnedGapRamp && nextObstacleRow >= this.gapRampRowTarget) {
-      for (const lane of [-1, 0, 1]) this.addEntity("gapRamp", lane);
-      this.scheduleJumpGap(-this.spawnZ + 1.5, JUMP_GAP_LENGTH);
-      this.spawnedGapRamp = true;
-      this.ringSpawnSuppressionTime = GAP_RAMP_RECOVERY_SECONDS;
-      this.rowCount++;
-      this.patternTimer = GAP_RAMP_RECOVERY_SECONDS;
-      return;
-    }
-    for (const lane of row.obstacles) this.addEntity("obstacle", lane);
-    if (row.obstacles.length > 0) this.rowCount++;
-    const jumpRow = this.rowCount - 3;
-    if (jumpRow > 0 && jumpRow <= 18 && jumpRow % 9 === 0 && this.rowCount > this.tunnelRow) {
-      this.tunnelRow = this.rowCount;
-      this.scheduleTunnel(-this.spawnZ + 145, jumpRow === this.gapRampRowTarget ? 288 : 422.4);
-    }
-    let spawnedRamp = false;
-    if (this.rowCount > 0 && this.rowCount % 9 === 0 && !row.reward) {
-      const openLanes = [-1, 0, 1].filter((lane) => !row.obstacles.includes(lane));
-      if (openLanes.length > 0) {
-        this.addEntity("ramp", openLanes[Math.floor(Math.random() * openLanes.length)], -2.8);
-        spawnedRamp = true;
-        this.ringSpawnSuppressionTime = Math.max(this.ringSpawnSuppressionTime, 1.25);
-      }
-    }
-    if (this.remainingPickupBudget > 0 && !spawnedRamp) {
-      if (row.reward) {
-        const kind = this.selectPickup(row.reward.kind, allowRepair, allowDoubleScore, allowWeapon);
-        this.addEntity(kind, row.reward.lane);
-        this.remainingPickupBudget--;
-      } else if (this.rowCount % 4 === 0) {
-        const openLanes = [-1, 0, 1].filter((lane) => !row.obstacles.includes(lane));
-        const pickupLane = openLanes[Math.floor(Math.random() * openLanes.length)];
-        const kind = this.selectPickup("adaptive", allowRepair, allowDoubleScore, allowWeapon);
-        this.addEntity(kind, pickupLane, -2.4);
-        this.remainingPickupBudget--;
-      }
-    }
-    const authoredBias = (row.interval - 1) * 0.3;
-    this.patternTimer = this.stageDefinition.rowCadence + authoredBias + Math.random() * 0.18;
-    if (this.pendingRows.length === 0) this.patternTimer += this.stageDefinition.patternGap;
-  }
-  queuePattern() {
-    const availableIds = this.stageDefinition.patternIds.filter((id2) => !this.recentPatternIds.includes(id2));
-    const pool = availableIds.length > 0 ? availableIds : this.stageDefinition.patternIds;
-    const id = pool[Math.floor(Math.random() * pool.length)];
-    const source = getPatternDefinition(id);
-    const mirror = Math.random() < 0.5 ? -1 : 1;
-    this.pendingRows = source.rows.map((row) => ({
-      ...row,
-      obstacles: row.obstacles.map((lane) => lane * mirror),
-      reward: row.reward ? { ...row.reward, lane: row.reward.lane * mirror } : void 0
-    }));
-    this.recentPatternIds.push(id);
-    if (this.recentPatternIds.length > 2) this.recentPatternIds.shift();
-  }
   selectPickup(requested, allowRepair, allowDoubleScore, allowWeapon) {
-    const available = ["overdrive"];
+    const available = this.boostFull ? [] : ["overdrive"];
     if (allowRepair) available.push("repair");
-    if (allowDoubleScore) available.push("doubleScore");
+    if (allowDoubleScore || available.length === 0) available.push("doubleScore");
     if (allowWeapon) available.push("weapon", "weapon");
     if (!this.magnet) available.push("magnet");
     let selected;
-    if (!this.spawnedOverdrive && this.pickupSpawnCount >= 2) {
+    if (!this.spawnedOverdrive && !this.boostFull && this.pickupSpawnCount >= 2) {
       selected = "overdrive";
     } else if (requested !== "adaptive" && available.includes(requested)) {
       selected = requested;
@@ -39459,47 +39708,10 @@ class ObstacleManager {
     }
     return selected;
   }
-  selectRingLane(playerX, playerZ) {
-    const relativeX = playerX - this.roadOffset(playerZ);
-    const playerLane = THREE.MathUtils.clamp(Math.round(relativeX / this.laneWidth), -1, 1);
-    let highestScore = -Infinity;
-    let selectedLane = 0;
-    for (const lane of [-1, 0, 1]) {
-      const laneDistance = Math.abs(lane - playerLane);
-      const score = (lane === playerLane ? 0 : 2) + (laneDistance === 1 ? 0.8 : 0) + (lane === this.lastRingLane ? 0 : 0.65) + Math.random() * 0.3;
-      if (score > highestScore) {
-        highestScore = score;
-        selectedLane = lane;
-      }
-    }
-    return selectedLane;
-  }
-  canSpawnRingCluster() {
-    const maxRingCount = RING_CLUSTER_MIN_SIZE + RING_CLUSTER_SIZE_VARIATION - 1;
-    const halfLength = (maxRingCount - 1) * RING_SPACING * 0.5;
-    const minZ = this.spawnZ - halfLength - RING_ROW_CLEARANCE;
-    const maxZ = this.spawnZ + halfLength + RING_ROW_CLEARANCE;
-    return !this.entities.some((entity) => entity.object.position.z >= minZ && entity.object.position.z <= maxZ);
-  }
-  addRingCluster(lane) {
-    const count2 = RING_CLUSTER_MIN_SIZE + Math.floor(Math.random() * RING_CLUSTER_SIZE_VARIATION);
-    const firstOffset = (count2 - 1) * RING_SPACING * 0.5;
-    const phase = Math.random() * Math.PI * 2;
-    const groupRate = 0.96 + Math.random() * 0.08;
-    for (let index = 0; index < count2; index++) {
-      const sequenceOffset = count2 > 1 ? index / (count2 - 1) - 0.5 : 0;
-      this.addEntity("ring", lane, firstOffset - index * RING_SPACING, {
-        phase: phase - index * RING_PHASE_STEP,
-        rate: groupRate * (1 + sequenceOffset * 0.024)
-      });
-    }
-    this.lastRingLane = lane;
-    this.ringSpawnTimer = RING_SPAWN_INTERVAL_MIN + Math.random() * RING_SPAWN_INTERVAL_VARIATION;
-  }
-  addEntity(kind, lane, zOffset = 0, ringAnimation, variant = this.rowCount % 5, poolKey = kind === "obstacle" ? `obstacle:${this.obstacleStyle()}:${variant}` : kind) {
+  addEntity(kind, lane, z, variant = 0) {
+    const poolKey = kind === "obstacle" ? `obstacle:${this.obstacleStyle()}:${variant}` : kind;
     const object = this.acquireEntity(kind, variant, poolKey);
-    const z = this.spawnZ + zOffset;
-    const baseY = kind === "obstacle" ? 0.76 : kind === "ramp" || kind === "gapRamp" ? 0.02 : kind === "ring" ? RING_HEIGHT : kind === "bigRing" ? BIG_RING_HEIGHT : ITEM_HEIGHT;
+    const baseY = kind === "obstacle" ? 0.76 : kind === "ramp" || kind === "gapRamp" ? 0.02 : kind === "ring" ? RING_HEIGHT : ITEM_HEIGHT;
     object.position.set(lane * this.laneWidth + this.roadOffset(z), baseY + this.roadElevation(z), z);
     object.rotation.y = -this.roadHeading(z);
     this.scene.add(object);
@@ -39525,8 +39737,7 @@ class ObstacleManager {
       spawnMaterials: this.prepareSpawnFade(object),
       item: findItemParts(object),
       ringRotor: object.getObjectByName("ring_rotor") ?? null,
-      ringRotationPhase: (ringAnimation == null ? void 0 : ringAnimation.phase) ?? 0,
-      ringRotationRate: (ringAnimation == null ? void 0 : ringAnimation.rate) ?? 1,
+      ringRotationPhase: 0,
       rampArrowGlow: rampArrowGlow instanceof THREE.Mesh ? rampArrowGlow : null,
       rotor: object.getObjectByName("obstacle_rotor") ?? null,
       line: null,
@@ -39754,7 +39965,7 @@ class ObstacleManager {
       pooled.scale.copy(pooled.userData.poolScale);
       return pooled;
     }
-    if (poolKey === ROUTE_RING_POOL) {
+    if (kind === "ring") {
       const ring = this.instantiateTemplate(this.getItemTemplate("ring"));
       ring.traverse((child) => {
         child.castShadow = false;
@@ -40539,47 +40750,8 @@ class ObstacleManager {
     return group;
   }
   buildItem(kind) {
-    if (kind === "ring") return this.buildRing();
-    if (kind === "bigRing") {
-      const big = this.buildRing();
-      big.scale.setScalar(2);
-      return big;
-    }
+    if (kind === "ring") return createRing();
     return buildItemModel(kind);
-  }
-  buildRing() {
-    const group = new THREE.Group();
-    group.name = "road_ring";
-    const rotor = new THREE.Group();
-    rotor.name = "ring_rotor";
-    const gold = new THREE.MeshStandardMaterial({
-      color: 16099604,
-      emissive: 8139008,
-      emissiveIntensity: 0.72,
-      metalness: 0.76,
-      roughness: 0.24
-    });
-    const body = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.115, 8, 24), gold);
-    body.name = "ring_body";
-    const highlightMaterial = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(3.6, 2.35, 0.72),
-      transparent: true,
-      opacity: 0.88,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      toneMapped: false
-    });
-    const highlight = new THREE.Mesh(
-      new THREE.TorusGeometry(0.46, 0.032, 5, 10, Math.PI * 0.58),
-      highlightMaterial
-    );
-    highlight.name = "ring_highlight";
-    highlight.position.z = 0.105;
-    highlight.rotation.z = 0.72;
-    rotor.add(body, highlight);
-    group.add(rotor);
-    group.scale.setScalar(1.08);
-    return group;
   }
   prepareSpawnFade(object) {
     const preparedMaterials = /* @__PURE__ */ new Set();
@@ -40931,7 +41103,7 @@ class ObstacleManager {
     this.spawning = false;
     this.clearProjectiles();
   }
-  reset(startSpawning = true, initialSpawnDelay = 0.35) {
+  reset(startSpawning = true) {
     while (this.entities.length) this.removeEntity(this.entities.length - 1);
     this.clearProjectiles();
     for (const shard of this.shards) {
@@ -40953,27 +41125,18 @@ class ObstacleManager {
       popup.sprite.removeFromParent();
     }
     this.scorePopups = [];
-    this.patternTimer = initialSpawnDelay;
-    this.pendingRows = [];
-    this.recentPatternIds = [];
-    this.remainingPickupBudget = this.stageDefinition.pickupBudget;
-    this.rowCount = 0;
     this.pickupSpawnCount = 0;
     this.spawnedOverdrive = false;
     this.lastPickupKind = null;
     this.samePickupStreak = 0;
-    this.ringSpawnTimer = 0.55;
-    this.ringSpawnSuppressionTime = 0;
-    this.lastRingLane = null;
-    this.gapRampRowTarget = Math.random() < 0.5 ? 9 : 18;
-    this.spawnedGapRamp = false;
-    this.tunnelRow = 0;
     this.nextFireSide = -1;
     this.course = null;
     this.courseDistance = 0;
     this.lineProgress.clear();
     this.playerHeight = 0;
     this.boostPull = false;
+    this.hopping = false;
+    this.flying = false;
     this.magnet = null;
     this.boostFull = false;
     this.spawning = startSpawning;
@@ -42850,10 +43013,12 @@ class Player {
     this.setInvulnerable(false);
   }
   jump(boosted = false, entrySpeedRatio = 1, extended = false, launchRoadElevation = 0) {
-    if (this.jumpActive || this.gapFallActive) return false;
+    if (this.jumpActive && !this.hopping || this.gapFallActive) return false;
+    const height = this.hopping ? Math.max(0.02, this.jumpClearance) : 0.02;
+    this.hopping = false;
     this.jumpActive = true;
-    this.jumpHeight = 0.02;
-    this.jumpClearance = 0.02;
+    this.jumpHeight = height;
+    this.jumpClearance = height;
     this.jumpLaunchRoadElevation = launchRoadElevation;
     this.jumpPeakHeight = this.jumpHeight;
     this.jumpAirTime = 0;
@@ -42867,7 +43032,7 @@ class Player {
     return true;
   }
   hop(launchRoadElevation = 0) {
-    if (!this.jump(false, 0.75, false, launchRoadElevation)) return false;
+    if (this.jumpActive || !this.jump(false, 0.75, false, launchRoadElevation)) return false;
     this.hopping = true;
     this.jumpVelocity = HOP.velocity;
     this.jumpInitialVelocity = HOP.velocity;
@@ -43179,7 +43344,7 @@ class EngineSound {
     const acceleration = (state.speed - this.lastSpeed) / delta;
     const boost = clamp(state.boost, 0, 1);
     const airborne = clamp(state.airborne, 0, 1);
-    const turn = clamp(state.steering, 0, 1);
+    const turn2 = clamp(state.steering, 0, 1);
     const fast = clamp(state.speed / 110, 0, 1.25);
     this.surge *= Math.exp(-2.6 * delta);
     this.slam *= Math.exp(-5 * delta);
@@ -43192,7 +43357,7 @@ class EngineSound {
     this.lastAirborne = airborne;
     const { load, surge, slam } = this;
     const drift = Math.sin(now * 7.3) * 0.5 + Math.sin(now * 11.9 + 1) * 0.3 + Math.sin(now * 2.1) * 0.4;
-    const pitch = (35 + 36 * (1 - Math.exp(-state.speed / 62)) + Math.max(0, state.speed - 90) * 0.2) * (1 + boost * 0.1 + surge * 0.14) * (1 - turn * 0.06) * (1 + airborne * 0.13) * (1 - slam * 0.16) * lerp(1, 0.42, smoothstep(state.exit, 0.2, 1)) * (1 + drift * 4e-3);
+    const pitch = (35 + 36 * (1 - Math.exp(-state.speed / 62)) + Math.max(0, state.speed - 90) * 0.2) * (1 + boost * 0.1 + surge * 0.14) * (1 - turn2 * 0.06) * (1 + airborne * 0.13) * (1 - slam * 0.16) * lerp(1, 0.42, smoothstep(state.exit, 0.2, 1)) * (1 + drift * 4e-3);
     const glide = (parameter, value, seconds) => parameter.setTargetAtTime(value, now, seconds);
     glide(this.center.frequency, pitch, 0.05);
     glide(this.left.frequency, pitch, 0.05);
@@ -43201,14 +43366,14 @@ class EngineSound {
     glide(this.deep.frequency, pitch, 0.05);
     glide(this.deepGain.gain, 0.2 - airborne * 0.12 + slam * 0.35, 0.05);
     glide(this.upperGain.gain, 0.2 + boost * 0.34 + airborne * 0.2, 0.07);
-    glide(this.core.frequency, 320 + fast * 440 + load * 460 + boost * 1500 + surge * 2200 + turn * 420 + airborne * 700, 0.05);
-    glide(this.vowel.frequency, 330 + fast * 130 + boost * 260 + turn * 160 + airborne * 300, 0.06);
+    glide(this.core.frequency, 320 + fast * 440 + load * 460 + boost * 1500 + surge * 2200 + turn2 * 420 + airborne * 700, 0.05);
+    glide(this.vowel.frequency, 330 + fast * 130 + boost * 260 + turn2 * 160 + airborne * 300, 0.06);
     glide(this.growl.frequency, 4.2 + fast * 4.5 + boost * 4, 0.1);
     glide(this.growlCore.gain, 560 + boost * 200, 0.1);
     glide(this.growlVowel.gain, 60 + boost * 90, 0.1);
     glide(this.growlBody.gain, 0.13 + boost * 0.09, 0.1);
     glide(this.body.gain, 0.72 + load * 0.4 + surge * 0.4, 0.05);
-    glide(this.airGain.gain, 0.03 + fast * 0.05 + boost * 0.09 + turn * 0.05 + airborne * 0.09, 0.06);
+    glide(this.airGain.gain, 0.03 + fast * 0.05 + boost * 0.09 + turn2 * 0.05 + airborne * 0.09, 0.06);
     glide(this.airTone.frequency, 900 + fast * 900 + boost * 900 + airborne * 1200, 0.08);
     const tunnel = clamp(state.tunnel, 0, 1);
     glide(this.echo.gain, tunnel * ECHO_LEVEL, 0.09);
@@ -43218,7 +43383,7 @@ class EngineSound {
     glide(this.flameGain.gain, flame, 0.04);
     glide(this.flameFlutter.gain, flame * 0.3, 0.04);
     glide(this.flameTone.frequency, 1400 + boost * 500 + surge * 900, 0.05);
-    const swell = (0.62 + 0.3 * smoothstep(state.speed, 8, 75)) * (1 + boost * 0.28 + surge * 0.5 + slam * 0.25 + turn * 0.06 - airborne * 0.12);
+    const swell = (0.62 + 0.3 * smoothstep(state.speed, 8, 75)) * (1 + boost * 0.28 + surge * 0.5 + slam * 0.25 + turn2 * 0.06 - airborne * 0.12);
     const receding = lerp(1, 0.13, smoothstep(state.exit, 0.3, 1)) * clamp(state.tail, 0, 1);
     glide(this.output.gain, state.active ? swell * receding * state.level * ENGINE_LEVEL : 0, state.active ? 0.05 : 0.03);
   }
@@ -43882,11 +44047,11 @@ class GameAudio {
     thump.stop(now + 0.25);
   }
   // A finished line or a big RING: a quick chord upward over a struck bell.
-  playRingReward(line) {
+  playRingReward() {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const mixVolume = this.volume * this.sfxMixBoost * RING_VOLUME;
-    const notes = line ? [0, 4, 7, 12, 16] : [0, 7, 12];
+    const notes = [0, 4, 7, 12, 16];
     notes.forEach((semitone, index) => {
       const start = context.currentTime + index * 0.052;
       const last = index === notes.length - 1;
@@ -43905,7 +44070,7 @@ class GameAudio {
       }
     });
   }
-  playRingPickup(longLine = false) {
+  playRingPickup() {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const now = context.currentTime;
@@ -43913,7 +44078,7 @@ class GameAudio {
       this.ringPitchStep = 0;
       this.nextRingToneAt = now;
     } else {
-      this.ringPitchStep = !longLine && this.ringPitchStep >= RING_SCALE.length - 1 ? RING_SCALE.length - 2 : this.ringPitchStep + 1;
+      this.ringPitchStep++;
     }
     this.lastRingPickupAt = now;
     if (this.nextRingToneAt > now + 0.08) return;
@@ -44915,7 +45080,7 @@ class Game {
     __publicField(this, "landingGuardTime", 0);
     __publicField(this, "stageClearSaid", false);
     __publicField(this, "magnetTime", 0);
-    // Boosts in hand, and how far the RINGs have filled the next slot. Trial only.
+    // Boosts in hand, and how far the RINGs have filled the next slot.
     __publicField(this, "boostStock", 0);
     __publicField(this, "boostCharge", 0);
     __publicField(this, "chargeGauge", new ChargeGauge());
@@ -44966,7 +45131,7 @@ class Game {
       boost: () => this.useBoost(),
       canJump: () => {
         var _a;
-        return this.course === "route" && ((_a = this.lesson) == null ? void 0 : _a.canJump()) !== false;
+        return ((_a = this.lesson) == null ? void 0 : _a.canJump()) !== false;
       }
     }));
     __publicField(this, "onSnapshot");
@@ -45029,7 +45194,7 @@ class Game {
       if (!this.isRunning) return;
       const moveLeft = event.key === "ArrowLeft" || event.key === "a" || event.key === "A";
       const moveRight = event.key === "ArrowRight" || event.key === "d" || event.key === "D";
-      if (this.course === "route" && this.status !== "ready") {
+      if (this.status !== "ready") {
         const jumps = event.key === " ";
         if (jumps || event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
           if (this.status === "cleared" || this.status === "gameover") return;
@@ -45190,7 +45355,13 @@ class Game {
           }
         }
         const scoreMultiplier = this.scoreMultiplierTime > 0 ? 2 : 1;
-        if (this.course === "route") this.obstacleManager.setRouteState(this.boostStock >= BOOST_STOCK_MAX, this.overdriveTime > 0, this.camera.position);
+        this.obstacleManager.setDriveState({
+          boostFull: this.boostStock >= BOOST_STOCK_MAX,
+          boosting: this.overdriveTime > 0,
+          hopping: this.player.isHopping(),
+          flying: this.player.isJumpActive() && !this.player.isHopping(),
+          eye: this.camera.position
+        });
         this.updateMagnet(delta);
         const breaksThrough = this.overdriveTime > 0 || this.boostGraceTime > 0 || this.landingGuardTime > 0;
         for (const event of this.obstacleManager.update(delta, this.currentSpeed, this.player.getX(), breaksThrough, this.hp < this.spec.hull, this.scoreMultiplierTime <= 0, this.weaponTime <= 0, previousPlayerX, scoreMultiplier, this.player.isAirborne())) {
@@ -45207,7 +45378,7 @@ class Game {
           this.routeTunnels++;
         }
         const finishTimeRemaining = Math.max(0, this.duration - this.elapsed);
-        if (this.course === "route" && finishTimeRemaining <= 1.9) this.obstacleManager.setSpawning(false);
+        if (finishTimeRemaining <= 1.9) this.obstacleManager.setSpawning(false);
         if (finishTimeRemaining <= FINISH_ROUTE_PREPARE_SECONDS) {
           this.environment.prepareFinishRoute(FINISH_ROUTE_PREVIEW_DISTANCE);
         }
@@ -45278,7 +45449,7 @@ class Game {
               this.currentSpeed = this.spec.launchSpeed[this.upgrades.drive] * 2 + 2;
               this.message = "GO!";
               this.messageTime = 0.9;
-              this.obstacleManager.reset(true, 1.35);
+              this.obstacleManager.reset(true);
               this.audio.playCountdown(true);
               this.audio.callOut("LET'S GO");
             }
@@ -45333,7 +45504,7 @@ class Game {
       this.camera.updateMatrixWorld();
       this.chargeGauge.update(
         delta,
-        this.course === "route" && (this.status === "countdown" || this.status === "running") && ((_a = this.lesson) == null ? void 0 : _a.showsGauge()) !== false,
+        (this.status === "countdown" || this.status === "running") && ((_a = this.lesson) == null ? void 0 : _a.showsGauge()) !== false,
         this.boostStock,
         this.boostCharge,
         this.ship,
@@ -45502,11 +45673,11 @@ class Game {
       Math.max(1, Math.floor(height * this.renderPixelRatio * this.bloomScale))
     );
   }
-  // Trial controls, from the keys or the buttons on screen.
+  // From the keys, a swipe or the buttons on screen.
   jump() {
     var _a;
     void this.audio.unlock();
-    if (this.course !== "route" || this.status !== "running" || ((_a = this.lesson) == null ? void 0 : _a.canJump()) === false) return;
+    if (this.status !== "running" || ((_a = this.lesson) == null ? void 0 : _a.canJump()) === false) return;
     this.jumpBufferTime = JUMP_BUFFER_SECONDS;
   }
   // The page's gauge under the ship; see ChargeGauge.
@@ -45516,13 +45687,13 @@ class Game {
   useBoost() {
     var _a;
     void this.audio.unlock();
-    if (this.course !== "route" || this.status !== "running" || this.boostStock === 0 || ((_a = this.lesson) == null ? void 0 : _a.canBoost()) === false) return;
+    if (this.status !== "running" || this.boostStock === 0 || ((_a = this.lesson) == null ? void 0 : _a.canBoost()) === false) return;
     this.boostStock--;
     this.overdriveTime += this.getBoostSeconds();
     this.kickOffBoost();
     this.boostLaunchTime = 0.44;
     this.player.igniteBoost();
-    this.launchBurst(false);
+    this.launchBurst();
     this.audio.playRampLaunch(true);
     this.message = "BOOST ON";
     this.messageTime = 0.9;
@@ -45533,15 +45704,14 @@ class Game {
     this.impactBlur.blow(this.player.mesh.position, 2.8, 0.034, 0.26, true);
   }
   // The blur starts far down the road and runs out past the camera as the car leaps ahead.
-  launchBurst(pickedUp) {
+  launchBurst() {
     const { x, y, z } = this.player.mesh.position;
-    this.itemBursts.launch(pickedUp);
+    this.itemBursts.launch();
     this.impactBlur.blow(this.launchPoint.set(x * 0.5, y + 1.2, z - 40), 24, 0.1, 0.42);
   }
-  // Boosts in hand, on the trial, are shorter than the ones picked up; both keep the same share.
+  // One charge of the gauge. A vehicle that is specified to boost longer keeps its share.
   getBoostSeconds() {
-    const pickedUp = this.spec.boostSeconds[this.upgrades.boost];
-    return this.course === "route" ? pickedUp * BOOST_USE_SECONDS / OVERDRIVE_DURATION : pickedUp;
+    return this.spec.boostSeconds[this.upgrades.boost] * BOOST_USE_SECONDS / OVERDRIVE_DURATION;
   }
   kickOffBoost() {
     this.speedRecoveryTime = 0;
@@ -45679,21 +45849,9 @@ class Game {
       return;
     }
     if (event === "overdrive") {
-      if (this.course === "route") {
-        this.collectBurst("overdrive");
-        this.addScore(200, "pickup");
-        this.gainBoostCharge(1);
-        return;
-      }
-      this.launchBurst(true);
-      this.overdriveTime = this.getBoostSeconds();
-      this.kickOffBoost();
+      this.collectBurst("overdrive");
       this.addScore(200, "pickup");
-      this.player.igniteBoost();
-      this.audio.playPickup("overdrive");
-      this.audio.callOut("BOOST");
-      this.message = "BOOST ON";
-      this.messageTime = 1.2;
+      this.gainBoostCharge(1);
       return;
     }
     if (event === "weapon") {
@@ -45719,29 +45877,17 @@ class Game {
     }
     if (event === "ring") {
       this.ringsCollected++;
-      this.audio.playRingPickup(this.course === "route");
-      if (this.course === "route") {
-        this.addScore(ROUTE_RING_SCORE, "pickup");
-        this.gainBoostCharge(this.lesson ? this.lesson.getRingCharge() : 1 / BOOST_RINGS_PER_SLOT);
-      }
-      return;
-    }
-    if (event === "bigRing") {
-      this.itemBursts.reward(true);
-      this.impactBlur.blow(this.player.mesh.position, 2.6, 0.03, 0.24, true);
-      this.ringsCollected += ROUTE_BIG_RING_VALUE;
-      this.audio.playRingReward(false);
-      this.message = `RING +${ROUTE_BIG_RING_VALUE}`;
-      this.messageTime = 0.7;
-      this.addScore(ROUTE_RING_SCORE * ROUTE_BIG_RING_VALUE, "pickup");
-      this.gainBoostCharge(ROUTE_BIG_RING_VALUE / BOOST_RINGS_PER_SLOT);
+      this.audio.playRingPickup();
+      const onRoute = this.course === "route";
+      this.addScore(onRoute ? ROUTE_RING_SCORE : STAGE_RING_SCORE, "pickup");
+      this.gainBoostCharge(this.lesson ? this.lesson.getRingCharge() : 1 / (onRoute ? BOOST_RINGS_PER_SLOT : STAGE_RINGS_PER_SLOT));
       return;
     }
     if (event === "lineBonus") {
-      this.itemBursts.reward(false);
+      this.itemBursts.reward();
       this.ringsCollected += ROUTE_LINE_BONUS;
       this.linesCompleted++;
-      this.audio.playRingReward(true);
+      this.audio.playRingReward();
       this.message = `LINE +${ROUTE_LINE_BONUS}`;
       this.messageTime = 0.9;
       return;
@@ -46020,7 +46166,7 @@ class Game {
     if (before.step !== "charge") {
       this.message = now.finished ? "SMASHED IT!" : now.index === before.index ? "NICE!" : "GOT IT!";
       this.messageTime = 0.8;
-      this.audio.playRingReward(true);
+      this.audio.playRingReward();
     }
     this.publishSnapshot();
   }
