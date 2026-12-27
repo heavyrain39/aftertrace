@@ -19226,6 +19226,14 @@ function ActionButton({ action, className, label, onAct, children }) {
     }
   );
 }
+const WING = "0.8,4.1 17,0 34,4.3 32.8,8.6 17,4.6 0,8.6";
+const GLOWS = [["wide", "#1f8dff", 5, 2.2], ["near", "#a9e2ff", 1.6, 0.9]];
+function ChargeGlow() {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "charge-glow", viewBox: "0 0 34 8.6", children: GLOWS.map(([name, color, spread, blur]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("g", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("filter", { id: `charge-glow-${name}`, filterUnits: "userSpaceOnUse", x: "-20", y: "-20", width: "74", height: "50", children: /* @__PURE__ */ jsxRuntimeExports.jsx("feGaussianBlur", { stdDeviation: blur }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("polygon", { points: WING, fill: color, stroke: color, strokeWidth: spread, filter: `url(#charge-glow-${name})` })
+  ] }, name)) });
+}
 const SPEED_BAR_FULL = 135;
 const LAST_SECONDS = 10;
 function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore, onJump, onBoost, chargeGaugeRef, onAnnounce, onHurry, onExit, onRetry, onNextStage, onTrial }) {
@@ -19266,7 +19274,10 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cx("ui hud", lesson && "hud--lesson", snapshot.damageFlash && "hud--hit", isBoosted && "hud--boosted"), style: worldStyle(snapshot.stage), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hud-hit", "aria-hidden": "true" }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "charge", ref: chargeGaugeRef, "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "charge-wing", children: Array.from({ length: BOOST_STOCK_MAX }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--index": index } }, index)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "charge-wing", children: [
+        Array.from({ length: BOOST_STOCK_MAX }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { "--index": index } }, index)),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ChargeGlow, {})
+      ] }),
       lesson && !lesson.finished && (lesson.step === "charge" || lesson.step === "boost" && snapshot.boostStock > 0) && /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "charge-tag", children: lesson.step === "charge" ? "BOOST GAUGE" : "BOOST READY" }, lesson.step)
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hud-progress", "aria-hidden": "true", style: { "--progress": progress }, children: [
@@ -19335,7 +19346,7 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
         ActionButton,
         {
           action: "boost",
-          className: cx(snapshot.boostStock > 0 && !isBoosted && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
+          className: cx(snapshot.boostStock > 0 && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
           label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
           onAct: onBoost,
           children: [
@@ -21787,7 +21798,8 @@ class ChargeGauge {
       this.spent = Math.max(this.spent, this.stock);
       this.spendHold = SPEND_HOLD_SECONDS;
     } else if (this.stock >= 0 && stock > this.stock) {
-      this.lightUp(element, stock - 1);
+      this.play(element.querySelectorAll("i")[stock - 1], "is-lit");
+      this.play(element.querySelector(".charge-wing"), "is-charged");
     }
     this.stock = stock;
     if (this.spendHold > 0) this.spendHold -= delta;
@@ -21800,13 +21812,12 @@ class ChargeGauge {
     element.classList.toggle("is-empty", stock === 0);
     element.classList.toggle("is-full", stock >= BOOST_STOCK_MAX);
   }
-  // Starts the slot's own animation over, even if the last one has not finished.
-  lightUp(element, index) {
-    const slot = element.querySelectorAll("i")[index];
-    if (!slot) return;
-    slot.classList.remove("is-lit");
-    void slot.offsetWidth;
-    slot.classList.add("is-lit");
+  // Starts a one-off animation over, even if the last one has not finished.
+  play(target2, name) {
+    if (!(target2 instanceof HTMLElement)) return;
+    target2.classList.remove(name);
+    void target2.offsetWidth;
+    target2.classList.add(name);
   }
 }
 const KEY_LIGHT_POSITION = new THREE.Vector3(-3, 8, 5);
@@ -44733,8 +44744,8 @@ class GameAudio {
     thump.start(now);
     thump.stop(now + 0.25);
   }
-  // A charge of the boost gauge has filled: two bright bells, the second left ringing, over a
-  // swell that rises and sinks with the glow on the ship. A third bell says the gauge is full.
+  // A charge of the boost gauge has filled: two bright bells, the second left ringing. A
+  // third says the gauge is full. The swell that goes with it is light only, on the gauge and the ship.
   playBoostCharged(full) {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
@@ -44756,31 +44767,6 @@ class GameAudio {
         bell.stop(start + length * share + 0.01);
       }
     });
-    const peak = now + 0.23;
-    const end = now + 0.95;
-    const swell = context.createGain();
-    swell.gain.setValueAtTime(1e-4, now);
-    swell.gain.exponentialRampToValueAtTime(0.24 * mixVolume, peak);
-    swell.gain.exponentialRampToValueAtTime(0.09 * mixVolume, now + 0.55);
-    swell.gain.exponentialRampToValueAtTime(8e-4, end);
-    const filter = context.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.Q.value = 3;
-    filter.frequency.setValueAtTime(140, now);
-    filter.frequency.exponentialRampToValueAtTime(1500, peak);
-    filter.frequency.exponentialRampToValueAtTime(220, end);
-    filter.connect(swell).connect(context.destination);
-    for (const detune of [-9, 9]) {
-      const hum = context.createOscillator();
-      hum.type = "sawtooth";
-      hum.detune.value = detune;
-      hum.frequency.setValueAtTime(62, now);
-      hum.frequency.exponentialRampToValueAtTime(124, peak);
-      hum.frequency.exponentialRampToValueAtTime(82, end);
-      hum.connect(filter);
-      hum.start(now);
-      hum.stop(end);
-    }
   }
   // A finished line or a big RING: a quick chord upward over a struck bell.
   playRingReward() {
@@ -46538,9 +46524,8 @@ class Game {
     var _a;
     void this.audio.unlock();
     if (this.status !== "running" || this.boostStock === 0 || ((_a = this.lesson) == null ? void 0 : _a.canBoost()) === false) return;
-    if (this.overdriveTime > 0) return;
     this.boostStock--;
-    this.overdriveTime = this.getBoostSeconds();
+    this.overdriveTime += this.getBoostSeconds();
     this.kickOffBoost();
     this.boostLaunchTime = 0.44;
     this.player.igniteBoost();
@@ -46593,7 +46578,7 @@ class Game {
     this.magnetTime = Math.max(0, this.magnetTime - delta);
     this.obstacleManager.setMagnet(this.magnetTime > 0 ? MAGNET_FIELDS[this.upgrades.magnet] : null, this.player.getJumpHeight());
   }
-  // Only a boost item fills a charge. It rings and swells, in the ears and over the ship. The
+  // Only a boost item fills a charge. It rings, and the gauge and the ship swell with light. The
   // word is kept for the moment one is set off, so the two cannot be mixed up.
   gainBoostCharge() {
     if (this.boostStock >= BOOST_STOCK_MAX) return;

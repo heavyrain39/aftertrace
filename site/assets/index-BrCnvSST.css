@@ -3296,6 +3296,33 @@ button:disabled {
   animation: .9s ease-out slot-flash;
 }
 
+.charge-wing {
+  isolation: isolate;
+}
+
+.charge-glow {
+  z-index: -1;
+  opacity: 0;
+  will-change: opacity;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.charge-wing.is-charged {
+  animation: 1.05s linear gauge-swell;
+}
+
+.charge-wing.is-charged:before {
+  animation: 1.05s linear gauge-rim;
+}
+
+.is-charged .charge-glow {
+  animation: 1.05s linear gauge-glow;
+}
+
 .is-full .charge-wing i:before {
   background: var(--boost);
 }
@@ -4194,6 +4221,44 @@ body:has(.stage-veil--shown) :is(.hud-action, .hud-speed) {
 @keyframes slot-flash {
   0%, 25% {
     opacity: 1;
+  }
+}
+
+@keyframes gauge-swell {
+  0% {
+    animation-timing-function: cubic-bezier(.3, 0, .2, 1);
+    transform: none;
+  }
+
+  24% {
+    animation-timing-function: cubic-bezier(.4, 0, .6, 1);
+    transform: scale(1.42);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes gauge-glow {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(.3, 0, .2, 1);
+  }
+
+  24% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(.4, 0, .7, 1);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes gauge-rim {
+  24%, 38% {
+    background: color-mix(in srgb, var(--boost) 45%, white);
   }
 }
 
