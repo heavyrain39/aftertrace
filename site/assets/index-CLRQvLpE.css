@@ -2991,6 +2991,12 @@ button:disabled {
   bottom: 9%;
 }
 
+@container (max-aspect-ratio: 99 / 100) {
+  .hud--lesson:has(.hud-action) .hud-steer {
+    bottom: calc(var(--u) * 35);
+  }
+}
+
 .lesson-count small {
   margin-bottom: calc(var(--u) * 2.6);
   align-self: flex-end;
@@ -3112,7 +3118,7 @@ button:disabled {
   top: calc(var(--u) * 14.5);
   background: var(--boost);
   color: var(--ink);
-  font-size: max(12px, calc(var(--u) * 4.6));
+  font-size: max(12px, calc(var(--u) * 4.1));
   white-space: nowrap;
   padding: .24em .7em .3em;
   animation: .42s ease-in-out infinite alternate lesson-point;
@@ -4893,16 +4899,26 @@ body:has(.stage-veil--shown) :is(.hud-action, .hud-speed) {
     top: auto;
     bottom: calc(var(--u) * .8);
     left: calc(var(--u) * 20);
+    font-size: max(12px, calc(var(--u) * 4.6));
     --point-x: 1.4;
     --point-y: 0;
     translate: none;
   }
 
-  .charge-tag:before {
+  .charge-tag:before, .hud-action--boost .lesson-spot:before {
     clip-path: polygon(0 50%, 100% 0, 100% 100%);
     width: .55em;
     height: 1.1em;
     inset: 50% calc(100% - 1px) auto auto;
+    translate: 0 -50%;
+  }
+
+  .hud-action--boost .lesson-spot {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + var(--u) * 3);
+    --point-x: 1.4;
+    --point-y: 0;
     translate: 0 -50%;
   }
 
