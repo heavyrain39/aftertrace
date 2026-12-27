@@ -12941,10 +12941,10 @@ const SHIP_PAINTS = {
   midnight: { name: "MIDNIGHT NEON", swatch: ["#0F2C6C", "#0A1026", "#FF4AA0"], price: 2100, glow: 16730788, neon: 2.6 },
   ice: { name: "MIDNIGHT ICE", swatch: ["#0F2C6C", "#0A1026", "#7CC4FF"], price: 2100, glow: 9425151, neon: 2.6 },
   amber: { name: "AMBER NIGHT", swatch: ["#F6B800", "#1F1D29"], price: 2100, glow: 16760896 },
-  beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#A85A1C"], price: 7e3, glow: 3538864, plated: true, whiteHot: true }
+  beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#C8861F"], price: 7e3, glow: 3538864, plated: true, whiteHot: true }
 };
 const PAINT_IDS = Object.keys(SHIP_PAINTS);
-const REVISION = "1.1";
+const REVISION = "1.2";
 const HULL = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
 const LIGHTS = /* @__PURE__ */ new Set(["emissive_cyan"]);
 const LIGHT_GAIN = 2.6;
@@ -17442,12 +17442,12 @@ class Turntable {
   release() {
     for (const model of this.models.values()) void model.then((loaded) => {
       var _a;
-      const { turn: turn2 } = loaded;
-      wearPaint(turn2, "factory", null, true);
+      const { turn } = loaded;
+      wearPaint(turn, "factory", null, true);
       (_a = loaded.coat) == null ? void 0 : _a.dispose();
       loaded.paint = null;
-      turn2.removeFromParent();
-      turn2.traverse((child) => {
+      turn.removeFromParent();
+      turn.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return;
         child.geometry.dispose();
         for (const material of [child.material].flat()) {
@@ -17468,12 +17468,12 @@ class Turntable {
       if (!root) throw new Error(`${ship} has no root node`);
       root.removeFromParent();
       root.rotation.x = Math.PI / 2;
-      const turn2 = new THREE.Group();
-      turn2.add(root);
-      turn2.updateMatrixWorld(true);
+      const turn = new THREE.Group();
+      turn.add(root);
+      turn.updateMatrixWorld(true);
       const points = [];
       const meshes = [];
-      turn2.traverse((child) => {
+      turn.traverse((child) => {
         if (child instanceof THREE.Mesh) meshes.push(child);
       });
       const total = meshes.reduce((sum, mesh) => sum + mesh.geometry.getAttribute("position").count, 0);
@@ -17487,7 +17487,7 @@ class Turntable {
           }
         }
       }
-      return { turn: turn2, points, paint: "factory", dressed: Promise.resolve(), coat: null };
+      return { turn, points, paint: "factory", dressed: Promise.resolve(), coat: null };
     });
     model.catch(() => this.models.delete(ship));
     this.models.set(ship, model);
@@ -17547,8 +17547,8 @@ class Turntable {
     this.start = { zoom, x: (box.min.x + box.max.x) / 2 * zoom, y: (box.min.y + box.max.y) / 2 * zoom, elevation };
     this.aim(ELEVATION);
     let reach = 0;
-    for (let turn2 = 0; turn2 < 12; turn2++) {
-      const { min, max } = this.outline(turn2 / 12 * Math.PI * 2);
+    for (let turn = 0; turn < 12; turn++) {
+      const { min, max } = this.outline(turn / 12 * Math.PI * 2);
       reach = Math.max(reach, -min.x / picture, max.x / picture, -min.y, max.y);
     }
     this.endZoom = Math.min(zoom, 1 / reach);
@@ -23122,47 +23122,47 @@ class AbandonedCityEnvironmentKit {
   createSuccessionTree(side, lateral, z, height, variant) {
     const tree = new THREE.Group();
     tree.name = "abandoned_city_succession_tree";
-    const turn2 = wrapIndex$1(variant, 3);
-    const sway = turn2 === 1 ? -1 : 1;
+    const turn = wrapIndex$1(variant, 3);
+    const sway = turn === 1 ? -1 : 1;
     const x = side * lateral;
     const ground = GROUND_SURFACE_Y + 0.015;
     const root = new THREE.Vector3(x, ground, z);
     const collar = new THREE.Vector3(x + side * height * 0.012, ground + height * 0.08, z);
     const lower = new THREE.Vector3(
-      x + side * height * (0.025 + turn2 * 8e-3),
+      x + side * height * (0.025 + turn * 8e-3),
       ground + height * 0.34,
       z + sway * height * 0.025
     );
     const fork = new THREE.Vector3(
-      x - side * height * (0.012 + turn2 * 0.01),
+      x - side * height * (0.012 + turn * 0.01),
       ground + height * 0.63,
       z - sway * height * 0.02
     );
     const leader = new THREE.Vector3(
-      x + side * height * (0.06 + turn2 * 0.012),
+      x + side * height * (0.06 + turn * 0.012),
       ground + height,
-      z - sway * height * (0.07 - turn2 * 0.012)
+      z - sway * height * (0.07 - turn * 0.012)
     );
     const roadJoint = lower.clone().lerp(fork, 0.42);
     const roadTip = new THREE.Vector3(
-      x - side * height * (0.19 + turn2 * 0.025),
-      ground + height * (0.72 + turn2 * 0.025),
+      x - side * height * (0.19 + turn * 0.025),
+      ground + height * (0.72 + turn * 0.025),
       z + sway * height * 0.12
     );
     const outerTip = new THREE.Vector3(
-      x + side * height * (0.22 - turn2 * 0.025),
-      ground + height * (0.78 - turn2 * 0.02),
+      x + side * height * (0.22 - turn * 0.025),
+      ground + height * (0.78 - turn * 0.02),
       z - sway * height * 0.13
     );
     const rearTip = new THREE.Vector3(
       x + side * height * 0.035,
       ground + height * 0.83,
-      z - sway * height * (0.23 + turn2 * 0.015)
+      z - sway * height * (0.23 + turn * 0.015)
     );
     const frontTip = new THREE.Vector3(
       x - side * height * 0.045,
       ground + height * 0.76,
-      z + sway * height * (0.24 - turn2 * 0.012)
+      z + sway * height * (0.24 - turn * 0.012)
     );
     const roadTwigA = roadTip.clone().add(new THREE.Vector3(-side * height * 0.09, height * 0.09, sway * height * 0.035));
     const roadTwigB = roadTip.clone().add(new THREE.Vector3(side * height * 0.025, height * 0.07, -sway * height * 0.09));
@@ -23192,7 +23192,7 @@ class AbandonedCityEnvironmentKit {
       { start: collar, end: new THREE.Vector3(x, ground + 0.01, z + sway * height * 0.17), radius: height * 0.028 }
     ];
     this.addInstancedBranches(tree, branches, this.bark, 8);
-    const crownScale = 0.95 + turn2 * 0.05;
+    const crownScale = 0.95 + turn * 0.05;
     const lobe = (dx, dy, dz, sx, sy, sz, yaw) => ({
       x: x + side * height * dx,
       y: ground + height * dy,
@@ -23275,16 +23275,16 @@ class AbandonedCityEnvironmentKit {
     ];
     this.addInstancedBranches(group, branches, this.bark, 9);
     const leafLift = variant % 3 * 0.035;
-    const leaf = (anchor, dx, dy, dz, sx, sy, sz, turn2) => ({
+    const leaf = (anchor, dx, dy, dz, sx, sy, sz, turn) => ({
       x: anchor.x + side * dx,
       y: anchor.y + dy + leafLift,
       z: anchor.z + zSway * dz,
       sx,
       sy,
       sz,
-      rx: zSway * turn2 * 0.35,
-      ry: side * turn2,
-      rz: side * turn2 * 0.25
+      rx: zSway * turn * 0.35,
+      ry: side * turn,
+      rz: side * turn * 0.25
     });
     const lightLeaves = [
       leaf(leader, 0, 0.16, 0, 1.5, 0.95, 1.2, 0.08),
@@ -25161,7 +25161,7 @@ class CoastEnvironmentKit {
     ];
     for (const [index, spec] of specs.entries()) {
       if (wrapIndex(variant + index, 3) === 2) continue;
-      const block2 = this.addBox(
+      const block = this.addBox(
         group,
         spec.size,
         spec.size * 1.35,
@@ -25171,7 +25171,7 @@ class CoastEnvironmentKit {
         spec.y,
         spec.z
       );
-      block2.rotation.set(0.2 + index * 0.11, side * (0.35 + index * 0.29), side * 0.19);
+      block.rotation.set(0.2 + index * 0.11, side * (0.35 + index * 0.29), side * 0.19);
     }
   }
   createGuardrail(side, lateral, height) {
@@ -29767,12 +29767,12 @@ function buildDayPortal(builder, kit) {
     builder.box(kit.paleStone, side * x, 0, 0.5, 1.5, 0.9, 1.3);
     builder.box(kit.paleStone, side * x, 0.9, 0.45, 1.36, 0.12, 1.1);
     builder.casting = false;
-    for (let block2 = 0; block2 < 12; block2++) {
-      const tone = 0.92 + hash$3(block2 * 3.9 + side * x) * 0.16;
+    for (let block = 0; block < 12; block++) {
+      const tone = 0.92 + hash$3(block * 3.9 + side * x) * 0.16;
       builder.tint = { r: tone, g: tone, b: tone * 0.98 };
-      const y = 1.02 + block2 * 0.82;
-      const half = block2 % 2 ? 0.55 : 0.61;
-      addStone(builder, kit.paleStone, [[side * x - half, y + 0.01], [side * x + half, y + 0.01], [side * x + half, y + 0.81], [side * x - half, y + 0.81]], 0.12, block2 % 2 ? 0.78 : 0.86, 0.04);
+      const y = 1.02 + block * 0.82;
+      const half = block % 2 ? 0.55 : 0.61;
+      addStone(builder, kit.paleStone, [[side * x - half, y + 0.01], [side * x + half, y + 0.01], [side * x + half, y + 0.81], [side * x - half, y + 0.81]], 0.12, block % 2 ? 0.78 : 0.86, 0.04);
     }
     builder.tint = { r: 1, g: 1, b: 1 };
     builder.casting = true;
@@ -29861,18 +29861,18 @@ const RIDGE = 27.5;
 const LOW = 13;
 function buildWorksPortal(site) {
   const { f, m, builder } = site;
-  const block2 = site.block.bind(site);
+  const block = site.block.bind(site);
   f.tinted(8360843, () => addWall(builder, m.cladding, 46, LOW, TUBE.radius + 0.05, 0.05, 8));
   for (const side of [-1, 1]) {
     for (let bay = 0; bay < 5; bay++) {
       const x = side * (11.2 + bay * 7.4);
-      block2(m.concrete, x, 0, 0.3, 7.34, 3.1, 0.7, { bevel: 0.08, base: true });
-      block2(m.concrete, x - side * 3.55, 0, 0.62, 0.8, 3.7, 0.9, { bevel: 0.1, base: true });
+      block(m.concrete, x, 0, 0.3, 7.34, 3.1, 0.7, { bevel: 0.08, base: true });
+      block(m.concrete, x - side * 3.55, 0, 0.62, 0.8, 3.7, 0.9, { bevel: 0.1, base: true });
       f.beam(m.steel, [x - side * 3.55, 3.6, 0.5], [x - side * 3.55, LOW, 0.5], 0.36, 0.44, 0.06);
     }
     site.gable(m.lights, side < 0 ? -44 : 13.4, side < 0 ? -13.4 : 44, 8.9, 10.7, 0.1, 6.4, 0.2, 0.02);
     f.fine(() => {
-      for (const y of [8.8, 10.75]) block2(m.steel, side * 28.7, y, 0.16, 30.8, 0.12, 0.2, { bevel: 0.02 });
+      for (const y of [8.8, 10.75]) block(m.steel, side * 28.7, y, 0.16, 30.8, 0.12, 0.2, { bevel: 0.02 });
     });
   }
   addBand(builder, m.dark, TUBE.radius - 0.05, TUBE.radius + 0.3, -0.3, 0.5);
@@ -29907,9 +29907,9 @@ function buildWorksPortal(site) {
   });
   for (const side of [-1, 1]) {
     const x = side * 9.7;
-    block2(m.concrete, x, 0, 1.3, 1.9, 0.7, 2.2, { bevel: 0.1, base: true });
+    block(m.concrete, x, 0, 1.3, 1.9, 0.7, 2.2, { bevel: 0.1, base: true });
     for (const dx of [-0.5, 0.5]) for (const z of [0.7, 1.9]) f.beam(m.rust, [x + dx, 0.7, z], [x + dx, LOW + 0.2, z], 0.24, 0.24, 0.05);
-    for (let band = 0; band < 9; band++) block2(band % 2 ? m.dark : m.hazard, x, 0.72 + band * 0.3, 1.3, 1.34, 0.3, 1.54, { bevel: 0.02, base: true });
+    for (let band = 0; band < 9; band++) block(band % 2 ? m.dark : m.hazard, x, 0.72 + band * 0.3, 1.3, 1.34, 0.3, 1.54, { bevel: 0.02, base: true });
     f.fine(() => {
       for (let lace = 0; lace < 9; lace++) {
         const [y0, y1] = [3.6 + lace * 1.04, 3.6 + (lace + 1) * 1.04];
@@ -29918,14 +29918,14 @@ function buildWorksPortal(site) {
         f.bar(m.rust, [x - side * 0.55, y0, 1.3 - 0.6 * flip], [x - side * 0.55, y1, 1.3 + 0.6 * flip], 0.05, 0.12);
       }
     });
-    block2(m.steel, x, LOW + 0.1, 1.3, 1.7, 0.22, 1.7, { bevel: 0.03, base: true });
+    block(m.steel, x, LOW + 0.1, 1.3, 1.7, 0.22, 1.7, { bevel: 0.03, base: true });
   }
   f.truss(m.rust, [-9.4, LOW - 0.55, 1.75], [9.4, LOW - 0.55, 1.75], 1.5, 0.6, 12, 0.16);
   for (const x of [-7.2, -3.6, 0, 3.6, 7.2]) {
     f.bar(m.steel, [x, LOW - 0.9, 2.1], [x, LOW - 1.25, 2.75], 0.07);
     site.lampHead(x, LOW - 1.35, 2.8, 0.46);
   }
-  block2(m.grating, 0, LOW + 0.32, 1.5, 33, 0.1, 1.5, { bevel: 0.01, base: true });
+  block(m.grating, 0, LOW + 0.32, 1.5, 33, 0.1, 1.5, { bevel: 0.01, base: true });
   f.fine(() => {
     f.rail(m.yellow, [[-16.4, LOW + 0.42, 0.9], [-16.4, LOW + 0.42, 2.22], [16.4, LOW + 0.42, 2.22], [16.4, LOW + 0.42, 0.9]], 1.1, 1.6, 0.06);
     for (let bracket = -5; bracket <= 5; bracket++) if (Math.abs(bracket) !== 3) f.bar(m.steel, [bracket * 3.2, LOW - 0.5, 0.2], [bracket * 3.2, LOW + 0.3, 2.1], 0.1);
@@ -29958,9 +29958,9 @@ function buildWorksPortal(site) {
   });
   f.tinted(6969936, () => {
     for (const side of [-1, 1]) f.panel(m.cladding, [[side * (HALL + 0.5), EAVES - 0.1, 0.6], [side * (HALL + 0.5), EAVES - 0.1, -depth], [0, RIDGE, -depth], [0, RIDGE, 0.6]], [side * 0.28, 0.96, 0], [[0, 0], [depth / 8, 0], [depth / 8, 2], [0, 2]]);
-    block2(m.cladding, 0, RIDGE + 1.7, -depth / 2 + 0.2, 6.4, 0.3, depth + 0.4, { bevel: 0.05, tile: 8, base: true });
+    block(m.cladding, 0, RIDGE + 1.7, -depth / 2 + 0.2, 6.4, 0.3, depth + 0.4, { bevel: 0.05, tile: 8, base: true });
   });
-  f.tinted(8360843, () => block2(m.cladding, 0, RIDGE - 1.3, -depth / 2, 5.4, 3, depth - 0.4, { bevel: 0.04, tile: 8, base: true }));
+  f.tinted(8360843, () => block(m.cladding, 0, RIDGE - 1.3, -depth / 2, 5.4, 3, depth - 0.4, { bevel: 0.04, tile: 8, base: true }));
   site.gable(m.lights, -2.4, 2.4, RIDGE, RIDGE + 1.4, -0.12, 6.4, 0.1, 0.02);
   site.gable(m.lights, -HALL + 1.4, HALL - 1.4, 17.5, 19.1, 0.06, 6.4, 0, 0.02);
   for (let post = -4; post <= 4; post++) {
@@ -29968,7 +29968,7 @@ function buildWorksPortal(site) {
     f.beam(m.steel, [x, LOW + 0.1, 0.16], [x, EAVES + (RIDGE - EAVES) * (1 - Math.abs(x) / HALL) - 0.2, 0.16], 0.26, 0.32, 0.05);
   }
   f.fine(() => {
-    for (const y of [17.35, 19.15]) block2(m.steel, 0, y, 0.14, HALL * 2, 0.16, 0.22, { bevel: 0.02 });
+    for (const y of [17.35, 19.15]) block(m.steel, 0, y, 0.14, HALL * 2, 0.16, 0.22, { bevel: 0.02 });
   });
   for (const side of [-1, 1]) f.bar(m.rust, [side * (HALL + 0.4), EAVES - 0.25, 0.5], [0, RIDGE - 0.1, 0.5], 0.3, 0.42);
   addScript(builder, m.white, "עקבות", 20.3, 0.3, 2, 0.16);
@@ -30037,14 +30037,14 @@ class Forms {
     const normal = [];
     const uv = [];
     const index = [];
-    const turn2 = new THREE.Matrix4().makeRotationY(yaw).multiply(new THREE.Matrix4().makeRotationX(pitch));
+    const turn = new THREE.Matrix4().makeRotationY(yaw).multiply(new THREE.Matrix4().makeRotationX(pitch));
     const p = new THREE.Vector3();
     const n = new THREE.Vector3();
     const face = (corners, out, map) => {
       const start = position.length / 3;
-      n.set(out[0], out[1], out[2]).normalize().transformDirection(turn2);
+      n.set(out[0], out[1], out[2]).normalize().transformDirection(turn);
       for (const corner of corners) {
-        p.set(corner[0], corner[1], corner[2]).applyMatrix4(turn2);
+        p.set(corner[0], corner[1], corner[2]).applyMatrix4(turn);
         position.push(x + p.x, y + p.y, z + p.z);
         normal.push(n.x, n.y, n.z);
         const [a, b2] = map(corner);
@@ -30665,11 +30665,11 @@ function storageTank(s, d, z, radius, height, hex, band) {
     f.turned(band, x, z, [[radius + 0.02, height * 0.8], [radius + 0.02, height * 0.92]], { segments: 32 });
   });
   const facing = s.side === 1 ? Math.PI : 0;
-  const turn2 = Math.min(2.3, height * 1.5 / radius);
-  const start = facing + s.side * turn2 * 0.5;
+  const turn = Math.min(2.3, height * 1.5 / radius);
+  const start = facing + s.side * turn * 0.5;
   const steps = 22;
   const at = (t, r, lift) => {
-    const a = start - s.side * turn2 * t;
+    const a = start - s.side * turn * t;
     return [x + Math.cos(a) * r, 0.4 + (height - 0.4) * t + lift, z + Math.sin(a) * r];
   };
   f.fine(() => {
@@ -31750,9 +31750,9 @@ function grow$1(species, seed) {
   const top = new THREE.Vector3(fork.x + spread(0.25), trunk + species.leader, fork.z + spread(0.25));
   tube(wood, [fork, top], [radius * 0.8, radius * 0.22], 4, [0.75, 0.45]);
   const masses = [];
-  const turn2 = next() * 6.28;
+  const turn = next() * 6.28;
   for (let limb = 0; limb < species.limbs; limb++) {
-    const angle = turn2 + limb * 2.39996 + spread(0.3);
+    const angle = turn + limb * 2.39996 + spread(0.3);
     const out = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
     const climb = species.leader > 2 ? limb / species.limbs * 0.9 : -0.12 * next();
     const start = climb > 0 ? fork.clone().lerp(top, climb) : new THREE.Vector3().lerpVectors(waist, fork, 1 + climb * 2);
@@ -31938,9 +31938,9 @@ class RealFactoryKit {
         const plots = SECTIONS[name][side];
         const end = (leg + 1) * SECTION_ROWS;
         let last = -1;
-        for (let turn2 = 0; rows.length < end; turn2++) {
+        for (let turn = 0; rows.length < end; turn++) {
           const room = end - rows.length;
-          const seed = stage * 31 + leg * 17 + turn2 * 5 + side;
+          const seed = stage * 31 + leg * 17 + turn * 5 + side;
           let pick = -1;
           for (let tries = 0; tries < plots.length && pick < 0; tries++) {
             const candidate = (Math.floor(hash$2(seed) * plots.length) + tries) % plots.length;
@@ -31965,12 +31965,12 @@ class RealFactoryKit {
     }
   }
   strip(row) {
-    for (const block2 of [...row.children]) {
-      row.remove(block2);
-      const id = block2.userData.block;
+    for (const block of [...row.children]) {
+      row.remove(block);
+      const id = block.userData.block;
       const waiting = this.idle.get(id);
-      if (waiting) waiting.push(block2);
-      else this.idle.set(id, [block2]);
+      if (waiting) waiting.push(block);
+      else this.idle.set(id, [block]);
     }
   }
   take(id) {
@@ -32012,12 +32012,12 @@ class RealFactoryKit {
       builder.strip(this.yard, side * front, side * (inner + 40), YARD_TOP, ROADSIDE_GROUND_LENGTH, 0.66, 0.6);
       if (site.rail) this.addGuardRail(site);
     }
-    const block2 = new THREE.Group();
-    block2.name = id;
-    block2.userData.block = id;
-    builder.build(block2, this.shadowProxy);
-    this.blocks.set(id, block2);
-    this.library.add(block2);
+    const block = new THREE.Group();
+    block.name = id;
+    block.userData.block = id;
+    builder.build(block, this.shadowProxy);
+    this.blocks.set(id, block);
+    this.library.add(block);
   }
   // The front of the hall a tunnel goes in under (see factoryPortal).
   createTunnelPortal() {
@@ -32079,7 +32079,7 @@ class RealFactoryKit {
   }
   dispose() {
     var _a;
-    for (const block2 of this.blocks.values()) for (const mesh of block2.children) mesh.geometry.dispose();
+    for (const block of this.blocks.values()) for (const mesh of block.children) mesh.geometry.dispose();
     const sheets = Object.values(this.surfaces).filter((surface) => surface instanceof THREE.Material);
     for (const material of [this.road, this.kerb, this.edge, this.yard, this.painted, this.leaves, this.shadowProxy, ...sheets]) material.dispose();
     (_a = this.surfaces.fence.alphaMap) == null ? void 0 : _a.dispose();
@@ -32625,8 +32625,8 @@ class Lining {
   // A panel standing off the wall on hidden clips: its face follows the bore, its edges are
   // turned back, so the joint between two of them is a real gap.
   panel(paint, from, to, z0, z1, radius, depth, bevel, steps = 3) {
-    const turn2 = bevel / radius;
-    const angles = Array.from({ length: steps + 1 }, (_, step2) => THREE.MathUtils.lerp(from + turn2, to - turn2, step2 / steps));
+    const turn = bevel / radius;
+    const angles = Array.from({ length: steps + 1 }, (_, step2) => THREE.MathUtils.lerp(from + turn, to - turn, step2 / steps));
     const [near, far] = [Math.max(z0, z1), Math.min(z0, z1)];
     this.grid(paint, 1, steps, (row, column2) => {
       const angle = angles[column2];
@@ -32640,8 +32640,8 @@ class Lining {
       this.face(paint, [point(angle, radius, near - bevel), point(edge, radius + bevel, near), point(edge, radius + bevel, far), point(angle, radius, far + bevel)], out);
       this.face(paint, [point(edge, radius + bevel, near), point(edge, radius + depth, near), point(edge, radius + depth, far), point(edge, radius + bevel, far)], [Math.cos(angle) * sign, -Math.sin(angle) * sign, 0]);
     };
-    edges(from + turn2, from, -1);
-    edges(to - turn2, to, 1);
+    edges(from + turn, from, -1);
+    edges(to - turn, to, 1);
     for (const [z, inner, sign] of [[near, near - bevel, 1], [far, far + bevel, -1]]) for (let step2 = 0; step2 < steps; step2++) {
       const [a, b] = [angles[step2], angles[step2 + 1]];
       const [ea, eb] = [step2 === 0 ? from : a, step2 === steps - 1 ? to : b];
@@ -32678,9 +32678,9 @@ const SIDES = [-1, 1];
 function addWalkway(lining, stone, slab, metal, rail, drain) {
   const wall = Math.sin(FOOT) * TUBE.radius + 0.05;
   for (const side of SIDES) {
-    for (let block2 = 0; block2 < MODULE / 1.2; block2++) {
-      const z = -block2 * 1.2;
-      lining.shade = 0.86 + hash(block2 * 3.7 + side) * 0.2;
+    for (let block = 0; block < MODULE / 1.2; block++) {
+      const z = -block * 1.2;
+      lining.shade = 0.86 + hash(block * 3.7 + side) * 0.2;
       lining.bar(stone, [[side * (EDGE$1 - 0.03), 0], [side * (EDGE$1 - 0.03), WALK - 0.05], [side * (EDGE$1 + 0.03), WALK], [side * (EDGE$1 + 0.24), WALK], [side * (EDGE$1 + 0.24), 0]], z - 0.012, z - 1.188);
     }
     lining.shade = 1;
@@ -33397,10 +33397,10 @@ class SkylineBuilder {
     __publicField(this, "floor", 2);
     this.oneSided = oneSided;
   }
-  place(azimuth, radius, turn2, seed, clear, floor) {
+  place(azimuth, radius, turn, seed, clear, floor) {
     this.x = Math.sin(azimuth) * radius;
     this.z = -Math.cos(azimuth) * radius;
-    this.yaw = turn2 - azimuth;
+    this.yaw = turn - azimuth;
     this.seed = seed;
     this.clear = clear;
     this.floor = floor;
@@ -33461,8 +33461,8 @@ class SkylineBuilder {
       for (let side = 0; side < sides; side++) {
         const middle = (side + 0.5) / sides * Math.PI * 2;
         if (!this.faces(Math.sin(middle), Math.cos(middle), x + Math.sin(middle) * r0, z + Math.cos(middle) * r0)) continue;
-        const corner = (turn2, radius2, y2) => {
-          const angle = turn2 / sides * Math.PI * 2;
+        const corner = (turn, radius2, y2) => {
+          const angle = turn / sides * Math.PI * 2;
           this.vertex(x + Math.sin(angle) * radius2, y2, z + Math.cos(angle) * radius2, Math.sin(angle), 0, Math.cos(angle), 0, 0, part);
         };
         corner(side, r0, y0);
@@ -33502,8 +33502,8 @@ function buildSkyline(stage) {
     const slim = height > 34 ? 0.82 : 1.15;
     const width = (5.5 + random2() * 6) * slim;
     const depth = (5.5 + random2() * 5) * slim;
-    const turn2 = (random2() < 0.5 ? -1 : 1) * (12 + random2() * 26) * DEG;
-    builder.place(azimuth, radius, turn2, random2(), clear * THREE.MathUtils.lerp(0.7, 1, open), floor * (0.92 + random2() * 0.2));
+    const turn = (random2() < 0.5 ? -1 : 1) * (12 + random2() * 26) * DEG;
+    builder.place(azimuth, radius, turn, random2(), clear * THREE.MathUtils.lerp(0.7, 1, open), floor * (0.92 + random2() * 0.2));
     const kind = random2();
     let top = height;
     let w = width;
@@ -37076,9 +37076,9 @@ class LensDrops {
       const y = up * 0.5;
       this.beads.push(this.create(x, y, radius, 2.6 + Math.random() * 2.6 + large * 2, large > 0.22 ? 0.5 + Math.random() * 2.2 : Infinity));
       for (let speck = Math.floor(Math.random() * 3 + large * 5); speck > 0; speck--) {
-        const turn2 = Math.random() * 6.28;
+        const turn = Math.random() * 6.28;
         const far = radius * (1.5 + Math.random() * 2.4);
-        this.beads.push(this.create(x + Math.cos(turn2) * far, y + Math.sin(turn2) * far, (25e-4 + Math.random() * 6e-3) * scale, 1.2 + Math.random() * 2));
+        this.beads.push(this.create(x + Math.cos(turn) * far, y + Math.sin(turn) * far, (25e-4 + Math.random() * 6e-3) * scale, 1.2 + Math.random() * 2));
       }
       return;
     }
@@ -37280,8 +37280,8 @@ function createSlivers() {
   for (let index = 0; index < 3; index++) {
     const angle = index * Math.PI * 2 / 3;
     const corners = [[-0.42, -0.11], [0.28, -0.11], [0.42, 0.11], [-0.28, 0.11]].map(([along, y]) => {
-      const turn2 = angle + along / 1.4;
-      return [Math.cos(turn2) * 1.4, y, Math.sin(turn2) * 1.4];
+      const turn = angle + along / 1.4;
+      return [Math.cos(turn) * 1.4, y, Math.sin(turn) * 1.4];
     });
     for (const corner of [0, 1, 2, 0, 2, 3]) positions.push(...corners[corner]);
   }
@@ -37333,7 +37333,7 @@ function animateItem({ glyph, slivers, mark }, time) {
   mark.rotation.z = -time * 2.4;
 }
 const KINDS = ["repair", "overdrive", "weapon", "doubleScore", "magnet"];
-const GOLD$1 = 16755484;
+const GOLD = 16755484;
 const SHARDS = 96;
 const TRAILS = 96;
 const SLANT = 0.62;
@@ -37433,13 +37433,13 @@ class ItemBursts {
   }
   // The last RING of a line: gold crossing itself, and flecks flung up from it.
   reward() {
-    this.slash(GOLD$1, 4.6, 0.5, 0);
+    this.slash(GOLD, 4.6, 0.5, 0);
     this.slant = -this.slant;
-    this.slash(GOLD$1, 3.8, 0.3, 0.06);
-    this.throwShards(GOLD$1, 8, 2.2);
+    this.slash(GOLD, 3.8, 0.3, 0.06);
+    this.throwShards(GOLD, 8, 2.2);
     for (let index = 0; index < 12; index++) {
       const spread = (Math.random() - 0.5) * 2;
-      this.trail(GOLD$1, [spread * 0.9, 0.5, -0.4], [spread * 5, 4 + Math.random() * 4.5, 1 + Math.random() * 3], 0.55, 0.1, 0.5, { fall: 13, delay: Math.random() * 0.06 });
+      this.trail(GOLD, [spread * 0.9, 0.5, -0.4], [spread * 5, 4 + Math.random() * 4.5, 1 + Math.random() * 3], 0.55, 0.1, 0.5, { fall: 13, delay: Math.random() * 0.06 });
     }
   }
   show(kind) {
@@ -37600,7 +37600,7 @@ function createTrail() {
 }
 const SPUTTER_SECONDS = 2.2;
 const STRIKE_SECONDS = 0.3;
-const SEGMENTS$1 = 48;
+const SEGMENTS = 48;
 const FIELD = 0;
 const CURRENT = 1;
 const POLE = 2;
@@ -37765,9 +37765,9 @@ class MagnetArcs {
     const geometry = new THREE.InstancedBufferGeometry();
     const position = [];
     const index = [];
-    for (let step2 = 0; step2 <= SEGMENTS$1; step2++) {
-      position.push(-1, step2 / SEGMENTS$1, 0, 1, step2 / SEGMENTS$1, 0);
-      if (step2 < SEGMENTS$1) index.push(step2 * 2, step2 * 2 + 1, step2 * 2 + 2, step2 * 2 + 1, step2 * 2 + 3, step2 * 2 + 2);
+    for (let step2 = 0; step2 <= SEGMENTS; step2++) {
+      position.push(-1, step2 / SEGMENTS, 0, 1, step2 / SEGMENTS, 0);
+      if (step2 < SEGMENTS) index.push(step2 * 2, step2 * 2 + 1, step2 * 2 + 2, step2 * 2 + 1, step2 * 2 + 3, step2 * 2 + 2);
     }
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
     geometry.setAttribute("aStrand", new THREE.InstancedBufferAttribute(new Float32Array(STRANDS), 3));
@@ -39204,133 +39204,46 @@ class ObstacleOutlines {
     this.material.dispose();
   }
 }
-const SEGMENTS = 56;
-const CLAWS = 6;
-const LUGS = 36;
-const HAIRLINE_RADIUS = 0.413;
-const GOLD = new THREE.Color(16758054);
-const PALE_GOLD = new THREE.Color(16767370);
-const BRONZE = new THREE.Color(10508818);
-function turn(profile) {
-  const positions = [];
-  const normals = [];
-  const colours = [];
-  const indices = [];
-  profile.forEach(([radius, z, colour], corner) => {
-    const [nextRadius, nextZ] = profile[(corner + 1) % profile.length];
-    const length = Math.hypot(nextRadius - radius, nextZ - z);
-    const outward = (nextZ - z) / length;
-    const forward = (radius - nextRadius) / length;
-    for (let segment = 0; segment < SEGMENTS; segment++) {
-      const start = positions.length / 3;
-      for (const step2 of [segment, segment + 1]) {
-        const angle = step2 / SEGMENTS * Math.PI * 2;
-        const x = Math.cos(angle);
-        const y = Math.sin(angle);
-        for (const [r, depth] of [[radius, z], [nextRadius, nextZ]]) {
-          positions.push(x * r, y * r, depth);
-          normals.push(x * outward, y * outward, forward);
-          colours.push(colour.r, colour.g, colour.b);
-        }
-      }
-      indices.push(start, start + 2, start + 1, start + 1, start + 2, start + 3);
-    }
-  });
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
-  geometry.setIndex(indices);
-  return geometry;
-}
-function block(size, radius, angle, colour, taper = 1) {
-  const geometry = new THREE.BoxGeometry(...size);
-  const position = geometry.getAttribute("position");
-  for (let index = 0; index < position.count; index++) {
-    if (position.getX(index) * Math.sign(size[0]) > 0) {
-      position.setY(index, position.getY(index) * taper);
-      position.setZ(index, position.getZ(index) * taper);
-    }
+const RADIUS = 0.46;
+const THICKNESS = 0.112;
+const MIRROR = `#include <emissivemap_fragment>
+    vec3 ringEye = normalize( vViewPosition );
+    vec3 ringSeen = reflect( -ringEye, normal );
+    float ringLean = 1.0 - clamp( dot( normal, ringEye ), 0.0, 1.0 );
+    float ringSky = smoothstep( -0.75, 0.55, ringSeen.y );
+    float ringLamp = smoothstep( 0.34, 0.60, ringSeen.y ) * ( 1.0 - smoothstep( 0.80, 0.98, ringSeen.y ) );
+    float ringEdge = smoothstep( -0.52, -0.66, ringSeen.y ) * ( 1.0 - smoothstep( -0.78, -0.92, ringSeen.y ) );
+    float ringRun = clamp( vRingTurn.x / max( length( vRingTurn.xy ), 0.001 ), 0.0, 1.0 );
+    ringRun = ringRun * ringRun; ringRun = ringRun * ringRun; ringRun = ringRun * ringRun; ringRun = ringRun * ringRun;
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0, 0.74, 0.40 ), smoothstep( 0.25, 0.95, ringLean ) );
+    totalEmissiveRadiance = mix( vec3( 0.20, 0.055, 0.004 ), vec3( 0.58, 0.26, 0.022 ), ringSky )
+        + vec3( 0.86, 0.60, 0.22 ) * ringLamp
+        + vec3( 0.42, 0.20, 0.03 ) * ringEdge
+        + vec3( 1.70, 1.28, 0.60 ) * ringRun * smoothstep( 0.62, 0.95, vRingTurn.z );`;
+class RingGold extends THREE.MeshStandardMaterial {
+  // Methods, so that they come along when the material is cloned for each ring.
+  onBeforeCompile(shader) {
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRingTurn;").replace("#include <project_vertex>", `#include <project_vertex>
+    // Which way round the ring from the glint, and how far this side faces out of the ring's plane.
+    float ringTurn = modelMatrix[ 3 ].z * 0.42;
+    vRingTurn = vec3( cos( ringTurn ) * position.x + sin( ringTurn ) * position.y, cos( ringTurn ) * position.y - sin( ringTurn ) * position.x, abs( normal.z ) );`);
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRingTurn;").replace("#include <emissivemap_fragment>", MIRROR);
   }
-  geometry.computeVertexNormals();
-  geometry.translate(radius, 0, 0);
-  geometry.rotateZ(angle);
-  geometry.deleteAttribute("uv");
-  const colours = new Float32Array(position.count * 3);
-  for (let index = 0; index < position.count; index++) colour.toArray(colours, index * 3);
-  geometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
-  return geometry;
-}
-const BAND = [
-  [0.452, -0.05, PALE_GOLD],
-  [0.474, -0.088, GOLD],
-  [0.512, -0.102, BRONZE],
-  [0.519, -0.09, BRONZE],
-  [0.531, -0.09, BRONZE],
-  [0.538, -0.1, GOLD],
-  [0.566, -0.078, PALE_GOLD],
-  [0.578, -0.046, GOLD],
-  [0.574, -0.034, BRONZE],
-  [0.55, -0.028, BRONZE],
-  [0.55, 0.028, BRONZE],
-  [0.574, 0.034, GOLD],
-  [0.578, 0.046, PALE_GOLD],
-  [0.566, 0.078, GOLD],
-  [0.538, 0.1, BRONZE],
-  [0.531, 0.09, BRONZE],
-  [0.519, 0.09, BRONZE],
-  [0.512, 0.102, GOLD],
-  [0.474, 0.088, PALE_GOLD],
-  [0.452, 0.05, GOLD]
-];
-const WIRE = [
-  [0.356, -0.012, GOLD],
-  [0.372, -0.038, PALE_GOLD],
-  [0.386, -0.03, GOLD],
-  [0.39, 0, GOLD],
-  [0.386, 0.03, PALE_GOLD],
-  [0.372, 0.038, GOLD],
-  [0.356, 0.012, PALE_GOLD]
-];
-function buildGold() {
-  const parts = [turn(BAND), turn(WIRE)];
-  for (let index = 0; index < LUGS; index++) {
-    parts.push(block([0.03, 0.044, 0.056], 0.562, index / LUGS * Math.PI * 2, PALE_GOLD, 0.72));
+  customProgramCacheKey() {
+    return "ring-gold";
   }
-  for (let index = 0; index < CLAWS; index++) {
-    parts.push(block([-0.084, 0.05, 0.1], 0.42, (index + 0.5) / CLAWS * Math.PI * 2, GOLD, 0.5));
-  }
-  const merged = mergeGeometries(parts);
-  parts.forEach((part) => part.dispose());
-  return merged;
 }
 function createRing() {
   const group = new THREE.Group();
   group.name = "road_ring";
   const rotor = new THREE.Group();
   rotor.name = "ring_rotor";
-  const body = new THREE.Mesh(buildGold(), new THREE.MeshStandardMaterial({
-    color: 16777215,
-    vertexColors: true,
-    emissive: 8139008,
-    emissiveIntensity: 0.62,
-    metalness: 0.8,
-    roughness: 0.2
-  }));
-  body.name = "ring_body";
-  const light = new THREE.Mesh(
-    new THREE.TorusGeometry(HAIRLINE_RADIUS, 8e-3, 5, 48),
-    new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(3.2, 2.05, 0.66),
-      transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      toneMapped: false
-    })
+  const body = new THREE.Mesh(
+    new THREE.TorusGeometry(RADIUS, THICKNESS, 14, 48),
+    new RingGold({ color: 16762194, metalness: 1, roughness: 0.16 })
   );
-  light.name = "ring_light";
-  rotor.add(body, light);
+  body.name = "ring_body";
+  rotor.add(body);
   group.add(rotor);
   group.scale.setScalar(1.08);
   return group;
@@ -44050,7 +43963,7 @@ class EngineSound {
     const acceleration = (state.speed - this.lastSpeed) / delta;
     const boost = clamp(state.boost, 0, 1);
     const airborne = clamp(state.airborne, 0, 1);
-    const turn2 = clamp(state.steering, 0, 1);
+    const turn = clamp(state.steering, 0, 1);
     const fast = clamp(state.speed / 110, 0, 1.25);
     this.surge *= Math.exp(-2.6 * delta);
     this.slam *= Math.exp(-5 * delta);
@@ -44063,7 +43976,7 @@ class EngineSound {
     this.lastAirborne = airborne;
     const { load, surge, slam } = this;
     const drift = Math.sin(now * 7.3) * 0.5 + Math.sin(now * 11.9 + 1) * 0.3 + Math.sin(now * 2.1) * 0.4;
-    const pitch = (35 + 36 * (1 - Math.exp(-state.speed / 62)) + Math.max(0, state.speed - 90) * 0.2) * (1 + boost * 0.1 + surge * 0.14) * (1 - turn2 * 0.06) * (1 + airborne * 0.13) * (1 - slam * 0.16) * lerp(1, 0.42, smoothstep(state.exit, 0.2, 1)) * (1 + drift * 4e-3);
+    const pitch = (35 + 36 * (1 - Math.exp(-state.speed / 62)) + Math.max(0, state.speed - 90) * 0.2) * (1 + boost * 0.1 + surge * 0.14) * (1 - turn * 0.06) * (1 + airborne * 0.13) * (1 - slam * 0.16) * lerp(1, 0.42, smoothstep(state.exit, 0.2, 1)) * (1 + drift * 4e-3);
     const glide = (parameter, value, seconds) => parameter.setTargetAtTime(value, now, seconds);
     glide(this.center.frequency, pitch, 0.05);
     glide(this.left.frequency, pitch, 0.05);
@@ -44072,14 +43985,14 @@ class EngineSound {
     glide(this.deep.frequency, pitch, 0.05);
     glide(this.deepGain.gain, 0.2 - airborne * 0.12 + slam * 0.35, 0.05);
     glide(this.upperGain.gain, 0.2 + boost * 0.34 + airborne * 0.2, 0.07);
-    glide(this.core.frequency, 320 + fast * 440 + load * 460 + boost * 1500 + surge * 2200 + turn2 * 420 + airborne * 700, 0.05);
-    glide(this.vowel.frequency, 330 + fast * 130 + boost * 260 + turn2 * 160 + airborne * 300, 0.06);
+    glide(this.core.frequency, 320 + fast * 440 + load * 460 + boost * 1500 + surge * 2200 + turn * 420 + airborne * 700, 0.05);
+    glide(this.vowel.frequency, 330 + fast * 130 + boost * 260 + turn * 160 + airborne * 300, 0.06);
     glide(this.growl.frequency, 4.2 + fast * 4.5 + boost * 4, 0.1);
     glide(this.growlCore.gain, 560 + boost * 200, 0.1);
     glide(this.growlVowel.gain, 60 + boost * 90, 0.1);
     glide(this.growlBody.gain, 0.13 + boost * 0.09, 0.1);
     glide(this.body.gain, 0.72 + load * 0.4 + surge * 0.4, 0.05);
-    glide(this.airGain.gain, 0.03 + fast * 0.05 + boost * 0.09 + turn2 * 0.05 + airborne * 0.09, 0.06);
+    glide(this.airGain.gain, 0.03 + fast * 0.05 + boost * 0.09 + turn * 0.05 + airborne * 0.09, 0.06);
     glide(this.airTone.frequency, 900 + fast * 900 + boost * 900 + airborne * 1200, 0.08);
     const tunnel = clamp(state.tunnel, 0, 1);
     glide(this.echo.gain, tunnel * ECHO_LEVEL, 0.09);
@@ -44089,7 +44002,7 @@ class EngineSound {
     glide(this.flameGain.gain, flame, 0.04);
     glide(this.flameFlutter.gain, flame * 0.3, 0.04);
     glide(this.flameTone.frequency, 1400 + boost * 500 + surge * 900, 0.05);
-    const swell = (0.62 + 0.3 * smoothstep(state.speed, 8, 75)) * (1 + boost * 0.28 + surge * 0.5 + slam * 0.25 + turn2 * 0.06 - airborne * 0.12);
+    const swell = (0.62 + 0.3 * smoothstep(state.speed, 8, 75)) * (1 + boost * 0.28 + surge * 0.5 + slam * 0.25 + turn * 0.06 - airborne * 0.12);
     const receding = lerp(1, 0.13, smoothstep(state.exit, 0.3, 1)) * clamp(state.tail, 0, 1);
     glide(this.output.gain, state.active ? swell * receding * state.level * ENGINE_LEVEL : 0, state.active ? 0.05 : 0.03);
   }
