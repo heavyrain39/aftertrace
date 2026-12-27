@@ -17759,7 +17759,6 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
     } else if (status === "driving") onRace();
     else if (status === "owned") {
       onChoose(selected);
-      onName(text.name);
       setMoment({ kind: "chosen", ship: selected });
     } else if (status === "forsale" && onBuy(selected)) {
       onSound("purchase");
