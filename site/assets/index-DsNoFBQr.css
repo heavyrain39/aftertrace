@@ -3133,6 +3133,48 @@ button:disabled {
   translate: -50%;
 }
 
+.lesson-spot {
+  bottom: calc(100% + var(--u) * 4);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: max(12px, calc(var(--u) * 4.6));
+  white-space: nowrap;
+  padding: .24em .7em .3em;
+  font-style: normal;
+  font-weight: 900;
+  animation: .42s ease-in-out infinite alternate lesson-point;
+  position: absolute;
+}
+
+.hud-action--boost .lesson-spot {
+  left: calc(var(--u) * 4);
+}
+
+.hud-action--jump .lesson-spot {
+  right: calc(var(--u) * 4);
+}
+
+.lesson-spot:before {
+  content: "";
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  width: 1.1em;
+  height: .55em;
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  translate: -50%;
+}
+
+.lesson-item {
+  box-sizing: border-box;
+  background: var(--ink);
+  width: 1.24em;
+  height: 1.14em;
+  fill: var(--boost);
+  padding: .14em;
+}
+
 @keyframes lesson-flash {
   50% {
     background: var(--paper);
@@ -3241,11 +3283,11 @@ button:disabled {
 }
 
 .charge-wing .is-lit {
-  animation: slot-jump .26s var(--kick);
+  animation: slot-jump .42s var(--kick);
 }
 
 .charge-wing .is-lit:after {
-  animation: .46s ease-out slot-flash;
+  animation: .9s ease-out slot-flash;
 }
 
 .is-full .charge-wing i:before {

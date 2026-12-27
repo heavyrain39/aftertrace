@@ -13305,7 +13305,6 @@ const INITIAL_GAME_SNAPSHOT = {
   ringsCollected: 0,
   linesCompleted: 0,
   boostStock: 0,
-  boostCharge: 0,
   course: "classic",
   lesson: null
 };
@@ -18618,7 +18617,6 @@ const ROUTE_RING_SCORE = 20;
 const ROUTE_STAR_SCORE = 56e3;
 const BOOST_STOCK_MAX = 3;
 const BOOST_USE_SECONDS = 3;
-const BOOST_RINGS_PER_SLOT = 150;
 const HOP = { velocity: 8, gravity: 20 };
 const HOP_SECONDS = 2 * HOP.velocity / HOP.gravity;
 const RING_STEP$2 = 6;
@@ -18822,7 +18820,7 @@ function SteerHint({ touch }) {
 const KEYBOARD = {
   steer: { keys: ["A", "D"], word: "STEER", goal: "FOLLOW THE RINGS" },
   jump: { keys: ["SPACE"], word: "JUMP", goal: "OVER THE ROADBLOCK" },
-  charge: { keys: [], word: "GRAB RINGS", goal: "THEY FILL THE BOOST GAUGE" },
+  charge: { keys: [], word: "GRAB THIS", goal: "IT FILLS THE BOOST GAUGE" },
   boost: { keys: ["W"], word: "BOOST", goal: "SMASH RIGHT THROUGH" }
 };
 const TOUCH = {
@@ -18833,7 +18831,8 @@ const TOUCH = {
 };
 const MISSES = {
   hit: "NO HARM DONE, ONE MORE",
-  early: "TOO EARLY, WAIT FOR THE FLASH"
+  early: "TOO EARLY, WAIT FOR THE FLASH",
+  passed: "IT GOT AWAY, HERE COMES ANOTHER"
 };
 function LessonGuide({ lesson, touch }) {
   const { keys, word, goal } = (touch ? TOUCH : KEYBOARD)[lesson.step];
@@ -18844,7 +18843,10 @@ function LessonGuide({ lesson, touch }) {
           touch && index > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "OR" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: key })
         ] }, key)),
-        lesson.step === "charge" && /* @__PURE__ */ jsxRuntimeExports.jsx(RingMark, {}),
+        lesson.step === "charge" && /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "lesson-item", viewBox: "0 0 24 22", "aria-hidden": "true", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M12 1.5 21 9v5l-9-7.5L3 14V9z" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M12 9.5 21 17v5l-9-7.5L3 22v-5z" })
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: word })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "lesson-goal", children: [
@@ -18852,7 +18854,7 @@ function LessonGuide({ lesson, touch }) {
         lesson.goal > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "lesson-pips", "aria-label": `${lesson.done} of ${lesson.goal}`, children: Array.from({ length: lesson.goal }, (_, index) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: index < lesson.done ? "is-done" : void 0 }, index)) })
       ] })
     ] }, lesson.step),
-    lesson.step === "steer" && /* @__PURE__ */ jsxRuntimeExports.jsx(SteerHint, { touch })
+    (lesson.step === "steer" || lesson.step === "charge") && /* @__PURE__ */ jsxRuntimeExports.jsx(SteerHint, { touch })
   ] });
 }
 const RESULT_STAR_REVEAL_DELAY_MS = 220;
@@ -19149,6 +19151,7 @@ function TutorialResult({ stage, ship, paint, onAnnounce, onExit, onRace }) {
 }
 function readCue(message) {
   if (!message) return null;
+  if (message === "BOOST ON") return { text: "BOOST!", tone: "boost", size: "banner" };
   if (message === "BOOST LAUNCH") return { text: message, tone: "boost", size: "banner" };
   if (message === "TWIN FIRE") return { text: message, tone: "energy", size: "banner" };
   if (message === "SCORE x2") return { text: "SCORE ×2", tone: "double", size: "banner" };
@@ -19332,18 +19335,20 @@ function UIOverlay({ snapshot, ship, paint, previousBestStars, previousBestScore
         ActionButton,
         {
           action: "boost",
-          className: cx(snapshot.boostStock > 0 && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
+          className: cx(snapshot.boostStock > 0 && !isBoosted && "is-ready", (lesson == null ? void 0 : lesson.step) === "boost" && lesson.now && "is-asked"),
           label: `Boost, ${snapshot.boostStock} of ${BOOST_STOCK_MAX} ready`,
           onAct: onBoost,
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "BOOST" }),
-            !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" })
+            !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "W / UP" }),
+            (lesson == null ? void 0 : lesson.step) === "boost" && !lesson.finished && snapshot.boostStock > 0 && !isBoosted && /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "lesson-spot", children: touch ? "TAP HERE" : "PRESS W" })
           ]
         }
       ),
       (!lesson || lesson.index >= 1) && /* @__PURE__ */ jsxRuntimeExports.jsxs(ActionButton, { action: "jump", className: cx((lesson == null ? void 0 : lesson.step) === "jump" && lesson.now && "is-asked"), label: "Jump", onAct: onJump, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "JUMP" }),
-        !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" })
+        !touch && /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "SPACE" }),
+        (lesson == null ? void 0 : lesson.step) === "jump" && /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "lesson-spot", children: touch ? "TAP HERE" : "PRESS SPACE" })
       ] })
     ] })
   ] });
@@ -21693,8 +21698,8 @@ class ChargeGauge {
     __publicField(this, "y", 0);
     __publicField(this, "placed", false);
     __publicField(this, "screen", 0);
-    __publicField(this, "level", -1);
-    __publicField(this, "stock", 0);
+    // Below zero until it has been shown once, so that what is in hand by then does not light up.
+    __publicField(this, "stock", -1);
     // What a boost just took, still lit in white while it runs out.
     __publicField(this, "spent", 0);
     __publicField(this, "spendHold", 0);
@@ -21703,16 +21708,16 @@ class ChargeGauge {
   attach(element) {
     this.element = element;
     this.placed = false;
-    this.level = -1;
+    this.stock = -1;
     this.written = "";
   }
-  update(delta, visible, stock, charge, ship, position, camera, width, height) {
+  update(delta, visible, stock, ship, position, camera, width, height) {
     const { element } = this;
     if (!element) return;
     element.classList.toggle("is-on", visible);
     if (!visible) {
       this.placed = false;
-      this.level = -1;
+      this.stock = -1;
       this.spent = 0;
       return;
     }
@@ -21726,21 +21731,19 @@ class ChargeGauge {
     this.placed = true;
     const lean = THREE.MathUtils.clamp((x - this.x) / width * LEAN, -MAX_LEAN, MAX_LEAN);
     element.style.setProperty("--at-ship", `translate3d(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px, 0) rotate(${lean.toFixed(2)}deg)`);
-    const level = stock + charge;
-    if (this.level >= 0 && stock < this.stock) {
-      this.spent = Math.max(this.spent, this.level);
+    if (this.stock >= 0 && stock < this.stock) {
+      this.spent = Math.max(this.spent, this.stock);
       this.spendHold = SPEND_HOLD_SECONDS;
-    } else if (this.level >= 0 && stock > this.stock) {
+    } else if (this.stock >= 0 && stock > this.stock) {
       this.lightUp(element, stock - 1);
     }
-    this.level = level;
     this.stock = stock;
     if (this.spendHold > 0) this.spendHold -= delta;
-    else this.spent = Math.max(level, this.spent - SPEND_SPEED * delta);
-    const next = `${level.toFixed(3)} ${this.spent.toFixed(3)}`;
+    else this.spent = Math.max(stock, this.spent - SPEND_SPEED * delta);
+    const next = `${stock} ${this.spent.toFixed(3)}`;
     if (next === this.written) return;
     this.written = next;
-    element.style.setProperty("--level", level.toFixed(3));
+    element.style.setProperty("--level", `${stock}`);
     element.style.setProperty("--spent", this.spent.toFixed(3));
     element.classList.toggle("is-empty", stock === 0);
     element.classList.toggle("is-full", stock >= BOOST_STOCK_MAX);
@@ -39253,7 +39256,6 @@ function drawArrow(context, size) {
   context.fillStyle = "#fff";
   chevron2(0.035);
 }
-const STAGE_RINGS_PER_SLOT = 100;
 const STAGE_RING_SCORE = 10;
 const CLIFF_LENGTH = 112;
 const JUMP_EVERY = 9;
@@ -42400,8 +42402,8 @@ const CLEAR_EXIT_EFFECTS_END = 0.985;
 const CLEAR_EXIT_VISIBLE_END = 0.992;
 const LANDING_REBOUND_TIME_SCALE = 0.9;
 const HOP_CLEARANCE = 0.8;
-const CHARGE_FLASH_SECONDS = 0.5;
-const CHARGE_FLASH_RISE = 0.12;
+const CHARGE_FLASH_SECONDS = 0.95;
+const CHARGE_FLASH_RISE = 0.24;
 const AURA_SKIPS = /* @__PURE__ */ new Set(["body_seam", "glass_dark", "emissive_cyan", "emissive_white", "thruster_orange", "thruster_hot"]);
 class Player {
   constructor(scene, shipId = "AT-01", sideThrust = 100, handling = SHIP_HANDLING["AT-01"], paint = "factory") {
@@ -43024,7 +43026,7 @@ class Player {
     const guarded = this.guard > 0 && !this.boosted;
     this.boostGlowMaterial.color.copy(guarded ? this.guardColor : this.boostColor).lerp(this.chargeColor, flash);
     this.boostGlowMaterial.opacity = (guarded ? 0.24 * this.guard : (0.08 + pulse * 0.065) * this.boostStrength) + 0.6 * flash;
-    this.boostGlow.scale.setScalar(1.034 + pulse * 0.014);
+    this.boostGlow.scale.setScalar(1.034 + pulse * 0.014 + flash * 0.05);
     for (const light of this.boostLights) {
       light.intensity = this.boosted && exitEffectsVisible ? 3.6 * pulse * this.boostStrength : 0;
       light.position.copy(light.userData.offset).applyMatrix4(this.mesh.matrixWorld);
@@ -43057,9 +43059,8 @@ class Player {
     if (this.chargeFlashTime <= 0) return 0;
     this.chargeFlashTime = Math.max(0, this.chargeFlashTime - delta);
     const progress = 1 - this.chargeFlashTime / CHARGE_FLASH_SECONDS;
-    if (progress < CHARGE_FLASH_RISE) return progress / CHARGE_FLASH_RISE;
-    const left = (1 - progress) / (1 - CHARGE_FLASH_RISE);
-    return left * left;
+    if (progress < CHARGE_FLASH_RISE) return THREE.MathUtils.smoothstep(progress / CHARGE_FLASH_RISE, 0, 1);
+    return THREE.MathUtils.smoothstep((1 - progress) / (1 - CHARGE_FLASH_RISE), 0, 1);
   }
   updateRepairEffect(delta) {
     if (this.repairTime <= 0) return;
@@ -44333,8 +44334,8 @@ class GameAudio {
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const now = context.currentTime;
     const mixVolume = this.volume * this.sfxMixBoost;
-    const base = kind === "repair" ? 620 : kind === "overdrive" ? 700 : kind === "weapon" ? 860 : kind === "magnet" ? 520 : 780;
-    const steps = kind === "repair" ? [1, 1.25, 1.5, 2] : kind === "overdrive" ? [1, 1.5, 2, 3] : kind === "weapon" ? [1, 1, 1.5, 1.5] : kind === "magnet" ? [1, 2, 1, 2] : [1, 1.25, 2, 2.5];
+    const base = kind === "repair" ? 620 : kind === "weapon" ? 860 : kind === "magnet" ? 520 : 780;
+    const steps = kind === "repair" ? [1, 1.25, 1.5, 2] : kind === "weapon" ? [1, 1, 1.5, 1.5] : kind === "magnet" ? [1, 2, 1, 2] : [1, 1.25, 2, 2.5];
     steps.forEach((step, index) => {
       const start = now + index * 0.05;
       const last = index === steps.length - 1;
@@ -44361,6 +44362,55 @@ class GameAudio {
     thump.connect(body).connect(context.destination);
     thump.start(now);
     thump.stop(now + 0.25);
+  }
+  // A charge of the boost gauge has filled: two bright bells, the second left ringing, over a
+  // swell that rises and sinks with the glow on the ship. A third bell says the gauge is full.
+  playBoostCharged(full) {
+    const context = this.context;
+    if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
+    const now = context.currentTime;
+    const mixVolume = this.volume * this.sfxMixBoost;
+    const bells = full ? [1975.5, 2637, 3951] : [1975.5, 2637];
+    bells.forEach((frequency, index) => {
+      const start = now + index * 0.085;
+      const length = index === bells.length - 1 ? 0.75 : 0.2;
+      for (const [ratio, level, share] of [[1, 0.17, 1], [2.76, 0.04, 0.35]]) {
+        const bell = context.createOscillator();
+        const gain = context.createGain();
+        bell.frequency.setValueAtTime(frequency * ratio, start);
+        gain.gain.setValueAtTime(1e-4, start);
+        gain.gain.exponentialRampToValueAtTime(level * mixVolume, start + 4e-3);
+        gain.gain.exponentialRampToValueAtTime(1e-4, start + length * share);
+        bell.connect(gain).connect(context.destination);
+        bell.start(start);
+        bell.stop(start + length * share + 0.01);
+      }
+    });
+    const peak = now + 0.23;
+    const end = now + 0.95;
+    const swell = context.createGain();
+    swell.gain.setValueAtTime(1e-4, now);
+    swell.gain.exponentialRampToValueAtTime(0.24 * mixVolume, peak);
+    swell.gain.exponentialRampToValueAtTime(0.09 * mixVolume, now + 0.55);
+    swell.gain.exponentialRampToValueAtTime(8e-4, end);
+    const filter = context.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 3;
+    filter.frequency.setValueAtTime(140, now);
+    filter.frequency.exponentialRampToValueAtTime(1500, peak);
+    filter.frequency.exponentialRampToValueAtTime(220, end);
+    filter.connect(swell).connect(context.destination);
+    for (const detune of [-9, 9]) {
+      const hum = context.createOscillator();
+      hum.type = "sawtooth";
+      hum.detune.value = detune;
+      hum.frequency.setValueAtTime(62, now);
+      hum.frequency.exponentialRampToValueAtTime(124, peak);
+      hum.frequency.exponentialRampToValueAtTime(82, end);
+      hum.connect(filter);
+      hum.start(now);
+      hum.stop(end);
+    }
   }
   // A finished line or a big RING: a quick chord upward over a struck bell.
   playRingReward() {
@@ -45022,8 +45072,6 @@ const FIRST_ROW_AT = 210;
 const ROW_EVERY = 195;
 const JUDGE_AFTER = 7;
 const RING_STEP = 6;
-const RINGS_TO_FILL = 32;
-const SWEEP_EVERY = 66;
 const SLIDE_LENGTH = 20;
 const WALL_ROWS = 4;
 const WALL_STEP = 22;
@@ -45040,12 +45088,7 @@ class TutorialCourse {
     __publicField(this, "driven", 0);
     __publicField(this, "nextAt", FIRST_ROW_AT);
     __publicField(this, "row", null);
-    __publicField(this, "ringAt", 0);
     __publicField(this, "lane", 0);
-    __publicField(this, "ringLane", 0);
-    __publicField(this, "sweepAt", 0);
-    __publicField(this, "sweepTo", 0);
-    __publicField(this, "sweptLeft", false);
     __publicField(this, "pace", 1);
     __publicField(this, "variant", 0);
     __publicField(this, "hopLength");
@@ -45057,19 +45100,14 @@ class TutorialCourse {
   takeUntil(distance) {
     this.driven = distance - ROUTE_SPAWN_AHEAD;
     if (this.finished) return [];
-    if (this.getStep() === "charge") return this.layRings(distance);
     if (distance < this.nextAt) return [];
     const at = this.nextAt;
     this.nextAt = at + ROW_EVERY;
     if (this.getStep() === "steer") return this.layDodge(at);
     if (this.getStep() === "jump") return this.layGate(at);
+    if (this.getStep() === "charge") return this.layBoost(at);
     this.nextAt += (WALL_ROWS - 1) * WALL_STEP;
     return this.layWall(at);
-  }
-  /** Slots of the gauge that one RING is worth. It stays empty until it is its turn. */
-  getRingCharge() {
-    if (this.index < 2) return 0;
-    return this.getStep() === "charge" ? 1 / RINGS_TO_FILL : 1 / BOOST_RINGS_PER_SLOT;
   }
   canJump() {
     return this.index >= 1;
@@ -45097,7 +45135,7 @@ class TutorialCourse {
       const gap = row.at - this.driven;
       const hop = Math.max(20, car.speed * HOP_SECONDS);
       const patient = this.done === 0 || this.miss !== null;
-      if (this.getStep() === "steer") {
+      if (this.getStep() === "steer" || this.getStep() === "charge") {
         this.now = row.lanes.includes(this.lane) && gap > 0 && gap < 70;
         hold = this.now && patient && gap > 24 && gap < 56;
       } else if (this.getStep() === "jump") {
@@ -45111,6 +45149,7 @@ class TutorialCourse {
       if (this.driven > row.end + JUDGE_AFTER) {
         row.judged = true;
         if (this.getStep() === "steer") this.pass();
+        else if (this.getStep() === "charge") this.miss = "passed";
         else this.miss = row.jumpedAhead ? "early" : "hit";
       }
     }
@@ -45153,10 +45192,6 @@ class TutorialCourse {
     this.done = 0;
     this.row = null;
     this.nextAt = this.driven + ROUTE_SPAWN_AHEAD + 45;
-    this.ringAt = this.driven + ROUTE_SPAWN_AHEAD;
-    this.ringLane = this.lane;
-    this.sweepAt = this.ringAt + SWEEP_EVERY;
-    this.sweepTo = this.lane;
   }
   // The car's own lane is shut, and a RING trail shows the open one. The second time only one
   // lane is left.
@@ -45164,12 +45199,23 @@ class TutorialCourse {
     const from = this.lane;
     const open = from !== 0 ? 0 : this.done % 2 === 0 ? 1 : -1;
     const lanes = this.done === 0 ? [from] : LANES.filter((lane) => lane !== open);
-    const items = this.layRow(at, lanes, false);
+    return [...this.layRow(at, lanes, false), ...this.layTrail(at, from, open)];
+  }
+  // One boost item a lane over, at the end of a RING trail. Nothing stands in the way, and
+  // another comes for as long as none has been taken.
+  layBoost(at) {
+    const from = this.lane;
+    const to = from !== 0 ? 0 : 1;
+    this.row = { at, end: at, lanes: LANES.filter((lane) => lane !== to), judged: false, jumpedAhead: false };
+    return [{ kind: "boost", lane: to, at }, ...this.layTrail(at, from, to).filter((ring) => Math.abs(ring.at - at) > RING_STEP)];
+  }
+  layTrail(at, from, to) {
+    const trail = [];
     for (let beyond = -72; beyond <= 24; beyond += RING_STEP) {
       const crossed = Math.max(0, Math.min(1, (beyond + 60) / SLIDE_LENGTH));
-      items.push({ kind: "ring", lane: from + (open - from) * crossed, at: at + beyond });
+      trail.push({ kind: "ring", lane: from + (to - from) * crossed, at: at + beyond });
     }
-    return items;
+    return trail;
   }
   layGate(at) {
     const items = this.layRow(at, LANES, true);
@@ -45187,21 +45233,6 @@ class TutorialCourse {
   layRow(at, lanes, hop) {
     this.row = { at, end: at, lanes, judged: false, jumpedAhead: false };
     return lanes.map((lane) => ({ kind: "block", lane, at, hop, variant: LOW_VARIANTS[this.variant++ % LOW_VARIANTS.length] }));
-  }
-  // One line after another, swinging from lane to lane, for as long as the slot is not full.
-  layRings(distance) {
-    const items = [];
-    for (; this.ringAt <= distance; this.ringAt += RING_STEP) {
-      if (this.ringAt >= this.sweepAt) {
-        this.sweepAt += SWEEP_EVERY;
-        this.sweepTo = this.sweepTo !== 0 ? 0 : this.sweptLeft ? 1 : -1;
-        if (this.sweepTo !== 0) this.sweptLeft = this.sweepTo === -1;
-      }
-      const step = RING_STEP / SLIDE_LENGTH;
-      this.ringLane += Math.max(-step, Math.min(step, this.sweepTo - this.ringLane));
-      items.push({ kind: "ring", lane: this.ringLane, at: this.ringAt });
-    }
-    return items;
   }
 }
 const AIRTIME_SCORE_PER_SECOND = 1500;
@@ -45399,7 +45430,6 @@ class Game {
     __publicField(this, "magnetTime", 0);
     // Boosts in hand, and how far the RINGs have filled the next slot.
     __publicField(this, "boostStock", 0);
-    __publicField(this, "boostCharge", 0);
     __publicField(this, "chargeGauge", new ChargeGauge());
     __publicField(this, "jumpBufferTime", 0);
     __publicField(this, "weaponTime", 0);
@@ -45823,7 +45853,6 @@ class Game {
         delta,
         (this.status === "countdown" || this.status === "running") && ((_a = this.lesson) == null ? void 0 : _a.showsGauge()) !== false,
         this.boostStock,
-        this.boostCharge,
         this.ship,
         this.player.mesh.position,
         this.camera,
@@ -46014,13 +46043,15 @@ class Game {
     var _a;
     void this.audio.unlock();
     if (this.status !== "running" || this.boostStock === 0 || ((_a = this.lesson) == null ? void 0 : _a.canBoost()) === false) return;
+    if (this.overdriveTime > 0) return;
     this.boostStock--;
-    this.overdriveTime += this.getBoostSeconds();
+    this.overdriveTime = this.getBoostSeconds();
     this.kickOffBoost();
     this.boostLaunchTime = 0.44;
     this.player.igniteBoost();
     this.launchBurst();
     this.audio.playRampLaunch(true);
+    this.audio.callOut("BOOST");
     this.message = "BOOST ON";
     this.messageTime = 0.9;
     this.publishSnapshot();
@@ -46067,18 +46098,13 @@ class Game {
     this.magnetTime = Math.max(0, this.magnetTime - delta);
     this.obstacleManager.setMagnet(this.magnetTime > 0 ? MAGNET_FIELDS[this.upgrades.magnet] : null, this.player.getJumpHeight());
   }
-  // A filled charge is called out and flashes over the ship, whether RINGs or an item filled it.
-  // Setting one off has no words, only the flame and the engine, so the two cannot be mixed up.
-  gainBoostCharge(slots) {
+  // Only a boost item fills a charge. It rings and swells, in the ears and over the ship. The
+  // word is kept for the moment one is set off, so the two cannot be mixed up.
+  gainBoostCharge() {
     if (this.boostStock >= BOOST_STOCK_MAX) return;
-    this.boostCharge += slots;
-    if (this.boostCharge < 0.999) return;
     this.boostStock++;
     const full = this.boostStock >= BOOST_STOCK_MAX;
-    this.boostCharge = full ? 0 : Math.max(0, this.boostCharge - 1);
-    this.audio.playPickup("overdrive");
-    if (full) this.audio.callOut("FULL BOOST", "BOOST");
-    else this.audio.callOut("BOOST");
+    this.audio.playBoostCharged(full);
     this.player.flashCharge();
     this.message = full ? "BOOST FULL" : "BOOST +1";
     this.messageTime = 0.9;
@@ -46177,7 +46203,7 @@ class Game {
     if (event === "overdrive") {
       this.collectBurst("overdrive");
       this.addScore(200, "pickup");
-      this.gainBoostCharge(1);
+      this.gainBoostCharge();
       return;
     }
     if (event === "weapon") {
@@ -46204,9 +46230,7 @@ class Game {
     if (event === "ring") {
       this.ringsCollected++;
       this.audio.playRingPickup();
-      const onRoute = this.course === "route";
-      this.addScore(onRoute ? ROUTE_RING_SCORE : STAGE_RING_SCORE, "pickup");
-      this.gainBoostCharge(this.lesson ? this.lesson.getRingCharge() : 1 / (onRoute ? BOOST_RINGS_PER_SLOT : STAGE_RINGS_PER_SLOT));
+      this.addScore(this.course === "route" ? ROUTE_RING_SCORE : STAGE_RING_SCORE, "pickup");
       return;
     }
     if (event === "lineBonus") {
@@ -46470,7 +46494,7 @@ class Game {
       boosts: this.boostStock
     });
     this.praiseLesson(before);
-    if (lesson.canBoost() && this.boostStock === 0 && this.overdriveTime <= 0) this.gainBoostCharge(1);
+    if (lesson.canBoost() && this.boostStock === 0 && this.overdriveTime <= 0) this.gainBoostCharge();
     return pace;
   }
   followLesson(event) {
@@ -46526,7 +46550,6 @@ class Game {
       landingGuardTime: 0,
       magnetTime: 0,
       boostStock: 0,
-      boostCharge: 0,
       jumpBufferTime: 0,
       weaponTime: 0,
       weaponFireTimer: 0,
@@ -46587,7 +46610,6 @@ class Game {
       landingGuardTime: 0,
       magnetTime: 0,
       boostStock: 0,
-      boostCharge: 0,
       jumpBufferTime: 0,
       weaponTime: 0,
       weaponFireTimer: 0,
@@ -46825,7 +46847,6 @@ class Game {
       ringsCollected: this.ringsCollected,
       linesCompleted: this.linesCompleted,
       boostStock: this.boostStock,
-      boostCharge: this.boostCharge,
       course: this.course,
       lesson: ((_a = this.lesson) == null ? void 0 : _a.getView()) ?? null
     });
