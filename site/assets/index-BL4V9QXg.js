@@ -12944,7 +12944,7 @@ const SHIP_PAINTS = {
   beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#A85A1C"], price: 7e3, glow: 3538864, plated: true, whiteHot: true }
 };
 const PAINT_IDS = Object.keys(SHIP_PAINTS);
-const REVISION = "1.0";
+const REVISION = "1.1";
 const HULL = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
 const LIGHTS = /* @__PURE__ */ new Set(["emissive_cyan"]);
 const LIGHT_GAIN = 2.6;
@@ -13386,7 +13386,7 @@ function normalizeShips(value) {
 }
 const SHIP_TRAITS = ["armor", "steer", "accel", "boost", "beam"];
 const BLINK_STEER = 230;
-function measure(id, upgrades) {
+function measure$1(id, upgrades) {
   const spec = SHIP_SPECS[id];
   const { blink } = SHIP_HANDLING[id];
   const pace = spec.steering[upgrades.steer];
@@ -13403,9 +13403,9 @@ function measure(id, upgrades) {
 const ALL_BOUGHT = { drive: 3, steer: 3, boost: 3, armor: 3, weaponRange: 3, weaponPower: 3, weaponVelocity: 3 };
 const SHORTEST_BAR = 0.3;
 function shipBars(id, upgrades) {
-  const least = SHIP_IDS.map((ship) => measure(ship, DEFAULT_PLAYER_UPGRADES));
-  const most = SHIP_IDS.map((ship) => measure(ship, ALL_BOUGHT));
-  const own = measure(id, upgrades);
+  const least = SHIP_IDS.map((ship) => measure$1(ship, DEFAULT_PLAYER_UPGRADES));
+  const most = SHIP_IDS.map((ship) => measure$1(ship, ALL_BOUGHT));
+  const own = measure$1(id, upgrades);
   const bars = {};
   for (const trait of SHIP_TRAITS) {
     const low = Math.sqrt(Math.min(...least.map((entry) => entry[trait])));
@@ -17043,14 +17043,14 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
 }
 const SHIPS = {
   "AT-01": {
-    file: "models/twin_rail_vector.glb?v=6.1",
+    file: "models/twin_rail_vector.glb?v=6.2",
     root: "twin_rail_vector",
     liftPools: [[-0.74, 0.5, -1.35, 1.2], [0.74, 0.5, -1.35, 1.2]],
     boostLight: [0.72, 0.28, 0.05],
     scan: { y: 0.18, step: 0.085, front: -1.55, rear: 1.55 }
   },
   "AT-02": {
-    file: "models/apex_wedge.glb?v=1.3",
+    file: "models/apex_wedge.glb?v=1.4",
     root: "apex_wedge",
     liftPools: [[-0.66, 0.52, -1.58, -0.5], [0.66, 0.52, -1.58, -0.5], [-0.66, 0.52, 0.24, 1.32], [0.66, 0.52, 0.24, 1.32]],
     boostLight: [0.74, 0.24, 0.05],
@@ -29390,6 +29390,38 @@ function createPlumeMaterial() {
   });
   return material;
 }
+const LETTERS = {
+  א: { width: 0.86, parts: [[[0.02, 1], [0.16, 1.02], [0.24, 0.93], [0.86, 0.13], [0.84, 0], [0.7, -0.02], [0.62, 0.07], [0, 0.87]], [[0.5, 0.6], [0.62, 0.4], [0.7, 0.6], [0.74, 0.76], [0.86, 0.88], [0.8, 1.02], [0.66, 1.02], [0.58, 0.92], [0.6, 0.76]], [[0.18, 0.67], [0.29, 0.53], [0.22, 0.4], [0.2, 0.2], [0.27, 0.05], [0.24, 0], [0.02, 0], [0, 0.1], [0.08, 0.24], [0.08, 0.46]]] },
+  ח: { width: 0.8, parts: [[[0, 0.92], [0.07, 1.05], [0.13, 0.99], [0.74, 0.99], [0.8, 0.9], [0.77, 0], [0.62, 0], [0.59, 0.06], [0.61, 0.79], [0.24, 0.79], [0.22, 0], [0.08, 0], [0.05, 0.06], [0.08, 0.8]]] },
+  ר: { width: 0.7, parts: [[[0, 0.92], [0.07, 1.05], [0.13, 0.99], [0.58, 0.99], [0.7, 0.86], [0.68, 0], [0.53, 0], [0.5, 0.06], [0.51, 0.7], [0.45, 0.79], [0.05, 0.79]]] },
+  י: { width: 0.3, parts: [[[0, 0.92], [0.07, 1.05], [0.13, 0.99], [0.24, 0.99], [0.3, 0.88], [0.29, 0.64], [0.2, 0.46], [0.1, 0.49], [0.13, 0.66], [0.12, 0.79], [0.04, 0.8]]] },
+  ה: { width: 0.8, parts: [[[0, 0.92], [0.07, 1.05], [0.13, 0.99], [0.7, 0.99], [0.8, 0.88], [0.78, 0], [0.63, 0], [0.6, 0.06], [0.61, 0.79], [0.05, 0.79]], [[0.07, 0.58], [0.21, 0.62], [0.23, 0], [0.09, 0], [0.06, 0.06]]] },
+  ע: { width: 0.8, parts: [[[0.02, 0.92], [0.09, 1.05], [0.15, 0.99], [0.24, 0.97], [0.27, 0.8], [0.36, 0.27], [0.45, 0.31], [0.55, 0.44], [0.6, 0.62], [0.58, 0.8], [0.51, 0.92], [0.58, 1.05], [0.64, 0.99], [0.75, 0.97], [0.8, 0.8], [0.77, 0.55], [0.66, 0.3], [0.48, 0.12], [0.26, -0.01], [0.02, -0.1], [0, 0.04], [0.2, 0.16], [0.1, 0.76]]] },
+  ק: { width: 0.78, parts: [[[0, 0.92], [0.07, 1.05], [0.13, 0.99], [0.7, 0.99], [0.78, 0.88], [0.74, 0.62], [0.58, 0.26], [0.46, 0.22], [0.44, 0.32], [0.56, 0.58], [0.6, 0.79], [0.05, 0.79]], [[0.08, 0.6], [0.22, 0.64], [0.23, -0.24], [0.14, -0.32], [0.08, -0.24]]] },
+  ב: { width: 0.82, parts: [[[0.03, 0.92], [0.1, 1.05], [0.16, 0.99], [0.6, 0.99], [0.7, 0.86], [0.7, 0.2], [0.8, 0.2], [0.82, 0.08], [0.76, 0], [0.02, 0], [0, 0.12], [0.06, 0.2], [0.52, 0.2], [0.52, 0.72], [0.46, 0.79], [0.08, 0.79]]] },
+  ו: { width: 0.32, parts: [[[0, 0.92], [0.07, 1.05], [0.13, 0.99], [0.26, 0.99], [0.32, 0.88], [0.3, 0], [0.16, 0], [0.13, 0.06], [0.15, 0.76], [0.04, 0.8]]] },
+  ת: { width: 0.88, parts: [[[0.08, 0.92], [0.15, 1.05], [0.21, 0.99], [0.78, 0.99], [0.88, 0.88], [0.86, 0], [0.71, 0], [0.68, 0.06], [0.69, 0.79], [0.35, 0.79], [0.35, 0.12], [0.27, 0], [0.02, 0], [0, 0.12], [0.06, 0.19], [0.16, 0.2], [0.19, 0.79], [0.12, 0.8]]] }
+};
+const GAP = 0.2;
+const SPACE = 0.5;
+const measure = (text) => [...text].reduce((sum, letter) => sum + (letter === " " ? SPACE : LETTERS[letter].width + GAP), -GAP);
+function addScript(builder, paint, text, y, z, height, depth) {
+  const bevel = height * 0.028;
+  let x = measure(text) * height / 2;
+  for (const letter of text) {
+    if (letter === " ") {
+      x -= SPACE * height;
+      continue;
+    }
+    const { width, parts } = LETTERS[letter];
+    x -= width * height;
+    const shapes = parts.map((part) => new THREE.Shape(part.map(([px, py]) => new THREE.Vector2(px * height, py * height))));
+    const geometry = new THREE.ExtrudeGeometry(shapes, { depth: depth - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments: 1 });
+    builder.geometry(paint, geometry, new THREE.Matrix4().makeTranslation(x, y, z));
+    geometry.dispose();
+    x -= GAP * height;
+  }
+}
 const hash$3 = (value) => {
   const wave = Math.sin(value * 91.7 + 47.3) * 43758.5453;
   return wave - Math.floor(wave);
@@ -29445,30 +29477,6 @@ function addBand(builder, paint, inner, outer, back, front) {
     sheet(builder, paint, [at(a, inner, back), at(b, inner, back), at(b, inner, front), at(a, inner, front)], [-Math.sin(middle), -Math.cos(middle), 0]);
     sheet(builder, paint, [at(a, outer, back), at(b, outer, back), at(b, outer, front), at(a, outer, front)], [Math.sin(middle), Math.cos(middle), 0]);
   }
-}
-const STROKES = {
-  A: [[0, 0, 0.32, 1], [0.32, 1, 0.64, 0], [0.13, 0.36, 0.51, 0.36]],
-  F: [[0.06, 0, 0.06, 1], [0.06, 0.95, 0.54, 0.95], [0.06, 0.52, 0.44, 0.52]],
-  T: [[0.3, 0, 0.3, 1], [0, 0.95, 0.6, 0.95]],
-  E: [[0.06, 0, 0.06, 1], [0.06, 0.95, 0.54, 0.95], [0.06, 0.52, 0.46, 0.52], [0.06, 0.05, 0.54, 0.05]],
-  R: [[0.06, 0, 0.06, 1], [0.06, 0.95, 0.44, 0.95], [0.44, 0.95, 0.54, 0.76], [0.54, 0.76, 0.44, 0.5], [0.44, 0.5, 0.06, 0.5], [0.28, 0.5, 0.58, 0]],
-  C: [[0.58, 0.84, 0.42, 0.95], [0.42, 0.95, 0.2, 0.95], [0.2, 0.95, 0.04, 0.72], [0.04, 0.72, 0.04, 0.28], [0.04, 0.28, 0.2, 0.05], [0.2, 0.05, 0.42, 0.05], [0.42, 0.05, 0.58, 0.16]]
-};
-function addLetters(builder, paint, text, y, z, height, gap, middle = 0) {
-  const step = height * (0.64 + gap);
-  const start = middle - (text.length * step - height * gap) / 2;
-  const bar = new THREE.BoxGeometry(1, 1, 0.06);
-  [...text].forEach((letter, order) => {
-    for (const [x0, y0, x1, y1] of STROKES[letter] ?? []) {
-      const [dx, dy] = [(x1 - x0) * height, (y1 - y0) * height];
-      builder.geometry(paint, bar, new THREE.Matrix4().compose(
-        new THREE.Vector3(start + order * step + (x0 + x1) / 2 * height, y + (y0 + y1) / 2 * height, z),
-        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, dx)),
-        new THREE.Vector3(Math.hypot(dx, dy) + height * 0.06, height * 0.12, 1)
-      ));
-    }
-  });
-  bar.dispose();
 }
 function buildDayPortal(builder, kit) {
   const top = 11.2;
@@ -29534,7 +29542,8 @@ function buildDayPortal(builder, kit) {
   builder.box(kit.paleStone, 0, top + 0.46, 0.44, 6.9, 1.3, 0.8);
   builder.box(kit.paleStone, 0, top + 1.76, 0.44, 7.3, 0.14, 1.04);
   for (const side of [-1, 1]) builder.box(kit.paleStone, side * 3.62, top + 0.46, 0.44, 0.5, 1.5, 0.98);
-  addLetters(builder, kit.darkMetal, "AFTERTRACE", top + 0.84, 0.87, 0.54, 0.44);
+  for (const y of [0.52, 1.62]) builder.box(kit.paleStone, 0, top + y, 0.87, 6.7, 0.08, 0.1, { skip: "z" });
+  addScript(builder, kit.bronze, "אחרי העקבות", top + 0.86, 0.84, 0.62, 0.09);
   const baluster = new THREE.LatheGeometry([[0.085, 0], [0.085, 0.06], [0.045, 0.1], [0.05, 0.16], [0.105, 0.3], [0.09, 0.42], [0.045, 0.62], [0.04, 0.7], [0.075, 0.74], [0.075, 0.8]].map(([x, y]) => new THREE.Vector2(x, y)), 9);
   for (let post = -23; post <= 23; post++) {
     const x = post * 0.35;
@@ -29713,7 +29722,7 @@ function buildWorksPortal(site) {
     for (const y of [17.35, 19.15]) block2(m.steel, 0, y, 0.14, HALL * 2, 0.16, 0.22, { bevel: 0.02 });
   });
   for (const side of [-1, 1]) f.bar(m.rust, [side * (HALL + 0.4), EAVES - 0.25, 0.5], [0, RIDGE - 0.1, 0.5], 0.3, 0.42);
-  addLetters(builder, m.white, "TRACE", 20.2, 0.4, 2, 0.3);
+  addScript(builder, m.white, "עקבות", 20.3, 0.3, 2, 0.16);
   for (const side of [-1, 1]) f.fine(() => f.tube(m.beacon, [side * HALL, EAVES + 0.3, 0.3], [side * HALL, EAVES + 0.75, 0.3], 0.16, { segments: 8, caps: true }));
   for (let silo2 = 0; silo2 < 3; silo2++) {
     const x = -21.4 - silo2 * 7;
@@ -32051,6 +32060,7 @@ class RealCityKit {
     const kit = {
       stone: new Paint(10985359, 0.86, 0, 0.9),
       paleStone: new Paint(13288371, 0.8, 0, 0.8),
+      bronze: new Paint(4864550, 0.42, 0.6, 0.6),
       darkMetal: this.darkMetal,
       paleMetal: this.paleMetal,
       grass: new Paint(6123320, 1, 0, 0.95),
@@ -43729,16 +43739,8 @@ const EPHEMERA_TRACK = {
   title: "EPHEMERA (IN-SILICO REMIX)",
   src: assetUrl("audio/bgm/ephemera-in-silico-remix.m4a")
 };
-const EPHEMERA_WEIGHTS = {
-  city: 35,
-  factory: 35,
-  abandonedCity: 10,
-  desert: 0,
-  coast: 0
-};
-const EPHEMERA_RAIN_SCALE = 1.4;
-const EPHEMERA_NIGHT_SCALE = 1.4;
-const getEphemeraWeight = ({ weather, biome, theme }) => EPHEMERA_WEIGHTS[biome] * (weather === "rain" ? EPHEMERA_RAIN_SCALE : 1) * (theme === "night" ? EPHEMERA_NIGHT_SCALE : 1);
+const EPHEMERA_BIOMES = /* @__PURE__ */ new Set(["city", "factory", "abandonedCity"]);
+const getEphemeraWeight = ({ weather, biome }) => EPHEMERA_BIOMES.has(biome) ? weather === "clear" ? 6 : 5 : 0;
 const RING_VOLUME = 1.6;
 const RING_SCALE = [0, 3, 7, 10, 12, 15, 17, 19, 22];
 const RING_FIGURE = [4, 5, 7, 5, 6, 4, 5, 3];
@@ -46234,8 +46236,7 @@ class Game {
     this.impactBlur.clear();
     this.audio.playStageMusic({
       weather: this.weather,
-      biome: this.stageDefinition.biome,
-      theme: this.stageDefinition.theme
+      biome: this.stageDefinition.biome
     });
     this.publishSnapshot();
     const countdownStage = this.stage;
