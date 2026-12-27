@@ -41103,7 +41103,6 @@ const fragmentShader$2 = (
 uniform float uDot;
 uniform float uSnap; // 0 open, 1 closed on the obstacle
 uniform float uKick; // a shot has just landed, 1 fading to 0
-uniform float uLeft; // what the obstacle can still take, 1 to 0
 uniform float uGone; // letting go, 0 to 1
 varying vec2 vAt;
 varying vec2 vFrame;
@@ -41111,10 +41110,6 @@ varying vec2 vFrame;
 float gNear = 1e4;
 
 float px( float size ) { return floor( size * uDot + 0.5 ); }
-float box( vec2 p, vec2 low, vec2 high ) {
-    vec2 d = max( low - p, p - high );
-    return max( d.x, d.y );
-}
 
 void main() {
     float open = 1.0 - uSnap;
@@ -41140,18 +41135,6 @@ void main() {
     float bite = smoothstep( 0.55, 1.0, uSnap );
     float back = F.x + px( ( 1.0 - bite ) * 14.0 - uKick * 5.0 );
     gNear = min( gNear, max( q.x - back, ( q.y - q.x + back - wedge ) * 0.70711 ) );
-
-    // Three marks down the outside, which go out one after another. Each is as
-    // tall as the wedge, the middle one right behind it. Too small to read far off.
-    if ( vFrame.y > 10.5 * uDot && bite > 0.5 ) {
-        float from = F.x + px( 4.0 );
-        float step = wedge * 2.0 + px( 3.0 );
-        for ( int i = 0; i < 3; i ++ ) {
-            if ( uLeft * 3.0 <= float( i ) + 0.02 ) continue;
-            float y = ( 1.0 - float( i ) ) * step;
-            gNear = min( gNear, box( vec2( q.x, - vAt.y ), vec2( from, y - wedge ), vec2( from + line, y + wedge ) ) );
-        }
-    }
 
     // A small cross where the shots go. An odd line needs its middle on a pixel, not between
     // two. Its shade is the tighter one, since it lies on the obstacle itself.
@@ -41183,7 +41166,7 @@ class Crosshair {
     __publicField(this, "wear", 0);
     __publicField(this, "kick", 0);
     __publicField(this, "gone", 1);
-    const uniforms = Object.fromEntries(["uSnap", "uKick", "uLeft", "uGone", "uDot"].map((name) => [name, { value: 0 }]));
+    const uniforms = Object.fromEntries(["uSnap", "uKick", "uGone", "uDot"].map((name) => [name, { value: 0 }]));
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
       uniforms: { ...uniforms, uBox: { value: this.half }, uPixels: { value: this.pixels } },
       vertexShader: vertexShader$2,
@@ -41239,10 +41222,9 @@ class Crosshair {
     }
     mesh.visible = this.gone < 1;
     if (!mesh.visible) return;
-    const { uSnap, uKick, uLeft, uGone } = mesh.material.uniforms;
+    const { uSnap, uKick, uGone } = mesh.material.uniforms;
     uSnap.value = 1 - (1 - Math.min(1, this.age / SNAP_SECONDS)) ** 3;
     uKick.value = this.kick;
-    uLeft.value = 1 - this.wear;
     uGone.value = this.gone;
   }
   clear() {
