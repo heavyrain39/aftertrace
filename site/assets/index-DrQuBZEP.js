@@ -21075,7 +21075,8 @@ if ( uAtTunnel.z > 0.0 ) {
     bool atEyeIn = atEye < uAtTunnel.x;
     float atLength = min( atEye, uAtTunnel.x ) - max( atSpot, uAtTunnel.y );
     float atPart = atEyeIn || atRoof > 0.0 ? clamp( atLength / max( atEye - atSpot, 0.1 ), 0.0, 1.0 ) : 0.0;
-    float atThick = vFogDepth * atPart / uAtTubeHaze.w;
+    // A varying can slip below zero on the rim of a face seen edge on; its root would be no number.
+    float atThick = max( 0.0, vFogDepth ) * atPart / uAtTubeHaze.w;
     atThick = 1.0 - exp( - atThick * sqrt( atThick ) );
     float atOpen = smoothstep( uAtOpenRange.x, uAtOpenRange.y, vFogDepth * ( 1.0 - atPart ) );
     if ( atEyeIn ) gl_FragColor.rgb = mix( mix( gl_FragColor.rgb, uAtOpenAir, atOpen ), uAtTubeHaze.rgb, atThick );
@@ -32728,13 +32729,14 @@ ${ROUTE_NOISE_GLSL}`).replace(
       "#include <map_fragment>",
       /* glsl */
       `
-                float atPattern = floor( vAtFinish.z );
+                // Even an even value comes out of interpolation a hair short on some cards.
+                float atPattern = floor( vAtFinish.z + 0.002 );
                 float atRough = vAtFinish.x;
                 // Metres along the tunnel and round the bore.
                 vec2 atSheet = vec2( vAtTube.z, vMapUv.y );
                 vec2 atPixel = max( fwidth( atSheet ), vec2( 0.001 ) );
                 float atGrain = dot( texture2D( map, atSheet * 0.25 ).rgb, vec3( 0.333 ) ) / 0.325;
-                diffuseColor.rgb *= mix( 1.0, atGrain, fract( vAtFinish.z ) );
+                diffuseColor.rgb *= mix( 1.0, atGrain, clamp( vAtFinish.z - atPattern, 0.0, 1.0 ) );
                 // Soot rides the air of the tunnel: thickest low down and in long stripes.
                 float atSoot = atNoise( vec2( vMapUv.y * 1.7, vAtTube.z * 0.125 ), 256.0 );
                 if ( atPattern == 1.0 ) {
