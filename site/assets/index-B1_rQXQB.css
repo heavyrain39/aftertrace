@@ -3754,6 +3754,10 @@ button:disabled {
   transition-duration: 80ms;
 }
 
+body:has(.stage-veil--shown) :is(.hud-action, .hud-speed) {
+  visibility: hidden;
+}
+
 @keyframes lane-run {
   to {
     transform: translateX(calc(var(--u) * -18));
