@@ -13001,8 +13001,8 @@ function applyReactor(material, white) {
   material.customProgramCacheKey = white ? () => "white-reactor" : THREE.Material.prototype.customProgramCacheKey;
 }
 function applyFinish(material, { neon, plated }) {
-  const finish = neon ? FINISHES.neon(neon) : plated ? FINISHES.plated() : "";
-  if (!finish) {
+  const finish2 = neon ? FINISHES.neon(neon) : plated ? FINISHES.plated() : "";
+  if (!finish2) {
     material.onBeforeCompile = THREE.Material.prototype.onBeforeCompile;
     material.customProgramCacheKey = THREE.Material.prototype.customProgramCacheKey;
     return;
@@ -13011,11 +13011,11 @@ function applyFinish(material, { neon, plated }) {
     shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
     float mark = 2.0 - 2.0 * sampledDiffuseColor.a;
     ${CUES}
-    ${finish}`);
+    ${finish2}`);
     if (plated) shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
     ${PLATED_SUN}`);
   };
-  material.customProgramCacheKey = () => finish;
+  material.customProgramCacheKey = () => finish2;
 }
 function brightenLights(root) {
   const lit = /* @__PURE__ */ new Set();
@@ -18598,6 +18598,8 @@ function StageSelect({ profile, navigate, onSelect, onMenu, initialStage }) {
   ] });
 }
 const ROUTE_SPAWN_AHEAD = 160;
+const ROUTE_TUNNELS = [{ at: 1500, length: 422.4 }, { at: 3600, length: 422.4 }];
+const TUNNEL_NOTICE = 260;
 const ROUTE_LINE_BONUS = 5;
 const ROUTE_BIG_RING_VALUE = 5;
 const ROUTE_RING_SCORE = 20;
@@ -20411,14 +20413,14 @@ const CITY_SUN = towards(SUN_AZIMUTH, SUN_ELEVATION);
 const SUN_DIRECTION = CITY_SUN.clone();
 const aimSun = (biome) => SUN_DIRECTION.copy(biome === "factory" ? FACTORY_SUN : CITY_SUN);
 const MOON_DIRECTION = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 17), THREE.MathUtils.degToRad(180 + 5));
-const DAY = {
+const DAY$1 = {
   clear: { sun: 6.4, sunColor: 16768952, ambient: 1.3, wetness: 0, exposure: 0.88, daylight: 1.25, sky: { color: 10274047, intensity: 0.55 } },
   overcast: { sun: 0.9, sunColor: 15265522, ambient: 2, wetness: 0.12, exposure: 1.12, daylight: 0.66 },
   rain: { sun: 0.45, sunColor: 14543086, ambient: 1.9, wetness: 1, exposure: 1.12, daylight: 0.5 },
   snow: { sun: 0.8, sunColor: 15660022, ambient: 1.4, wetness: 0.35, exposure: 1.1, daylight: 0.8 },
   sandstorm: { sun: 0.9, sunColor: 15784120, ambient: 1.3, wetness: 0, exposure: 0.96, daylight: 0.7 }
 };
-const NIGHT = {
+const NIGHT$1 = {
   clear: { sun: 0.5, sunColor: 10336490, ambient: 1.1, wetness: 0, exposure: 1.06, daylight: 0.3, sky: { color: 6257320, intensity: 0.42 } },
   overcast: { sun: 0.16, sunColor: 10925256, ambient: 1.25, wetness: 0.25, exposure: 1.1, daylight: 0.27, sky: { color: 7043986, intensity: 0.46 } },
   rain: { sun: 0.1, sunColor: 10925256, ambient: 1.25, wetness: 1, exposure: 1.1, daylight: 0.24, sky: { color: 6583950, intensity: 0.42 } },
@@ -20432,7 +20434,7 @@ const FACTORY_SUNSET = {
   snow: { sun: 1.1, sunColor: 16764840, ambient: 1.4, wetness: 0.35, exposure: 1.06, daylight: 0.7, sky: { color: 12629708, intensity: 0.6 } },
   sandstorm: { sun: 1.4, sunColor: 16758903, ambient: 1.3, wetness: 0, exposure: 0.98, daylight: 0.66, sky: { color: 13150348, intensity: 0.6 } }
 };
-const realisticWeather = (biome, theme, weather) => (biome === "factory" ? FACTORY_SUNSET : theme === "night" ? NIGHT : DAY)[weather];
+const realisticWeather = (biome, theme, weather) => (biome === "factory" ? FACTORY_SUNSET : theme === "night" ? NIGHT$1 : DAY$1)[weather];
 const SAMPLES = 33;
 const START_Z = 6;
 const STEP = 4;
@@ -20455,7 +20457,7 @@ const beamLightUniforms = {
   // The glow of the whole burst: middle x, height, strength, z of its far end.
   uAtShotGlow: { value: new THREE.Vector4(0, REST_HEIGHT, 0, 0) }
 };
-const DECLARE_GLSL$1 = (
+const DECLARE_GLSL$2 = (
   /* glsl */
   `
 uniform vec3 uAtShotLight;
@@ -20549,7 +20551,7 @@ function addBeamLight(shader, lit) {
   if (lit) {
     const wet = shader.fragmentShader.includes("uAtWet");
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
-${DECLARE_GLSL$1}
+${DECLARE_GLSL$2}
 ${wet ? DECLARE_WET_GLSL : ""}`).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
 ${LIT_GLSL}
 ${wet ? WET_GLSL : ""}`);
@@ -20558,7 +20560,7 @@ ${wet ? WET_GLSL : ""}`);
   shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAtShotHere;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvAtShotHere = atWorld.xyz;");
   shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vAtShotHere;
-${DECLARE_GLSL$1}`).replace("#include <opaque_fragment>", `
+${DECLARE_GLSL$2}`).replace("#include <opaque_fragment>", `
 if ( uAtShotLight.g > 0.0 ) outgoingLight += atShotGlow( vAtShotHere, vec3( 0.0, 1.0, 0.0 ) ) * diffuseColor.rgb;
 #include <opaque_fragment>`);
 }
@@ -20880,6 +20882,244 @@ function applyDepthHaze(material, haze) {
   material.customProgramCacheKey = () => "aftertrace-depth-haze";
   material.needsUpdate = true;
 }
+const TUBE = { radius: 6.6, centre: 2.9 };
+const R$1 = TUBE.radius.toFixed(2);
+const C$3 = TUBE.centre.toFixed(2);
+const AWAY = 1e6;
+const tunnelUniforms = {
+  // World z of the mouth and of the exit, 1 while there is a tunnel, and how far inside the
+  // camera is (0 to 1, for what cannot tell by itself).
+  uAtTunnel: { value: new THREE.Vector4(-AWAY, AWAY, 0, 0) },
+  // Rows of lamps along both haunches: sine and cosine of their angle from the crown, pitch,
+  // and the share of the pitch that shines.
+  uAtTubeLine: { value: new THREE.Vector4(0.6, 0.8, 4.8, 0.75) },
+  uAtTubeLineLight: { value: new THREE.Color(0, 0, 0) },
+  // Hoops of light: pitch, half width, cosine of the angle they end at, share of colour B.
+  uAtTubeRing: { value: new THREE.Vector4(9.6, 0.1, -1, 0) },
+  uAtTubeRingLight: { value: new THREE.Color(0, 0, 0) },
+  // What the lining throws back from everywhere.
+  uAtTubeFill: { value: new THREE.Color(0, 0, 0) },
+  // Air in the tunnel, and the metres it takes to thicken.
+  uAtTubeHaze: { value: new THREE.Vector4(0, 0, 0, 120) },
+  // The air outside, which the scene's own fog no longer says once the camera is in.
+  uAtOpenAir: { value: new THREE.Color() },
+  uAtOpenRange: { value: new THREE.Vector2(50, 200) },
+  // The nozzles' glow on the walls: where, and how bright.
+  uAtTubeFlame: { value: new THREE.Vector4(0, 0.6, 0, 0) },
+  uAtTubeFlameLight: { value: new THREE.Color(4164863) },
+  // How far a ray from the sun shifts, across and up, for each metre along the road.
+  uAtTubeSun: { value: new THREE.Vector2() }
+};
+function setTunnelLook(look2) {
+  const { line, ring, fill, haze } = look2;
+  tunnelUniforms.uAtTubeLine.value.set(Math.sin(line.angle), Math.cos(line.angle), line.pitch, line.share);
+  tunnelUniforms.uAtTubeLineLight.value.setHex(line.color).multiplyScalar(line.light);
+  tunnelUniforms.uAtTubeRing.value.set(ring.pitch, ring.half, Math.cos(ring.reach), 0);
+  tunnelUniforms.uAtTubeRingLight.value.setHex(ring.color).multiplyScalar(ring.light);
+  tunnelUniforms.uAtTubeFill.value.setHex(fill.color).multiplyScalar(fill.light);
+  const air = new THREE.Color(haze.color).multiplyScalar(haze.light);
+  tunnelUniforms.uAtTubeHaze.value.set(air.r, air.g, air.b, haze.metres);
+  tunnelUniforms.uAtTubeSun.value.set(SUN_DIRECTION.x, SUN_DIRECTION.y).divideScalar(Math.max(SUN_DIRECTION.z, 0.02));
+}
+function placeTunnel(mouthZ, exitZ, inside) {
+  tunnelUniforms.uAtTunnel.value.set(mouthZ, exitZ, 1, inside);
+}
+function removeTunnel() {
+  tunnelUniforms.uAtTunnel.value.set(-AWAY, AWAY, 0, 0);
+}
+const TUNNEL_RANGE_GLSL = (
+  /* glsl */
+  `
+uniform vec4 uAtTunnel;
+float atUnderRoof( float z ) { return step( z, uAtTunnel.x ) * step( uAtTunnel.y, z ); }
+`
+);
+const TUBE_CALM_GLSL = (
+  /* glsl */
+  `
+vec3 atTubeCalm( float ahead ) { return mix( vec3( 0.006, 0.014, 0.04 ), vec3( 1.0 ), smoothstep( 14.0, 40.0, ahead ) ); }
+`
+);
+const DECLARE_GLSL$1 = (
+  /* glsl */
+  `
+${TUNNEL_RANGE_GLSL}
+uniform vec4 uAtTubeLine;
+uniform vec3 uAtTubeLineLight;
+uniform vec4 uAtTubeRing;
+uniform vec3 uAtTubeRingLight;
+uniform vec3 uAtTubeFill;
+uniform vec4 uAtTubeHaze;
+uniform vec3 uAtOpenAir;
+uniform vec2 uAtOpenRange;
+uniform vec4 uAtTubeFlame;
+uniform vec3 uAtTubeFlameLight;
+uniform vec2 uAtTubeSun;
+// 1 on a lamp, 0 between lamps, softened over blur metres until the row runs together.
+float atTubeDash( float z, float blur ) {
+    float pitch = uAtTubeLine.z;
+    float off = abs( mod( z - uAtTunnel.x, pitch ) - 0.5 * pitch );
+    float half0 = 0.5 * pitch * uAtTubeLine.w;
+    float dash = 1.0 - smoothstep( half0 - blur, half0 + blur, off );
+    return mix( dash, uAtTubeLine.w, smoothstep( 0.25 * pitch, 0.7 * pitch, blur ) );
+}
+float atTubeHoop( float z ) {
+    float pitch = uAtTubeRing.x;
+    return abs( mod( z - uAtTunnel.x, pitch ) - 0.5 * pitch );
+}
+// Light arriving at a point of the bore (x from the middle of the road, y above it, world z).
+vec3 atTubeIrradiance( vec3 at, vec3 normal ) {
+    vec2 o = at.xy - vec2( 0.0, ${C$3} );
+    vec3 light = uAtTubeFill * ( 0.8 + 0.2 * normal.y );
+    float beat = cos( 6.28318 * ( at.z - uAtTunnel.x ) / uAtTubeLine.z + 3.14159 );
+    for ( int side = 0; side < 2; side ++ ) {
+        vec2 lamp = vec2( side == 0 ? - uAtTubeLine.x : uAtTubeLine.x, uAtTubeLine.y ) * ${(TUBE.radius - 0.25).toFixed(2)};
+        vec2 to = lamp - o;
+        float reach = length( to );
+        // Half wrapped: the row is long, and shines past the edge of things.
+        float facing = max( 0.0, ( dot( normal.xy, to ) / max( reach, 0.05 ) + 0.3 ) / 1.3 );
+        light += uAtTubeLineLight * facing / ( reach + 0.8 ) * ( 1.0 + 0.6 * exp( - 0.75 * reach ) * beat );
+    }
+    float hoop = atTubeHoop( at.z );
+    float off = 0.9 + max( 0.0, ${R$1} - length( o ) );
+    // Mostly the hoops' average: what beats on the walls would flicker at this speed.
+    float pitch = uAtTubeRing.x;
+    light += uAtTubeRingLight * mix( 2.0 / pitch * atan( 0.5 * pitch / off ), off / ( off * off + hoop * hoop ), 0.12 );
+    vec3 flame = uAtTubeFlame.xyz - at;
+    float flameAway = dot( flame, flame );
+    light += uAtTubeFlameLight * uAtTubeFlame.w * max( 0.0, dot( normal, flame ) / sqrt( flameAway + 0.01 ) + 0.15 ) / ( 1.0 + 0.16 * flameAway );
+    return light;
+}
+// What a ray from that point runs into: a lamp, the lining, the road, or the day outside.
+vec3 atTubeSeen( vec3 at, vec3 ray, float roughness ) {
+    vec2 o = at.xy - vec2( 0.0, ${C$3} );
+    float a = max( dot( ray.xy, ray.xy ), 0.0004 );
+    float b = dot( o, ray.xy );
+    float c = min( 0.0, dot( o, o ) - ${(TUBE.radius ** 2).toFixed(3)} );
+    float far = ( - b + sqrt( max( 0.0, b * b - a * c ) ) ) / a;
+    float z = at.z + ray.z * far;
+    float blur = 0.03 + roughness * roughness * ( 0.4 + 0.55 * far );
+    // Out through either end.
+    float soft = 2.0 + 3.0 * blur;
+    float out0 = smoothstep( - soft, soft, z - uAtTunnel.x ) + smoothstep( - soft, soft, uAtTunnel.y - z );
+    vec2 hit = ( o + ray.xy * far ) / ${R$1};
+    float wall = step( - ${(TUBE.centre / TUBE.radius).toFixed(3)}, hit.y );
+    vec3 seen = uAtTubeFill * mix( 0.12, 0.4, wall );
+    float wide = 0.13 + blur;
+    float line = length( abs( hit.x ) * vec2( 1.0, 0.0 ) + vec2( 0.0, hit.y ) - uAtTubeLine.xy ) * ${R$1} / wide;
+    seen += uAtTubeLineLight * ( 0.34 / wide * exp( - line * line ) * atTubeDash( z, blur ) );
+    float thick = uAtTubeRing.y + blur;
+    float hoop = atTubeHoop( z ) / thick;
+    seen += uAtTubeRingLight * ( 0.3 / thick * exp( - hoop * hoop ) * step( uAtTubeRing.z, hit.y ) * mix( 0.05, 1.0, smoothstep( 24.0, 54.0, cameraPosition.z - at.z ) ) );
+    seen = mix( uAtTubeHaze.rgb, seen, exp( - far / uAtTubeHaze.w ) );
+    return mix( seen, uAtOpenAir * 1.6, clamp( out0, 0.0, 1.0 ) );
+}
+`
+);
+const BEGIN_GLSL = (
+  /* glsl */
+  `
+float atRoof = 0.0;
+float atSunIn = 1.0;
+float atSkyIn = 1.0;
+// Share of the tunnel's own light: half at either end, and some way out into the street.
+float atSpill = 0.0;
+float atSpillWay = 0.0;
+vec3 atTubeAt = vec3( 0.0 );
+if ( uAtTunnel.z > 0.0 ) {
+    vec3 atTubeHere = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+    vec2 atTubeRoad = atRoadAt( atTubeHere.z );
+    atTubeAt = vec3( atTubeHere.xy - atTubeRoad, atTubeHere.z );
+    atRoof = atUnderRoof( atTubeHere.z ) * step( length( atTubeAt.xy - vec2( 0.0, ${C$3} ) ), ${(TUBE.radius + 0.75).toFixed(2)} );
+    float atIn = uAtTunnel.x - atTubeHere.z;
+    float atOut = atTubeHere.z - uAtTunnel.y;
+    if ( atRoof > 0.0 ) {
+        atSpill = 1.0 - 0.5 * ( exp( - 0.2 * atIn ) + exp( - 0.2 * atOut ) );
+        vec2 atRise = atTubeAt.xy + uAtTubeSun * atIn - vec2( 0.0, ${C$3} );
+        atSunIn = 1.0 - smoothstep( ${(TUBE.radius - 0.35).toFixed(2)}, ${(TUBE.radius - 0.1).toFixed(2)}, length( atRise ) );
+        atSkyIn = min( 1.0, 0.85 / ( 1.0 + 0.09 * atIn * atIn ) + 0.85 / ( 1.0 + 0.09 * atOut * atOut ) );
+    } else if ( min( atIn, atOut ) > - 24.0 && min( atIn, atOut ) < 0.0 ) {
+        atSpill = 0.5 * exp( 0.2 * min( atIn, atOut ) ) * ( 1.0 - smoothstep( 5.5, 13.0, abs( atTubeAt.x ) ) );
+        atSpillWay = atIn < 0.0 ? 1.0 : - 1.0;
+    }
+}
+`
+);
+const AMBIENT_GLSL = (
+  /* glsl */
+  `
+if ( atSpill > 0.002 ) {
+    vec3 atTubeFacing = ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz;
+    irradiance = irradiance * atSkyIn + atTubeIrradiance( atTubeAt, atTubeFacing ) * atSpill * ( 1.0 - max( 0.0, atSpillWay * atTubeFacing.z ) );
+}
+`
+);
+const MIRROR_GLSL = (
+  /* glsl */
+  `
+if ( atRoof > 0.0 ) {
+    iblIrradiance *= atSkyIn;
+    vec3 atTubeRay = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).xyz;
+    radiance = mix( atTubeSeen( atTubeAt, atTubeRay, material.roughness ), radiance, atSkyIn * atSkyIn );
+    clearcoatRadiance = mix( radiance, clearcoatRadiance, atSkyIn * atSkyIn );
+}
+`
+);
+const FOG_GLSL = (
+  /* glsl */
+  `
+#ifdef USE_FOG
+if ( uAtTunnel.z > 0.0 ) {
+    float atEye = cameraPosition.z;
+    float atSpot = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).z + atEye;
+    bool atEyeIn = atEye < uAtTunnel.x;
+    float atLength = min( atEye, uAtTunnel.x ) - max( atSpot, uAtTunnel.y );
+    float atPart = atEyeIn || atRoof > 0.0 ? clamp( atLength / max( atEye - atSpot, 0.1 ), 0.0, 1.0 ) : 0.0;
+    float atThick = vFogDepth * atPart / uAtTubeHaze.w;
+    atThick = 1.0 - exp( - atThick * sqrt( atThick ) );
+    float atOpen = smoothstep( uAtOpenRange.x, uAtOpenRange.y, vFogDepth * ( 1.0 - atPart ) );
+    if ( atEyeIn ) gl_FragColor.rgb = mix( mix( gl_FragColor.rgb, uAtOpenAir, atOpen ), uAtTubeHaze.rgb, atThick );
+    else gl_FragColor.rgb = mix( mix( gl_FragColor.rgb, uAtTubeHaze.rgb, atThick ), uAtOpenAir, atOpen );
+} else {
+    #include <fog_fragment>
+}
+#endif
+`
+);
+const SUN_LINE = "getDirectionalLightInfo( directionalLight, directLight );";
+const TUNNEL_LIGHTS_BEGIN = BEGIN_GLSL + THREE.ShaderChunk.lights_fragment_begin.replace(SUN_LINE, `${SUN_LINE}
+		directLight.color *= atSunIn;`) + AMBIENT_GLSL;
+function addTunnelLight(shader) {
+  Object.assign(shader.uniforms, tunnelUniforms);
+  shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
+${DECLARE_GLSL$1}`).replace("#include <lights_fragment_begin>", TUNNEL_LIGHTS_BEGIN).replace("#include <lights_fragment_maps>", `#include <lights_fragment_maps>
+${MIRROR_GLSL}`).replace("#include <fog_fragment>", FOG_GLSL);
+}
+function keepOutOfTunnel(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uAtTunnel = tunnelUniforms.uAtTunnel;
+    shader.vertexShader = `varying float vAtZ;
+${shader.vertexShader}`.replace("#include <project_vertex>", "#include <project_vertex>\nvAtZ = ( modelMatrix * vec4( transformed, 1.0 ) ).z;");
+    shader.fragmentShader = `varying float vAtZ;
+${TUNNEL_RANGE_GLSL}
+${shader.fragmentShader}`.replace("void main() {", "void main() {\n	if ( atUnderRoof( vAtZ ) > 0.5 ) discard;");
+  };
+  material.customProgramCacheKey = () => "keepOutOfTunnel";
+  return material;
+}
+function litInTunnel(material) {
+  const patch = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    patch.call(material, shader, renderer);
+    Object.assign(shader.uniforms, { uAtRouteDistance: routeUniforms.uAtRouteDistance, uAtRoad: routeUniforms.uAtRoad });
+    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
+${ROUTE_VERTEX_GLSL}`);
+    addTunnelLight(shader);
+  };
+  material.customProgramCacheKey = () => `${key}+tunnel`;
+  return material;
+}
 const KERB$2 = ROAD_WIDTH / 2 + 0.18;
 const LAMP = {
   // Local z of a post in its roadside row; posts take every other row, sides alternating.
@@ -20952,10 +21192,12 @@ const LIGHT_GLSL = (
   `
 #include <lights_fragment_begin>
 if ( uAtNight > 0.0 ) {
+    // No street lamps under a tunnel's roof, nor light from the posts it stands in place of.
     vec3 atHere = atWorldOf( geometryPosition ) + cameraPosition;
     directLight.visible = true;
     for ( int i = 0; i < 2; i ++ ) {
         vec3 atTo = atLampNear( i == 0 ? - 1.0 : 1.0, atHere.z ) - atHere;
+        if ( atSkyIn < 0.02 || atUnderRoof( atTo.z + atHere.z ) > 0.0 ) continue;
         float atReach = dot( atTo, atTo );
         vec3 atDirection = atTo / sqrt( atReach );
         // Fades out half way to the next post on the same side, where that one takes over,
@@ -20963,7 +21205,7 @@ if ( uAtNight > 0.0 ) {
         float atCell = atTo.z / ${(PITCH / 2).toFixed(2)};
         atCell = max( 0.0, 1.0 - atCell * atCell );
         directLight.direction = ( viewMatrix * vec4( atDirection, 0.0 ) ).xyz;
-        directLight.color = uAtLampLight * ( atCell * atCell * smoothstep( 0.02, 0.5, atDirection.y ) / ( atReach + 6.0 ) );
+        directLight.color = uAtLampLight * ( atSkyIn * atCell * atCell * smoothstep( 0.02, 0.5, atDirection.y ) / ( atReach + 6.0 ) );
         RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
     }
     vec3 atBeam = uAtBeam.xyz - atHere;
@@ -20991,6 +21233,7 @@ function litByStreet(material) {
     Object.assign(shader.uniforms, nightUniforms, { uAtRouteDistance: routeUniforms.uAtRouteDistance, uAtRoad: routeUniforms.uAtRoad });
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_pars_begin>", `#include <lights_pars_begin>
 ${DECLARE_GLSL}`).replace("#include <lights_fragment_begin>", LIGHT_GLSL);
+    addTunnelLight(shader);
     addBeamLight(shader, true);
   };
   material.customProgramCacheKey = () => `${key}+street`;
@@ -21000,7 +21243,7 @@ ${DECLARE_GLSL}`).replace("#include <lights_fragment_begin>", LIGHT_GLSL);
 const WET_NIGHT_GLSL = (
   /* glsl */
   `
-if ( uAtNight * uAtWet > 0.0 ) {
+if ( uAtNight * uAtWet > 0.0 && atSkyIn > 0.02 ) {
     vec3 atHere = atWorldOf( geometryPosition ) + cameraPosition;
     vec3 atRay = atWorldOf( reflect( - geometryViewDir, normal ) );
     atRay.y = max( atRay.y, 0.02 );
@@ -21012,6 +21255,7 @@ if ( uAtNight * uAtWet > 0.0 ) {
         vec3 atHit = atHere + atRay * atClimb;
         for ( int i = 0; i < 2; i ++ ) {
             vec3 atMiss = atLampNear( i == 0 ? - 1.0 : 1.0, atHit.z ) - atHit;
+            if ( atUnderRoof( atMiss.z + atHit.z ) > 0.0 ) continue;
             vec2 atSize = vec2( 0.22 + atSmear * atClimb * 0.16, 0.8 + atSmear * atClimb / ( atRay.y + 0.16 ) );
             vec2 atOff = atMiss.xz / atSize;
             atGlow += uAtLampLight * exp( - dot( atOff, atOff ) ) * 0.034 / ( 0.3 + atSize.x );
@@ -21030,7 +21274,7 @@ if ( uAtNight * uAtWet > 0.0 ) {
     vec3 atTone = mix( atShopTone( vec2( atBay, atSide ) ), atShopTone( vec2( mod( atBay + 1.0, 640.0 ), atSide ) ), atMelt );
     atGlow += ( atTone * atShop * 1.9
         + vec3( 1.0, 0.76, 0.5 ) * atRoom * 0.45 ) * exp( - atAcross * 0.028 );
-    reflectedLight.directSpecular += atGlow * atMirror * ( 0.35 + 0.65 * atPuddle ) * uAtWet;
+    reflectedLight.directSpecular += atGlow * atSkyIn * atMirror * ( 0.35 + 0.65 * atPuddle ) * uAtWet;
 }
 `
 );
@@ -21100,7 +21344,8 @@ function createLampHalos() {
       uColor: { value: new THREE.Color(LAMP_COLOR) },
       // Glare, lit air, reach of the haze.
       uHalo: { value: new THREE.Vector3(1, 0.1, 90) },
-      uAtGap: routeUniforms.uAtGap
+      uAtGap: routeUniforms.uAtGap,
+      uAtTunnel: tunnelUniforms.uAtTunnel
     },
     vertexShader: (
       /* glsl */
@@ -21109,6 +21354,7 @@ function createLampHalos() {
             uniform float uAtLampZ;
             uniform vec2 uAtGap;
             ${ROUTE_VERTEX_GLSL}
+            ${TUNNEL_RANGE_GLSL}
             varying vec2 vAt;
             varying float vDepth;
             void main() {
@@ -21124,7 +21370,7 @@ function createLampHalos() {
                 vDepth = - at.z;
                 gl_Position = projectionMatrix * at;
                 float row = uAtRouteDistance - z + ${LAMP.z.toFixed(2)};
-                if ( row >= uAtGap.x - ${GAP_MARGIN} && row <= uAtGap.y + ${GAP_MARGIN} ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+                if ( row >= uAtGap.x - ${GAP_MARGIN} && row <= uAtGap.y + ${GAP_MARGIN} || atUnderRoof( z ) > 0.0 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
             }
         `
     ),
@@ -21574,7 +21820,7 @@ const SERVICE_LANE_TOP_Y = 0.02;
 const DEBRIS_INNER_LIMIT = ROAD_EDGE$1 + 0.36;
 const BACKDROP_INNER = ROAD_EDGE$1 + 18;
 const BACKDROP_MAX_HEIGHT = 13;
-const hash$2 = (a, b) => {
+const hash$4 = (a, b) => {
   const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return value - Math.floor(value);
 };
@@ -21761,8 +22007,8 @@ class AbandonedCityEnvironmentKit {
     );
     const litterSeed = row * 3.7 + layoutVariant * 11.3 + (side > 0 ? 5.1 : 0);
     const damageBias = occupied ? 0.2 : 0;
-    if (hash$2(litterSeed, 71.6) < 0.16 + damageBias) {
-      const apronSlot = hash$2(litterSeed, 72.4);
+    if (hash$4(litterSeed, 71.6) < 0.16 + damageBias) {
+      const apronSlot = hash$4(litterSeed, 72.4);
       this.addBox(
         group,
         3.4,
@@ -21775,14 +22021,14 @@ class AbandonedCityEnvironmentKit {
       );
     }
     const heaves = [];
-    if (hash$2(litterSeed, 0.1) < 0.2 + damageBias) {
-      const heaveCount = hash$2(litterSeed, 1.1) > 0.72 ? 2 : 1;
+    if (hash$4(litterSeed, 0.1) < 0.2 + damageBias) {
+      const heaveCount = hash$4(litterSeed, 1.1) > 0.72 ? 2 : 1;
       for (let index = 0; index < heaveCount; index++) {
-        const slot = hash$2(litterSeed, index * 1.7 + 0.3);
+        const slot = hash$4(litterSeed, index * 1.7 + 0.3);
         heaves.push({
           x: side * (SIDEWALK_CENTER - 0.3 + slot * 0.5),
           y: SIDEWALK_TOP_Y + 0.05,
-          z: -3.3 + (index + hash$2(litterSeed, index + 4.2)) * (5.8 / heaveCount),
+          z: -3.3 + (index + hash$4(litterSeed, index + 4.2)) * (5.8 / heaveCount),
           sx: 1.5 + slot * 0.5,
           sy: 0.11,
           sz: 1.7 + slot * 0.7,
@@ -21793,10 +22039,10 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, heaves, this.sidewalk);
     const cracks = [];
-    if (hash$2(litterSeed, 8.3) < 0.3 + damageBias) {
-      const crackCount = 2 + (hash$2(litterSeed, 8.7) > 0.66 ? 1 : 0);
+    if (hash$4(litterSeed, 8.3) < 0.3 + damageBias) {
+      const crackCount = 2 + (hash$4(litterSeed, 8.7) > 0.66 ? 1 : 0);
       for (let index = 0; index < crackCount; index++) {
-        const slot = hash$2(litterSeed, index * 2.3 + 9.1);
+        const slot = hash$4(litterSeed, index * 2.3 + 9.1);
         const onLane = index % 2 === 1;
         cracks.push({
           x: side * ((onLane ? SERVICE_LANE_CENTER : SIDEWALK_CENTER) + (slot - 0.5) * 1.4),
@@ -21811,11 +22057,11 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, cracks, this.concreteDark);
     const grit = [];
-    const gritDrifts = hash$2(litterSeed, 20.6) < 0.08 + damageBias ? occupied && hash$2(litterSeed, 20.9) > 0.72 ? 2 : 1 : 0;
+    const gritDrifts = hash$4(litterSeed, 20.6) < 0.08 + damageBias ? occupied && hash$4(litterSeed, 20.9) > 0.72 ? 2 : 1 : 0;
     for (let drift = 0; drift < gritDrifts; drift++) {
-      const driftZ = -4.1 + (drift + hash$2(litterSeed, drift * 3.1 + 21.7)) * 2.9;
+      const driftZ = -4.1 + (drift + hash$4(litterSeed, drift * 3.1 + 21.7)) * 2.9;
       for (let index = 0; index < 3; index++) {
-        const slot = hash$2(litterSeed, drift * 5.3 + index * 1.9 + 33.4);
+        const slot = hash$4(litterSeed, drift * 5.3 + index * 1.9 + 33.4);
         grit.push({
           x: side * (DEBRIS_INNER_LIMIT + 0.18 + slot * 0.8),
           y: SIDEWALK_TOP_Y + 0.05,
@@ -21829,14 +22075,14 @@ class AbandonedCityEnvironmentKit {
     }
     this.addInstancedBoxes(nearDetails, grit, this.rubble);
     const weeds = [];
-    const weedClumps = hash$2(litterSeed, 46.2) < 0.22 + damageBias ? occupied && hash$2(litterSeed, 46.8) > 0.58 ? 2 : 1 : 0;
+    const weedClumps = hash$4(litterSeed, 46.2) < 0.22 + damageBias ? occupied && hash$4(litterSeed, 46.8) > 0.58 ? 2 : 1 : 0;
     for (let clump = 0; clump < weedClumps; clump++) {
-      const slot = hash$2(litterSeed, clump * 4.1 + 47.9);
+      const slot = hash$4(litterSeed, clump * 4.1 + 47.9);
       const onLane = (clump + variant) % 2 === 1;
       const seam = onLane ? SERVICE_LANE_CENTER + SERVICE_LANE_WIDTH / 2 + 0.08 : SIDEWALK_CENTER + SIDEWALK_WIDTH / 2 + 0.06;
       const clumpZ = -4.2 + (clump + slot) * 2.9;
       for (let index = 0; index < 3; index++) {
-        const blade = hash$2(litterSeed, clump * 7.7 + index * 2.1 + 61.3);
+        const blade = hash$4(litterSeed, clump * 7.7 + index * 2.1 + 61.3);
         const height = 0.3 + blade * 0.26;
         weeds.push({
           x: side * (seam + (blade - 0.5) * 0.3),
@@ -21860,7 +22106,7 @@ class AbandonedCityEnvironmentKit {
   addBackdropSkyline(group, side, row, layoutVariant) {
     const parity = row + layoutVariant + (side > 0 ? 1 : 0);
     const rowSeed = row + layoutVariant * 19.7;
-    if (hash$2(rowSeed, 90.1) < 0.28 || hash$2(rowSeed, side > 0 ? 91.3 : 92.7) < 0.2) return;
+    if (hash$4(rowSeed, 90.1) < 0.28 || hash$4(rowSeed, side > 0 ? 91.3 : 92.7) < 0.2) return;
     const specs = [
       { lateral: 0, depth: 6.6, height: 11.4, z: -1.2 },
       { lateral: 3.4, depth: 7.2, height: 12.8, z: 0 },
@@ -28657,6 +28903,7 @@ function createSplashes() {
       uAtRouteDistance: routeUniforms.uAtRouteDistance,
       uAtRoad: routeUniforms.uAtRoad,
       uAtGap: routeUniforms.uAtGap,
+      uAtTunnel: tunnelUniforms.uAtTunnel,
       // Light from the open sky.
       uSky: { value: new THREE.Color() }
     },
@@ -28668,6 +28915,7 @@ function createSplashes() {
             uniform vec2 uAtRain;
             uniform vec3 uSky;
             ${DECLARE_LAMPS_GLSL}
+            ${TUNNEL_RANGE_GLSL}
             varying vec2 vAt;
             varying float vAge;
             varying float vSeed;
@@ -28706,7 +28954,7 @@ function createSplashes() {
                 }
                 vLight *= smoothstep( 1.5, 5.0, depth ) * ( 1.0 - smoothstep( 26.0, 54.0, depth ) );
                 float row = uAtRouteDistance - z;
-                if ( vAge >= 1.0 || uAtRain.y <= 0.0 || ( row >= uAtGap.x && row <= uAtGap.y ) ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+                if ( vAge >= 1.0 || uAtRain.y <= 0.0 || ( row >= uAtGap.x && row <= uAtGap.y ) || atUnderRoof( z ) > 0.0 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
             }
         `
     ),
@@ -29149,6 +29397,365 @@ function createPlumeMaterial() {
     fog: true
   });
   return material;
+}
+const hash$3 = (value) => {
+  const wave = Math.sin(value * 91.7 + 47.3) * 43758.5453;
+  return wave - Math.floor(wave);
+};
+const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+function sheet(builder, paint, corners, normal) {
+  const [a, b, c] = corners.map((corner) => new THREE.Vector3(...corner));
+  const turned = b.sub(a).cross(c.sub(a)).dot(new THREE.Vector3(...normal)) < 0;
+  builder.quad(paint, turned ? [...corners].reverse() : corners, normal, UV);
+}
+function addStone(builder, paint, corners, back, front, chamfer) {
+  const middle = corners.reduce((sum, [x, y]) => [sum[0] + x / 4, sum[1] + y / 4], [0, 0]);
+  const inner = corners.map(([x, y]) => {
+    const [dx, dy] = [middle[0] - x, middle[1] - y];
+    return [x + Math.sign(dx) * Math.min(chamfer, Math.abs(dx)), y + Math.sign(dy) * Math.min(chamfer, Math.abs(dy))];
+  });
+  const uv = (points) => points.map(([x, y]) => [x / 3, y / 3]);
+  builder.quad(paint, inner.map(([x, y]) => [x, y, front]), [0, 0, 1], uv(inner));
+  for (let edge = 0; edge < 4; edge++) {
+    const next = (edge + 1) % 4;
+    const [a, b] = [corners[edge], corners[next]];
+    const out = new THREE.Vector3(b[1] - a[1], a[0] - b[0], 0).normalize();
+    const lean = out.clone().add(new THREE.Vector3(0, 0, 1)).normalize();
+    builder.quad(paint, [[a[0], a[1], front - chamfer], [b[0], b[1], front - chamfer], [inner[next][0], inner[next][1], front], [inner[edge][0], inner[edge][1], front]], [lean.x, lean.y, lean.z], uv([a, b, inner[next], inner[edge]]));
+    builder.quad(paint, [[a[0], a[1], back], [b[0], b[1], back], [b[0], b[1], front - chamfer], [a[0], a[1], front - chamfer]], [out.x, out.y, 0], UV);
+  }
+}
+function addWall(builder, paint, half, top, radius, z, tile = 4) {
+  const shape = new THREE.Shape();
+  const foot = Math.acos((-0.4 - TUBE.centre) / radius);
+  shape.moveTo(-half, -0.4);
+  for (let step = 0; step <= 40; step++) {
+    const angle = -foot + step / 40 * foot * 2;
+    shape.lineTo(Math.sin(angle) * radius, TUBE.centre + Math.cos(angle) * radius);
+  }
+  shape.lineTo(half, -0.4);
+  shape.lineTo(half, top);
+  shape.lineTo(-half, top);
+  const geometry = new THREE.ShapeGeometry(shape);
+  const uv = geometry.getAttribute("uv");
+  for (let index = 0; index < uv.count; index++) uv.setXY(index, uv.getX(index) / tile, uv.getY(index) / tile);
+  builder.geometry(paint, geometry, new THREE.Matrix4().makeTranslation(0, 0, z));
+  geometry.dispose();
+}
+function addBand(builder, paint, inner, outer, back, front) {
+  const foot = Math.acos(-2.9 / inner);
+  const steps = 44;
+  const at = (angle, radius, z) => [Math.sin(angle) * radius, Math.max(-0.1, TUBE.centre + Math.cos(angle) * radius), z];
+  for (let step = 0; step < steps; step++) {
+    const a = -foot + step / steps * foot * 2, b = -foot + (step + 1) / steps * foot * 2;
+    const middle = (a + b) / 2;
+    sheet(builder, paint, [at(a, inner, front), at(b, inner, front), at(b, outer, front), at(a, outer, front)], [0, 0, 1]);
+    sheet(builder, paint, [at(a, inner, back), at(b, inner, back), at(b, inner, front), at(a, inner, front)], [-Math.sin(middle), -Math.cos(middle), 0]);
+    sheet(builder, paint, [at(a, outer, back), at(b, outer, back), at(b, outer, front), at(a, outer, front)], [Math.sin(middle), Math.cos(middle), 0]);
+  }
+}
+const STROKES = {
+  A: [[0, 0, 0.32, 1], [0.32, 1, 0.64, 0], [0.13, 0.36, 0.51, 0.36]],
+  F: [[0.06, 0, 0.06, 1], [0.06, 0.95, 0.54, 0.95], [0.06, 0.52, 0.44, 0.52]],
+  T: [[0.3, 0, 0.3, 1], [0, 0.95, 0.6, 0.95]],
+  E: [[0.06, 0, 0.06, 1], [0.06, 0.95, 0.54, 0.95], [0.06, 0.52, 0.46, 0.52], [0.06, 0.05, 0.54, 0.05]],
+  R: [[0.06, 0, 0.06, 1], [0.06, 0.95, 0.44, 0.95], [0.44, 0.95, 0.54, 0.76], [0.54, 0.76, 0.44, 0.5], [0.44, 0.5, 0.06, 0.5], [0.28, 0.5, 0.58, 0]],
+  C: [[0.58, 0.84, 0.42, 0.95], [0.42, 0.95, 0.2, 0.95], [0.2, 0.95, 0.04, 0.72], [0.04, 0.72, 0.04, 0.28], [0.04, 0.28, 0.2, 0.05], [0.2, 0.05, 0.42, 0.05], [0.42, 0.05, 0.58, 0.16]]
+};
+function addLetters(builder, paint, text, y, z, height, gap, middle = 0) {
+  const step = height * (0.64 + gap);
+  const start = middle - (text.length * step - height * gap) / 2;
+  const bar = new THREE.BoxGeometry(1, 1, 0.06);
+  [...text].forEach((letter, order) => {
+    for (const [x0, y0, x1, y1] of STROKES[letter] ?? []) {
+      const [dx, dy] = [(x1 - x0) * height, (y1 - y0) * height];
+      builder.geometry(paint, bar, new THREE.Matrix4().compose(
+        new THREE.Vector3(start + order * step + (x0 + x1) / 2 * height, y + (y0 + y1) / 2 * height, z),
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, dx)),
+        new THREE.Vector3(Math.hypot(dx, dy) + height * 0.06, height * 0.12, 1)
+      ));
+    }
+  });
+  bar.dispose();
+}
+function buildDayPortal(builder, kit) {
+  const top = 11.2;
+  const course = 0.8;
+  addWall(builder, kit.stone, 46, top, TUBE.radius + 0.05, 0.12);
+  builder.casting = false;
+  const ring = TUBE.radius + 1.35;
+  for (let row = 0; row < top / course; row++) {
+    const [y0, y1] = [row * course + 0.012, (row + 1) * course - 0.012];
+    const edge = (y) => Math.abs(y - TUBE.centre) < ring ? Math.sqrt(ring * ring - (y - TUBE.centre) ** 2) : 0;
+    for (const side of [-1, 1]) {
+      for (let stone = 0; stone < 9; stone++) {
+        const x0 = (stone - row % 2 / 2) * 1.6 + 0.012, x1 = x0 + 1.576;
+        const [e0, e1] = [edge(y0), edge(y1)];
+        if (x1 < Math.min(e0, e1) + 0.25 || x0 > 12.4) continue;
+        const [a, b] = [Math.max(x0, e0, 0.012), Math.max(x0, e1, 0.012)];
+        if (a > x1 - 0.05 || b > x1 - 0.05) continue;
+        const tone = 0.86 + hash$3(row * 7.3 + stone * 3.1 + side) * 0.24;
+        builder.tint = { r: tone, g: tone * 0.995, b: tone * (0.96 + hash$3(row + stone * 5.7) * 0.06) };
+        const corners = side > 0 ? [[a, y0], [x1, y0], [x1, y1], [b, y1]] : [[-x1, y0], [-a, y0], [-b, y1], [-x1, y1]];
+        addStone(builder, kit.stone, corners, 0.12, 0.34 + hash$3(row * 3.3 + stone * 9.1 + side) * 0.05, 0.035);
+      }
+    }
+  }
+  const foot = Math.acos(-2.9 / TUBE.radius);
+  const count2 = 27;
+  for (let stone = 0; stone < count2; stone++) {
+    const key = stone === (count2 - 1) / 2;
+    const a = -foot + stone / count2 * foot * 2 + 2e-3 - (key ? 0.012 : 0), b = -foot + (stone + 1) / count2 * foot * 2 - 2e-3 + (key ? 0.012 : 0);
+    const inner = TUBE.radius - (key ? 0.16 : 0.06), outer = ring + (key ? 0.3 : stone % 2 ? 0.02 : 0.24);
+    const at = (angle, radius) => [Math.sin(angle) * radius, Math.max(0, TUBE.centre + Math.cos(angle) * radius)];
+    const tone = 0.95 + hash$3(stone * 5.3) * 0.16;
+    builder.tint = { r: tone, g: tone, b: tone * 0.98 };
+    addStone(builder, kit.paleStone, [at(a, inner), at(b, inner), at(b, outer), at(a, outer)], -0.25, key ? 0.86 : 0.62, 0.045);
+  }
+  builder.tint = { r: 1, g: 1, b: 1 };
+  builder.casting = true;
+  for (const side of [-1, 1]) for (const x of [8.75, 15, 22, 30, 38]) {
+    builder.box(kit.paleStone, side * x, 0, 0.5, 1.5, 0.9, 1.3);
+    builder.box(kit.paleStone, side * x, 0.9, 0.45, 1.36, 0.12, 1.1);
+    builder.casting = false;
+    for (let block = 0; block < 12; block++) {
+      const tone = 0.92 + hash$3(block * 3.9 + side * x) * 0.16;
+      builder.tint = { r: tone, g: tone, b: tone * 0.98 };
+      const y = 1.02 + block * 0.82;
+      const half = block % 2 ? 0.55 : 0.61;
+      addStone(builder, kit.paleStone, [[side * x - half, y + 0.01], [side * x + half, y + 0.01], [side * x + half, y + 0.81], [side * x - half, y + 0.81]], 0.12, block % 2 ? 0.78 : 0.86, 0.04);
+    }
+    builder.tint = { r: 1, g: 1, b: 1 };
+    builder.casting = true;
+    builder.box(kit.paleStone, side * x, 10.86, 0.45, 1.5, 0.34, 1.15);
+    builder.box(kit.paleStone, side * x, top + 0.5, 0.42, 0.9, 1.16, 0.9);
+    builder.box(kit.paleStone, side * x, top + 1.66, 0.42, 1.08, 0.12, 1.08, { skip: "" });
+    const ball = new THREE.SphereGeometry(0.36, 14, 10);
+    builder.geometry(kit.paleStone, ball, new THREE.Matrix4().makeTranslation(side * x, top + 2.12, 0.42));
+    ball.dispose();
+  }
+  builder.box(kit.paleStone, 0, top - 0.02, 0.4, 92, 0.16, 0.75, { skip: "xX" });
+  builder.box(kit.paleStone, 0, top + 0.14, 0.45, 92, 0.2, 1.05, { skip: "xX" });
+  builder.box(kit.paleStone, 0, top + 0.34, 0.45, 92, 0.12, 1.25, { skip: "xX" });
+  builder.casting = false;
+  for (let dentil = -32; dentil <= 32; dentil++) builder.box(kit.paleStone, dentil * 0.36, top - 0.2, 0.48, 0.18, 0.18, 0.34);
+  builder.box(kit.paleStone, 0, top + 0.46, 0.44, 6.9, 1.3, 0.8);
+  builder.box(kit.paleStone, 0, top + 1.76, 0.44, 7.3, 0.14, 1.04);
+  for (const side of [-1, 1]) builder.box(kit.paleStone, side * 3.62, top + 0.46, 0.44, 0.5, 1.5, 0.98);
+  addLetters(builder, kit.darkMetal, "AFTERTRACE", top + 0.84, 0.87, 0.54, 0.44);
+  const baluster = new THREE.LatheGeometry([[0.085, 0], [0.085, 0.06], [0.045, 0.1], [0.05, 0.16], [0.105, 0.3], [0.09, 0.42], [0.045, 0.62], [0.04, 0.7], [0.075, 0.74], [0.075, 0.8]].map(([x, y]) => new THREE.Vector2(x, y)), 9);
+  for (let post = -23; post <= 23; post++) {
+    const x = post * 0.35;
+    if (Math.abs(x) < 3.95) continue;
+    builder.geometry(kit.paleStone, baluster, new THREE.Matrix4().makeTranslation(x, top + 0.62, 0.42));
+  }
+  baluster.dispose();
+  builder.box(kit.paleStone, 0, top + 0.46, 0.42, 92, 0.16, 0.42, { skip: "xX" });
+  builder.box(kit.paleStone, 0, top + 1.42, 0.42, 92, 0.16, 0.5, { skip: "xX" });
+  builder.casting = true;
+  const lift = (x, z) => top + 0.3 + Math.min(6, -z * 0.22) + Math.sin(x * 0.21 + z * 0.13) * 0.5 * Math.min(1, -z / 5);
+  for (let column2 = -12; column2 < 12; column2++) for (let row = 0; row < 8; row++) {
+    const [x0, x1, z0, z1] = [column2 * 3.9, (column2 + 1) * 3.9, -row * 4, -(row + 1) * 4];
+    const tone = 0.8 + hash$3(column2 * 3.7 + row * 11.3) * 0.35;
+    builder.tint = { r: tone, g: tone, b: tone * 0.9 };
+    builder.quad(kit.grass, [[x0, lift(x0, z0), z0], [x1, lift(x1, z0), z0], [x1, lift(x1, z1), z1], [x0, lift(x0, z1), z1]], [0, 0.97, 0.22], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+  }
+  builder.tint = { r: 1, g: 1, b: 1 };
+  for (let bush = 0; bush < 34; bush++) {
+    const x = -14 + bush * 0.85 + hash$3(bush * 3.1) * 0.5;
+    kit.shrub(builder, x, top + 0.5 + hash$3(bush * 7.7) * 0.3, -0.7 - hash$3(bush * 2.3) * 1.2, bush, 1 + hash$3(bush * 5.9) * 0.5);
+  }
+  for (const [x, y, size] of [[-6.6, 11.9, 0.85], [-6, 11.2, 0.7], [-7.1, 11.1, 0.6], [-6.5, 10.5, 0.5], [5.2, 11.9, 0.8], [5.8, 11.3, 0.75], [6.3, 11.8, 0.7], [5.9, 10.6, 0.5], [6.6, 11, 0.45]]) kit.shrub(builder, x, y, 0.75, x * 3.3, size);
+  for (let tree = 0; tree < 15; tree++) {
+    const x = (tree - 7) * 2.9 + (hash$3(tree * 4.7) - 0.5) * 2;
+    const z = -3.4 - hash$3(tree * 8.9) * 9;
+    kit.tree(builder, x, lift(x, z) - 0.1, z, tree + 3, 0.95 + hash$3(tree * 6.1) * 0.5);
+  }
+}
+function buildNightPortal(builder, kit) {
+  const top = 13.2;
+  addWall(builder, kit.darkMetal, 46, top, TUBE.radius + 0.05, 0.05);
+  builder.casting = false;
+  [0, 1, 2, 3].forEach((step) => {
+    const inner = TUBE.radius - 0.05 + step * 0.62;
+    const front = 0.4 + step * 0.42;
+    addBand(builder, step % 2 ? kit.darkMetal : kit.paleMetal, inner, inner + 0.62, step ? front - 0.42 : -0.3, front);
+    addBand(builder, step === 0 ? kit.ice : kit.blue, inner + 0.05, inner + (step === 0 ? 0.24 : 0.17), front, front + 0.06);
+  });
+  const outer = TUBE.radius + 2.45;
+  for (let blade = -28; blade <= 28; blade++) {
+    const x = blade * 0.5;
+    const lift = Math.abs(x) < outer ? TUBE.centre + Math.sqrt(outer * outer - x * x) : 0;
+    if (lift > top - 0.3) continue;
+    const depth = 0.75 + 0.45 * Math.cos(blade * 0.42);
+    builder.box(blade % 4 === 0 ? kit.paleMetal : kit.darkMetal, x, lift, 0.05 + depth / 2, 0.09, top - lift, depth, { skip: "y" });
+    if (blade % 4 === 2) builder.box(kit.blue, x + 0.25, lift + 0.1, 0.12, 0.05, top - lift - 0.3, 0.05);
+  }
+  builder.casting = true;
+  builder.box(kit.darkMetal, 0, top, -5.2, 40, 0.5, 13.6, { skip: "" });
+  builder.box(kit.paleMetal, 0, top + 0.5, -5.4, 39.4, 0.35, 13.2);
+  builder.casting = false;
+  builder.box(kit.ice, 0, top + 0.17, 1.62, 40, 0.1, 0.04);
+  builder.casting = true;
+  for (const [x, width, storeys, setback, seed] of [[0, 21, 7, 0, 3], [-15.5, 10, 4, 1.4, 11], [15.5, 10, 10, 2.2, 23], [-28, 14, 6, 3, 31], [29, 15, 5, 3, 37]]) kit.glass(builder, x, top + 0.85, -5.4 - setback, width, storeys * 3.6, 12, seed);
+  for (const side of [-1, 1]) {
+    builder.box(kit.paleMetal, side * 9.6, 0, 0.9, 0.7, top, 1.6);
+    builder.casting = false;
+    builder.box(kit.ice, side * 9.6, 0.3, 1.72, 0.12, top - 0.6, 0.04);
+    builder.casting = true;
+  }
+}
+const HALL = 15.5;
+const EAVES = 23;
+const RIDGE = 27.5;
+const LOW = 13;
+function buildWorksPortal(site) {
+  const { f, m, builder } = site;
+  const block = site.block.bind(site);
+  f.tinted(8360843, () => addWall(builder, m.cladding, 46, LOW, TUBE.radius + 0.05, 0.05, 8));
+  for (const side of [-1, 1]) {
+    for (let bay = 0; bay < 5; bay++) {
+      const x = side * (11.2 + bay * 7.4);
+      block(m.concrete, x, 0, 0.3, 7.34, 3.1, 0.7, { bevel: 0.08, base: true });
+      block(m.concrete, x - side * 3.55, 0, 0.62, 0.8, 3.7, 0.9, { bevel: 0.1, base: true });
+      f.beam(m.steel, [x - side * 3.55, 3.6, 0.5], [x - side * 3.55, LOW, 0.5], 0.36, 0.44, 0.06);
+    }
+    site.gable(m.lights, side < 0 ? -44 : 13.4, side < 0 ? -13.4 : 44, 8.9, 10.7, 0.1, 6.4, 0.2, 0.02);
+    f.fine(() => {
+      for (const y of [8.8, 10.75]) block(m.steel, side * 28.7, y, 0.16, 30.8, 0.12, 0.2, { bevel: 0.02 });
+    });
+  }
+  addBand(builder, m.dark, TUBE.radius - 0.05, TUBE.radius + 0.3, -0.3, 0.5);
+  addBand(builder, m.steel, TUBE.radius + 0.3, TUBE.radius + 0.62, 0.3, 1.1);
+  const foot = Math.acos(-2.9 / TUBE.radius);
+  const [inner, outer, front] = [TUBE.radius + 0.62, TUBE.radius + 1.3, 0.92];
+  const at = (angle, radius, z) => [Math.sin(angle) * radius, Math.max(0, TUBE.centre + Math.cos(angle) * radius), z];
+  builder.casting = false;
+  const stripes = 64;
+  for (let stripe = 0; stripe < stripes; stripe++) {
+    const step = foot * 2 / stripes;
+    const lean = step * 0.9;
+    const a = -foot + stripe * step, b = a + step;
+    sheet(builder, stripe % 2 ? m.hazard : m.dark, [at(a, inner, front), at(b, inner, front), at(b + lean, outer, front), at(a + lean, outer, front)], [0, 0, 1]);
+  }
+  builder.casting = true;
+  addBand(builder, m.steel, TUBE.radius + 1.3, TUBE.radius + 1.56, 0.05, 1.24);
+  f.fine(() => {
+    for (let bolt2 = 0; bolt2 <= 40; bolt2++) {
+      const [x, y] = at(-foot + bolt2 / 40 * foot * 2, TUBE.radius + 0.46, 0);
+      f.tube(m.galvanised, [x, y, 1.1], [x, y, 1.17], 0.07, { segments: 6, caps: true });
+    }
+    for (let gusset = 1; gusset < 20; gusset++) {
+      const angle = -foot + gusset / 20 * foot * 2;
+      const from = at(angle, TUBE.radius + 1.55, 0.5), to = at(angle, TUBE.radius + 2.1, 0.2);
+      if (to[1] > 0.4) f.bar(m.steel, from, to, 0.07, 0.7);
+    }
+    for (let part = 0; part < 36; part++) {
+      const [a, b] = [-foot + (part + 0.12) / 36 * foot * 2, -foot + (part + 0.88) / 36 * foot * 2];
+      sheet(builder, m.lamp, [at(a, TUBE.radius + 0.06, 0.52), at(b, TUBE.radius + 0.06, 0.52), at(b, TUBE.radius + 0.2, 0.52), at(a, TUBE.radius + 0.2, 0.52)], [0, 0, 1]);
+    }
+  });
+  for (const side of [-1, 1]) {
+    const x = side * 9.7;
+    block(m.concrete, x, 0, 1.3, 1.9, 0.7, 2.2, { bevel: 0.1, base: true });
+    for (const dx of [-0.5, 0.5]) for (const z of [0.7, 1.9]) f.beam(m.rust, [x + dx, 0.7, z], [x + dx, LOW + 0.2, z], 0.24, 0.24, 0.05);
+    for (let band = 0; band < 9; band++) block(band % 2 ? m.dark : m.hazard, x, 0.72 + band * 0.3, 1.3, 1.34, 0.3, 1.54, { bevel: 0.02, base: true });
+    f.fine(() => {
+      for (let lace = 0; lace < 9; lace++) {
+        const [y0, y1] = [3.6 + lace * 1.04, 3.6 + (lace + 1) * 1.04];
+        const flip = lace % 2 ? 1 : -1;
+        f.bar(m.rust, [x - 0.5 * flip, y0, 1.95], [x + 0.5 * flip, y1, 1.95], 0.12, 0.05);
+        f.bar(m.rust, [x - side * 0.55, y0, 1.3 - 0.6 * flip], [x - side * 0.55, y1, 1.3 + 0.6 * flip], 0.05, 0.12);
+      }
+    });
+    block(m.steel, x, LOW + 0.1, 1.3, 1.7, 0.22, 1.7, { bevel: 0.03, base: true });
+  }
+  f.truss(m.rust, [-9.4, LOW - 0.55, 1.75], [9.4, LOW - 0.55, 1.75], 1.5, 0.6, 12, 0.16);
+  for (const x of [-7.2, -3.6, 0, 3.6, 7.2]) {
+    f.bar(m.steel, [x, LOW - 0.9, 2.1], [x, LOW - 1.25, 2.75], 0.07);
+    site.lampHead(x, LOW - 1.35, 2.8, 0.46);
+  }
+  block(m.grating, 0, LOW + 0.32, 1.5, 33, 0.1, 1.5, { bevel: 0.01, base: true });
+  f.fine(() => {
+    f.rail(m.yellow, [[-16.4, LOW + 0.42, 0.9], [-16.4, LOW + 0.42, 2.22], [16.4, LOW + 0.42, 2.22], [16.4, LOW + 0.42, 0.9]], 1.1, 1.6, 0.06);
+    for (let bracket = -5; bracket <= 5; bracket++) if (Math.abs(bracket) !== 3) f.bar(m.steel, [bracket * 3.2, LOW - 0.5, 0.2], [bracket * 3.2, LOW + 0.3, 2.1], 0.1);
+    f.ladder(m.yellow, 15.6, 2.5, 0.2, LOW + 1.4, [0, 1], true);
+  });
+  const over = (surface, radius, y, z, left, right, hex) => {
+    const run = () => {
+      f.pipe(surface, [[-46, y - 7.4, z], [left, y - 7.4, z], [left, y, z], [right, y, z], [right, y - 7.4, z], [46, y - 7.4, z]], radius, { segments: 12, bend: radius * 2.6, steps: 4, tile: 8 });
+    };
+    if (hex === void 0) run();
+    else f.tinted(hex, run);
+    f.fine(() => {
+      for (const x of [left + 2.2, -4.4, 4.4, right - 2.2]) for (const side of [0.06, -0.06]) f.tube(m.steel, [x + side - 0.04, y, z], [x + side + 0.04, y, z], radius * 1.32, { segments: 12, caps: true });
+      for (const x of [left, right]) f.tube(m.steel, [x, y - 3.6, z], [x, y - 3.48, z], radius * 1.32, { segments: 12, caps: true });
+    });
+  };
+  over(m.plate, 0.52, 15.4, 0.95, -12.4, 12.4, 14276043);
+  over(m.yellow, 0.2, 16.4, 0.75, -13.5, 13.5);
+  over(m.green, 0.26, 14.45, 0.75, -11.4, 11.4);
+  for (const side of [-1, 1]) for (let bay = 0; bay < 4; bay++) {
+    const x = side * (17.4 + bay * 7.4);
+    f.beam(m.steel, [x, 6.4, 0.3], [x, 6.4, 1.7], 0.2, 0.26, 0.04);
+    f.beam(m.steel, [x, 6.4, 1.6], [x, 9.6, 1.6], 0.16, 0.16, 0.03);
+  }
+  const depth = 26;
+  f.tinted(9085080, () => {
+    site.gable(m.cladding, -HALL, HALL, LOW, EAVES, 0, 8);
+    for (const side of [-1, 1]) f.panel(m.cladding, [[side * HALL, LOW - 2, 0], [side * HALL, LOW - 2, -depth], [side * HALL, EAVES, -depth], [side * HALL, EAVES, 0]], [side, 0, 0], [[0, 0], [depth / 8, 0], [depth / 8, 1.5], [0, 1.5]]);
+    builder.raw(m.cladding, [-HALL, EAVES, 0, HALL, EAVES, 0, 0, RIDGE, 0], [0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 0, HALL / 4, 0, HALL / 8, 0.55], [0, 1, 2]);
+  });
+  f.tinted(6969936, () => {
+    for (const side of [-1, 1]) f.panel(m.cladding, [[side * (HALL + 0.5), EAVES - 0.1, 0.6], [side * (HALL + 0.5), EAVES - 0.1, -depth], [0, RIDGE, -depth], [0, RIDGE, 0.6]], [side * 0.28, 0.96, 0], [[0, 0], [depth / 8, 0], [depth / 8, 2], [0, 2]]);
+    block(m.cladding, 0, RIDGE + 1.7, -depth / 2 + 0.2, 6.4, 0.3, depth + 0.4, { bevel: 0.05, tile: 8, base: true });
+  });
+  f.tinted(8360843, () => block(m.cladding, 0, RIDGE - 1.3, -depth / 2, 5.4, 3, depth - 0.4, { bevel: 0.04, tile: 8, base: true }));
+  site.gable(m.lights, -2.4, 2.4, RIDGE, RIDGE + 1.4, -0.12, 6.4, 0.1, 0.02);
+  site.gable(m.lights, -HALL + 1.4, HALL - 1.4, 17.5, 19.1, 0.06, 6.4, 0, 0.02);
+  for (let post = -4; post <= 4; post++) {
+    const x = post * (HALL - 0.2) / 4;
+    f.beam(m.steel, [x, LOW + 0.1, 0.16], [x, EAVES + (RIDGE - EAVES) * (1 - Math.abs(x) / HALL) - 0.2, 0.16], 0.26, 0.32, 0.05);
+  }
+  f.fine(() => {
+    for (const y of [17.35, 19.15]) block(m.steel, 0, y, 0.14, HALL * 2, 0.16, 0.22, { bevel: 0.02 });
+  });
+  for (const side of [-1, 1]) f.bar(m.rust, [side * (HALL + 0.4), EAVES - 0.25, 0.5], [0, RIDGE - 0.1, 0.5], 0.3, 0.42);
+  addLetters(builder, m.white, "TRACE", 20.2, 0.4, 2, 0.3);
+  for (const side of [-1, 1]) f.fine(() => f.tube(m.beacon, [side * HALL, EAVES + 0.3, 0.3], [side * HALL, EAVES + 0.75, 0.3], 0.16, { segments: 8, caps: true }));
+  for (let silo2 = 0; silo2 < 3; silo2++) {
+    const x = -21.4 - silo2 * 7;
+    f.tinted([13352873, 12168860, 13023136][silo2], () => f.turned(m.plate, x, -4.2, [[3.2, 0], [3.2, 19.4], [3.3, 19.5], [3.3, 19.9], [2.2, 21.2], [0.7, 21.6], [0.7, 22.2], [0, 22.3]], { segments: 24, tile: 8, crease: 26 }));
+    f.fine(() => f.gallery(m.grating, m.yellow, x, -4.2, 19.9, 3.2, 4, 0, Math.PI, 10));
+  }
+  f.tinted(10127986, () => {
+    const [a, b] = [new THREE.Vector3(-40, 20.5, -2.2), new THREE.Vector3(-13, 26.2, -2.2)];
+    for (const [dy, facing] of [[1.3, [0, 1, 0]], [-1.3, [0, -1, 0]]]) f.panel(m.cladding, [[a.x, a.y + dy, -0.8], [b.x, b.y + dy, -0.8], [b.x, b.y + dy, -3.6], [a.x, a.y + dy, -3.6]], facing, [[0, 0], [3.4, 0], [3.4, 0.35], [0, 0.35]]);
+    f.panel(m.cladding, [[a.x, a.y - 1.3, -0.8], [b.x, b.y - 1.3, -0.8], [b.x, b.y + 1.3, -0.8], [a.x, a.y + 1.3, -0.8]], [0, 0, 1], [[0, 0], [3.4, 0], [3.4, 0.33], [0, 0.33]]);
+  });
+  f.panel(m.lights, [[-39, 20.6, -0.74], [-15, 25.67, -0.74], [-15, 26.57, -0.74], [-39, 21.5, -0.74]], [0, 0, 1], [[0, 0.03], [3.75, 0.03], [3.75, 0.17], [0, 0.17]]);
+  for (let shed2 = 0; shed2 < 4; shed2++) {
+    const x = HALL + 0.3 + shed2 * 7.4;
+    f.tinted(shed2 % 2 ? 9400156 : 10123878, () => {
+      builder.raw(m.cladding, [x, LOW, 0.05, x + 7.3, LOW, 0.05, x, LOW + 4, 0.05], [0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 0, 0.91, 0, 0, 0.5], [0, 1, 2]);
+      f.panel(m.cladding, [[x - 0.2, LOW + 4.05, 0.4], [x + 7.4, LOW - 0.05, 0.4], [x + 7.4, LOW - 0.05, -18], [x - 0.2, LOW + 4.05, -18]], [0.47, 0.88, 0], [[0, 0], [1.05, 0], [1.05, 2.3], [0, 2.3]]);
+    });
+    f.bar(m.steel, [x - 0.2, LOW + 4.05, 0.36], [x + 7.4, LOW - 0.05, 0.36], 0.14, 0.24);
+  }
+  for (let stove = 0; stove < 3; stove++) {
+    const x = 21.5 + stove * 6.2;
+    f.tinted(10123878, () => f.turned(m.plate, x, -9, [[2.5, 0], [2.5, 21], [2.7, 21.4], [2.7, 22], [2.2, 24], [1.1, 25], [0, 25.3]], { segments: 22, tile: 8, crease: 30 }));
+    f.fine(() => {
+      for (const y of [15.6, 18.8]) f.turned(m.steel, x, -9, [[2.52, y], [2.62, y], [2.62, y + 0.24], [2.52, y + 0.24]], { segments: 22 });
+    });
+  }
+  f.pipe(m.rust, [[21.5, 25, -9], [21.5, 28, -9], [36, 28, -9], [36, 12, -9]], 0.7, { segments: 12, bend: 2, steps: 5 });
+  for (const [x, z, height, radius] of [[8.5, -31, 44, 1.5], [-6, -34, 38, 1.3]]) {
+    f.tinted(11569778, () => f.turned(m.plate, x, z, [[radius * 1.2, 17], [radius, 26], [radius * 0.9, height - 0.5], [radius * 1.05, height - 0.4], [radius * 1.05, height], [radius * 0.7, height]], { segments: 16, tile: 8, crease: 30 }));
+    f.fine(() => {
+      for (const side of [-1, 1]) f.tube(m.beacon, [x + side * radius, height - 3, z + 0.6], [x + side * radius, height - 2.5, z + 0.6], 0.2, { segments: 6, caps: true });
+    });
+  }
 }
 const v = (p) => new THREE.Vector3(p[0], p[1], p[2]);
 const UP$1 = new THREE.Vector3(0, 1, 0);
@@ -30869,7 +31476,7 @@ const KERB$1 = ROAD_WIDTH / 2 + 0.47;
 const SECTION_ROWS = 46;
 const ORDER = ["refinery", "halls", "yard", "steel", "tanks"];
 const HALF = ROADSIDE_ROW_SPACING / 2;
-const hash$1 = (seed) => {
+const hash$2 = (seed) => {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
 };
@@ -30980,7 +31587,7 @@ class RealFactoryKit {
           const seed = stage * 31 + leg * 17 + turn * 5 + side;
           let pick = -1;
           for (let tries = 0; tries < plots.length && pick < 0; tries++) {
-            const candidate = (Math.floor(hash$1(seed) * plots.length) + tries) % plots.length;
+            const candidate = (Math.floor(hash$2(seed) * plots.length) + tries) % plots.length;
             if (plots[candidate].length <= room - 1 && (candidate !== last || plots.length === 1)) pick = candidate;
           }
           if (pick < 0) rows.push(`open/${side}/${rows.length % 2}`);
@@ -31028,7 +31635,7 @@ class RealFactoryKit {
         site.front = 34;
         this.addTree(site, 9.4 + kind, kind ? 1.6 : -2, 3 + kind * 4);
         this.addTree(site, 13 + kind * 2, kind ? -3 : 2.6, 8 + kind);
-        for (let i = 0; i < 6; i++) this.addWeed(site, 7.4 + hash$1(i + kind * 9) * 4, -HALF + i * 1.6 + 0.8, i + kind * 7, 0.7 + hash$1(i * 3) * 0.5);
+        for (let i = 0; i < 6; i++) this.addWeed(site, 7.4 + hash$2(i + kind * 9) * 4, -HALF + i * 1.6 + 0.8, i + kind * 7, 0.7 + hash$2(i * 3) * 0.5);
       });
       this.build(`lamp/${side}`, side, (site) => this.addLamp(site), false);
     }
@@ -31055,6 +31662,18 @@ class RealFactoryKit {
     this.blocks.set(id, block);
     this.library.add(block);
   }
+  // The front of the hall a tunnel goes in under (see factoryPortal).
+  createTunnelPortal() {
+    const group = new THREE.Group();
+    group.name = "tunnel_portal_works";
+    const builder = new MeshBuilder(this.painted, this.uncast, 0);
+    buildWorksPortal(new Site(1, builder, Object.assign(Object.create(this.surfaces), {
+      addTree: this.addTree.bind(this),
+      addWeed: this.addWeed.bind(this)
+    })));
+    builder.build(group, this.shadowProxy);
+    return group;
+  }
   // Rolled W-beam rail along the kerb.
   addGuardRail(site) {
     const { f, m } = site;
@@ -31079,10 +31698,10 @@ class RealFactoryKit {
     });
   }
   addTree(site, d, z, seed) {
-    const species = this.trees[Math.floor(hash$1(seed * 11) * (this.trees.length - 1))];
-    const { wood, twigs, leaves } = species[Math.floor(hash$1(seed * 13) * 2)];
-    const scale = 0.85 + hash$1(seed * 3) * 0.35;
-    const pose = new THREE.Matrix4().compose(new THREE.Vector3(site.x(d), 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$1(seed * 17) * 6.28), new THREE.Vector3(scale, scale, scale));
+    const species = this.trees[Math.floor(hash$2(seed * 11) * (this.trees.length - 1))];
+    const { wood, twigs, leaves } = species[Math.floor(hash$2(seed * 13) * 2)];
+    const scale = 0.85 + hash$2(seed * 3) * 0.35;
+    const pose = new THREE.Matrix4().compose(new THREE.Vector3(site.x(d), 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$2(seed * 17) * 6.28), new THREE.Vector3(scale, scale, scale));
     const { builder } = site;
     builder.geometry(this.bark, wood, pose);
     builder.casting = false;
@@ -31094,9 +31713,9 @@ class RealFactoryKit {
   }
   addWeed(site, d, z, seed, scale) {
     site.builder.tint = new THREE.Color(1.15, 1, 0.62);
-    site.builder.geometry(this.leaves, this.shrubs[Math.floor(hash$1(seed * 6.1) * 2)], new THREE.Matrix4().compose(
+    site.builder.geometry(this.leaves, this.shrubs[Math.floor(hash$2(seed * 6.1) * 2)], new THREE.Matrix4().compose(
       new THREE.Vector3(site.x(d), YARD_TOP - 0.04, z),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$1(seed * 8.3) * 6.28),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$2(seed * 8.3) * 6.28),
       new THREE.Vector3(scale, scale * 1.15, scale)
     ));
     site.builder.tint = { r: 1, g: 1, b: 1 };
@@ -31110,7 +31729,7 @@ class RealFactoryKit {
     for (const geometry of [...this.trees.flat().flatMap((tree) => [tree.wood, tree.twigs, tree.leaves]), ...this.shrubs]) geometry.dispose();
   }
 }
-const hash = (seed) => {
+const hash$1 = (seed) => {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
 };
@@ -31156,7 +31775,7 @@ class RealCityKit {
   constructor() {
     __publicField(this, "road", createGroundMaterial(loadTextureSet("asphalt"), { tile: 4, road: true, normalScale: 0.7, gain: 2.3, tint: 15856628 }));
     __publicField(this, "pavement", createGroundMaterial(loadTextureSet("pavers"), { tile: 4, normalScale: 0.8, tint: 15920870, vertexColors: true }));
-    __publicField(this, "kerb", new THREE.MeshStandardMaterial({ color: 10131602, roughness: 0.82 }));
+    __publicField(this, "kerb", litInTunnel(new THREE.MeshStandardMaterial({ color: 10131602, roughness: 0.82 })));
     __publicField(this, "facades", {
       precast: createFacadeMaterial("facade_precast"),
       glass: createFacadeMaterial("facade_glass"),
@@ -31217,25 +31836,25 @@ class RealCityKit {
   }
   addBuilding(builder, side, lot, seed, night) {
     const facade = this.facades[lot.facade];
-    const depth = 9 + hash(seed * 3.1) * 2.5;
+    const depth = 9 + hash$1(seed * 3.1) * 2.5;
     const front = FRONT + (lot.setback ?? 0);
     const height = lot.storeys * STOREY;
     const x = side * (front + depth / 2);
     const back = side === 1 ? "X" : "x";
     const inward = -side;
     const width = lot.width;
-    const u = Math.floor(hash(seed * 7.7) * 4) / 4 + (night ? litRooms(seed) : 0);
-    const variant = Math.floor(hash(seed * 5.3) * 3);
+    const u = Math.floor(hash$1(seed * 7.7) * 4) / 4 + (night ? litRooms(seed) : 0);
+    const variant = Math.floor(hash$1(seed * 5.3) * 3);
     builder.box(this.shop, x, 0, 0, depth, SHOP_HEIGHT, width, { tile: FACADE_TILE, skip: `yY${back}`, u, v: variant / 3 });
     builder.box(this.concrete, x + inward * 0.12, SHOP_HEIGHT - 0.1, 0, depth + 0.24, 0.32, width + 0.1, { skip: back });
-    const shade2 = hash(seed * 9.1);
-    if (shade2 > 0.62) this.addAwning(builder, side, front, width * 0.84, Math.floor(hash(seed * 4.9) * 4));
+    const shade2 = hash$1(seed * 9.1);
+    if (shade2 > 0.62) this.addAwning(builder, side, front, width * 0.84, Math.floor(hash$1(seed * 4.9) * 4));
     else if (shade2 > 0.3) {
       builder.box(this.darkMetal, side * (front - 0.75), 3.18, 0, 1.5, 0.1, width * 0.82, { skip: "" });
       for (const z of [-0.36, 0.36]) this.cylinder(builder, this.darkMetal, new THREE.Vector3(side * front, 3.95, z * width), new THREE.Vector3(side * (front - 1.35), 3.26, z * width), 0.035);
     }
-    const cast = (hash(seed * 12.7) - 0.5) * 0.16;
-    const value = 0.9 + hash(seed * 15.1) * 0.24;
+    const cast = (hash$1(seed * 12.7) - 0.5) * 0.16;
+    const value = 0.9 + hash$1(seed * 15.1) * 0.24;
     builder.tint = { r: value * (1 + cast), g: value, b: value * (1 - cast) };
     const bodyY = SHOP_HEIGHT + 0.22;
     builder.box(facade, x, bodyY, 0, depth, height, width, { tile: FACADE_TILE, skip: `yY${back}`, u, v: 0 });
@@ -31243,9 +31862,9 @@ class RealCityKit {
     if (lot.facade === "precast" || lot.facade === "brick") {
       const stone = lot.facade === "brick" ? facade : this.concrete;
       for (const z of [-width / 2 + 0.18, width / 2 - 0.18]) builder.box(stone, side * (front - 0.07), bodyY, z, 0.24, height, 0.36, { tile: lot.facade === "brick" ? FACADE_TILE : 4, skip: `yY${back}`, u: 0 });
-      const bay = Math.floor(hash(seed * 2.9) * 2);
+      const bay = Math.floor(hash$1(seed * 2.9) * 2);
       for (let floor = 1; floor < lot.storeys; floor++) {
-        if (hash(seed + floor * 4.7) < 0.35) continue;
+        if (hash$1(seed + floor * 4.7) < 0.35) continue;
         const y = bodyY + floor * STOREY + 0.1;
         const z = (bay - 0.5) * 3.2;
         builder.box(this.concrete, side * (front - 0.62), y, z, 1.24, 0.16, 2.9, { skip: back });
@@ -31253,7 +31872,7 @@ class RealCityKit {
         builder.casting = false;
         for (let bar = 0; bar <= 9; bar++) builder.box(this.darkMetal, side * (front - 1.2), y + 0.16, z - 1.42 + bar * 0.315, 0.025, 0.86, 0.025, { skip: `yY${back}` });
         builder.casting = true;
-        if (hash(seed * 3.3 + floor) > 0.45) for (const pot of [-0.9, 0.1, 0.95]) this.addShrub(builder, side * (front - 0.95), y + 0.3, z + pot, seed + floor + pot, 0.85);
+        if (hash$1(seed * 3.3 + floor) > 0.45) for (const pot of [-0.9, 0.1, 0.95]) this.addShrub(builder, side * (front - 0.95), y + 0.3, z + pot, seed + floor + pot, 0.85);
         for (const end of [-1.43, 1.43]) builder.box(this.darkMetal, side * (front - 0.62), y + 1.02, z + end, 1.2, 0.05, 0.05, { skip: "" });
       }
     } else if (lot.facade === "glass") {
@@ -31266,24 +31885,24 @@ class RealCityKit {
     builder.box(this.concrete, side * (front + 0.12), top + 0.38, 0, 0.24, 0.72, width, { skip: "" });
     for (const z of [-1, 1]) builder.box(this.concrete, x, top + 0.38, z * (width / 2 - 0.12), depth, 0.72, 0.24, { skip: "" });
     for (let unit = 0; unit < 2; unit++) {
-      const ux = side * (front + 2 + hash(seed * 1.3 + unit) * 3);
-      const uz = (hash(seed * 2.1 + unit * 5) - 0.5) * (width - 3);
-      const h = 1.2 + hash(seed + unit) * 0.9;
+      const ux = side * (front + 2 + hash$1(seed * 1.3 + unit) * 3);
+      const uz = (hash$1(seed * 2.1 + unit * 5) - 0.5) * (width - 3);
+      const h = 1.2 + hash$1(seed + unit) * 0.9;
       builder.box(this.paleMetal, ux, top + 0.38, uz, 1.9, h, 1.5);
       builder.box(this.darkMetal, ux, top + 0.38 + h, uz, 1.5, 0.12, 1.1);
     }
-    if (hash(seed * 6.6) > 0.55) this.cylinder(builder, this.paleMetal, new THREE.Vector3(side * (front + 3), top, 1), new THREE.Vector3(side * (front + 3), top + 5.5, 1), 0.1);
+    if (hash$1(seed * 6.6) > 0.55) this.cylinder(builder, this.paleMetal, new THREE.Vector3(side * (front + 3), top, 1), new THREE.Vector3(side * (front + 3), top + 5.5, 1), 0.1);
   }
   addTower(builder, side, row, seed, night) {
-    const kind = ["glass", "ribbon", "precast", "glass"][Math.floor(hash(seed * 4.3) * 4)];
-    const x = side * (side === -1 ? 34 + hash(seed) * 5 : 27 + hash(seed) * 5);
-    const storeys = Math.round(side === -1 ? 8 + hash(seed * 1.9) * 6 : 11 + hash(seed * 1.9) * 9);
-    const width = 11 + hash(seed * 2.7) * 3;
+    const kind = ["glass", "ribbon", "precast", "glass"][Math.floor(hash$1(seed * 4.3) * 4)];
+    const x = side * (side === -1 ? 34 + hash$1(seed) * 5 : 27 + hash$1(seed) * 5);
+    const storeys = Math.round(side === -1 ? 8 + hash$1(seed * 1.9) * 6 : 11 + hash$1(seed * 1.9) * 9);
+    const width = 11 + hash$1(seed * 2.7) * 3;
     const height = storeys * STOREY;
-    const z = (hash(seed * 8.1) - 0.5) * 3;
+    const z = (hash$1(seed * 8.1) - 0.5) * 3;
     const back = side === 1 ? "X" : "x";
     builder.box(this.facades[kind], x, 0, z, 11, height, width, { tile: FACADE_TILE, skip: `yY${back}`, u: row % 4 / 4 + (night ? litRooms(seed) : 0) });
-    if (night && hash(seed * 5.9) > 0.55) builder.box(this.lit.crown, x, height - 0.35, z, 11.3, 0.25, width + 0.3, { skip: `yY${back}` });
+    if (night && hash$1(seed * 5.9) > 0.55) builder.box(this.lit.crown, x, height - 0.35, z, 11.3, 0.25, width + 0.3, { skip: `yY${back}` });
     builder.box(this.concrete, x, height, z, 11.4, 0.9, width + 0.4, { skip: `y${back}` });
     builder.box(this.paleMetal, x, height + 0.9, z, 5, 2.6, 6, { skip: `y${back}` });
   }
@@ -31320,10 +31939,10 @@ class RealCityKit {
     const [width, height] = [0.74, 3.2];
     const x = side * (front - 0.6);
     const face = z + 0.09;
-    const u = Math.floor(hash(seed * 3.9) * 4) / 4 + 0.125 - 0.0567;
-    const variant = Math.floor(hash(seed * 7.3) * 3);
+    const u = Math.floor(hash$1(seed * 3.9) * 4) / 4 + 0.125 - 0.0567;
+    const variant = Math.floor(hash$1(seed * 7.3) * 3);
     const [low, high] = [(variant + 0.846) / 3, (variant + 0.924) / 3];
-    const scheme = Math.floor(hash(seed * 9.7) * 4);
+    const scheme = Math.floor(hash$1(seed * 9.7) * 4);
     const tube2 = this.lit.boards[scheme];
     builder.box(this.darkMetal, x, y - 0.06, z, width + 0.12, height + 0.12, 0.16, { skip: "" });
     for (const end of [0.3, height - 0.3]) builder.box(this.darkMetal, side * (front - 0.12), y + end, z, 0.3, 0.05, 0.05, { skip: "" });
@@ -31338,26 +31957,26 @@ class RealCityKit {
     builder.tint = WHITE;
   }
   addShrub(builder, x, y, z, seed, scale = 1) {
-    builder.geometry(this.leaves, this.shrubs[Math.floor(hash(seed * 6.1) * this.shrubs.length)], new THREE.Matrix4().compose(
+    builder.geometry(this.leaves, this.shrubs[Math.floor(hash$1(seed * 6.1) * this.shrubs.length)], new THREE.Matrix4().compose(
       new THREE.Vector3(x, y, z),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(seed * 8.3) * 6.28),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$1(seed * 8.3) * 6.28),
       new THREE.Vector3(scale, scale, scale)
     ));
   }
-  addTree(builder, side, z, seed, offset = 1.25, species = Math.floor(hash(seed * 11) * STREET_SPECIES)) {
-    const x = side * (KERB + offset + hash(seed) * 0.2);
-    const scale = 0.92 + hash(seed * 3) * 0.3;
+  addTree(builder, side, z, seed, offset = 1.25, species = Math.floor(hash$1(seed * 11) * STREET_SPECIES)) {
+    const x = side * (KERB + offset + hash$1(seed) * 0.2);
+    const scale = 0.92 + hash$1(seed * 3) * 0.3;
     builder.box(this.soil, x, PAVEMENT_TOP - 0.05, z, 0.96, 0.07, 0.96);
     builder.casting = false;
     for (const [dx, dz, sx, sz] of [[0.5, 0, 0.05, 1.05], [-0.5, 0, 0.05, 1.05], [0, 0.5, 1.05, 0.05], [0, -0.5, 1.05, 0.05]]) builder.box(this.darkMetal, x + dx, PAVEMENT_TOP - 0.04, z + dz, sx, 0.09, sz);
     builder.casting = true;
-    if (hash(seed * 19) > 0.5) for (const [dx, dz] of [[0.24, 0.26], [-0.26, -0.18]]) this.addShrub(builder, x + dx, PAVEMENT_TOP, z + dz, seed + dx, 0.62);
+    if (hash$1(seed * 19) > 0.5) for (const [dx, dz] of [[0.24, 0.26], [-0.26, -0.18]]) this.addShrub(builder, x + dx, PAVEMENT_TOP, z + dz, seed + dx, 0.62);
     const pose = new THREE.Matrix4().compose(
       new THREE.Vector3(x, PAVEMENT_TOP - 0.03, z),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler((hash(seed * 23) - 0.5) * 0.09, hash(seed * 17) * 6.28, (hash(seed * 29) - 0.5) * 0.09)),
-      new THREE.Vector3(scale, scale * (0.94 + hash(seed * 31) * 0.16), scale)
+      new THREE.Quaternion().setFromEuler(new THREE.Euler((hash$1(seed * 23) - 0.5) * 0.09, hash$1(seed * 17) * 6.28, (hash$1(seed * 29) - 0.5) * 0.09)),
+      new THREE.Vector3(scale, scale * (0.94 + hash$1(seed * 31) * 0.16), scale)
     );
-    const { wood, twigs, leaves } = this.trees[species][Math.floor(hash(seed * 13) * 2)];
+    const { wood, twigs, leaves } = this.trees[species][Math.floor(hash$1(seed * 13) * 2)];
     builder.geometry(this.bark, wood, pose);
     builder.casting = false;
     builder.geometry(this.bark, twigs, pose);
@@ -31394,8 +32013,8 @@ class RealCityKit {
       builder.box(this.darkMetal, x + side * 0.15, 2.52, z, 1.75, 0.12, 4.1, { skip: "" });
       if (night) {
         builder.box(this.lit.tube, x + side * 0.15, 2.48, z, 0.1, 0.03, 3.4, { skip: "" });
-        const [bay, sheet] = POSTERS[Math.floor(hash(seed * 31.3) * POSTERS.length)];
-        const [u0, u1, v0, v1] = [31 + (bay + 0.29) / 4, 31 + (bay + 0.71) / 4, (sheet + 0.12) / 3, (sheet + 0.74) / 3];
+        const [bay, sheet2] = POSTERS[Math.floor(hash$1(seed * 31.3) * POSTERS.length)];
+        const [u0, u1, v0, v1] = [31 + (bay + 0.29) / 4, 31 + (bay + 0.71) / 4, (sheet2 + 0.12) / 3, (sheet2 + 0.74) / 3];
         const [px, half] = [x + side * 0.15, 0.5];
         builder.box(this.darkMetal, px, 0.42, z - 1.86, 1.12, 1.92, 0.08, { skip: "" });
         builder.quad(this.shop, [[px - half, 0.48, z - 1.81], [px + half, 0.48, z - 1.81], [px + half, 2.26, z - 1.81], [px - half, 2.26, z - 1.81]], [0, 0, 1], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
@@ -31406,11 +32025,11 @@ class RealCityKit {
     } else if (kind === 2) {
       builder.box(this.concrete, x, PAVEMENT_TOP, z, 0.9, 0.55, 2.8);
       builder.box(this.soil, x, 0.6, z, 0.76, 0.05, 2.66);
-      for (let plant = 0; plant < 5; plant++) this.addShrub(builder, x + (hash(z + plant * 3) - 0.5) * 0.2, 0.66, z - 1.1 + plant * 0.55, x + z * 3 + plant, 1);
+      for (let plant = 0; plant < 5; plant++) this.addShrub(builder, x + (hash$1(z + plant * 3) - 0.5) * 0.2, 0.66, z - 1.1 + plant * 0.55, x + z * 3 + plant, 1);
     } else if (kind === 4) {
       if (night) builder.box(this.lit.tube, x, 2.3, z, 0.16, 0.12, 0.16, { skip: "" });
       const { ivory, red, navy } = this.canvas;
-      const cloth = hash(z * 5.7 + x) > 0.5 ? red : navy;
+      const cloth = hash$1(z * 5.7 + x) > 0.5 ? red : navy;
       this.cylinder(builder, this.paleMetal, new THREE.Vector3(x, PAVEMENT_TOP, z), new THREE.Vector3(x, 2.62, z), 0.05);
       builder.box(this.wood, x, 0.76, z, 0.78, 0.05, 0.78, { skip: "" });
       for (let rib = 0; rib < 8; rib++) {
@@ -31432,6 +32051,42 @@ class RealCityKit {
     }
     if (kind === 3) for (let post = 0; post < 3; post++) this.cylinder(builder, this.paleMetal, new THREE.Vector3(side * (KERB + 0.4), 0, z + 1.6 + post * 1.1), new THREE.Vector3(side * (KERB + 0.4), 0.95, z + 1.6 + post * 1.1), 0.13);
   }
+  // The face a tunnel turns to the street (see tunnelPortal).
+  createTunnelPortal(name) {
+    const group = new THREE.Group();
+    group.name = `tunnel_portal_${name}`;
+    const builder = new MeshBuilder(this.painted, this.uncast, 0);
+    const kit = {
+      stone: new Paint(10985359, 0.86, 0, 0.9),
+      paleStone: new Paint(13288371, 0.8, 0, 0.8),
+      darkMetal: this.darkMetal,
+      paleMetal: this.paleMetal,
+      grass: new Paint(6123320, 1, 0, 0.95),
+      ice: new Paint(14281983, 0.3, 0, 0, 7),
+      blue: new Paint(3112447, 0.3, 0, 0, 4),
+      tree: (target2, x, y, z, seed, scale) => {
+        const { wood, twigs, leaves } = this.trees[Math.floor(hash$1(seed * 11) * STREET_SPECIES)][Math.floor(hash$1(seed * 13) * 2)];
+        const pose = new THREE.Matrix4().makeRotationY(hash$1(seed * 17) * 6.28).scale(new THREE.Vector3(scale, scale, scale)).setPosition(x, y, z);
+        target2.geometry(this.bark, wood, pose);
+        target2.casting = false;
+        target2.geometry(this.bark, twigs, pose);
+        target2.casting = true;
+        target2.geometry(this.leaves, leaves, pose);
+      },
+      shrub: (target2, x, y, z, seed, scale) => this.addShrub(target2, x, y, z, seed, scale),
+      glass: (target2, x, y, z, sx, sy, sz, seed) => {
+        target2.box(this.facades.glass, x, y, z, sx, sy, sz, { tile: FACADE_TILE, u: litRooms(seed), v: 0 });
+        target2.box(this.darkMetal, x, y + sy, z, sx + 0.3, 0.5, sz + 0.3);
+        target2.casting = false;
+        for (let mullion = 0; mullion <= sx / 3.2; mullion++) target2.box(this.darkMetal, x - sx / 2 + mullion * 3.2, y, z + sz / 2 + 0.1, 0.14, sy, 0.22);
+        target2.casting = true;
+      }
+    };
+    if (name === "day") buildDayPortal(builder, kit);
+    else buildNightPortal(builder, kit);
+    builder.build(group, this.shadowProxy);
+    return group;
+  }
   createBlock(row, side, layoutOffset, night) {
     const group = new THREE.Group();
     group.name = `real_city_block_${row}_${side}`;
@@ -31450,19 +32105,902 @@ class RealCityKit {
     }
     if (lot) {
       this.addBuilding(builder, side, lot, seed, night);
-      if (hash(seed * 14.3) > 0.45) this.addBladeSign(builder, side, front, (hash(seed * 16.9) - 0.5) * lot.width * 0.7, Math.floor(hash(seed * 18.1) * 4), night);
-      if (night && hash(seed * 25.3) > 0.35) this.addUprightSign(builder, side, front, SHOP_HEIGHT + 0.9 + hash(seed * 26.9) * 1.6, (hash(seed * 27.7) > 0.5 ? 0.42 : -0.42) * lot.width, seed);
+      if (hash$1(seed * 14.3) > 0.45) this.addBladeSign(builder, side, front, (hash$1(seed * 16.9) - 0.5) * lot.width * 0.7, Math.floor(hash$1(seed * 18.1) * 4), night);
+      if (night && hash$1(seed * 25.3) > 0.35) this.addUprightSign(builder, side, front, SHOP_HEIGHT + 0.9 + hash$1(seed * 26.9) * 1.6, (hash$1(seed * 27.7) > 0.5 ? 0.42 : -0.42) * lot.width, seed);
     } else {
       for (const [dx, dz, species] of [[5.6, -2.6, CHERRY], [6.8, 2.4, 1], [11, 0.2, 0]]) this.addTree(builder, side, dz, seed + dx, dx, species);
       this.addFurniture(builder, side, -1.2, 2, seed, night);
     }
     this.addTower(builder, side, row, seed, night);
-    if (row % 2 === (side === 1 ? 0 : 1)) this.addLamp(builder, side, LAMP.z, hash(seed * 21.7) > 0.4 ? Math.floor(hash(seed * 22.3) * 4) : -1, night);
-    if (row % 2 === (side === 1 ? 1 : 0) || hash(seed * 2.2) > 0.7) this.addTree(builder, side, -1.6 + (hash(seed * 1.7) - 0.5), seed);
-    this.addFurniture(builder, side, 0.4, Math.floor(hash(seed * 3.7) * 5), seed, night);
+    if (row % 2 === (side === 1 ? 0 : 1)) this.addLamp(builder, side, LAMP.z, hash$1(seed * 21.7) > 0.4 ? Math.floor(hash$1(seed * 22.3) * 4) : -1, night);
+    if (row % 2 === (side === 1 ? 1 : 0) || hash$1(seed * 2.2) > 0.7) this.addTree(builder, side, -1.6 + (hash$1(seed * 1.7) - 0.5), seed);
+    this.addFurniture(builder, side, 0.4, Math.floor(hash$1(seed * 3.7) * 5), seed, night);
     builder.build(group, this.shadowProxy);
     return group;
   }
+}
+const MODULE = 19.2;
+const BAY = 4.8;
+const VISIBLE = 11;
+const WALK = 0.24;
+const EDGE$1 = ROAD_WIDTH / 2 + 0.18;
+const finish = (hex, roughness, metalness = 0, grain = 0.3, pattern = 0, glow = 0) => ({ color: new THREE.Color(hex), roughness, metalness, grain, glow, pattern });
+const onArc = (angle, radius) => [Math.sin(angle) * radius, TUBE.centre + Math.cos(angle) * radius];
+const deg = THREE.MathUtils.degToRad;
+const hash = (value) => {
+  const wave = Math.sin(value * 127.1 + 311.7) * 43758.5453;
+  return wave - Math.floor(wave);
+};
+class Lining {
+  constructor() {
+    __publicField(this, "position", []);
+    __publicField(this, "normal", []);
+    __publicField(this, "uv", []);
+    __publicField(this, "color", []);
+    __publicField(this, "finish", []);
+    __publicField(this, "index", []);
+    __publicField(this, "shade", 1);
+  }
+  vertex(at, normal, uv, paint) {
+    this.position.push(...at);
+    this.normal.push(...normal);
+    this.uv.push(...uv);
+    this.color.push(paint.color.r * this.shade, paint.color.g * this.shade, paint.color.b * this.shade);
+    this.finish.push(paint.roughness, paint.metalness, paint.pattern + Math.min(paint.grain, 0.99), paint.glow);
+    return this.position.length / 3 - 1;
+  }
+  // A flat four-sided face turned to look along `out`.
+  face(paint, corners, out, uvs) {
+    const [a, b, c, d] = corners;
+    const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const v2 = [d[0] - b[0], d[1] - b[1], d[2] - b[2]];
+    let n = [u[1] * v2[2] - u[2] * v2[1], u[2] * v2[0] - u[0] * v2[2], u[0] * v2[1] - u[1] * v2[0]];
+    const size = Math.hypot(...n) || 1;
+    const turned = n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0;
+    n = n.map((part) => part / size * (turned ? -1 : 1));
+    const along = Math.abs(n[2]) > 0.7;
+    const base = this.position.length / 3;
+    corners.forEach((corner, order) => this.vertex(corner, n, (uvs == null ? void 0 : uvs[order]) ?? (along ? [corner[0], corner[1]] : [corner[2], corner[0] + corner[1]]), paint));
+    const [i, j] = turned ? [2, 1] : [1, 2];
+    this.index.push(base, base + i, base + j, base, base + (turned ? 3 : 2), base + (turned ? 2 : 3));
+  }
+  // Rows of points sharing smooth normals.
+  grid(paint, rows, columns, at) {
+    const base = this.position.length / 3;
+    for (let row = 0; row <= rows; row++) for (let column2 = 0; column2 <= columns; column2++) {
+      const point = at(row, column2);
+      this.vertex(point.at, point.normal, point.uv, paint);
+    }
+    const first = at(0, 0), right = at(0, 1), down = at(1, 0);
+    const u = right.at.map((part, axis) => part - first.at[axis]);
+    const v2 = down.at.map((part, axis) => part - first.at[axis]);
+    const facing = (u[1] * v2[2] - u[2] * v2[1]) * first.normal[0] + (u[2] * v2[0] - u[0] * v2[2]) * first.normal[1] + (u[0] * v2[1] - u[1] * v2[0]) * first.normal[2];
+    for (let row = 0; row < rows; row++) for (let column2 = 0; column2 < columns; column2++) {
+      const a = base + row * (columns + 1) + column2, b = a + 1, c = a + columns + 1, d = c + 1;
+      if (facing > 0) this.index.push(a, b, d, a, d, c);
+      else this.index.push(a, d, b, a, c, d);
+    }
+  }
+  // Part of the bore's own surface.
+  vault(paint, radius, from, to, steps, z0, z1) {
+    this.grid(paint, Math.max(1, Math.round(Math.abs(z1 - z0) / BAY)), steps, (row, column2) => {
+      const angle = THREE.MathUtils.lerp(from, to, column2 / steps);
+      const z = THREE.MathUtils.lerp(z0, z1, row / Math.max(1, Math.round(Math.abs(z1 - z0) / BAY)));
+      const [x, y] = onArc(angle, radius);
+      return { at: [x, y, z], normal: [-Math.sin(angle), -Math.cos(angle), 0], uv: [z, angle * radius] };
+    });
+  }
+  // A round bar along the tunnel.
+  pipe(paint, [x, y], radius, z0, z1, sides = 8, sag = 0) {
+    const rows = Math.max(1, Math.round(Math.abs(z1 - z0) / (sag ? 1.2 : BAY)));
+    this.grid(paint, rows, sides, (row, column2) => {
+      const angle = column2 / sides * Math.PI * 2;
+      const t = row / rows;
+      const z = THREE.MathUtils.lerp(z0, z1, t);
+      const drop = sag * Math.sin(Math.PI * (t * Math.abs(z1 - z0) / 2.4 % 1));
+      return { at: [x + Math.cos(angle) * radius, y - drop + Math.sin(angle) * radius, z], normal: [Math.cos(angle), Math.sin(angle), 0], uv: [z, angle * radius] };
+    });
+  }
+  // A round bar from one point to another.
+  rod(paint, from, to, radius, sides = 6) {
+    const axis = new THREE.Vector3(to[0] - from[0], to[1] - from[1], to[2] - from[2]).normalize();
+    const side = new THREE.Vector3(Math.abs(axis.y) > 0.9 ? 1 : 0, Math.abs(axis.y) > 0.9 ? 0 : 1, 0).cross(axis).normalize();
+    const other = new THREE.Vector3().crossVectors(axis, side);
+    this.grid(paint, 1, sides, (row, column2) => {
+      const angle = column2 / sides * Math.PI * 2;
+      const out = side.clone().multiplyScalar(Math.cos(angle)).addScaledVector(other, Math.sin(angle));
+      const at = row === 0 ? from : to;
+      return { at: [at[0] + out.x * radius, at[1] + out.y * radius, at[2] + out.z * radius], normal: [out.x, out.y, out.z], uv: [column2 * 0.1, row] };
+    });
+  }
+  // An outline in the cross-section drawn out along the tunnel, with ends if asked.
+  bar(paint, outline, z0, z1, ends = true, closed = true) {
+    const middle = outline.reduce((sum, [x, y]) => [sum[0] + x / outline.length, sum[1] + y / outline.length], [0, 0]);
+    const rows = Math.max(1, Math.round(Math.abs(z1 - z0) / BAY));
+    let run = 0;
+    for (let edge = 0; edge < outline.length - (closed ? 0 : 1); edge++) {
+      const a = outline[edge], b = outline[(edge + 1) % outline.length];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const out = outline.length === 2 ? [0, 1, 0] : [(a[0] + b[0]) / 2 - middle[0], (a[1] + b[1]) / 2 - middle[1], 0];
+      for (let row = 0; row < rows; row++) {
+        const near = THREE.MathUtils.lerp(z0, z1, row / rows), far = THREE.MathUtils.lerp(z0, z1, (row + 1) / rows);
+        this.face(paint, [[a[0], a[1], near], [b[0], b[1], near], [b[0], b[1], far], [a[0], a[1], far]], out, [[near, run], [near, run + length], [far, run + length], [far, run]]);
+      }
+      run += length;
+    }
+    if (!ends) return;
+    for (const z of [z0, z1]) for (let edge = 1; edge + 1 < outline.length; edge += 2) {
+      const [a, b, c] = [outline[0], outline[edge], outline[edge + 1]];
+      const d = outline[Math.min(edge + 2, outline.length - 1)];
+      this.face(paint, [[a[0], a[1], z], [b[0], b[1], z], [c[0], c[1], z], [d[0], d[1], z]], [0, 0, z === Math.max(z0, z1) ? 1 : -1]);
+    }
+  }
+  // The same outline on the bore: angle and radius swapped for a rectangle lying on it.
+  onWall(paint, angle, radius, width, height, z0, z1, bevel = 0) {
+    const [x, y] = onArc(angle, radius);
+    const across = [Math.cos(angle), -Math.sin(angle)];
+    const inward = [-Math.sin(angle), -Math.cos(angle)];
+    const at = (a, h) => [x + across[0] * a + inward[0] * h, y + across[1] * a + inward[1] * h];
+    const w = width / 2;
+    this.bar(paint, bevel ? [at(-w, 0), at(-w, height - bevel), at(-w + bevel, height), at(w - bevel, height), at(w, height - bevel), at(w, 0)] : [at(-w, 0), at(-w, height), at(w, height), at(w, 0)], z0, z1);
+  }
+  // An outline of (z, radius) carried round the bore: a rib or a hoop.
+  hoop(paint, outline, from, to, steps) {
+    for (let edge = 0; edge + 1 < outline.length; edge++) {
+      const [za, ra] = outline[edge], [zb, rb] = outline[edge + 1];
+      const [dz, dr] = [zb - za, rb - ra];
+      const size = Math.hypot(dz, dr);
+      let nz = dr / size, nr = -dz / size;
+      const middle = outline.reduce((sum, point) => sum + point[0], 0) / outline.length;
+      if (Math.abs(dz) > Math.abs(dr) ? nr > 0 : nz * ((za + zb) / 2 - middle) < 0) {
+        nz = -nz;
+        nr = -nr;
+      }
+      this.grid(paint, 1, steps, (row, column2) => {
+        const angle = THREE.MathUtils.lerp(from, to, column2 / steps);
+        const [z, radius] = row === 0 ? [za, ra] : [zb, rb];
+        const [x, y] = onArc(angle, radius);
+        return { at: [x, y, z], normal: [Math.sin(angle) * nr, Math.cos(angle) * nr, nz], uv: [z, angle * radius] };
+      });
+    }
+  }
+  // A panel standing off the wall on hidden clips: its face follows the bore, its edges are
+  // turned back, so the joint between two of them is a real gap.
+  panel(paint, from, to, z0, z1, radius, depth, bevel, steps = 3) {
+    const turn = bevel / radius;
+    const angles = Array.from({ length: steps + 1 }, (_, step) => THREE.MathUtils.lerp(from + turn, to - turn, step / steps));
+    const [near, far] = [Math.max(z0, z1), Math.min(z0, z1)];
+    this.grid(paint, 1, steps, (row, column2) => {
+      const angle = angles[column2];
+      const [x, y] = onArc(angle, radius);
+      const z = row === 0 ? near - bevel : far + bevel;
+      return { at: [x, y, z], normal: [-Math.sin(angle), -Math.cos(angle), 0], uv: [z, angle * radius] };
+    });
+    const point = (angle, r, z) => [...onArc(angle, r), z];
+    const edges = (angle, edge, sign) => {
+      const out = [Math.cos(angle) * sign - Math.sin(angle), -Math.sin(angle) * sign - Math.cos(angle), 0];
+      this.face(paint, [point(angle, radius, near - bevel), point(edge, radius + bevel, near), point(edge, radius + bevel, far), point(angle, radius, far + bevel)], out);
+      this.face(paint, [point(edge, radius + bevel, near), point(edge, radius + depth, near), point(edge, radius + depth, far), point(edge, radius + bevel, far)], [Math.cos(angle) * sign, -Math.sin(angle) * sign, 0]);
+    };
+    edges(from + turn, from, -1);
+    edges(to - turn, to, 1);
+    for (const [z, inner, sign] of [[near, near - bevel, 1], [far, far + bevel, -1]]) for (let step = 0; step < steps; step++) {
+      const [a, b] = [angles[step], angles[step + 1]];
+      const [ea, eb] = [step === 0 ? from : a, step === steps - 1 ? to : b];
+      this.face(paint, [point(a, radius, inner), point(b, radius, inner), point(eb, radius + bevel, z), point(ea, radius + bevel, z)], [-Math.sin(a), -Math.cos(a), sign]);
+      this.face(paint, [point(ea, radius + bevel, z), point(eb, radius + bevel, z), point(eb, radius + depth, z), point(ea, radius + depth, z)], [0, 0, sign]);
+    }
+  }
+  // Surfaces of revolution lying along the tunnel (a fan casing), from (z, radius) points.
+  lathe(paint, [x, y], profile, sides = 20) {
+    for (let edge = 0; edge + 1 < profile.length; edge++) {
+      const [za, ra] = profile[edge], [zb, rb] = profile[edge + 1];
+      const size = Math.hypot(zb - za, rb - ra);
+      const nr = -(zb - za) / size, nz = (rb - ra) / size;
+      this.grid(paint, 1, sides, (row, column2) => {
+        const angle = column2 / sides * Math.PI * 2;
+        const [z, radius] = row === 0 ? [za, ra] : [zb, rb];
+        return { at: [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, z], normal: [Math.cos(angle) * nr, Math.sin(angle) * nr, nz], uv: [z, angle * 0.4] };
+      });
+    }
+  }
+  build() {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(this.position, 3));
+    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(this.normal, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(this.color, 3));
+    geometry.setAttribute("atFinish", new THREE.Float32BufferAttribute(this.finish, 4));
+    geometry.setIndex(this.index);
+    return geometry;
+  }
+}
+const FOOT = Math.acos((WALK - TUBE.centre) / TUBE.radius);
+const SIDES = [-1, 1];
+function addWalkway(lining, stone, slab, metal, rail, drain) {
+  const wall = Math.sin(FOOT) * TUBE.radius + 0.05;
+  for (const side of SIDES) {
+    for (let block = 0; block < MODULE / 1.2; block++) {
+      const z = -block * 1.2;
+      lining.shade = 0.86 + hash(block * 3.7 + side) * 0.2;
+      lining.bar(stone, [[side * (EDGE$1 - 0.03), 0], [side * (EDGE$1 - 0.03), WALK - 0.05], [side * (EDGE$1 + 0.03), WALK], [side * (EDGE$1 + 0.24), WALK], [side * (EDGE$1 + 0.24), 0]], z - 0.012, z - 1.188);
+    }
+    lining.shade = 1;
+    lining.bar(slab, [[side * (EDGE$1 + 0.2), WALK - 0.012], [side * wall, WALK - 0.012]], 0, -MODULE, false, false);
+    lining.face(slab, [[side * EDGE$1, 0, 0], [side * wall, 0, 0], [side * wall, WALK - 0.012, 0], [side * EDGE$1, WALK - 0.012, 0]], [0, 0, 1]);
+    for (let cover = 0; cover < 8; cover++) {
+      const z = -cover * 2.4;
+      lining.shade = 0.9 + hash(cover * 5.1 + side) * 0.2;
+      lining.bar(drain, [[side * (EDGE$1 + 0.95), WALK - 0.012], [side * (EDGE$1 + 0.95), WALK + 0.012], [side * (EDGE$1 + 1.38), WALK + 0.012], [side * (EDGE$1 + 1.38), WALK - 0.012]], z - 0.02, z - 2.38);
+    }
+    lining.shade = 1;
+    const x = side * (EDGE$1 + 0.42);
+    for (let post = 0; post < 8; post++) {
+      const z = -post * 2.4 - 1.2;
+      lining.bar(metal, [[x - 0.07, WALK], [x - 0.07, WALK + 0.025], [x + 0.07, WALK + 0.025], [x + 0.07, WALK]], z + 0.07, z - 0.07);
+      lining.bar(metal, [[x - 0.022, WALK], [x - 0.022, WALK + 0.86], [x + 0.022, WALK + 0.86], [x + 0.022, WALK]], z + 0.03, z - 0.03);
+    }
+    lining.pipe(rail, [x, WALK + 0.89], 0.032, 0, -MODULE, 8);
+    lining.pipe(rail, [x, WALK + 0.5], 0.02, 0, -MODULE, 6);
+  }
+}
+function addCabinet(lining, side, z, cast, body, dark, sign, figure) {
+  const x = side * 5.98;
+  const out = -side;
+  const box = (paint, x0, x1, y0, y1, z0, z1) => lining.bar(paint, [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], z0, z1);
+  for (const post of [0.82, -0.82]) lining.bar(cast, [[x + side * 0.5, WALK], [x + side * 0.68, 2.62], [x + out * 0.2, 2.62], [x + out * 0.26, 2.56], [x + out * 0.26, WALK]], z + post + 0.17, z + post - 0.17);
+  lining.bar(cast, [[x + side * 0.68, 2.34], [x + side * 0.68, 2.62], [x + out * 0.2, 2.62], [x + out * 0.26, 2.56], [x + out * 0.26, 2.34]], z + 0.66, z - 0.66);
+  lining.bar(cast, [[x + side * 0.5, WALK], [x + side * 0.5, 0.4], [x + out * 0.26, 0.4], [x + out * 0.26, WALK]], z + 0.66, z - 0.66);
+  box(dark, x + side * 0.4, x + out * 0.12, 0.4, 2.34, z + 0.65, z - 0.65);
+  for (const door of [0.3, -0.3]) {
+    box(dark, x + out * 0.12, x + out * 0.14, 0.44, 2.28, z + door + 0.285, z + door - 0.285);
+    box(body, x + out * 0.14, x + out * 0.18, 0.48, 2.24, z + door + 0.255, z + door - 0.255);
+    lining.rod(dark, [x + out * 0.21, 1.2, z + door * 0.3], [x + out * 0.21, 1.5, z + door * 0.3], 0.015);
+    for (let slot = 0; slot < 4; slot++) box(dark, x + out * 0.18, x + out * 0.186, 1.82 + slot * 0.07, 1.85 + slot * 0.07, z + door + 0.16, z + door - 0.16);
+  }
+  const [sx, sy] = [x + out * 0.52, 3.05];
+  lining.rod(dark, [x + side * 0.35, sy + 0.2, z], [sx, sy + 0.2, z], 0.022);
+  box(dark, sx - 0.42, sx + 0.42, sy - 0.24, sy + 0.24, z + 0.05, z - 0.05);
+  box(sign, sx - 0.38, sx + 0.38, sy - 0.2, sy + 0.2, z + 0.06, z - 0.06);
+  const face = z + 0.066;
+  const stroke = (from, to, width) => {
+    const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+    const size = Math.hypot(dx, dy) || 1;
+    const [nx, ny] = [-dy / size * width / 2, dx / size * width / 2];
+    lining.face(figure, [[sx + from[0] + nx, sy + from[1] + ny, face], [sx + from[0] - nx, sy + from[1] - ny, face], [sx + to[0] - nx, sy + to[1] - ny, face], [sx + to[0] + nx, sy + to[1] + ny, face]], [0, 0, 1]);
+  };
+  stroke([-0.22, 0.07], [-0.17, -0.03], 0.06);
+  stroke([-0.17, -0.03], [-0.09, -0.08], 0.036);
+  stroke([-0.09, -0.08], [-0.1, -0.16], 0.036);
+  stroke([-0.18, -0.03], [-0.25, -0.1], 0.036);
+  stroke([-0.25, -0.1], [-0.33, -0.1], 0.036);
+  stroke([-0.22, 0.05], [-0.13, 0.01], 0.03);
+  stroke([-0.23, 0.05], [-0.31, 0.02], 0.03);
+  stroke([-0.21, 0.1], [-0.21, 0.16], 0.06);
+  stroke([0.04, 0], [0.22, 0], 0.045);
+  stroke([0.3, 4e-3], [0.19, 0.1], 0.045);
+  stroke([0.3, -4e-3], [0.19, -0.1], 0.045);
+}
+const DAY = {
+  look: {
+    line: { angle: deg(37), pitch: BAY, share: 0.76, color: 16769728, light: 9.5 },
+    ring: { pitch: BAY * 2, half: 0.1, reach: 0, color: 0, light: 0 },
+    fill: { color: 15853788, light: 0.52 },
+    haze: { color: 13219228, light: 0.4, metres: 135 },
+    exposure: 1.16
+  },
+  build: (lining, variant) => {
+    const concrete = finish(10722706, 0.88, 0, 0.75, 1);
+    const rib = finish(11775394, 0.8, 0, 0.6);
+    const panel = finish(14542050, 0.18, 0, 0.12, 2);
+    const lower = finish(10335156, 0.2, 0, 0.12, 2);
+    const band = finish(2060136, 0.3, 0.1, 0.15);
+    const steel = finish(9344150, 0.38, 0.8, 0.2);
+    const dark = finish(2435371, 0.5, 0.6, 0.2);
+    const black = finish(1184790, 0.7, 0, 0.2);
+    const red = finish(11022879, 0.4, 0.1, 0.25);
+    const cable = finish(2829101, 0.6, 0, 0.1);
+    const lens = finish(16769722, 0.3, 0, 0, 0, 9);
+    const top = deg(72), split = deg(91);
+    const vault = TUBE.radius;
+    lining.vault(concrete, vault, -top - 0.06, top + 0.06, 22, 0, -MODULE);
+    lining.vault(black, vault, top, FOOT + 0.02, 4, 0, -MODULE);
+    lining.vault(black, vault, -FOOT - 0.02, -top, 4, 0, -MODULE);
+    for (const side of SIDES) {
+      for (let bay = 0; bay < 8; bay++) {
+        const [z0, z1] = [-bay * 2.4 - 0.03, -(bay + 1) * 2.4 + 0.03];
+        for (const [row, from, to, paint] of [[0, top + 0.012, split - 4e-3, panel], [1, split + 4e-3, FOOT - 0.012, lower]]) {
+          lining.shade = 0.93 + hash(bay * 2.3 + row * 7.9 + side * 3.1 + variant * 5.7) * 0.1;
+          lining.panel(paint, side < 0 ? -to : from, side < 0 ? -from : to, z0, z1, vault - 0.14, 0.12, 0.034);
+        }
+      }
+      lining.shade = 1;
+      lining.onWall(band, side * (top - 0.012), vault, 0.26, 0.2, 0, -MODULE, 0.04);
+      lining.onWall(steel, side * (top - 0.044), vault, 0.09, 0.26, 0, -MODULE, 0.02);
+      const lamp = side * deg(37);
+      for (let bay = 0; bay < 4; bay++) {
+        const middle = -(bay + 0.5) * BAY;
+        lining.onWall(dark, lamp, vault - 0.13, 0.34, 0.16, middle + 1.86, middle - 1.86, 0.05);
+        lining.onWall(lens, lamp, vault - 0.28, 0.23, 0.035, middle + 1.8, middle - 1.8, 0.012);
+        for (const cap of [1.86, -1.86]) lining.onWall(steel, lamp, vault - 0.12, 0.38, 0.2, middle + cap + 0.03, middle + cap - 0.03, 0.05);
+        for (const at of [-1.2, 1.2]) lining.onWall(steel, lamp, vault, 0.1, 0.2, middle + at + 0.05, middle + at - 0.05);
+      }
+      const tray = side * deg(56);
+      for (const edge of [-0.21, 0.21]) lining.onWall(steel, tray + edge / vault, vault - 0.16, 0.025, 0.09, 0, -MODULE);
+      for (let rung = 0; rung < 16; rung++) lining.onWall(steel, tray, vault - 0.17, 0.42, 0.02, -rung * 1.2 - 0.58, -rung * 1.2 - 0.62);
+      for (let hanger = 0; hanger < 8; hanger++) lining.onWall(dark, tray, vault, 0.06, 0.18, -hanger * 2.4 - 1.17, -hanger * 2.4 - 1.23);
+      [-0.13, -0.05, 0.02, 0.11].forEach((across, order) => lining.pipe(cable, onArc(tray + across / vault, vault - 0.23), [0.035, 0.028, 0.035, 0.045][order], 0, -MODULE, 6, 0.018));
+      for (let mark = 0; mark < 4; mark++) lining.bar(finish(15921126, 0.2, 0, 0, 0, 1), [[side * (EDGE$1 - 0.034), 0.09], [side * (EDGE$1 - 0.05), 0.1], [side * (EDGE$1 - 0.05), 0.14], [side * (EDGE$1 - 0.034), 0.15]], -mark * BAY - 2.34, -mark * BAY - 2.46);
+    }
+    for (let bay = 0; bay < 4; bay++) {
+      const z = -bay * BAY;
+      lining.hoop(rib, [[z + 0.3, vault], [z + 0.24, vault - 0.24], [z + 0.2, vault - 0.28], [z - 0.2, vault - 0.28], [z - 0.24, vault - 0.24], [z - 0.3, vault]], -top + 0.05, top - 0.05, 22);
+    }
+    const main = onArc(deg(65), vault - 0.2);
+    lining.pipe(red, main, 0.095, 0, -MODULE, 10);
+    for (let bay = 0; bay < 4; bay++) {
+      const z = -bay * BAY - 0.7;
+      for (const at of [0.045, -0.045]) lining.lathe(red, main, [[z + at + 0.028, 0.095], [z + at + 0.028, 0.16], [z + at - 0.028, 0.16], [z + at - 0.028, 0.095]].reverse(), 12);
+      lining.onWall(dark, deg(65), vault, 0.07, 0.32, z - 1.6, z - 1.68);
+    }
+    for (const across of [0, 0.075, 0.15]) lining.pipe(steel, onArc(deg(-65) - across / vault, vault - 0.09), 0.026, 0, -MODULE, 6);
+    addWalkway(lining, finish(11841186, 0.75, 0, 0.8), finish(9144190, 0.85, 0, 0.8), steel, finish(13027526, 0.3, 0.7, 0.1), finish(5593178, 0.5, 0.6, 0.2, 3));
+    const green = finish(825941, 0.3, 0, 0, 0, 2);
+    const white = finish(16056312, 0.3, 0, 0, 0, 3);
+    const cream = finish(13059628, 0.35, 0.1, 0.1);
+    if (variant === 0) {
+      addCabinet(lining, 1, -7.2, rib, cream, dark, green, white);
+      for (const x of [-0.78, 0.78]) {
+        const at = [x, 8.83];
+        const profile = [[-10.3, 0.33], [-10.3, 0.4], [-10.36, 0.43], [-10.9, 0.43], [-11, 0.41], [-13.2, 0.41], [-13.3, 0.43], [-13.84, 0.43], [-13.9, 0.4], [-13.9, 0.33]];
+        lining.lathe(steel, at, profile.slice(1, 9), 22);
+        lining.lathe(dark, at, [[-13.9, 0.33], [-13.9, 0.4]].reverse(), 22);
+        for (const z of [-10.86, -11.6, -12.6, -13.34]) lining.lathe(dark, at, [[z + 0.03, 0.445], [z - 0.03, 0.445]], 22);
+        lining.lathe(steel, at, [[-10.3, 0.33], [-10.3, 0.4]], 22);
+        lining.lathe(black, at, [[-10.95, 1e-3], [-10.95, 0.33]], 22);
+        lining.lathe(dark, at, [[-10.4, 1e-3], [-10.46, 0.09], [-10.94, 0.13]], 12);
+        for (let vane = 0; vane < 7; vane++) {
+          const angle = vane / 7 * Math.PI * 2;
+          const tip = angle + 0.34;
+          lining.face(steel, [[at[0] + Math.cos(angle) * 0.1, at[1] + Math.sin(angle) * 0.1, -10.62], [at[0] + Math.cos(angle) * 0.33, at[1] + Math.sin(angle) * 0.33, -10.6], [at[0] + Math.cos(tip) * 0.33, at[1] + Math.sin(tip) * 0.33, -10.86], [at[0] + Math.cos(tip) * 0.1, at[1] + Math.sin(tip) * 0.1, -10.88]], [0, 0, 1]);
+        }
+        for (const z of [-11.3, -12.9]) for (const off of [-0.3, 0.3]) lining.rod(dark, [x + off, 9.12, z], [x + off * 1.25, 9.47, z], 0.03);
+      }
+    } else {
+      addCabinet(lining, -1, -12, rib, cream, dark, green, white);
+      const z = -9.6 - 2.4;
+      for (const y of [8.55, 8.83]) lining.rod(steel, [-3.4, y, z], [3.4, y, z], 0.035, 8);
+      for (let part = 0; part < 12; part++) lining.rod(steel, [-3.4 + part * 0.567, part % 2 ? 8.83 : 8.55, z], [-3.4 + (part + 1) * 0.567, part % 2 ? 8.55 : 8.83, z], 0.018, 5);
+      for (const x of [-2.36, 0, 2.36]) {
+        lining.bar(dark, [[x - 0.36, 8.02], [x - 0.36, 8.7], [x + 0.36, 8.7], [x + 0.36, 8.02]], z + 0.17, z - 0.02);
+        lining.bar(dark, [[x - 0.4, 8.7], [x - 0.4, 8.74], [x + 0.4, 8.74], [x + 0.4, 8.7]], z + 0.36, z);
+        const face = z + 0.176;
+        const glow = finish(3932058, 0.4, 0, 0, 0, 4);
+        const arrow = (ax, ay, bx, by) => {
+          const size = Math.hypot(bx - ax, by - ay);
+          const [nx, ny] = [-(by - ay) / size * 0.035, (bx - ax) / size * 0.035];
+          lining.face(glow, [[x + ax + nx, 8.36 + ay + ny, face], [x + ax - nx, 8.36 + ay - ny, face], [x + bx - nx, 8.36 + by - ny, face], [x + bx + nx, 8.36 + by + ny, face]], [0, 0, 1]);
+        };
+        arrow(0, 0.24, 0, -0.2);
+        arrow(0, -0.24, 0.19, -0.03);
+        arrow(0, -0.24, -0.19, -0.03);
+      }
+    }
+  },
+  rim: (lining) => {
+    const stone = finish(11972772, 0.8, 0, 0.7);
+    const steel = finish(9344150, 0.38, 0.8, 0.2);
+    lining.hoop(finish(7301728, 0.9), [[1.1, TUBE.radius], [1.02, 6.03], [0.06, 6.03], [0.06, TUBE.radius + 0.4]], -FOOT, FOOT, 34);
+    const stones = 23;
+    for (let stone0 = 0; stone0 < stones; stone0++) {
+      const [a, b] = [-FOOT + stone0 / stones * FOOT * 2 + 2e-3, -FOOT + (stone0 + 1) / stones * FOOT * 2 - 2e-3];
+      lining.shade = 0.88 + hash(stone0 * 5.3) * 0.2;
+      lining.hoop(stone, [[1.1, TUBE.radius], [1.04, 6.06], [0.98, 6], [0.1, 6], [0.04, 6.06], [0.04, TUBE.radius + 0.4]], a, b, 2);
+    }
+    lining.shade = 1;
+    lining.hoop(steel, [[1.3, TUBE.radius], [1.3, 6.3], [1.1, 6.3], [1.1, TUBE.radius]], -FOOT, FOOT, 34);
+  }
+};
+const NIGHT = {
+  look: {
+    line: { angle: deg(98), pitch: BAY, share: 1, color: 3112447, light: 3.4 },
+    ring: { pitch: BAY * 2, half: 0.11, reach: FOOT - 0.03, color: 14281983, light: 11 },
+    fill: { color: 11127551, light: 0.75 },
+    haze: { color: 3893672, light: 0.36, metres: 125 },
+    exposure: 1.12
+  },
+  build: (lining, variant) => {
+    const shell = finish(1382685, 0.6, 0.2, 0.3);
+    const glass = finish(1845040, 0.12, 0.35, 0.05, 2);
+    const metal = finish(7240325, 0.3, 0.85, 0.12);
+    const fin = finish(3555402, 0.36, 0.7, 0.12);
+    const dark = finish(1777443, 0.45, 0.6, 0.15);
+    const white = finish(14478847, 0.3, 0, 0, 4, 5.5);
+    const thread = finish(14478847, 0.3, 0, 0, 0, 6);
+    const blue = finish(3046399, 0.3, 0, 0, 0, 6);
+    const vault = TUBE.radius;
+    const top = deg(52), low = deg(95), foot = deg(101);
+    lining.vault(shell, vault, -FOOT - 0.02, FOOT + 0.02, 26, 0, -MODULE);
+    const hoops = [-BAY, -BAY * 3];
+    for (const side of SIDES) {
+      for (let bay = 0; bay < 8; bay++) {
+        const z0 = -bay * 2.4 - (bay % 4 === 2 ? 0.26 : 0.03), z1 = -(bay + 1) * 2.4 + (bay % 4 === 1 ? 0.26 : 0.03);
+        const cut = deg(74);
+        for (const [row, from, to] of [[0, top + 0.01, cut - 5e-3], [1, cut + 5e-3, low - 0.01], [2, foot + 0.01, FOOT - 0.01]]) {
+          lining.shade = 0.75 + hash(bay * 4.3 + row * 3.9 + side * 2.1 + variant * 9.7) * 0.5;
+          lining.panel(glass, side < 0 ? -to : from, side < 0 ? -from : to, z0, z1, vault - 0.16, 0.13, 0.025);
+        }
+      }
+      lining.shade = 1;
+      lining.onWall(metal, side * (low + 4e-3), vault, 0.07, 0.24, 0, -MODULE, 0.02);
+      lining.onWall(metal, side * (foot - 4e-3), vault, 0.07, 0.24, 0, -MODULE, 0.02);
+      lining.onWall(blue, side * deg(98), vault - 0.08, 0.2, 0.05, 0, -MODULE, 0.02);
+      lining.onWall(metal, side * (top - 6e-3), vault, 0.1, 0.26, 0, -MODULE, 0.03);
+      lining.onWall(thread, side * (top + 2e-3), vault - 0.25, 0.07, 0.035, 0, -MODULE, 0.012);
+    }
+    for (let blade = 0; blade < 32; blade++) {
+      const z = -(blade + 0.5) * 0.6;
+      if (hoops.some((hoop) => Math.abs(hoop - z) < 0.45)) continue;
+      const depth = 0.34 + 0.12 * Math.cos(z / BAY * Math.PI);
+      for (const side of SIDES) lining.hoop(fin, [[z + 0.03, vault], [z + 0.022, vault - depth], [z - 0.022, vault - depth], [z - 0.03, vault]], side < 0 ? -top + 0.02 : deg(5), side < 0 ? -deg(5) : top - 0.02, 8);
+    }
+    for (const z of hoops) {
+      lining.hoop(dark, [[z + 0.23, vault], [z + 0.16, vault - 0.26], [z - 0.16, vault - 0.26], [z - 0.23, vault]], -FOOT, FOOT, 34);
+      for (const edge of [-0.125, 0.125]) lining.hoop(metal, [[z + edge + 0.02, vault - 0.26], [z + edge + 0.014, vault - 0.32], [z + edge - 0.014, vault - 0.32], [z + edge - 0.02, vault - 0.26]], -FOOT, FOOT, 34);
+      lining.hoop(white, [[z + 0.085, vault - 0.26], [z + 0.085, vault - 0.36], [z + 0.045, vault - 0.41], [z - 0.045, vault - 0.41], [z - 0.085, vault - 0.36], [z - 0.085, vault - 0.26]], -FOOT, FOOT, 34);
+    }
+    lining.bar(dark, [[-0.44, 9.42], [-0.44, 9.16], [-0.34, 9.04], [0.34, 9.04], [0.44, 9.16], [0.44, 9.42]], 0, -MODULE, false);
+    for (const x of [-0.24, 0.24]) lining.bar(metal, [[x - 0.03, 9.05], [x - 0.03, 9.02], [x + 0.03, 9.02], [x + 0.03, 9.05]], 0, -MODULE, false);
+    addWalkway(lining, finish(4870231, 0.4, 0.1, 0.4), finish(2896182, 0.5, 0.1, 0.5), metal, finish(11187389, 0.22, 0.85, 0.05), finish(3883592, 0.4, 0.7, 0.1, 3));
+    for (const side of SIDES) lining.bar(finish(3046399, 0.3, 0, 0, 0, 4), [[side * (EDGE$1 - 0.034), 0.07], [side * (EDGE$1 - 0.05), 0.08], [side * (EDGE$1 - 0.05), 0.115], [side * (EDGE$1 - 0.034), 0.125]], 0, -MODULE, false);
+    const sign = finish(825941, 0.3, 0, 0, 0, 2);
+    addCabinet(lining, variant === 0 ? 1 : -1, variant === 0 ? -7.2 : -12, fin, finish(3818315, 0.3, 0.7, 0.1), dark, sign, finish(16056312, 0.3, 0, 0, 0, 3));
+    if (variant === 0) return;
+    for (const x of [-2.36, 0, 2.36]) {
+      lining.bar(dark, [[x - 0.3, 8.42], [x - 0.3, 8.66], [x + 0.3, 8.66], [x + 0.3, 8.42]], -9.3, -9.62);
+      lining.rod(dark, [x, 8.66, -9.45], [x, 9.3 - Math.abs(x) * 0.18, -9.45], 0.04);
+      lining.bar(blue, [[x - 0.2, 8.5], [x - 0.2, 8.57], [x + 0.2, 8.57], [x + 0.2, 8.5]], -9.28, -9.32);
+    }
+  },
+  rim: (lining) => {
+    const metal = finish(7240325, 0.3, 0.85, 0.12);
+    const dark = finish(1777443, 0.45, 0.6, 0.15);
+    const white = finish(14478847, 0.3, 0, 0, 4, 5.5);
+    lining.hoop(dark, [[1.5, TUBE.radius], [1.44, 6.1], [0.9, 6.1], [0.9, TUBE.radius]], -FOOT, FOOT, 34);
+    lining.hoop(metal, [[0.7, TUBE.radius], [0.66, 6.06], [0.6, 6], [0.1, 6], [0.04, 6.06], [0.04, TUBE.radius + 0.4]], -FOOT, FOOT, 34);
+    lining.hoop(white, [[0.88, TUBE.radius - 0.3], [0.86, 6.16], [0.74, 6.16], [0.72, TUBE.radius - 0.3]], -FOOT, FOOT, 34);
+  }
+};
+const PLATE = deg(36);
+const WORKS = {
+  look: {
+    line: { angle: deg(31), pitch: BAY, share: 0.27, color: 16756838, light: 11 },
+    ring: { pitch: BAY * 2, half: 0.1, reach: 0, color: 0, light: 0 },
+    fill: { color: 15254688, light: 0.85 },
+    haze: { color: 12087610, light: 0.36, metres: 120 },
+    exposure: 1.2
+  },
+  build: (lining, variant) => {
+    const plates = [finish(6844524, 0.52, 0.45, 0.75, 5), finish(8022620, 0.66, 0.3, 0.9, 5), finish(5858143, 0.5, 0.5, 0.75, 5), finish(8148546, 0.8, 0.2, 0.95, 5)];
+    const strap = finish(6120031, 0.5, 0.5, 0.7, 5);
+    const lead = finish(8667178, 0.55, 0.2, 0.6);
+    const steel = finish(7107184, 0.42, 0.7, 0.5);
+    const dark = finish(2500906, 0.55, 0.5, 0.3);
+    const black = finish(1052946, 0.9, 0, 0.2);
+    const duct = finish(10725540, 0.36, 0.75, 0.4);
+    const lagged = finish(13617336, 0.5, 0.15, 0.5);
+    const gas = finish(14262305, 0.45, 0.1, 0.4);
+    const water = finish(3963490, 0.45, 0.15, 0.45);
+    const rust = finish(8210995, 0.85, 0.15, 0.95);
+    const red = finish(11546652, 0.4, 0.1, 0.25);
+    const hazard = finish(14722078, 0.5, 0.05, 0.4, 6);
+    const lens = finish(16758118, 0.3, 0, 0, 0, 10);
+    const fire = finish(16742954, 0.6, 0, 0, 7, 5);
+    const vault = TUBE.radius;
+    const slots = variant === 1 ? [-7.2, -12] : [];
+    const slotSide = 1;
+    for (let bay = 0; bay < 8; bay++) for (let plate = -3; plate <= 3; plate++) {
+      const from = Math.max(-FOOT - 0.02, (plate - 0.5) * PLATE), to = Math.min(FOOT + 0.02, (plate + 0.5) * PLATE);
+      const pick = hash(bay * 5.3 + plate * 17.1 + variant * 3.7);
+      lining.shade = 0.82 + hash(bay * 2.9 + plate * 7.7 + variant * 11.3) * 0.32;
+      lining.vault(plates[pick < 0.42 ? 0 : pick < 0.68 ? 2 : pick < 0.9 ? 1 : 3], vault, from, to, 4, -bay * 2.4, -(bay + 1) * 2.4);
+    }
+    lining.shade = 1;
+    for (let bay = 0; bay < 4; bay++) {
+      const seam = -bay * BAY - 2.4;
+      lining.hoop(strap, [[seam + 0.15, vault], [seam + 0.135, vault - 0.035], [seam - 0.135, vault - 0.035], [seam - 0.15, vault]], -FOOT, FOOT, 26);
+      const z = -bay * BAY;
+      lining.hoop(lead, [[z + 0.05, vault - 0.34], [z + 0.05, vault]], -FOOT, FOOT, 26);
+      lining.hoop(lead, [[z - 0.05, vault], [z - 0.05, vault - 0.34]], -FOOT, FOOT, 26);
+      lining.hoop(lead, [[z + 0.19, vault - 0.33], [z + 0.18, vault - 0.39], [z - 0.18, vault - 0.39], [z - 0.19, vault - 0.33]], -FOOT, FOOT, 26);
+      for (const side of SIDES) {
+        for (const at of [12, 26, 41, 55, 70]) lining.onWall(lead, side * deg(at), vault, 0.03, 0.34, z + 0.17, z - 0.17);
+        const [a, b] = [side * deg(86), side * (FOOT - 0.01)];
+        lining.hoop(hazard, [[z + 0.215, vault - 0.3], [z + 0.21, vault - 0.415], [z - 0.21, vault - 0.415], [z - 0.215, vault - 0.3]], Math.min(a, b), Math.max(a, b), 5);
+      }
+    }
+    for (const side of SIDES) {
+      for (const seam of [18, 54, 90]) lining.onWall(strap, side * deg(seam), vault, 0.3, 0.035, 0, -MODULE, 0.012);
+      for (const at of [44, 100]) {
+        lining.onWall(lead, side * deg(at), vault, 0.05, 0.2, 0, -MODULE);
+        lining.onWall(lead, side * deg(at), vault - 0.19, 0.2, 0.035, 0, -MODULE);
+      }
+      const lamp = side * deg(31);
+      for (let bay = 0; bay < 4; bay++) {
+        const z = -(bay + 0.5) * BAY;
+        lining.onWall(steel, lamp, vault, 0.12, 0.3, z + 0.5, z + 0.42);
+        lining.onWall(steel, lamp, vault, 0.12, 0.3, z - 0.42, z - 0.5);
+        lining.onWall(dark, lamp, vault - 0.26, 0.5, 0.13, z + 0.74, z - 0.74, 0.06);
+        lining.onWall(lens, lamp, vault - 0.38, 0.34, 0.15, z + 0.63, z - 0.63, 0.09);
+        for (let bar = -2; bar <= 2; bar++) lining.hoop(dark, [[z + bar * 0.3 + 0.016, vault - 0.38], [z + bar * 0.3 + 0.016, vault - 0.57], [z + bar * 0.3 - 0.016, vault - 0.57], [z + bar * 0.3 - 0.016, vault - 0.38]], lamp - 0.034, lamp + 0.034, 2);
+        for (const edge of [-0.2, 0, 0.2]) lining.onWall(dark, lamp + edge / vault, vault - 0.55, 0.026, 0.03, z + 0.7, z - 0.7);
+      }
+    }
+    const main = (paint, angle, radius, flanges, sides = 14, off = 0.46) => {
+      const at = onArc(deg(angle), vault - off - radius);
+      lining.pipe(paint, at, radius, 0, -MODULE, sides);
+      for (const z of flanges) for (const side of [0.05, -0.05]) lining.lathe(steel, at, [[z + side + 0.035, radius], [z + side + 0.035, radius * 1.3 + 0.03], [z + side - 0.035, radius * 1.3 + 0.03], [z + side - 0.035, radius]], sides);
+      for (let bay = 0; bay < 4; bay++) lining.lathe(dark, at, [[-bay * BAY + 0.09, radius + 0.022], [-bay * BAY - 0.09, radius + 0.022]], sides);
+    };
+    main(lagged, -72, 0.34, [-3.4, -13], 16);
+    main(rust, -60, 0.13, [-8.1], 10);
+    main(gas, -83.5, 0.1, [-6, -15.6], 10);
+    main(water, 72, 0.22, [-5.2, -14.8], 14);
+    main(lagged, 63.5, 0.15, [-10.6], 10);
+    for (const across of [0, 0.09, 0.18]) lining.pipe(dark, onArc(deg(50) + across / vault, vault - 0.42), 0.032, 0, -MODULE, 6, 0.012);
+    const lag = onArc(deg(-72), vault - 0.8);
+    for (let band = 0; band < 16; band++) lining.lathe(steel, lag, [[-band * 1.2 - 0.58, 0.347], [-band * 1.2 - 0.62, 0.347]], 16);
+    lining.bar(duct, [[-0.72, 9.3], [-0.72, 8.74], [-0.62, 8.64], [0.62, 8.64], [0.72, 8.74], [0.72, 9.3]], 0, -MODULE, false);
+    for (let seam = 0; seam < 16; seam++) lining.bar(seam % 4 === 0 ? dark : steel, [[-0.77, 9.3], [-0.77, 8.72], [-0.64, 8.59], [0.64, 8.59], [0.77, 8.72], [0.77, 9.3]], -seam * 1.2 + 0.035, -seam * 1.2 - 0.035);
+    for (let grille = 0; grille < 2; grille++) {
+      const z = -4.2 - grille * 9.6;
+      lining.bar(black, [[-0.5, 8.65], [-0.5, 8.63], [0.5, 8.63], [0.5, 8.65]], z + 0.42, z - 0.42);
+      for (let slat = 0; slat < 5; slat++) lining.bar(duct, [[-0.5, 8.65], [-0.5, 8.59], [0.5, 8.59], [0.5, 8.65]], z + 0.36 - slat * 0.17, z + 0.33 - slat * 0.17);
+    }
+    addWalkway(lining, finish(10129796, 0.8, 0, 0.9), finish(7827551, 0.9, 0, 0.9), steel, finish(14262305, 0.4, 0.1, 0.3), finish(5001552, 0.55, 0.6, 0.3, 3));
+    for (const side of SIDES) for (let mark = 0; mark < 4; mark++) lining.bar(finish(16757340, 0.2, 0, 0, 0, 1.2), [[side * (EDGE$1 - 0.034), 0.09], [side * (EDGE$1 - 0.05), 0.1], [side * (EDGE$1 - 0.05), 0.14], [side * (EDGE$1 - 0.034), 0.15]], -mark * BAY - 2.34, -mark * BAY - 2.46);
+    for (const z of slots) {
+      const x = slotSide * 6.06;
+      const box = (paint, x0, x1, y0, y1, z0, z1) => lining.bar(paint, [[x + slotSide * x0, y0], [x + slotSide * x0, y1], [x + slotSide * x1, y1], [x + slotSide * x1, y0]], z0, z1);
+      box(dark, 0.7, 0.05, 0.5, 2.7, z + 1.5, z - 1.5);
+      box(fire, 0.05, -0.05, 0.8, 2.4, z + 1.3, z - 1.3);
+      for (const [y0, y1] of [[0.44, 0.8], [2.4, 2.76]]) box(lead, 0.06, -0.16, y0, y1, z + 1.5, z - 1.5);
+      for (const edge of [1.4, -1.4]) box(hazard, 0.06, -0.12, 0.44, 2.76, z + edge + 0.1, z + edge - 0.1);
+      for (const y of [1.16, 1.56, 1.96]) box(dark, -0.05, -0.12, y, y + 0.06, z + 1.3, z - 1.3);
+      box(dark, -0.05, -0.13, 0.8, 2.4, z + 0.05, z - 0.05);
+      for (const edge of [1.4, -1.4]) for (const y of [0.68, 2.52]) lining.rod(steel, [x - slotSide * 0.12, y, z + edge], [x - slotSide * 0.17, y, z + edge], 0.05, 6);
+    }
+    if (variant === 0) {
+      addCabinet(lining, 1, -7.2, steel, finish(13209372, 0.45, 0.1, 0.4), dark, finish(825941, 0.3, 0, 0, 0, 2), finish(16056312, 0.3, 0, 0, 0, 3));
+      const at = lag;
+      lining.lathe(red, at, [[-8.35, 0.34], [-8.45, 0.5], [-8.95, 0.5], [-9.05, 0.34]], 16);
+      for (const z of [-9.1, -8.3]) lining.lathe(steel, at, [[z + 0.04, 0.34], [z + 0.04, 0.5], [z - 0.04, 0.5], [z - 0.04, 0.34]], 16);
+      const wheel = [at[0] + 0.95, at[1] - 0.24, -8.7];
+      lining.rod(steel, [at[0] + 0.4, at[1] - 0.1, -8.7], wheel, 0.05, 8);
+      const rim = (step) => {
+        const angle = step / 14 * Math.PI * 2;
+        return [wheel[0] + Math.sin(angle) * 0.08, wheel[1] + Math.sin(angle) * 0.31, wheel[2] + Math.cos(angle) * 0.32];
+      };
+      for (let step = 0; step < 14; step++) lining.rod(red, rim(step), rim(step + 1), 0.03, 6);
+      for (let spoke = 0; spoke < 4; spoke++) lining.rod(red, wheel, rim(spoke * 3.5), 0.022, 5);
+    }
+  },
+  rim: (lining) => {
+    const steel = finish(7107184, 0.42, 0.7, 0.5);
+    const lead = finish(8667178, 0.55, 0.2, 0.6);
+    const hazard = finish(14722078, 0.5, 0.05, 0.4, 6);
+    lining.hoop(lead, [[1.7, TUBE.radius], [1.66, 6.05], [1.1, 6.05], [1.1, TUBE.radius]], -FOOT, FOOT, 34);
+    lining.hoop(steel, [[1.1, TUBE.radius], [1.1, 6.2], [0.6, 6.2], [0.6, TUBE.radius]], -FOOT, FOOT, 34);
+    lining.hoop(hazard, [[0.62, TUBE.radius], [0.58, 6.04], [0.52, 5.98], [0.1, 5.98], [0.04, 6.04], [0.04, TUBE.radius + 0.4]], -FOOT, FOOT, 34);
+  }
+};
+const TUNNEL_DRESS = { day: DAY, night: NIGHT, works: WORKS };
+const BEND_GLSL = (
+  /* glsl */
+  `
+vec4 atWorld = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+    atWorld = instanceMatrix * atWorld;
+#endif
+atWorld = modelMatrix * atWorld;
+vAtTube = vec3( atWorld.xy, uAtRouteDistance - atWorld.z );
+atWorld.xy += atRoadAt( atWorld.z );
+vec4 mvPosition = viewMatrix * atWorld;
+gl_Position = projectionMatrix * mvPosition;
+`
+);
+function createLiningMaterial() {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, map: loadTextureSet("concrete").map });
+  material.name = "aftertrace_tunnel_lining";
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uAtRouteDistance = routeUniforms.uAtRouteDistance;
+    shader.uniforms.uAtRoad = routeUniforms.uAtRoad;
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>
+attribute vec4 atFinish;
+varying vec4 vAtFinish;
+varying vec3 vAtTube;
+${ROUTE_VERTEX_GLSL}`).replace("#include <begin_vertex>", "#include <begin_vertex>\nvAtFinish = atFinish;").replace("#include <project_vertex>", BEND_GLSL);
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+varying vec4 vAtFinish;
+varying vec3 vAtTube;
+${TUBE_CALM_GLSL}
+${ROUTE_NOISE_GLSL}`).replace(
+      "#include <map_fragment>",
+      /* glsl */
+      `
+                float atPattern = floor( vAtFinish.z );
+                float atRough = vAtFinish.x;
+                // Metres along the tunnel and round the bore.
+                vec2 atSheet = vec2( vAtTube.z, vMapUv.y );
+                vec2 atPixel = max( fwidth( atSheet ), vec2( 0.001 ) );
+                float atGrain = dot( texture2D( map, atSheet * 0.25 ).rgb, vec3( 0.333 ) ) / 0.325;
+                diffuseColor.rgb *= mix( 1.0, atGrain, fract( vAtFinish.z ) );
+                // Soot rides the air of the tunnel: thickest low down and in long stripes.
+                float atSoot = atNoise( vec2( vMapUv.y * 1.7, vAtTube.z * 0.125 ), 256.0 );
+                if ( atPattern == 1.0 ) {
+                    // Cast in lengths: the boards' seams, the ties that held them, water's traces.
+                    vec2 atBoard = abs( fract( atSheet / vec2( 2.4, 1.15 ) ) - 0.5 ) * vec2( 2.4, 1.15 );
+                    vec2 atSeam = 1.0 - smoothstep( vec2( 0.008 ), vec2( 0.012 ) + atPixel, 0.5 * vec2( 2.4, 1.15 ) - atBoard );
+                    float atLine = max( atSeam.x * 0.012 / ( 0.012 + atPixel.x ), atSeam.y * 0.012 / ( 0.012 + atPixel.y ) );
+                    vec2 atTie = abs( atBoard - vec2( 0.72, 0.3 ) );
+                    float atHole = 1.0 - smoothstep( 0.022, 0.03 + atPixel.x + atPixel.y, length( atTie ) );
+                    float atRun = atNoise( vec2( vAtTube.z * 2.0, vMapUv.y * 0.35 ), 4096.0 );
+                    diffuseColor.rgb *= ( 1.0 - 0.45 * atLine ) * ( 1.0 - 0.6 * atHole * step( atPixel.x + atPixel.y, 0.12 ) );
+                    diffuseColor.rgb *= 1.0 - 0.34 * smoothstep( 0.62, 0.95, atRun ) - 0.28 * smoothstep( 0.35, 0.8, atSoot );
+                } else if ( atPattern == 2.0 ) {
+                    float atLow = 1.0 - smoothstep( 0.2, 2.2, vAtTube.y );
+                    float atDust = smoothstep( 0.35, 0.85, atSoot ) * ( 0.25 + 0.75 * atLow );
+                    diffuseColor.rgb *= 1.0 - 0.3 * atDust;
+                    atRough += 0.22 * atDust + 0.05 * atGrain;
+                } else if ( atPattern == 3.0 ) {
+                    float atTread = abs( fract( vAtTube.z / 0.12 ) - 0.5 ) * 2.0;
+                    diffuseColor.rgb *= mix( 0.25 + 0.95 * smoothstep( 0.35, 0.6, atTread ), 0.75, smoothstep( 0.03, 0.09, atPixel.x ) );
+                } else if ( atPattern == 5.0 ) {
+                    // Plates of 2.4 m by 36 degrees, a double row of rivets along every seam.
+                    float atTurn = atan( vAtTube.x, vAtTube.y - ${TUBE.centre.toFixed(2)} );
+                    vec2 atPlate = vec2( mod( vAtTube.z + 1.2, 2.4 ) - 1.2, ( mod( atTurn, ${PLATE.toFixed(5)} ) - ${(PLATE / 2).toFixed(5)} ) * ${TUBE.radius.toFixed(2)} );
+                    float atArc = atTurn * ${TUBE.radius.toFixed(2)};
+                    vec2 atRound = vec2( abs( atPlate.x ) - 0.085, mod( atArc, 0.16 ) - 0.08 );
+                    vec2 atLong = vec2( mod( vAtTube.z, 0.16 ) - 0.08, abs( atPlate.y ) - 0.085 );
+                    bool atAcross = abs( atRound.x ) < abs( atLong.y );
+                    vec2 atRivet = atAcross ? atRound : atLong;
+                    float atCrownward = atAcross ? - sign( atTurn ) * atRound.y : - sign( atTurn ) * sign( atPlate.y ) * atLong.y;
+                    float atFar = length( atRivet );
+                    float atSize = fwidth( vAtTube.z ) + length( fwidth( vAtTube.xy ) );
+                    float atHead = ( 1.0 - smoothstep( 0.026, 0.032, atFar ) ) * ( 1.0 - smoothstep( 0.02, 0.06, atSize ) );
+                    float atRing = ( 1.0 - smoothstep( 0.032, 0.05, atFar ) ) * ( 1.0 - smoothstep( 0.02, 0.06, atSize ) );
+                    float atWeep = atNoise( vec2( vAtTube.z * 1.5, atArc * 0.3 ), 4096.0 );
+                    float atSeamed = exp( - 9.0 * min( abs( atPlate.x ), abs( atPlate.y ) ) );
+                    // Rust starts at the seams and runs down from them.
+                    float atRusty = smoothstep( 0.5, 0.95, atWeep + 0.35 * atSeamed );
+                    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.19, 0.075, 0.032 ), 0.55 * atRusty );
+                    atRough += 0.3 * atRusty;
+                    diffuseColor.rgb *= 1.0 - 0.3 * smoothstep( 0.35, 0.8, atSoot );
+                    diffuseColor.rgb *= mix( 1.0 - 0.4 * atRing, 1.15 + 22.0 * atCrownward, atHead );
+                } else if ( atPattern == 6.0 ) {
+                    float atLean = ( vAtTube.y * 1.1 + abs( vAtTube.x ) * 0.4 + vAtTube.z ) / 0.44;
+                    float atEdge = fwidth( atLean ) + 0.02;
+                    float atBar = abs( fract( atLean ) - 0.5 );
+                    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.022 ), mix( smoothstep( 0.25 - atEdge, 0.25 + atEdge, atBar ), 0.5, smoothstep( 0.3, 0.7, atEdge ) ) );
+                } else if ( atPattern == 7.0 ) {
+                    // Iron at white heat below, its glow on the smoke above.
+                    float atHeat = clamp( ( vAtTube.y - 0.86 ) / 1.48, 0.0, 1.0 );
+                    float atSwirl = atNoise( vec2( vAtTube.z * 2.0, vAtTube.y * 2.4 ), 4096.0 );
+                    diffuseColor.rgb = mix( vec3( 1.0, 0.52, 0.16 ), vec3( 0.62, 0.075, 0.012 ), smoothstep( 0.1, 0.9, atHeat + 0.5 * ( atSwirl - 0.5 ) ) );
+                }
+                // Little light finds its way into the corner over the walkway.
+                diffuseColor.rgb *= 1.0 - 0.45 * exp( - 5.0 * max( 0.0, vAtTube.y - ${WALK.toFixed(2)} ) ) * smoothstep( 4.7, 5.7, abs( vAtTube.x ) ) * step( vAtFinish.w, 0.5 );`
+    ).replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp( atRough, 0.05, 1.0 );").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vAtFinish.y;").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += diffuseColor.rgb * vAtFinish.w * ( vAtFinish.z > 6.5 ? vec3( mix( 0.4, 1.0, smoothstep( 8.0, 32.0, vAtTube.z - uAtRouteDistance ) ) ) : vAtFinish.z > 3.5 ? atTubeCalm( vAtTube.z - uAtRouteDistance ) : vec3( 1.0 ) );\ndiffuseColor.rgb *= vAtFinish.w > 0.5 ? 0.06 : 1.0;");
+  };
+  material.customProgramCacheKey = () => "aftertrace-tunnel-lining";
+  return litByStreet(material);
+}
+function createPlug() {
+  const material = new THREE.MeshBasicMaterial({ transparent: true, fog: false, depthWrite: false });
+  const plug = new THREE.Mesh(new THREE.CircleGeometry(TUBE.radius + 0.2, 28), material);
+  plug.renderOrder = -1;
+  plug.frustumCulled = false;
+  return plug;
+}
+class TunnelInside {
+  constructor() {
+    __publicField(this, "root", new THREE.Group());
+    __publicField(this, "material", createLiningMaterial());
+    __publicField(this, "dressed", /* @__PURE__ */ new Map());
+    __publicField(this, "rims", /* @__PURE__ */ new Map());
+    __publicField(this, "plug", createPlug());
+    __publicField(this, "matrix", new THREE.Matrix4());
+    this.root.name = "tunnel_inside";
+    this.root.add(this.plug);
+  }
+  // Built the first time a stage asks for it.
+  dress(name) {
+    for (const meshes2 of this.dressed.values()) for (const mesh of meshes2) mesh.visible = false;
+    for (const rim of this.rims.values()) rim.visible = false;
+    if (!name) return;
+    let meshes = this.dressed.get(name);
+    if (!meshes) {
+      meshes = [0, 1].map((variant) => {
+        const lining2 = new Lining();
+        TUNNEL_DRESS[name].build(lining2, variant);
+        const mesh = new THREE.InstancedMesh(lining2.build(), this.material, VISIBLE);
+        mesh.name = `tunnel_${name}_${variant}`;
+        mesh.frustumCulled = false;
+        this.root.add(mesh);
+        return mesh;
+      });
+      this.dressed.set(name, meshes);
+      const lining = new Lining();
+      TUNNEL_DRESS[name].rim(lining);
+      const rim = new THREE.Mesh(lining.build(), this.material);
+      rim.name = `tunnel_${name}_rim`;
+      rim.frustumCulled = false;
+      this.rims.set(name, rim);
+      this.root.add(rim);
+    }
+    for (const mesh of meshes) mesh.visible = true;
+    this.place(name, 0, -MODULE, 0);
+  }
+  // Puts the lengths that can be seen in line between the mouth and the exit.
+  place(name, mouthZ, exitZ, farZ) {
+    const meshes = this.dressed.get(name);
+    if (!meshes) return;
+    const counts = [0, 0];
+    const lengths = Math.round((mouthZ - exitZ) / MODULE);
+    const first = Math.max(0, Math.floor((mouthZ - 14) / MODULE));
+    for (let length = first; length < lengths; length++) {
+      const z = mouthZ - length * MODULE;
+      if (z < farZ && length > first) break;
+      const variant = length % 2;
+      if (counts[variant] >= VISIBLE) break;
+      meshes[variant].setMatrixAt(counts[variant]++, this.matrix.makeTranslation(0, 0, z));
+    }
+    meshes.forEach((mesh, variant) => {
+      mesh.count = counts[variant];
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+    const rim = this.rims.get(name);
+    rim.position.z = exitZ;
+    rim.visible = exitZ > farZ;
+  }
+  end(z, x, y, color, opacity) {
+    this.plug.visible = opacity > 0;
+    this.plug.position.set(x, y + TUBE.centre, z);
+    this.plug.material.color.copy(color);
+    this.plug.material.opacity = opacity;
+  }
+  dispose() {
+    for (const meshes of this.dressed.values()) for (const mesh of meshes) {
+      mesh.geometry.dispose();
+      mesh.dispose();
+    }
+    for (const rim of this.rims.values()) rim.geometry.dispose();
+    this.plug.geometry.dispose();
+    this.plug.material.dispose();
+    this.material.dispose();
+  }
+}
+const BEHIND = 20;
+const PLUG = 140;
+const EYE_Z = 5.6;
+class RoadTunnel {
+  constructor(createPortal, shadowMaterial) {
+    __publicField(this, "root", new THREE.Group());
+    __publicField(this, "span", null);
+    // 0 in the open, 1 with the camera under the roof.
+    __publicField(this, "inside", 0);
+    // What the picture's exposure is multiplied by: eyes take a moment, both ways.
+    __publicField(this, "exposure", 1);
+    __publicField(this, "name", null);
+    __publicField(this, "interior", new TunnelInside());
+    __publicField(this, "portals", /* @__PURE__ */ new Map());
+    // Casts the hill's shade on the road past the exit.
+    __publicField(this, "back");
+    __publicField(this, "createPortal");
+    __publicField(this, "air", { color: new THREE.Color(), near: 50, far: 200 });
+    __publicField(this, "haze", new THREE.Color());
+    __publicField(this, "glow", new THREE.Color());
+    this.root.name = "road_tunnel";
+    this.createPortal = createPortal;
+    this.back = new THREE.Mesh(backWall(), shadowMaterial);
+    this.back.castShadow = true;
+    this.root.add(this.interior.root, this.back);
+    this.root.visible = false;
+  }
+  get look() {
+    return this.name ? TUNNEL_DRESS[this.name].look : null;
+  }
+  dress(name) {
+    this.clear();
+    this.name = name;
+    this.interior.dress(name);
+    for (const portal2 of this.portals.values()) portal2.visible = false;
+    if (!name) return;
+    let portal = this.portals.get(name);
+    if (!portal) {
+      portal = this.createPortal(name);
+      this.portals.set(name, portal);
+      this.root.add(portal);
+    }
+    portal.visible = true;
+    setTunnelLook(TUNNEL_DRESS[name].look);
+    this.haze.setRGB(tunnelUniforms.uAtTubeHaze.value.x, tunnelUniforms.uAtTubeHaze.value.y, tunnelUniforms.uAtTubeHaze.value.z);
+  }
+  setAir(color, near, far) {
+    this.air.color.copy(color);
+    this.air.near = near;
+    this.air.far = far;
+    tunnelUniforms.uAtOpenAir.value.copy(color);
+    tunnelUniforms.uAtOpenRange.value.set(near, far);
+  }
+  // `edge` is any joint between two rows of roadside blocks: the tunnel begins and ends on
+  // one, so the houses stop where its face stands.
+  schedule(start, length, edge, pitch) {
+    if (!this.name) return;
+    const from = edge + Math.round((start - edge) / pitch) * pitch;
+    this.span = { start: from, end: from + Math.round(length / MODULE) * MODULE };
+  }
+  clear() {
+    this.span = null;
+    this.inside = 0;
+    this.exposure = 1;
+    this.root.visible = false;
+    removeTunnel();
+  }
+  covers(sample, margin = 0) {
+    return this.span !== null && sample > this.span.start - margin && sample < this.span.end + margin;
+  }
+  update(delta, distance, offset, elevation, fog) {
+    const adapt = this.look ? 1 + (this.look.exposure - 1) * this.inside : 1;
+    this.exposure = THREE.MathUtils.damp(this.exposure, adapt, adapt > this.exposure ? 2.2 : 1.7, delta);
+    if (Math.abs(this.exposure - adapt) < 2e-3) this.exposure = adapt;
+    if (!this.span || !this.name) return;
+    const mouth = distance - this.span.start;
+    const exit = distance - this.span.end;
+    if (exit > BEHIND) {
+      this.span = null;
+      this.inside = 0;
+      this.root.visible = false;
+      removeTunnel();
+      this.setFog(fog, 0);
+      return;
+    }
+    this.root.visible = mouth > -186;
+    if (!this.root.visible) return;
+    this.inside = THREE.MathUtils.smoothstep(mouth, EYE_Z - 2, EYE_Z + 9) * (1 - THREE.MathUtils.smoothstep(exit, EYE_Z - 8, EYE_Z));
+    placeTunnel(mouth, exit, this.inside);
+    this.setFog(fog, this.inside * (1 - THREE.MathUtils.smoothstep(exit, -260, -170)));
+    const portal = this.portals.get(this.name);
+    portal.visible = mouth < EYE_Z + 24;
+    portal.position.set(offset(mouth), elevation(mouth), mouth);
+    this.back.position.set(offset(exit), elevation(exit), exit);
+    this.back.visible = exit > -186;
+    this.interior.place(this.name, mouth, exit, -186);
+    const end = Math.max(exit, -PLUG);
+    const near = THREE.MathUtils.smoothstep(exit, -330, -150);
+    this.glow.copy(this.haze).lerp(this.air.color, near * 0.85);
+    this.interior.end(end + 0.1, offset(end), elevation(end), this.glow, 1 - THREE.MathUtils.smoothstep(exit, -PLUG, 26 - PLUG));
+  }
+  // What the shaders of lit surfaces do not decide for themselves follows the camera.
+  setFog(fog, inside) {
+    if (!fog) return;
+    fog.color.copy(this.air.color).lerp(this.haze, inside);
+    fog.near = THREE.MathUtils.lerp(this.air.near, 26, inside);
+    fog.far = THREE.MathUtils.lerp(this.air.far, 250, inside);
+  }
+  dispose() {
+    removeTunnel();
+    this.interior.dispose();
+    this.back.geometry.dispose();
+    for (const portal of this.portals.values()) portal.traverse((child) => {
+      if (child instanceof THREE.Mesh) child.geometry.dispose();
+    });
+  }
+}
+function backWall() {
+  const shape = new THREE.Shape();
+  shape.moveTo(-46, 0).lineTo(-6, 0).lineTo(-6.6, 3).lineTo(-4.7, 7.6).lineTo(0, 9.5).lineTo(4.7, 7.6).lineTo(6.6, 3).lineTo(6, 0).lineTo(46, 0).lineTo(46, 12.4).lineTo(-46, 12.4);
+  return new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: false });
 }
 const DEG = Math.PI / 180;
 const SPAN = 118 * DEG;
@@ -32215,6 +33753,7 @@ class Environment {
     __publicField(this, "roadsideOrigin", 0);
     // Soft blob contact shadows under buildings, tanks and rock masses (T8).
     __publicField(this, "contactShadows");
+    __publicField(this, "fogFar", 120);
     __publicField(this, "rain");
     __publicField(this, "rainPositions", new Float32Array(RAIN_STREAK_COUNT * 6));
     __publicField(this, "snow");
@@ -32265,6 +33804,7 @@ class Environment {
     __publicField(this, "jumpGap", null);
     __publicField(this, "roadLevelOffset", 0);
     __publicField(this, "jumpGapVisual");
+    __publicField(this, "tunnel");
     __publicField(this, "roadRowPitch", 2);
     __publicField(this, "roadQuadCount", 90);
     __publicField(this, "rearRoadExtent", 16);
@@ -32341,6 +33881,13 @@ class Environment {
         startLevel: this.roadLevelOffset,
         landingDrop
       };
+    });
+    // `ahead` is measured from the player. Biomes without a dress of their own have no tunnels.
+    __publicField(this, "scheduleTunnel", (ahead, length) => {
+      const row = this.roadsideProps[0];
+      if (!row) return;
+      const edge = this.distance - row.group.position.z + this.roadsideSpacing / 2;
+      this.tunnel.schedule(this.distance + ahead, length, edge, this.roadsideSpacing);
     });
     __publicField(this, "isInsideJumpGap", (z = 0) => {
       if (!this.jumpGap) return false;
@@ -32421,6 +33968,8 @@ class Environment {
     scene.add(...this.lampLights);
     this.jumpGapVisual = this.createJumpGapVisual();
     scene.add(this.jumpGapVisual.root);
+    this.tunnel = new RoadTunnel((name) => name === "works" ? this.realFactory.createTunnelPortal() : this.realCity.createTunnelPortal(name), this.realCity.shadowProxy);
+    scene.add(this.tunnel.root);
     this.resetRoadRoute();
     scene.fog = new THREE.Fog(15855336, 24, 105);
     const roadRowCount = this.roadQuadCount + 1;
@@ -32487,6 +34036,7 @@ class Environment {
     this.jumpGap = null;
     this.roadLevelOffset = 0;
     this.jumpGapVisual.root.visible = false;
+    this.tunnel.clear();
     this.roadPatternSegments = [];
     this.roadPatternBag = [];
     this.lastRoadPatternId = "";
@@ -33192,7 +34742,7 @@ class Environment {
     const sample = this.distance - group.position.z;
     const margin = this.biome === "coast" ? JUMP_GAP_ROADSIDE_MARGIN : JUMP_GAP_ROADSIDE_MARGIN_WITH_APRON;
     const inGap = this.jumpGap !== null && sample >= this.jumpGap.start - margin && sample <= this.jumpGap.end + margin;
-    if (inGap) {
+    if (inGap || this.tunnel.covers(sample)) {
       if (!group.userData.hiddenByJumpGap) {
         group.traverse((child) => {
           if (child.userData.destructible) child.userData.hiddenByJumpGap = true;
@@ -33577,6 +35127,7 @@ class Environment {
     this.styleJumpGapFace(this.jumpGapVisual.nearFace);
     this.styleJumpGapFace(this.jumpGapVisual.farFace);
     this.farSilhouettes.build(biome, stage, this.getCoastSeaSide());
+    this.tunnel.dress(!realistic ? null : biome === "factory" ? "works" : litStreet ? "night" : "day");
     if (!rebuild) return;
     this.clearRoadsideField();
     this.createRoadsideField();
@@ -34161,7 +35712,7 @@ class Environment {
       depthWrite: false,
       blending: THREE.NormalBlending
     });
-    return new THREE.LineSegments(geometry, material);
+    return new THREE.LineSegments(geometry, keepOutOfTunnel(material));
   }
   createSandstormTexture() {
     const canvas = document.createElement("canvas");
@@ -34202,7 +35753,7 @@ class Environment {
       blending: THREE.NormalBlending,
       fog: true
     });
-    const particles = new THREE.Points(geometry, material);
+    const particles = new THREE.Points(geometry, keepOutOfTunnel(material));
     particles.frustumCulled = false;
     return particles;
   }
@@ -34604,6 +36155,8 @@ class Environment {
       profile.fogNear,
       profile.fogFar * FORWARD_VISIBILITY_SCALE
     );
+    this.fogFar = profile.fogFar * FORWARD_VISIBILITY_SCALE;
+    this.tunnel.setAir(this.scene.background, profile.fogNear, this.fogFar);
     this.gapHazeColor.value.set(profile.background).multiplyScalar(this.theme === "night" ? 0.72 : 0.42);
     this.gapVoidMaterial.color.copy(this.gapHazeColor.value);
     this.coastKit.setSkyHorizon(profile.background);
@@ -34673,9 +36226,10 @@ class Environment {
       this.jumpGap = null;
     }
     this.updateJumpGapVisual();
+    this.tunnel.update(delta, this.distance, this.getRoadOffset, this.getRoadElevation, this.scene.fog instanceof THREE.Fog ? this.scene.fog : null);
     const recycleZ = this.realistic ? REALISTIC_RECYCLE_Z : 10;
     const propWrap = this.roadsideRowCount * this.roadsideSpacing;
-    const fogFar = this.scene.fog instanceof THREE.Fog ? this.scene.fog.far : 120;
+    const fogFar = this.fogFar;
     const roadsideCullZ = -fogFar - this.roadsideSpacing;
     const detailCullZ = -Math.min(120, fogFar * 0.88);
     for (const prop of this.roadsideProps) {
@@ -34848,6 +36402,7 @@ class Environment {
     this.disposeObject(this.roadDashes);
     this.disposeObject(this.jumpGapVisual.root);
     this.clearRoadsideField();
+    this.tunnel.dispose();
     this.realCity.dispose();
     (_a = this.realFactoryKit) == null ? void 0 : _a.dispose();
     this.disposeObject(this.stars);
@@ -37288,7 +38843,7 @@ function getShardColour(mesh) {
   return "color" in material ? material.color.getHex() : 3422012;
 }
 class ObstacleManager {
-  constructor(scene, roadOffset = () => 0, roadHeading = () => 0, hitRoadside = () => null, roadElevation = () => 0, scheduleJumpGap = () => void 0) {
+  constructor(scene, roadOffset = () => 0, roadHeading = () => 0, hitRoadside = () => null, roadElevation = () => 0, scheduleJumpGap = () => void 0, scheduleTunnel = () => void 0) {
     __publicField(this, "entities", []);
     __publicField(this, "projectiles", []);
     __publicField(this, "shards", []);
@@ -37325,6 +38880,8 @@ class ObstacleManager {
     __publicField(this, "ringSpawnSuppressionTime", 0);
     __publicField(this, "lastRingLane", null);
     __publicField(this, "gapRampRowTarget", 9);
+    // Row that brought the last tunnel.
+    __publicField(this, "tunnelRow", 0);
     __publicField(this, "spawnedGapRamp", false);
     __publicField(this, "spawning", true);
     __publicField(this, "nextFireSide", -1);
@@ -37371,6 +38928,7 @@ class ObstacleManager {
     __publicField(this, "roadElevation");
     __publicField(this, "hitRoadside");
     __publicField(this, "scheduleJumpGap");
+    __publicField(this, "scheduleTunnel");
     this.scene = scene;
     this.sparks = new ImpactSparks(scene);
     this.flashes = new ImpactFlashes(scene);
@@ -37382,6 +38940,7 @@ class ObstacleManager {
     this.hitRoadside = hitRoadside;
     this.roadElevation = roadElevation;
     this.scheduleJumpGap = scheduleJumpGap;
+    this.scheduleTunnel = scheduleTunnel;
     this.signs = new RoadSigns(scene, { offset: roadOffset, heading: roadHeading, elevation: roadElevation });
     this.outlines = new ObstacleOutlines(scene);
     this.ready = this.loadStyleModels();
@@ -37534,6 +39093,7 @@ class ObstacleManager {
     this.lastRingLane = null;
     this.gapRampRowTarget = Math.random() < 0.5 ? 9 : 18;
     this.spawnedGapRamp = false;
+    this.tunnelRow = 0;
   }
   update(delta, speed, playerX, canSmash, allowRepair, allowDoubleScore, allowWeapon, previousPlayerX = playerX, scoreMultiplier = 1, playerAirborne = false, playerZ = 0, previousPlayerZ = playerZ, showScorePopups = true) {
     const events = [];
@@ -37815,6 +39375,11 @@ class ObstacleManager {
     }
     for (const lane of row.obstacles) this.addEntity("obstacle", lane);
     if (row.obstacles.length > 0) this.rowCount++;
+    const jumpRow = this.rowCount - 3;
+    if (jumpRow > 0 && jumpRow <= 18 && jumpRow % 9 === 0 && this.rowCount > this.tunnelRow) {
+      this.tunnelRow = this.rowCount;
+      this.scheduleTunnel(-this.spawnZ + 145, jumpRow === this.gapRampRowTarget ? 288 : 422.4);
+    }
     let spawnedRamp = false;
     if (this.rowCount > 0 && this.rowCount % 9 === 0 && !row.reward) {
       const openLanes = [-1, 0, 1].filter((lane) => !row.obstacles.includes(lane));
@@ -39400,6 +40965,7 @@ class ObstacleManager {
     this.lastRingLane = null;
     this.gapRampRowTarget = Math.random() < 0.5 ? 9 : 18;
     this.spawnedGapRamp = false;
+    this.tunnelRow = 0;
     this.nextFireSide = -1;
     this.course = null;
     this.courseDistance = 0;
@@ -41508,6 +43074,8 @@ class Player {
 const ENGINE_LEVEL = 0.142;
 const FLAME_LEVEL = 0.6;
 const FLAME_BURST = 0.5;
+const ECHO_LEVEL = 1.6;
+const MOUTH_LEVEL = 0.26;
 const IGNITION_STEP = 0.3;
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 class EngineSound {
@@ -41535,6 +43103,9 @@ class EngineSound {
     __publicField(this, "flameFlutter");
     __publicField(this, "drive");
     __publicField(this, "output");
+    __publicField(this, "echo");
+    __publicField(this, "destination");
+    __publicField(this, "lastTunnel", 0);
     __publicField(this, "lastTime", -1);
     __publicField(this, "lastSpeed", 0);
     __publicField(this, "lastBoost", 0);
@@ -41559,6 +43130,11 @@ class EngineSound {
     squeeze.attack.value = 0.012;
     squeeze.release.value = 0.14;
     this.drive.connect(floor).connect(weight).connect(room).connect(squeeze).connect(this.output).connect(destination);
+    this.destination = destination;
+    this.echo = this.gain(0);
+    const walls = context.createConvolver();
+    walls.buffer = createTunnelEcho(context);
+    this.output.connect(this.echo).connect(walls).connect(destination);
     this.center = this.oscillator("sawtooth", 0);
     this.left = this.oscillator("sawtooth", -13);
     this.right = this.oscillator("sawtooth", 12);
@@ -41632,6 +43208,10 @@ class EngineSound {
     glide(this.body.gain, 0.72 + load * 0.4 + surge * 0.4, 0.05);
     glide(this.airGain.gain, 0.03 + fast * 0.05 + boost * 0.09 + turn * 0.05 + airborne * 0.09, 0.06);
     glide(this.airTone.frequency, 900 + fast * 900 + boost * 900 + airborne * 1200, 0.08);
+    const tunnel = clamp(state.tunnel, 0, 1);
+    glide(this.echo.gain, tunnel * ECHO_LEVEL, 0.09);
+    if (state.active && state.level > 0 && tunnel > 0.5 !== this.lastTunnel > 0.5) this.passMouth(tunnel > 0.5, state.level * clamp(state.speed / 90, 0.4, 1.4));
+    this.lastTunnel = tunnel;
     const flame = boost * FLAME_LEVEL + surge * FLAME_BURST;
     glide(this.flameGain.gain, flame, 0.04);
     glide(this.flameFlutter.gain, flame * 0.3, 0.04);
@@ -41672,6 +43252,24 @@ class EngineSound {
     burst.start(now, 0.3);
     burst.stop(now + 0.62);
   }
+  // Air pushed out of the way: a low thud of pressure going in, an open breath coming out.
+  passMouth(entering, level) {
+    const { context } = this;
+    const now = context.currentTime;
+    const rush = context.createBufferSource();
+    const tone = this.filter("bandpass", entering ? 900 : 260, 0.7);
+    const gain = this.gain(0);
+    const seconds = entering ? 0.42 : 0.6;
+    rush.buffer = this.noise;
+    tone.frequency.setValueAtTime(entering ? 1100 : 280, now);
+    tone.frequency.exponentialRampToValueAtTime(entering ? 190 : 1500, now + seconds);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(MOUTH_LEVEL * level, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(5e-4, now + seconds);
+    rush.connect(tone).connect(gain).connect(this.destination);
+    rush.start(now, 0.1);
+    rush.stop(now + seconds + 0.02);
+  }
   oscillator(type, detune, frequency = 30) {
     const oscillator = this.context.createOscillator();
     oscillator.type = type;
@@ -41710,6 +43308,25 @@ function createNoise(context) {
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
     const samples = buffer.getChannelData(channel);
     for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+  }
+  return buffer;
+}
+function createTunnelEcho(context) {
+  const { sampleRate } = context;
+  const length = Math.floor(sampleRate * 1.3);
+  const buffer = context.createBuffer(2, length, sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const data = buffer.getChannelData(channel);
+    let low = 0;
+    for (let index = 0; index < length; index++) {
+      const time = index / sampleRate;
+      const open = 0.06 + 0.4 * Math.exp(-time * 5);
+      low += (Math.random() * 2 - 1 - low) * open;
+      data[index] = low * Math.exp(-time * 4.6) * Math.min(1, time / 0.012);
+    }
+    for (const [seconds, strength] of [[0.019, 0.9], [0.031, -0.7], [0.047, 0.55], [0.071, -0.42], [0.102, 0.34]]) {
+      data[Math.floor((seconds + channel * 37e-4) * sampleRate)] += strength * 2.4;
+    }
   }
   return buffer;
 }
@@ -43360,6 +44977,9 @@ class Game {
     __publicField(this, "renderHeight", 0);
     __publicField(this, "resizeTimer", 0);
     __publicField(this, "speedDistortionStrength", 0);
+    // The stage's own exposure; a tunnel opens the eye further.
+    __publicField(this, "exposure", 1.05);
+    __publicField(this, "routeTunnels", 0);
     __publicField(this, "upgrades", { ...DEFAULT_PLAYER_UPGRADES });
     // The view is recomposed at once, mid-run or not; the buffers behind it follow when the
     // window has settled, and until then the canvas is stretched to fit.
@@ -43579,6 +45199,11 @@ class Game {
         if (this.environment.isInsideJumpGap(this.player.getZ()) && !this.player.isJumpActive()) {
           this.beginGapFall();
         }
+        const tunnel2 = this.course === "route" && !this.lesson ? ROUTE_TUNNELS[this.routeTunnels] : void 0;
+        if (tunnel2 && this.distance > tunnel2.at - TUNNEL_NOTICE) {
+          this.environment.scheduleTunnel(tunnel2.at - this.distance, tunnel2.length);
+          this.routeTunnels++;
+        }
         const finishTimeRemaining = Math.max(0, this.duration - this.elapsed);
         if (this.course === "route" && finishTimeRemaining <= 1.9) this.obstacleManager.setSpawning(false);
         if (finishTimeRemaining <= FINISH_ROUTE_PREPARE_SECONDS) {
@@ -43696,6 +45321,7 @@ class Game {
         steering: Math.abs(this.player.getSteeringLoad()),
         exit: this.clearExitProgress,
         airborne: this.player.getAirborneAmount(),
+        tunnel: this.environment.tunnel.inside,
         tail: clearEngineTailActive ? clearEngineTailStrength : 1
       });
       this.itemBursts.update(delta, this.player.mesh.position, this.environment.getRoadElevation(this.player.getZ()), this.camera.position);
@@ -43717,6 +45343,14 @@ class Game {
       this.impactBlur.update(rawDelta, this.currentSpeed * delta, this.camera, this.player.mesh.position);
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
       const car = this.player.mesh;
+      const { tunnel } = this.environment;
+      this.renderer.toneMappingExposure = this.exposure * tunnel.exposure;
+      tunnelUniforms.uAtTubeFlame.value.set(
+        car.position.x - this.environment.getRoadOffset(car.position.z),
+        car.position.y - this.environment.getRoadElevation(car.position.z) + 0.3,
+        car.position.z + 3,
+        tunnel.inside * (0.25 + this.speedDistortionStrength * 1.6)
+      );
       nightUniforms.uAtBeam.value.set(car.position.x, car.position.y + 0.3, car.position.z - 1.2, Math.tan(-car.rotation.y));
       this.environment.anchorSky(this.camera.position);
       this.updateSpeedDistortion(rawDelta);
@@ -43791,7 +45425,8 @@ class Game {
       this.environment.getRoadHeading,
       this.environment.hitRoadside,
       this.environment.getRoadElevation,
-      this.environment.scheduleJumpGap
+      this.environment.scheduleJumpGap,
+      this.environment.scheduleTunnel
     );
     this.obstacleManager.configureStage(this.stageDefinition);
     this.obstacleManager.setSpawning(false);
@@ -44179,6 +45814,7 @@ class Game {
       this.stageDefinition.theme,
       weather
     );
+    this.exposure = this.renderer.toneMappingExposure;
     this.applyWeather(weather);
     this.applyRealisticLook(weather);
     this.prepared = this.prepareStage();
@@ -44243,6 +45879,7 @@ class Game {
     const hidden = this.player.mesh.visible;
     this.player.mesh.visible = false;
     this.obstacleManager.setVisible(false);
+    this.environment.tunnel.root.visible = false;
     this.environment.anchorSky(ENVIRONMENT_CAPTURE_POSITION);
     this.scene.environment = null;
     const target2 = this.pmrem.fromScene(this.scene, 0, 0.1, 220, { size: 256, position: ENVIRONMENT_CAPTURE_POSITION });
@@ -44406,6 +46043,7 @@ class Game {
       ringsCollected: 0,
       linesCompleted: 0,
       distance: 0,
+      routeTunnels: 0,
       currentSpeed: this.spec.launchSpeed[this.upgrades.drive],
       status: "countdown",
       invulnerableTime: 0,
