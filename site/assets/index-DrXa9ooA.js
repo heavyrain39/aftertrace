@@ -21726,7 +21726,7 @@ function compileScene(renderer, scene, camera, target2) {
   renderer.setRenderTarget(previousTarget);
   return settle(compiled, 9e3);
 }
-function withEverythingVisible(scene, draw2) {
+function withEverythingVisible(scene, draw) {
   const litLights = /* @__PURE__ */ new Set();
   scene.traverseVisible((object) => {
     if (object instanceof THREE.Light) litLights.add(object);
@@ -21741,7 +21741,7 @@ function withEverythingVisible(scene, draw2) {
     object.visible = !(object instanceof THREE.Light) || litLights.has(object);
     object.frustumCulled = false;
   });
-  draw2();
+  draw();
   for (const undo of restore) undo();
 }
 const TALL = { lens: 1, height: 3.55, distance: 6.3, targetHeight: 0.55, follow: 1 };
@@ -27853,7 +27853,7 @@ const MIN_AREA = 0.9;
 const MAX_AREA = 150;
 const MAX_ASPECT = 4.5;
 const MIN_INNER_EDGE = 4.45;
-const MARGIN$1 = 0.9;
+const MARGIN$2 = 0.9;
 const GROUND_TOP = {
   city: -0.03,
   factory: -0.03,
@@ -27947,7 +27947,7 @@ class ContactShadows {
       if (!covered) kept.push(candidate);
     }
     for (const footprint of kept) {
-      let sx = footprint.sx + MARGIN$1;
+      let sx = footprint.sx + MARGIN$2;
       let x = footprint.x;
       const side = Math.sign(x) || 1;
       const inner = Math.abs(x) - sx / 2;
@@ -27962,7 +27962,7 @@ class ContactShadows {
       this.local[slot * 4] = x;
       this.local[slot * 4 + 1] = footprint.z;
       this.local[slot * 4 + 2] = sx;
-      this.local[slot * 4 + 3] = footprint.sz + MARGIN$1;
+      this.local[slot * 4 + 3] = footprint.sz + MARGIN$2;
       this.roots[slot] = footprint.root;
       this.count += 1;
     }
@@ -31398,7 +31398,7 @@ const YARD = {
 const SECTIONS = { refinery: REFINERY, tanks: TANKS, halls: HALLS, steel: STEEL, yard: YARD };
 const UP$1 = new THREE.Vector3(0, 1, 0);
 const MOST_PIECES = 12;
-const MARGIN = 0.2;
+const MARGIN$1 = 0.2;
 const REACH$1 = 11;
 function extract(source, spans, origin) {
   const index = source.index;
@@ -31595,7 +31595,7 @@ class Breakables {
       block2.root.updateWorldMatrix(true, false);
       this.ray.copy(ray).applyMatrix4(this.inverse.copy(block2.root.matrixWorld).invert());
       for (const thing2 of block2.things) {
-        if (block2.gone.has(thing2) || !this.ray.intersectBox(this.box.copy(thing2.box).expandByScalar(MARGIN), this.point)) continue;
+        if (block2.gone.has(thing2) || !this.ray.intersectBox(this.box.copy(thing2.box).expandByScalar(MARGIN$1), this.point)) continue;
         const away = this.point.applyMatrix4(block2.root.matrixWorld).distanceTo(ray.origin);
         if (away > best) continue;
         [found, best] = [{ block: block2, thing: thing2 }, away];
@@ -31718,16 +31718,16 @@ class MeshBuilder {
   }
   // Everything `draw` adds is one thing on the street that the beam can break: it keeps
   // its place in the block's own meshes, so it costs nothing until it is hit.
-  item(how, draw2) {
+  item(how, draw) {
     this.thing = { how, pieces: 0, spans: [], low: new THREE.Box3(), top: -Infinity };
-    draw2();
+    draw();
     if (this.thing.spans.length) this.things.push(this.thing);
     this.thing = null;
   }
   // What `draw` adds stays together when its thing comes apart.
-  piece(draw2) {
+  piece(draw) {
     if (this.held++ === 0 && this.thing) this.thing.pieces++;
-    draw2();
+    draw();
     this.held--;
   }
   mark(material, start, end) {
@@ -32356,7 +32356,7 @@ class RealFactoryKit {
   }
   buildAll() {
     for (const name of ORDER) for (const side of [-1, 1]) {
-      SECTIONS[name][side].forEach((plot, index) => plot.forEach((draw2, row) => this.build(`${name}/${side}/${index}/${row}`, side, draw2)));
+      SECTIONS[name][side].forEach((plot, index) => plot.forEach((draw, row) => this.build(`${name}/${side}/${index}/${row}`, side, draw)));
     }
     for (const side of [-1, 1]) {
       for (const kind of [0, 1]) this.build(`open/${side}/${kind}`, side, (site) => {
@@ -32368,14 +32368,14 @@ class RealFactoryKit {
       this.build(`lamp/${side}`, side, (site) => this.addLamp(site), false);
     }
   }
-  build(id, side, draw2, ground = true) {
+  build(id, side, draw, ground = true) {
     const builder = new MeshBuilder(this.painted, this.uncast, YARD_TOP);
     const site = new Site(side, builder, Object.assign(Object.create(this.surfaces), {
       addTree: this.addTree.bind(this),
       addWeed: this.addWeed.bind(this)
     }));
     builder.floor = this.yard;
-    draw2(site);
+    draw(site);
     if (ground) {
       const inner = KERB$1 - ROADSIDE_GROUND_UNDERCUT;
       const front = site.front || 30;
@@ -33047,7 +33047,7 @@ class KerbGoods {
     const cast = (draws) => {
       const builder = new MeshBuilder(paint, /* @__PURE__ */ new Set(), 0);
       const form = new Forms(builder);
-      for (const draw2 of draws) draw2(form, PAINT);
+      for (const draw of draws) draw(form, PAINT);
       const group = new THREE.Group();
       builder.build(group, this.proxy);
       const [mesh] = group.children.filter((child) => child instanceof THREE.Mesh && child.material === paint);
@@ -33055,8 +33055,8 @@ class KerbGoods {
       return mesh.geometry;
     };
     const parts = new THREE.Group();
-    for (const draw2 of model) {
-      const geometry = cast([draw2]);
+    for (const draw of model) {
+      const geometry = cast([draw]);
       const colour = geometry.getAttribute("color");
       const last = colour.count - 1;
       const material = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1 });
@@ -38081,8 +38081,8 @@ class ItemBursts {
     this.slash(colour, 7.5, 0.95, 0);
     this.slash(16777215, 6, 0.26, 0.05);
     this.show(kind);
-    const flanks = (count2, draw2) => {
-      for (let index = 0; index < count2; index++) draw2(index % 2 ? 1 : -1, (index + Math.random()) / count2);
+    const flanks = (count2, draw) => {
+      for (let index = 0; index < count2; index++) draw(index % 2 ? 1 : -1, (index + Math.random()) / count2);
     };
     if (kind === "repair") {
       flanks(16, (side, step2) => this.trail(colour, [side * (0.95 + Math.random() * 0.5), 0.1, 1.5 - step2 * 3], [side * 0.8, 4 + Math.random() * 3, 1.5], 1.5, 0.09, 0.42, { delay: step2 * 0.14, low: true }));
@@ -38318,7 +38318,7 @@ const STRANDS = [
   [POLE, 0, 0],
   [POLE, 1, 0]
 ].flat();
-const vertexShader$3 = (
+const vertexShader$4 = (
   /* glsl */
   `
 attribute vec3 aStrand;
@@ -38409,7 +38409,7 @@ void main() {
 }
 `
 );
-const fragmentShader$3 = (
+const fragmentShader$4 = (
   /* glsl */
   `
 uniform float uTime;
@@ -38477,8 +38477,8 @@ class MagnetArcs {
     this.mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
       name: "aftertrace_magnet_arcs",
       uniforms: this.uniforms,
-      vertexShader: vertexShader$3,
-      fragmentShader: fragmentShader$3,
+      vertexShader: vertexShader$4,
+      fragmentShader: fragmentShader$4,
       transparent: true,
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,
@@ -38518,7 +38518,7 @@ class MagnetArcs {
 const PUFFS = 90;
 const MARKS$1 = 20;
 const SHEET = 256;
-const vertexShader$2 = (
+const vertexShader$3 = (
   /* glsl */
   `
 attribute vec4 aPlace; // centre, size
@@ -38552,7 +38552,7 @@ void main() {
 }
 `
 );
-const fragmentShader$2 = (
+const fragmentShader$3 = (
   /* glsl */
   `
 uniform sampler2D uSheet;
@@ -38662,7 +38662,7 @@ class BlastEffects {
     geometry.setAttribute("aLook", this.look);
     geometry.setAttribute("aFire", this.fire);
     geometry.instanceCount = 0;
-    this.smoke = new THREE.Mesh(geometry, this.createMaterial(vertexShader$2, fragmentShader$2));
+    this.smoke = new THREE.Mesh(geometry, this.createMaterial(vertexShader$3, fragmentShader$3));
     this.smoke.name = "blast_smoke";
     this.smoke.renderOrder = 3;
     const flat = plane.clone();
@@ -39301,94 +39301,190 @@ function createRaggedChunk() {
   geometry.computeVertexNormals();
   return geometry;
 }
-const SIZE = 3.1;
-const STEADY_DISTANCE = 28;
-const SNAP_SECONDS = 0.16;
-const DROP_SECONDS = 0.1;
+const SNAP_SECONDS = 0.2;
+const SLIDE_SECONDS = 0.14;
+const DROP_SECONDS = 0.14;
+const KICK_SECONDS = 0.11;
+const MARGIN = 56;
+const vertexShader$2 = (
+  /* glsl */
+  `
+uniform vec2 uBox;    // half width and height of the obstacle
+uniform vec2 uPixels; // the picture in drawn pixels
+uniform float uDot;   // drawn pixels in a CSS pixel
+varying vec2 vAt;     // drawn pixels from the middle of the mark
+varying vec2 vFrame;
+void main() {
+    vec4 middle = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
+    float scale = projectionMatrix[1][1] * uPixels.y * 0.5 / max( 0.1, - middle.z );
+    vFrame = max( uBox * scale, vec2( 9.0 * uDot ) );
+    vAt = position.xy * 2.0 * ( vFrame + ${MARGIN.toFixed(1)} * uDot );
+    vec4 clip = projectionMatrix * middle;
+    // The middle falls where four pixels meet, so both halves of the mark are drawn alike.
+    vec2 at = floor( ( clip.xy / clip.w * 0.5 + 0.5 ) * uPixels + 0.5 ) + vAt;
+    gl_Position = vec4( at / uPixels * 2.0 - 1.0, 0.0, 1.0 );
+}
+`
+);
+const fragmentShader$2 = (
+  /* glsl */
+  `
+uniform float uDot;
+uniform float uSnap; // 0 open, 1 closed on the obstacle
+uniform float uKick; // a shot has just landed, 1 fading to 0
+uniform float uLeft; // what the obstacle can still take, 1 to 0
+uniform float uGone; // letting go, 0 to 1
+varying vec2 vAt;
+varying vec2 vFrame;
+
+float gNear = 1e4;
+
+float px( float size ) { return floor( size * uDot + 0.5 ); }
+float box( vec2 p, vec2 low, vec2 high ) {
+    vec2 d = max( low - p, p - high );
+    return max( d.x, d.y );
+}
+
+void main() {
+    float open = 1.0 - uSnap;
+    float line = max( 1.0, px( 1.2 ) );
+    vec2 q = abs( vAt );
+    // Outer edge of the frame.
+    vec2 F = vFrame + vec2( 6.0, 5.0 ) * uDot;
+    F.x += ( open * 30.0 + uKick * 2.5 + uGone * 16.0 ) * uDot;
+    F.y *= 1.0 + open * 0.35;
+    F = floor( F + 0.5 );
+    float small = min( F.x, F.y ) / uDot;
+    float cut = px( clamp( small * 0.45, 5.0, 14.0 ) );
+    float wedge = px( clamp( F.y / uDot * 0.16, 3.0, 5.0 ) );
+    float gap = wedge + px( clamp( F.y / uDot * 0.1, 2.0, 4.0 ) );
+
+    // Rail, slant and return are one line round a box with its corners cut off.
+    float slant = ( q.x + q.y - F.x - F.y + cut ) * 0.70711;
+    float outside = max( max( q.x - F.x, q.y - F.y ), slant );
+    float rail = max( outside, - outside - line );
+    gNear = max( rail, max( gap - q.y, F.x - cut - px( clamp( small * 0.22, 2.0, 7.0 ) ) - q.x ) );
+
+    // The wedge drives home last, its back level with the rail.
+    float bite = smoothstep( 0.55, 1.0, uSnap );
+    float back = F.x + px( ( 1.0 - bite ) * 14.0 - uKick * 5.0 );
+    gNear = min( gNear, max( q.x - back, ( q.y - q.x + back - wedge ) * 0.70711 ) );
+
+    // Three marks down the outside, which go out one after another. Each is as
+    // tall as the wedge, the middle one right behind it. Too small to read far off.
+    if ( vFrame.y > 10.5 * uDot && bite > 0.5 ) {
+        float from = F.x + px( 4.0 );
+        float step = wedge * 2.0 + px( 3.0 );
+        for ( int i = 0; i < 3; i ++ ) {
+            if ( uLeft * 3.0 <= float( i ) + 0.02 ) continue;
+            float y = ( 1.0 - float( i ) ) * step;
+            gNear = min( gNear, box( vec2( q.x, - vAt.y ), vec2( from, y - wedge ), vec2( from + line, y + wedge ) ) );
+        }
+    }
+
+    float ink = clamp( 0.5 - gNear, 0.0, 1.0 );
+    float fall = clamp( 1.0 - gNear / ( 3.4 * uDot ), 0.0, 1.0 );
+    float shade = 0.46 * fall * fall * ( 1.0 - ink );
+    float alpha = ink + shade;
+    if ( alpha < 0.004 ) discard;
+    float shown = ( 1.0 - uGone ) * smoothstep( 0.0, 0.3, uSnap );
+    gl_FragColor = vec4( mix( vec3( 0.03, 0.04, 0.055 ), vec3( 1.0 ), ink / alpha ), alpha * shown );
+}
+`
+);
 class Crosshair {
-  constructor(scene) {
-    __publicField(this, "sprite");
-    __publicField(this, "place", new THREE.Vector3());
-    __publicField(this, "calm", new THREE.Color(5107967));
-    __publicField(this, "hot", new THREE.Color(16726815));
+  constructor() {
+    __publicField(this, "scene", new THREE.Scene());
+    __publicField(this, "mesh");
+    __publicField(this, "bounds", new THREE.Box3());
+    __publicField(this, "middle", new THREE.Vector3());
+    __publicField(this, "slide", new THREE.Vector3());
+    __publicField(this, "half", new THREE.Vector2(1, 1));
+    __publicField(this, "pixels", new THREE.Vector2());
     __publicField(this, "held", null);
     __publicField(this, "age", 0);
     __publicField(this, "wear", 0);
-    __publicField(this, "fade", 0);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    const context = canvas.getContext("2d");
-    if (context) draw(context, 256);
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }));
-    this.sprite.name = "crosshair";
-    this.sprite.renderOrder = 6;
-    this.sprite.visible = false;
-    scene.add(this.sprite);
+    __publicField(this, "kick", 0);
+    __publicField(this, "gone", 1);
+    const uniforms = Object.fromEntries(["uSnap", "uKick", "uLeft", "uGone", "uDot"].map((name) => [name, { value: 0 }]));
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+      uniforms: { ...uniforms, uBox: { value: this.half }, uPixels: { value: this.pixels } },
+      vertexShader: vertexShader$2,
+      fragmentShader: fragmentShader$2,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false
+    }));
+    this.mesh.name = "crosshair";
+    this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+    this.scene.add(this.mesh);
+  }
+  compile(renderer, camera) {
+    renderer.compile(this.scene, camera);
+  }
+  // Straight onto the canvas, once the picture is there.
+  draw(renderer, camera) {
+    if (!this.mesh.visible) return;
+    renderer.getDrawingBufferSize(this.pixels);
+    this.mesh.material.uniforms.uDot.value = renderer.getPixelRatio();
+    const { autoClear } = renderer;
+    renderer.autoClear = false;
+    renderer.setRenderTarget(null);
+    renderer.render(this.scene, camera);
+    renderer.autoClear = autoClear;
   }
   // `target` null lets go. `wear` runs from 0 to 1 as the obstacle gives way.
-  update(delta, target2, eye) {
+  update(delta, target2) {
+    const { mesh, middle, slide } = this;
+    this.kick = Math.max(0, this.kick - delta / KICK_SECONDS);
     if (target2) {
-      if (this.held !== target2.object) this.age = 0;
-      this.held = target2.object;
+      const { object, wear } = target2;
+      if (this.held !== object) {
+        this.measure(object);
+        slide.copy(mesh.position).sub(object.position).sub(middle);
+        if (this.gone >= 1) slide.setScalar(0);
+        this.held = object;
+        this.age = 0;
+        this.wear = wear;
+      } else if (wear > this.wear) {
+        this.wear = wear;
+        this.kick = 1;
+      }
       this.age += delta;
-      this.fade = 1;
-      this.wear = THREE.MathUtils.damp(this.age === delta ? 0 : this.wear, target2.wear, 18, delta);
-      this.place.copy(target2.object.position);
-      this.place.y += 0.2;
+      this.gone = 0;
+      const over = (1 - Math.min(1, this.age / SLIDE_SECONDS)) ** 2;
+      mesh.position.copy(object.position).add(middle).addScaledVector(slide, over);
     } else {
       this.held = null;
-      this.fade = Math.max(0, this.fade - delta / DROP_SECONDS);
+      this.gone = Math.min(1, this.gone + delta / DROP_SECONDS);
     }
-    const { sprite } = this;
-    sprite.visible = this.fade > 0;
-    if (!sprite.visible) return;
-    const snap = 1 - Math.min(1, this.age / SNAP_SECONDS);
-    const open = 1 + 0.85 * snap ** 3 + (1 - this.fade) * 0.25 - this.wear * 0.16;
-    const reach = Math.max(1, eye.distanceTo(this.place) / STEADY_DISTANCE);
-    sprite.position.copy(this.place);
-    sprite.scale.setScalar(SIZE * open * reach);
-    sprite.material.opacity = this.fade * (1 - snap * 0.7);
-    sprite.material.color.copy(this.calm).lerp(this.hot, this.wear);
+    mesh.visible = this.gone < 1;
+    if (!mesh.visible) return;
+    const { uSnap, uKick, uLeft, uGone } = mesh.material.uniforms;
+    uSnap.value = 1 - (1 - Math.min(1, this.age / SNAP_SECONDS)) ** 3;
+    uKick.value = this.kick;
+    uLeft.value = 1 - this.wear;
+    uGone.value = this.gone;
   }
   clear() {
     this.held = null;
-    this.fade = 0;
-    this.sprite.visible = false;
+    this.gone = 1;
+    this.mesh.visible = false;
   }
   dispose() {
-    var _a;
-    this.sprite.removeFromParent();
-    (_a = this.sprite.material.map) == null ? void 0 : _a.dispose();
-    this.sprite.material.dispose();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
   }
-}
-function draw(context, size) {
-  const corner = (grow2) => {
-    const [out, arm, thick] = [size * 0.1 - grow2, size * 0.27 + grow2 * 2, size * 0.066 + grow2 * 2];
-    context.beginPath();
-    context.moveTo(out + thick * 1.2, out);
-    context.lineTo(out + arm, out);
-    context.lineTo(out + arm - thick, out + thick);
-    context.lineTo(out + thick * 1.7, out + thick);
-    context.lineTo(out + thick, out + thick * 1.7);
-    context.lineTo(out + thick, out + arm - thick);
-    context.lineTo(out, out + arm);
-    context.lineTo(out, out + thick * 1.2);
-    context.closePath();
-    context.fill();
-  };
-  for (let turn = 0; turn < 4; turn++) {
-    context.save();
-    context.translate(size / 2, size / 2);
-    context.rotate(turn * Math.PI / 2);
-    context.translate(-size / 2, -size / 2);
-    context.fillStyle = "rgba(2,24,34,0.85)";
-    corner(size * 0.016);
-    context.fillStyle = "#fff";
-    corner(0);
-    context.restore();
+  measure(object) {
+    const { bounds, middle, half } = this;
+    bounds.setFromObject(object);
+    const size = bounds.getSize(middle);
+    half.set(THREE.MathUtils.clamp(size.x / 2, 0.5, 1.5), THREE.MathUtils.clamp(size.y / 2, 0.4, 1.4));
+    bounds.getCenter(middle).sub(object.position);
+    middle.y = bounds.min.y - object.position.y + half.y;
+    middle.z = 0;
   }
 }
 const COUNT$4 = 48;
@@ -39476,11 +39572,11 @@ class ImpactFlashes {
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
-  createMesh(name, draw2) {
+  createMesh(name, draw) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 128;
     const context = canvas.getContext("2d");
-    if (context) draw2(context, 128);
+    if (context) draw(context, 128);
     const mesh = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({
@@ -40347,11 +40443,11 @@ class RoadSigns {
     mesh.setColorAt(mesh.count, this.colour);
     mesh.count++;
   }
-  createMesh(name, draw2) {
+  createMesh(name, draw) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 256;
     const context = canvas.getContext("2d");
-    if (context) draw2(context, 256);
+    if (context) draw(context, 256);
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
@@ -40763,7 +40859,7 @@ class ObstacleManager {
     __publicField(this, "scheduleTunnel");
     __publicField(this, "surroundings");
     __publicField(this, "lockOn");
-    __publicField(this, "crosshair");
+    __publicField(this, "crosshair", new Crosshair());
     this.scene = scene;
     this.sparks = new ImpactSparks(scene);
     this.flashes = new ImpactFlashes(scene);
@@ -40778,7 +40874,6 @@ class ObstacleManager {
     this.scheduleTunnel = scheduleTunnel;
     this.surroundings = surroundings;
     this.lockOn = new LockOn(roadOffset);
-    this.crosshair = new Crosshair(scene);
     this.signs = new RoadSigns(scene, { offset: roadOffset, heading: roadHeading, elevation: roadElevation });
     this.contacts = new RoadContacts(scene, { offset: roadOffset, heading: roadHeading, elevation: roadElevation });
     this.outlines = new ObstacleOutlines(scene);
@@ -41036,7 +41131,7 @@ class ObstacleManager {
     this.updateScorePopups(delta, speed);
     this.markObstacles(delta);
     const quarry = this.entities.find((entity) => entity === this.lockOn.quarry && !entity.collided);
-    this.crosshair.update(delta, quarry ? { object: quarry.object, wear: 1 - quarry.hp / quarry.maxHp } : null, this.eye);
+    this.crosshair.update(delta, quarry ? { object: quarry.object, wear: 1 - quarry.hp / quarry.maxHp } : null);
     this.courseDistance += speed * delta;
     if (this.spawning) this.spawnCourse(allowRepair, allowDoubleScore, allowWeapon);
     return events;
@@ -43250,14 +43345,14 @@ class BlinkEffect {
     this.age += delta;
     vehicle.updateMatrix();
     let drawn = 0;
-    const draw2 = (matrix, life, warmth, seed) => {
+    const draw = (matrix, life, warmth, seed) => {
       var _a;
       (_a = this.outlines) == null ? void 0 : _a.setMatrixAt(drawn, matrix);
       this.values.setXYZ(drawn, life, warmth, seed);
       drawn += 1;
     };
     const glow = 1 - THREE.MathUtils.smoothstep(this.age, this.duration * 0.6, this.duration + SHELL_AFTERGLOW);
-    if (glow > 0) draw2(vehicle.matrix, glow, 1, 0.37);
+    if (glow > 0) draw(vehicle.matrix, glow, 1, 0.37);
     this.echoes = this.echoes.filter((echo) => echo.age + delta < echo.lifetime);
     for (const echo of this.echoes) {
       const waiting = echo.age < 0;
@@ -43269,7 +43364,7 @@ class BlinkEffect {
       } else {
         echo.matrix.elements[14] += ECHO_DRIFT * delta;
       }
-      draw2(echo.matrix, 1 - echo.age / echo.lifetime, echo.warmth, echo.seed);
+      draw(echo.matrix, 1 - echo.age / echo.lifetime, echo.warmth, echo.seed);
     }
     this.values.needsUpdate = true;
     this.outlines.instanceMatrix.needsUpdate = true;
@@ -46326,8 +46421,8 @@ class RenderScale {
     return this.level !== before;
   }
   // Around the drawing of a frame.
-  measure(draw2) {
-    this.card.time(draw2);
+  measure(draw) {
+    this.card.time(draw);
   }
   forget() {
     this.frames.length = 0;
@@ -46377,15 +46472,15 @@ class CardTimer {
     const middle = [...this.taken].sort((a, b) => a - b)[this.taken.length >> 1];
     return middle < pace * 0.6;
   }
-  time(draw2) {
+  time(draw) {
     const { gl, extension } = this;
-    if (!extension) return draw2();
+    if (!extension) return draw();
     if (this.waiting) this.collect();
-    if (this.waiting) return draw2();
+    if (this.waiting) return draw();
     this.query ?? (this.query = gl.createQuery());
-    if (!this.query) return draw2();
+    if (!this.query) return draw();
     gl.beginQuery(extension.TIME_ELAPSED_EXT, this.query);
-    draw2();
+    draw();
     gl.endQuery(extension.TIME_ELAPSED_EXT);
     this.waiting = true;
   }
@@ -47903,6 +47998,7 @@ class Game {
       const distortion = this.speedDistortionPass.enabled;
       this.speedDistortionPass.enabled = this.impactBlur.pass.enabled = this.lensDrops.pass.enabled = true;
       withEverythingVisible(scene, () => this.renderFrame());
+      this.obstacleManager.crosshair.compile(renderer, camera);
       this.speedDistortionPass.enabled = distortion;
       this.impactBlur.pass.enabled = this.lensDrops.pass.enabled = false;
     }
@@ -48272,6 +48368,7 @@ class Game {
     this.composer.readBuffer = this.composer.renderTarget2;
     this.composer.writeBuffer = this.composer.renderTarget1;
     this.composer.render();
+    this.obstacleManager.crosshair.draw(this.renderer, this.camera);
   }
   updateSpeedDistortion(delta) {
     const target2 = this.status === "running" ? this.getBoostPush() : this.status === "clearing" && (this.overdriveTime > 0 || this.clearTimer > this.clearHoldDuration) ? 1 : 0;
