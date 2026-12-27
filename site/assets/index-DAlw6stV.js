@@ -13271,7 +13271,8 @@ const DEFAULT_PLAYER_UPGRADES = {
 };
 const DEFAULT_AUDIO_SETTINGS = {
   bgmVolume: 0.7,
-  sfxVolume: 0.7
+  sfxVolume: 0.7,
+  lensDrops: true
 };
 const INITIAL_GAME_SNAPSHOT = {
   stage: 1,
@@ -18389,6 +18390,7 @@ function MainMenu({ savedRun, profile, stage, weather, bgmTitle, settings, navig
         /* @__PURE__ */ jsxRuntimeExports.jsx(Giant, { as: "h1", className: "setup-title enter-left", children: "SETUP" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeControl, { label: "MUSIC", value: settings.bgmVolume, onChange: (value) => onSettingsChange({ ...settings, bgmVolume: value }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeControl, { label: "SOUND", value: settings.sfxVolume, onChange: (value) => onSettingsChange({ ...settings, sfxVolume: value }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Switch, { label: "RAIN DROPS", note: "on the screen", on: settings.lensDrops, onChange: (on) => onSettingsChange({ ...settings, lensDrops: on }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "setup-steer", "aria-label": "Controls", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "STEER" }),
           touch ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -18506,6 +18508,18 @@ function Alert({ stage, titleId, lines, body, confirmLabel, onCancel, onConfirm 
   ] }) });
 }
 const FADER_STEPS = 20;
+function Switch({ label, note, on, onChange }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "switch", role: "switch", "aria-checked": on, "aria-label": `${label} ${note}`, onClick: () => onChange(!on), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "switch-name", children: [
+      label,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: note })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "switch-ways", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: on ? "on" : void 0, children: "ON" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: on ? void 0 : "on", children: "OFF" })
+    ] })
+  ] });
+}
 function VolumeControl({ label, value, onChange }) {
   const percent = Math.round(value * 100);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "fader", children: [
@@ -20624,6 +20638,117 @@ class BeamLight {
     beamLightUniforms.uAtShotGlow.value.set(0, REST_HEIGHT, 0, 0);
   }
 }
+const groundWeatherUniforms = {
+  // How much has settled, 0 without snow, and how white it is in the present light.
+  uAtSnow: { value: new THREE.Vector2(0, 1) },
+  // How wet the roads without a reflecting surface of their own are, and what they mirror.
+  uAtSoak: { value: 0 },
+  uAtSheen: { value: new THREE.Color() },
+  // World z of a tunnel's mouth and exit; the environment hands over the tunnel's own.
+  uAtShelter: { value: new THREE.Vector4(-1e6, 1e6, 0, 0) }
+};
+const SNOW_NOISE_GLSL = (
+  /* glsl */
+  `
+uniform vec2 uAtSnow;
+uniform vec4 uAtShelter;
+// 1 in the open, 0 some metres in under a tunnel's roof: there it neither snows nor rains, but some is blown in.
+float atOpenSky( vec3 toEye ) {
+    float z = cameraPosition.z - ( vec4( toEye, 0.0 ) * viewMatrix ).z;
+    return 1.0 - smoothstep( -1.0, 11.0, min( uAtShelter.x - z, z - uAtShelter.y ) );
+}
+float atSnowHash( vec2 p ) {
+    vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+    p3 += dot( p3, p3.yzx + 33.33 );
+    return fract( ( p3.x + p3.y ) * p3.z );
+}
+// Lattice of whole cells over the 2048 m route wrap for any whole or halved scale.
+float atSnowNoise( vec2 p, float period ) {
+    vec2 cell = floor( p );
+    vec2 f = p - cell;
+    f = f * f * ( 3.0 - 2.0 * f );
+    float y0 = mod( cell.y, period );
+    float y1 = mod( cell.y + 1.0, period );
+    return mix( mix( atSnowHash( vec2( cell.x, y0 ) ), atSnowHash( vec2( cell.x + 1.0, y0 ) ), f.x ),
+        mix( atSnowHash( vec2( cell.x, y1 ) ), atSnowHash( vec2( cell.x + 1.0, y1 ) ), f.x ), f.y );
+}
+float atSnowDrift( vec2 p ) {
+    return atSnowNoise( p * 0.5, 1024.0 ) * 0.5 + atSnowNoise( p * 2.0 + 17.0, 4096.0 ) * 0.32 + atSnowNoise( p * 8.0 + 5.0, 16384.0 ) * 0.18;
+}
+`
+);
+const coverGlsl = (place, lie) => (
+  /* glsl */
+  `
+if ( uAtSnow.x > 0.0 ) {
+    float atSnowUp = ( vec4( normal, 0.0 ) * viewMatrix ).y;
+    float atSnowLie = ${lie} * atOpenSky( vViewPosition );
+    if ( atSnowUp > 0.35 && atSnowLie > 0.0 ) {
+        vec2 atSnowAt = ${place};
+        float atSnowIs = atSnowDrift( atSnowAt );
+        float atSnowOn = uAtSnow.x * atSnowLie * smoothstep( 0.4, 0.82, atSnowUp );
+        // The deeper it lies the higher its edge creeps up the pattern.
+        float atSnowCover = smoothstep( 1.02 - atSnowOn, 1.16 - atSnowOn, atSnowIs + 0.34 ) * smoothstep( 0.0, 0.15, atSnowOn );
+        // Its small hills catch the light on one side, and it keeps what shade lay there.
+        float atSnowRelief = clamp( 1.0 + ( atSnowIs - atSnowDrift( atSnowAt + vec2( 0.16, 0.1 ) ) ) * 1.5, 0.7, 1.2 );
+        float atSnowTone = 0.8 + 0.5 * min( 0.5, dot( diffuseColor.rgb, vec3( 0.6 ) ) );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.665, 0.72 ) * uAtSnow.y * atSnowRelief * atSnowTone, atSnowCover * 0.94 );
+        roughnessFactor = mix( roughnessFactor, 0.92, atSnowCover );
+        metalnessFactor *= 1.0 - atSnowCover;
+    }
+}
+`
+);
+function addSnowCover(shader, lie = "0.7", place, scale = 1) {
+  shader.uniforms.uAtSnow = groundWeatherUniforms.uAtSnow;
+  shader.uniforms.uAtShelter = groundWeatherUniforms.uAtShelter;
+  if (!place) {
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vAtSnowPlace;").replace("#include <fog_vertex>", `#include <fog_vertex>
+vAtSnowPlace = ( transformed.xz + transformed.y * 0.37 ) * ${scale.toFixed(1)} + 64.0;`);
+  }
+  shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+${place ? "" : "varying vec2 vAtSnowPlace;"}
+${SNOW_NOISE_GLSL}`).replace("#include <clearcoat_normal_fragment_maps>", `#include <clearcoat_normal_fragment_maps>
+${coverGlsl(place ?? "vAtSnowPlace", lie)}`);
+}
+const PAVEMENT_LIE_GLSL = "( 0.62 - 0.3 * exp( - ( abs( vAtRoute.x ) - 6.5 ) * ( abs( vAtRoute.x ) - 6.5 ) * 0.9 ) )";
+const ROAD_LIE_GLSL = "smoothstep( 3.25, 4.1, abs( vAtRoute.x ) ) * 0.9";
+const DECLARE_ROAD_WEATHER_GLSL = (
+  /* glsl */
+  `
+${SNOW_NOISE_GLSL}
+uniform float uAtSoak;
+uniform vec3 uAtSheen;
+`
+);
+const ROAD_WEATHER_GLSL = (
+  /* glsl */
+  `
+if ( uAtSoak > 0.0 ) {
+    float atPool = smoothstep( 0.46, 0.68, atSnowNoise( vAtRoute.xy * vec2( 0.5, 0.25 ), 512.0 ) * 0.7 + atSnowNoise( vAtRoute.xy * 2.0, 4096.0 ) * 0.3 );
+    // The lower the eye looks along it, the more of the sky it gives back.
+    float atGraze = 1.0 - smoothstep( 0.0, 0.62, 4.2 / max( vAtDepth, 1.0 ) );
+    diffuseColor.rgb *= 1.0 - uAtSoak * ( 0.26 + 0.16 * atPool );
+    diffuseColor.rgb = mix( diffuseColor.rgb, uAtSheen, uAtSoak * ( 0.07 + 0.36 * atPool ) * ( 0.12 + 0.88 * atGraze ) );
+}
+if ( uAtSnow.x > 0.0 ) {
+    float atRoadLie = uAtSnow.x * ${ROAD_LIE_GLSL};
+    float atSnowIs = atSnowDrift( vAtRoute.xy );
+    diffuseColor.rgb = mix( diffuseColor.rgb, uAtSheen, 0.9 * smoothstep( 1.02 - atRoadLie, 1.16 - atRoadLie, atSnowIs + 0.34 ) * smoothstep( 0.0, 0.15, atRoadLie ) );
+}
+`
+);
+function takesSnow(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uAtSnowShift = routeUniforms.uAtRouteDistance;
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nuniform float uAtSnowShift;\nvarying float vAtSnowAlong;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvAtSnowAlong = uAtSnowShift - ( modelMatrix * vec4( transformed, 1.0 ) ).z;");
+    shader.fragmentShader = `varying float vAtSnowAlong;
+${shader.fragmentShader}`;
+    addSnowCover(shader, "0.55", "vec2( 7.0, vAtSnowAlong )");
+  };
+  material.customProgramCacheKey = () => "aftertrace-takes-snow";
+  return material;
+}
 const ROUTE_PERIOD = 2048;
 const ROUTE_SAMPLE_COUNT = 36;
 const ROUTE_SAMPLE_START_Z = 16;
@@ -20819,14 +20944,16 @@ function applySurfaceDetail(material, options) {
         "uniform vec2 uAtAo;",
         ROUTE_NOISE_GLSL,
         options.ground ? GROUND_DETAIL_GLSL : "",
-        options.road ? ROAD_DETAIL_GLSL : ""
+        options.road ? ROAD_DETAIL_GLSL : "",
+        options.road ? DECLARE_ROAD_WEATHER_GLSL : ""
       ].join("\n")
     ).replace(
       "#include <color_fragment>",
       [
         "#include <color_fragment>",
         options.ground ? "diffuseColor.rgb *= atGroundDetail( vAtRoute, uAtGround );" : "",
-        options.road ? "diffuseColor.rgb *= atRoadDetail( vAtRoute, vAtDepth, uAtRoadParams );" : "",
+        options.road ? `diffuseColor.rgb *= atRoadDetail( vAtRoute, vAtDepth, uAtRoadParams );
+${ROAD_WEATHER_GLSL}` : "",
         useAo ? [
           "// Contact darkening at the foot of walls. Faces below the road",
           "// (revetments, piers, chasm walls) fade out of it instead of",
@@ -20838,6 +20965,8 @@ function applySurfaceDetail(material, options) {
         ].join("\n") : ""
       ].join("\n")
     );
+    if (options.road) Object.assign(shader.uniforms, groundWeatherUniforms);
+    if (lit && !options.road) addSnowCover(shader, "0.56", "vAtRoute.xy + vAtRoute.z * 0.37");
     addBeamLight(shader, lit);
   };
   material.customProgramCacheKey = () => `aftertrace-route-${features}`;
@@ -28847,9 +28976,9 @@ const rainUniforms = {
   // Seconds, wrapped; amount of rain, 0 when dry.
   uAtRain: { value: new THREE.Vector2() }
 };
-const CLOCK_PERIOD = 64;
+const CLOCK_PERIOD$1 = 64;
 function updateRain(seconds, raining) {
-  rainUniforms.uAtRain.value.set(seconds % CLOCK_PERIOD, raining ? 1 : 0);
+  rainUniforms.uAtRain.value.set(seconds % CLOCK_PERIOD$1, raining ? 1 : 0);
 }
 const RIPPLE_GLSL = (
   /* glsl */
@@ -29143,7 +29272,7 @@ varying float vAtDepth;`).replace(
                 atNormalTexel.xy *= mix( 1.0, 0.08, atPuddle );
                 // Drops ring out in the water, plainest where it stands deepest.
                 atCrest = 0.0;
-                float atNear = uAtRain.y * ( 1.0 - smoothstep( 12.0, 30.0, vAtDepth ) );
+                float atNear = uAtRain.y * ( 1.0 - smoothstep( 12.0, 30.0, vAtDepth ) ) * atOpenSky( vViewPosition );
                 if ( atNear > 0.0 ) {
                     vec3 atRing = atRipple( vAtRoute.xy, 1.25, 1.5 ) + atRipple( vAtRoute.xy + 0.37, 2.0, 2.0 ) * 0.8;
                     // On the bare film each drop makes its own small patch of standing water.
@@ -29179,6 +29308,7 @@ varying float vAtDepth;`).replace(
                 reflectedLight.indirectDiffuse *= atSurface.r;
                 reflectedLight.indirectSpecular *= atSurface.r * ( 0.55 + 0.45 * uAtWet );`
     );
+    addSnowCover(shader, options.road ? `( ${ROAD_LIE_GLSL} ) * ( 1.0 - atPaint )` : PAVEMENT_LIE_GLSL, "vAtRoute.xy");
   };
   material.customProgramCacheKey = () => `aftertrace-real-ground-${options.road ? "road" : "flat"}-${options.tile}-${options.normalScale ?? 1}-${options.vertexColors ? "shaded" : "plain"}`;
   return litByStreet(material);
@@ -29250,6 +29380,7 @@ function createPaintedMaterial() {
                 float atGrain = dot( texture2D( map, vMapUv ).rgb, vec3( 0.333 ) ) / 0.325;
                 diffuseColor.rgb *= mix( 1.0, atGrain, vAtFinish.z );`
     ).replace("#include <roughnessmap_fragment>", "float atGlow = floor( vAtFinish.x * 0.5 );\nfloat roughnessFactor = clamp( roughness * ( vAtFinish.x - 2.0 * atGlow ) + ( 1.0 - atGrain ) * 0.3 * vAtFinish.z, 0.04, 1.0 );").replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * vAtFinish.y;").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += diffuseColor.rgb * atGlow * uAtNight;");
+    addSnowCover(shader);
   };
   material.customProgramCacheKey = () => "aftertrace-real-painted";
   return litByStreet(material);
@@ -29290,6 +29421,7 @@ function createLeafMaterial(map) {
                 float atThrough = 0.5 - 0.5 * dot( normal, atSunView );
                 totalEmissiveRadiance = diffuseColor.rgb * vec3( 1.0, 1.15, 0.4 ) * ( 0.1 + 0.5 * atThrough ) * ( 1.0 - 0.94 * uAtNight );`
     );
+    addSnowCover(shader, "0.5", void 0, 2.5);
   };
   material.customProgramCacheKey = () => "aftertrace-real-leaves";
   return litByStreet(material);
@@ -31776,7 +31908,7 @@ class RealCityKit {
   constructor() {
     __publicField(this, "road", createGroundMaterial(loadTextureSet("asphalt"), { tile: 4, road: true, normalScale: 0.7, gain: 2.3, tint: 15856628 }));
     __publicField(this, "pavement", createGroundMaterial(loadTextureSet("pavers"), { tile: 4, normalScale: 0.8, tint: 15920870, vertexColors: true }));
-    __publicField(this, "kerb", litInTunnel(new THREE.MeshStandardMaterial({ color: 10131602, roughness: 0.82 })));
+    __publicField(this, "kerb", litInTunnel(takesSnow(new THREE.MeshStandardMaterial({ color: 10131602, roughness: 0.82 }))));
     __publicField(this, "facades", {
       precast: createFacadeMaterial("facade_precast"),
       glass: createFacadeMaterial("facade_glass"),
@@ -33476,12 +33608,264 @@ class CitySkyline {
     this.smoke.material.dispose();
   }
 }
-const RAIN_STREAK_COUNT = 220;
-const SNOW_PARTICLE_COUNT = 220;
+const RAIN = 1600;
+const SNOW = 2200;
+const CLOCK_PERIOD = 64;
+const TRAVEL_WRAP = 264;
+const WIND_WRAP = 720;
+const AIR_GLSL = (
+  /* glsl */
+  `
+attribute vec4 aSeed;
+uniform float uClock;
+// Metres blown aside and driven through so far, and the same per second.
+uniform vec2 uDrift;
+uniform vec2 uRate;
+uniform vec3 uSky;
+uniform float uPixels;
+uniform float uDark;
+${DECLARE_LAMPS_GLSL}
+${TUNNEL_RANGE_GLSL}
+varying vec3 vLight;
+varying float vAlpha;
+
+vec3 atBox( float far ) { return mix( vec3( 16.0, 13.0, 24.0 ), vec3( 48.0, 24.0, 66.0 ), far ); }
+
+// Light of the street's lamps and the headlights on something small in the air.
+vec3 atAirLight( vec3 here ) {
+    vec3 light = uSky;
+    if ( uAtNight > 0.0 ) {
+        for ( int i = 0; i < 2; i ++ ) {
+            vec3 to = atLampNear( i == 0 ? - 1.0 : 1.0, here.z ) - here;
+            float cell = to.z / ${(LAMP.pitch / 2).toFixed(2)};
+            cell = max( 0.0, 1.0 - cell * cell );
+            // The shade keeps it off everything above the lens.
+            light += uAtLampLight * cell * cell * smoothstep( - 0.6, 0.8, to.y ) / ( dot( to, to ) + 5.0 ) * 0.2;
+        }
+        vec3 beam = uAtBeam.xyz - here;
+        float across = ( beam.x + uAtBeam.w * beam.z ) / max( beam.z, 0.6 ) / 0.26;
+        float up = - beam.y / max( beam.z, 0.6 ) / 0.16;
+        light += uAtBeamLight * exp( - across * across - up * up ) * smoothstep( 1.0, 6.0, beam.z ) * ( 1.0 - smoothstep( 16.0, 44.0, beam.z ) ) * 0.13;
+    }
+    return light;
+}
+
+// Fades at the walls of the box, where a particle leaves on one side to return on the other.
+float atBoxFade( vec3 here, vec3 origin, vec3 box, float depth ) {
+    vec3 at = ( origin - here ) / box;
+    float inside = smoothstep( 0.0, 0.12, at.y ) * smoothstep( 0.0, 0.1, at.x ) * smoothstep( 1.0, 0.9, at.x ) * smoothstep( 1.0, 0.7, at.z );
+    return inside * step( atUnderRoof( here.z ), 0.5 );
+}
+`
+);
+const RAIN_VERTEX = (
+  /* glsl */
+  `
+${AIR_GLSL}
+varying vec2 vAt;
+void main() {
+    float far = step( 0.36, aSeed.w );
+    vec3 box = atBox( far );
+    float cycles = floor( mix( 68.0, 92.0, fract( aSeed.w * 37.0 ) ) * mix( 1.0, 0.55, far ) );
+    vec3 origin = cameraPosition + vec3( box.x * 0.5, mix( 8.0, 15.0, far ), 1.0 );
+    vec3 fallen = aSeed.xyz * box + vec3( uDrift.x, - uClock * cycles * box.y / ${CLOCK_PERIOD.toFixed(1)}, uDrift.y );
+    vec3 head = origin - mod( origin - fallen, box );
+    // What the eye keeps of the drop's way: down, aside, and towards it with the speed.
+    vec3 way = vec3( uRate.x, - cycles * box.y / ${CLOCK_PERIOD.toFixed(1)}, uRate.y );
+    vec3 tail = head - way * ( 0.013 + 0.011 * aSeed.x );
+    vec4 viewHead = viewMatrix * vec4( head, 1.0 );
+    vec4 viewTail = viewMatrix * vec4( tail, 1.0 );
+    float depth = - max( viewHead.z, viewTail.z );
+    if ( depth < 0.7 ) { gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 ); return; }
+    vec4 clipHead = projectionMatrix * viewHead;
+    vec4 clipTail = projectionMatrix * viewTail;
+    float aspect = projectionMatrix[ 1 ][ 1 ] / projectionMatrix[ 0 ][ 0 ];
+    vec2 lie = ( clipHead.xy / clipHead.w - clipTail.xy / clipTail.w ) * vec2( aspect, 1.0 );
+    float reach = length( lie );
+    lie = reach > 0.0001 ? lie / reach : vec2( 0.0, 1.0 );
+    // Never thinner than the screen can draw: a drop that would be is drawn fainter instead.
+    float real = ( 0.0042 + 0.0035 * aSeed.y ) * projectionMatrix[ 1 ][ 1 ] / depth;
+    // Close drops are out of focus.
+    real *= 1.0 + 1.6 * smoothstep( 5.0, 1.0, depth );
+    float half0 = max( real, 1.7 / uPixels );
+    vec4 at = mix( clipTail, clipHead, position.y + 0.5 );
+    at.xy += vec2( - lie.y / aspect, lie.x ) * position.x * 2.0 * half0 * at.w;
+    gl_Position = at;
+    vAt = vec2( position.x * 2.0, position.y + 0.5 );
+    // Rain comes in sheets.
+    float route = uAtRouteDistance - head.z;
+    float sheet = 0.62 + 0.38 * sin( route * 0.0736311 + head.x * 0.11 ) * sin( route * 0.0306796 - head.x * 0.07 + 1.3 );
+    vAlpha = sqrt( real / half0 ) * sheet * smoothstep( 0.9, 3.4, depth ) * atBoxFade( head, origin, box, depth ) * mix( 0.62, 0.5, far );
+    vLight = atAirLight( head );
+}
+`
+);
+const RAIN_FRAGMENT = (
+  /* glsl */
+  `
+varying vec2 vAt;
+varying vec3 vLight;
+varying float vAlpha;
+void main() {
+    float across = max( 0.0, 1.0 - vAt.x * vAt.x );
+    float along = 4.0 * vAt.y * ( 1.0 - vAt.y ) * ( 0.55 + 0.45 * vAt.y );
+    float alpha = across * along * vAlpha;
+    // A drop gathers the sky into itself: brighter than what is behind it, and hiding some of it.
+    gl_FragColor = vec4( vLight * alpha, alpha * 0.55 );
+}
+`
+);
+const SNOW_VERTEX = (
+  /* glsl */
+  `
+${AIR_GLSL}
+varying vec3 vAt;
+varying vec2 vShape;
+void main() {
+    float far = step( 0.34, aSeed.w );
+    vec3 box = atBox( far );
+    float cycles = floor( mix( 5.0, 9.99, fract( aSeed.w * 41.0 ) ) * mix( 1.0, 0.6, far ) );
+    float seed = fract( aSeed.w * 97.0 );
+    vec3 origin = cameraPosition + vec3( box.x * 0.5, mix( 8.0, 15.0, far ), 1.0 );
+    // Each flake swings on its own two beats, all of them whole over the clock.
+    float turn = uClock * ${(Math.PI * 2 / CLOCK_PERIOD).toFixed(7)};
+    float slow = turn * floor( 14.0 + 12.0 * aSeed.x ) + aSeed.y * 6.2832;
+    float fast = turn * floor( 34.0 + 20.0 * aSeed.z ) + aSeed.x * 6.2832;
+    vec3 swing = vec3( sin( slow ) * 0.42 + sin( fast ) * 0.1, cos( slow * 2.0 ) * 0.07, cos( fast ) * 0.12 );
+    vec3 fallen = aSeed.xyz * box + swing + vec3( uDrift.x, - uClock * cycles * box.y / ${CLOCK_PERIOD.toFixed(1)}, uDrift.y );
+    vec3 here = origin - mod( origin - fallen, box );
+    vec4 view = viewMatrix * vec4( here, 1.0 );
+    float depth = - view.z;
+    if ( depth < 0.9 ) { gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 ); return; }
+    // Smeared by the drive only a little, or the fall turns into rain.
+    vec3 way = vec3( uRate.x, - cycles * box.y / ${CLOCK_PERIOD.toFixed(1)}, uRate.y );
+    vec4 clip = projectionMatrix * view;
+    vec4 clipTail = projectionMatrix * viewMatrix * vec4( here - way * 0.0052, 1.0 );
+    float aspect = projectionMatrix[ 1 ][ 1 ] / projectionMatrix[ 0 ][ 0 ];
+    vec2 lie = ( clip.xy / clip.w - clipTail.xy / clipTail.w ) * vec2( aspect, 1.0 );
+    float reach = length( lie );
+    lie = reach > 0.0001 ? lie / reach : vec2( 0.0, 1.0 );
+    float lens = projectionMatrix[ 1 ][ 1 ];
+    // Mostly small ones, and now and then a clump.
+    float real = ( 0.02 + 0.02 * seed + 0.03 * smoothstep( 0.86, 1.0, seed ) ) * lens / depth;
+    float blur = 0.026 * max( 0.0, 1.0 / depth - 1.0 / 13.0 ) * lens;
+    float radius = max( real + blur, 2.0 / uPixels );
+    float sharp = real / radius;
+    float half0 = reach * 0.5 + radius;
+    vec2 off = lie * position.y * 2.0 * half0 + vec2( - lie.y, lie.x ) * position.x * 2.0 * radius;
+    clip.xy += ( off / vec2( aspect, 1.0 ) ) * clip.w;
+    gl_Position = clip;
+    vAt = vec3( position.x * 2.0, position.y * 2.0 * half0 / radius, reach * 0.5 / radius );
+    vShape = vec2( seed * 6.2832 + slow * 0.5, mix( 0.86, 0.35, smoothstep( 0.45, 0.95, sharp ) ) );
+    vAlpha = min( 1.0, pow( sharp, 1.15 ) ) / ( 1.0 + 0.8 * vAt.z ) * smoothstep( 1.0, 2.8, depth ) * atBoxFade( here, origin, box, depth ) * 0.96;
+    // By day the sky is brighter than the shaded side a flake turns down to us.
+    float up = smoothstep( 0.02, 0.3, ( here.y - cameraPosition.y ) / depth ) * ( 1.0 - uDark );
+    vLight = atAirLight( here ) * ( 1.0 - 0.42 * up ) * ( 0.84 + 0.3 * fract( seed * 7.0 ) );
+}
+`
+);
+const SNOW_FRAGMENT = (
+  /* glsl */
+  `
+varying vec3 vAt;
+varying vec2 vShape;
+varying vec3 vLight;
+varying float vAlpha;
+void main() {
+    vec2 at = vec2( vAt.x, max( 0.0, abs( vAt.y ) - vAt.z ) * sign( vAt.y ) );
+    float away = length( at );
+    // A ragged clump of crystals, not a disc and not a printed star.
+    float turn = atan( at.y, at.x + 0.0001 ) + vShape.x;
+    float edge = 0.86 + 0.09 * sin( turn * 3.0 ) + 0.05 * sin( turn * 5.0 + vShape.x * 2.0 );
+    float alpha = smoothstep( edge, edge * ( 1.0 - vShape.y ), away ) * vAlpha;
+    if ( alpha < 0.004 ) discard;
+    gl_FragColor = vec4( vLight * alpha, alpha );
+}
+`
+);
+const mist = new THREE.Color();
+const viewport = new THREE.Vector4();
+class Precipitation {
+  constructor() {
+    __publicField(this, "rain");
+    __publicField(this, "snow");
+    __publicField(this, "uniforms", {
+      uClock: { value: 0 },
+      uDrift: { value: new THREE.Vector2() },
+      uRate: { value: new THREE.Vector2() },
+      uSky: { value: new THREE.Color() },
+      uPixels: { value: 900 },
+      uDark: { value: 0 }
+    });
+    this.rain = this.create("aftertrace_rain", RAIN, RAIN_VERTEX, RAIN_FRAGMENT);
+    this.snow = this.create("aftertrace_snow", SNOW, SNOW_VERTEX, SNOW_FRAGMENT);
+  }
+  create(name, count2, vertexShader2, fragmentShader2) {
+    const plane = new THREE.PlaneGeometry(1, 1);
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = plane.index;
+    geometry.setAttribute("position", plane.getAttribute("position"));
+    geometry.setAttribute("aSeed", new THREE.InstancedBufferAttribute(Float32Array.from({ length: count2 * 4 }, () => Math.random()), 4));
+    geometry.instanceCount = count2;
+    plane.dispose();
+    const material = new THREE.ShaderMaterial({
+      name,
+      uniforms: {
+        ...nightUniforms,
+        ...this.uniforms,
+        uAtRouteDistance: routeUniforms.uAtRouteDistance,
+        uAtRoad: routeUniforms.uAtRoad,
+        uAtTunnel: tunnelUniforms.uAtTunnel
+      },
+      vertexShader: vertexShader2,
+      fragmentShader: fragmentShader2,
+      transparent: true,
+      premultipliedAlpha: true,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 4;
+    mesh.visible = false;
+    mesh.onBeforeRender = (renderer) => {
+      this.uniforms.uPixels.value = renderer.getCurrentViewport(viewport).w;
+      material.uniformsNeedUpdate = true;
+    };
+    return mesh;
+  }
+  setLook(look2) {
+    this.rain.visible = look2.weather === "rain";
+    this.snow.visible = look2.weather === "snow";
+    this.uniforms.uDark.value = look2.night ? 1 : 0;
+    const sky = this.uniforms.uSky.value.setHex(look2.sky);
+    if (this.snow.visible) {
+      if (look2.night) sky.multiplyScalar(look2.litStreet ? 1.3 : 1).lerp(mist.setHex(11452362), look2.litStreet ? 0.1 : 0.42);
+      else sky.lerp(mist.setHex(16777215), 0.55).multiplyScalar(1.12);
+    } else if (look2.night) sky.multiplyScalar(look2.litStreet ? 1.5 : 1.2).lerp(mist.setHex(10467266), look2.litStreet ? 0.12 : 0.34);
+    else sky.lerp(mist.setHex(16777215), 0.16).multiplyScalar(1.7);
+  }
+  update(delta, seconds, speed) {
+    if (!this.rain.visible && !this.snow.visible) return;
+    this.uniforms.uClock.value = seconds % CLOCK_PERIOD;
+    const rate = this.uniforms.uRate.value;
+    if (this.rain.visible) rate.set(1.3, Math.min(speed, 10) * 0.8 + speed * 0.3);
+    else rate.set(0.9 + 0.5 * Math.sin(seconds * 0.21), 2 + speed * 0.27);
+    const drift = this.uniforms.uDrift.value;
+    drift.set((drift.x + rate.x * delta) % WIND_WRAP, (drift.y + rate.y * delta) % TRAVEL_WRAP);
+  }
+  dispose() {
+    for (const mesh of [this.rain, this.snow]) {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+  }
+}
 const SANDSTORM_PARTICLE_COUNT = 240;
-const RAIN_RIPPLE_COUNT = 72;
-const RAIN_RIPPLE_RATE = 34;
-const RAIN_RIPPLE_SURFACE_LIFT = 0.055;
 const STREETLIGHT_COUNT = 16;
 const STAR_COUNT = 160;
 const FAR_YAW_SAMPLE_Z = -70;
@@ -33757,26 +34141,11 @@ class Environment {
     // Soft blob contact shadows under buildings, tanks and rock masses (T8).
     __publicField(this, "contactShadows");
     __publicField(this, "fogFar", 120);
-    __publicField(this, "rain");
-    __publicField(this, "rainPositions", new Float32Array(RAIN_STREAK_COUNT * 6));
-    __publicField(this, "snow");
-    __publicField(this, "snowPositions", new Float32Array(SNOW_PARTICLE_COUNT * 3));
-    __publicField(this, "snowRotations", new Float32Array(SNOW_PARTICLE_COUNT));
-    __publicField(this, "snowRotationSpeeds", new Float32Array(SNOW_PARTICLE_COUNT));
-    __publicField(this, "snowDriftSpeeds", new Float32Array(SNOW_PARTICLE_COUNT));
-    __publicField(this, "snowFallSpeeds", new Float32Array(SNOW_PARTICLE_COUNT));
-    __publicField(this, "snowForwardSpeeds", new Float32Array(SNOW_PARTICLE_COUNT));
-    __publicField(this, "snowSizes", new Float32Array(SNOW_PARTICLE_COUNT));
-    __publicField(this, "snowTexture");
+    __publicField(this, "precipitation", new Precipitation());
     __publicField(this, "sandstorm");
     __publicField(this, "sandstormPositions", new Float32Array(SANDSTORM_PARTICLE_COUNT * 3));
     __publicField(this, "sandstormSpeeds", new Float32Array(SANDSTORM_PARTICLE_COUNT));
     __publicField(this, "sandstormTexture", this.createSandstormTexture());
-    __publicField(this, "rainRipples", []);
-    __publicField(this, "rainRippleCursor", 0);
-    __publicField(this, "rainRippleAccumulator", 0);
-    __publicField(this, "rainRippleOpacity", 0.42);
-    __publicField(this, "rainRippleTexture", this.createRainRippleTexture());
     __publicField(this, "biome", "city");
     __publicField(this, "stage", 1);
     __publicField(this, "factoryLayoutIndex", -1);
@@ -33973,6 +34342,7 @@ class Environment {
     scene.add(this.jumpGapVisual.root);
     this.tunnel = new RoadTunnel((name) => name === "works" ? this.realFactory.createTunnelPortal() : this.realCity.createTunnelPortal(name), this.realCity.shadowProxy);
     scene.add(this.tunnel.root);
+    groundWeatherUniforms.uAtShelter.value = tunnelUniforms.uAtTunnel.value;
     this.resetRoadRoute();
     scene.fog = new THREE.Fog(15855336, 24, 105);
     const roadRowCount = this.roadQuadCount + 1;
@@ -34010,9 +34380,6 @@ class Environment {
     this.updateRoadDeck();
     this.createRoadsideField();
     this.stars = this.createStars();
-    this.rain = this.createRain();
-    this.snowTexture = this.createSnowTexture();
-    this.snow = this.createSnow();
     this.sandstorm = this.createSandstorm();
     this.farSilhouettes.build(this.biome, this.stage, this.getCoastSeaSide());
     this.updateFarTerrainMask();
@@ -34025,11 +34392,10 @@ class Environment {
       this.farTerrain.mesh,
       this.contactShadows.mesh,
       this.stars,
-      this.rain,
-      this.snow,
+      this.precipitation.rain,
+      this.precipitation.snow,
       this.sandstorm
     );
-    this.createRainRipples();
     this.setWeather("clear");
   }
   resetRoadRoute() {
@@ -35704,19 +36070,6 @@ class Environment {
     texture.colorSpace = THREE.SRGBColorSpace;
     return texture;
   }
-  createRain() {
-    for (let index = 0; index < RAIN_STREAK_COUNT; index++) this.resetRainStreak(index, false);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(this.rainPositions, 3));
-    const material = new THREE.LineBasicMaterial({
-      color: 8828096,
-      transparent: true,
-      opacity: 0.56,
-      depthWrite: false,
-      blending: THREE.NormalBlending
-    });
-    return new THREE.LineSegments(geometry, keepOutOfTunnel(material));
-  }
   createSandstormTexture() {
     const canvas = document.createElement("canvas");
     canvas.width = 64;
@@ -35759,185 +36112,6 @@ class Environment {
     const particles = new THREE.Points(geometry, keepOutOfTunnel(material));
     particles.frustumCulled = false;
     return particles;
-  }
-  resetRainStreak(index, fromTop) {
-    const offset = index * 6;
-    const x = (Math.random() - 0.5) * 24;
-    const y = fromTop ? 13 + Math.random() * 7 : Math.random() * 20;
-    const z = -48 + Math.random() * 54;
-    const length = 0.2 + Math.random() * 0.32;
-    this.rainPositions[offset] = x;
-    this.rainPositions[offset + 1] = y;
-    this.rainPositions[offset + 2] = z;
-    this.rainPositions[offset + 3] = x + length * 0.08;
-    this.rainPositions[offset + 4] = y - length;
-    this.rainPositions[offset + 5] = z + length * 0.34;
-  }
-  createSnowTexture() {
-    const canvas = document.createElement("canvas");
-    canvas.width = 64;
-    canvas.height = 64;
-    const context = canvas.getContext("2d");
-    if (context) {
-      const glow = context.createRadialGradient(32, 32, 2, 32, 32, 30);
-      glow.addColorStop(0, "rgba(255,255,255,1)");
-      glow.addColorStop(0.25, "rgba(255,255,255,0.92)");
-      glow.addColorStop(1, "rgba(255,255,255,0)");
-      context.fillStyle = glow;
-      context.fillRect(0, 0, 64, 64);
-      context.lineCap = "round";
-      context.translate(32, 32);
-      for (const [strokeStyle, lineWidth] of [
-        ["rgba(91,119,130,0.72)", 6],
-        ["rgba(255,255,255,0.98)", 2.7]
-      ]) {
-        context.strokeStyle = strokeStyle;
-        context.lineWidth = lineWidth;
-        context.save();
-        for (let arm = 0; arm < 6; arm++) {
-          context.rotate(Math.PI / 3);
-          context.beginPath();
-          context.moveTo(0, 0);
-          context.lineTo(0, 24);
-          context.moveTo(0, 14);
-          context.lineTo(-5, 19);
-          context.moveTo(0, 14);
-          context.lineTo(5, 19);
-          context.stroke();
-        }
-        context.restore();
-      }
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
-  }
-  createSnow() {
-    for (let index = 0; index < SNOW_PARTICLE_COUNT; index++) this.resetSnowParticle(index, false);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(this.snowPositions, 3));
-    geometry.setAttribute("snowRotation", new THREE.BufferAttribute(this.snowRotations, 1));
-    geometry.setAttribute("snowSize", new THREE.BufferAttribute(this.snowSizes, 1));
-    const material = new THREE.ShaderMaterial({
-      uniforms: { snowMap: { value: this.snowTexture } },
-      vertexShader: `
-                attribute float snowRotation;
-                attribute float snowSize;
-                varying float vRotation;
-                void main() {
-                    vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
-                    gl_Position = projectionMatrix * viewPosition;
-                    gl_PointSize = snowSize * (340.0 / max(1.0, -viewPosition.z));
-                    vRotation = snowRotation;
-                }
-            `,
-      fragmentShader: `
-                uniform sampler2D snowMap;
-                varying float vRotation;
-                void main() {
-                    vec2 centered = gl_PointCoord - 0.5;
-                    float sine = sin(vRotation);
-                    float cosine = cos(vRotation);
-                    vec2 uv = mat2(cosine, -sine, sine, cosine) * centered + 0.5;
-                    float alpha = texture2D(snowMap, uv).a;
-                    if (alpha < 0.025) discard;
-                    gl_FragColor = vec4(1.0, 1.0, 1.0, alpha * 0.9);
-                }
-            `,
-      transparent: true,
-      depthWrite: false
-    });
-    return new THREE.Points(geometry, material);
-  }
-  resetSnowParticle(index, fromTop) {
-    const offset = index * 3;
-    this.snowPositions[offset] = (Math.random() - 0.5) * 24;
-    this.snowPositions[offset + 1] = fromTop ? 2 + Math.random() * 17 : Math.random() * 19;
-    this.snowPositions[offset + 2] = fromTop ? -52 - Math.random() * 12 : -50 + Math.random() * 55;
-    const direction = Math.random() < 0.5 ? -1 : 1;
-    this.snowRotations[index] = Math.random() * Math.PI * 2;
-    this.snowRotationSpeeds[index] = direction * (0.65 + Math.random() * 1.9);
-    this.snowDriftSpeeds[index] = direction * (0.08 + Math.random() * 0.42);
-    this.snowFallSpeeds[index] = 0.55 + Math.random() * 0.75;
-    this.snowForwardSpeeds[index] = 2.5 + Math.random() * 1.8;
-    this.snowSizes[index] = 0.38 + Math.random() * 0.3;
-  }
-  createRainRippleTexture() {
-    const size = 128;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const context = canvas.getContext("2d");
-    if (context) {
-      const image = context.createImageData(size, size);
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          const dx = (x + 0.5 - size / 2) / size;
-          const dy = (y + 0.5 - size / 2) / size;
-          const radius = Math.sqrt(dx * dx + dy * dy);
-          const inner = Math.exp(-Math.pow((radius - 0.245) / 0.028, 2));
-          const outer = Math.exp(-Math.pow((radius - 0.43) / 0.034, 2));
-          const alpha = Math.min(1, inner * 0.58 + outer * 0.46);
-          const offset = (y * size + x) * 4;
-          image.data[offset] = 255;
-          image.data[offset + 1] = 255;
-          image.data[offset + 2] = 255;
-          image.data[offset + 3] = Math.round(alpha * 255);
-        }
-      }
-      context.putImageData(image, 0, 0);
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.generateMipmaps = false;
-    return texture;
-  }
-  createRainRipples() {
-    for (let index = 0; index < RAIN_RIPPLE_COUNT; index++) {
-      const group = new THREE.Group();
-      const material = new THREE.MeshBasicMaterial({
-        color: 8227471,
-        map: this.rainRippleTexture,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -4,
-        polygonOffsetUnits: -4,
-        blending: THREE.NormalBlending,
-        side: THREE.DoubleSide,
-        toneMapped: false
-      });
-      const ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
-      ring.renderOrder = 3;
-      ring.rotation.x = -Math.PI / 2;
-      group.add(ring);
-      group.position.y = RAIN_RIPPLE_SURFACE_LIFT;
-      group.visible = false;
-      this.scene.add(group);
-      this.rainRipples.push({ group, material, lateral: 0, life: 0, maxLife: 0.8 });
-    }
-  }
-  spawnRainRipple() {
-    const ripple = this.rainRipples[this.rainRippleCursor];
-    this.rainRippleCursor = (this.rainRippleCursor + 1) % this.rainRipples.length;
-    const onRoad = Math.random() < 0.62;
-    const side = Math.random() < 0.5 ? -1 : 1;
-    ripple.lateral = onRoad ? (Math.random() - 0.5) * (this.roadWidth - 0.45) : side * (this.roadWidth / 2 + 0.45 + Math.random() * 3.2);
-    ripple.group.position.z = -31 + Math.random() * 37;
-    const sample = this.distance - ripple.group.position.z;
-    if (this.jumpGap && sample >= this.jumpGap.start && sample <= this.jumpGap.end) {
-      ripple.life = 0;
-      ripple.group.visible = false;
-      return;
-    }
-    ripple.group.position.x = this.getRoadOffset(ripple.group.position.z) + ripple.lateral;
-    ripple.group.scale.setScalar(0.35);
-    ripple.group.visible = true;
-    ripple.life = 0.68 + Math.random() * 0.2;
-    ripple.maxLife = ripple.life;
   }
   setStageTheme(theme) {
     this.theme = theme;
@@ -36069,9 +36243,6 @@ class Environment {
     }
     const starsMaterial = this.stars.material;
     starsMaterial.uniforms.opacity.value = night ? 0.86 : 0;
-    const rippleColor = factory ? night ? 11060157 : 12956576 : desert ? 10841430 : abandonedCity ? night ? 9875120 : 6715506 : coast ? theme === "sunset" ? 15781810 : 12376792 : night ? 12048093 : 8227471;
-    for (const ripple of this.rainRipples) ripple.material.color.setHex(rippleColor);
-    this.rainRippleOpacity = desert ? 0 : factory ? night ? 0.46 : 0.38 : abandonedCity ? night ? 0.44 : 0.3 : coast ? theme === "sunset" ? 0.45 : 0.42 : night ? 0.5 : 0.34;
     this.setWeather(this.currentWeather);
   }
   setWeather(weather) {
@@ -36163,11 +36334,14 @@ class Environment {
     this.gapHazeColor.value.set(profile.background).multiplyScalar(this.theme === "night" ? 0.72 : 0.42);
     this.gapVoidMaterial.color.copy(this.gapHazeColor.value);
     this.coastKit.setSkyHorizon(profile.background);
-    this.rain.visible = weather === "rain";
-    this.splashes.visible = this.realistic && weather === "rain";
+    const night = this.theme === "night";
+    this.precipitation.setLook({ weather, sky: profile.background, night, litStreet: this.litStreet });
+    this.splashes.visible = weather === "rain";
     updateRain(this.weatherElapsed, this.splashes.visible);
-    this.splashes.material.uniforms.uSky.value.setHex(profile.background).multiplyScalar(this.litStreet ? 0.5 : 0.4);
-    this.snow.visible = weather === "snow";
+    this.splashes.material.uniforms.uSky.value.setHex(profile.background).multiplyScalar(this.litStreet ? 0.5 : night && !this.realistic ? 1.6 : 0.4);
+    groundWeatherUniforms.uAtSnow.value.set(weather === "snow" ? 1 : 0, !night ? 1 : this.realistic ? 0.9 : 0.32);
+    groundWeatherUniforms.uAtSoak.value = weather === "rain" && !this.realistic ? 1 : 0;
+    groundWeatherUniforms.uAtSheen.value.setHex(weather !== "snow" ? profile.background : night ? 4871775 : 12173510);
     this.sandstorm.visible = weather === "sandstorm";
     if (this.biome === "coast") this.coastKit.getSunDirection(this.skyBodyDirection);
     else getSkyBodyDirection(this.biome, this.theme, this.skyBodyDirection);
@@ -36184,19 +36358,9 @@ class Environment {
     this.farTerrain.setLook(this.biome, this.theme, weather);
     this.contactShadows.setLook(this.biome, this.theme, weather);
     this.stars.visible = this.theme === "night" && weather === "clear";
-    const rainMaterial = this.rain.material;
-    rainMaterial.color.setHex(factory ? this.theme === "night" ? 9550002 : 11902860 : abandonedCity ? this.theme === "night" ? 10006450 : 8887191 : coast ? this.theme === "sunset" ? 14205102 : 11061454 : this.theme === "night" ? 11066341 : 8829637);
-    rainMaterial.opacity = 0.56;
     const sandstormMaterial = this.sandstorm.material;
     sandstormMaterial.color.setHex(this.theme === "night" ? 12151889 : 14785127);
     sandstormMaterial.opacity = this.theme === "night" ? 0.1 : 0.13;
-    if (weather !== "rain" || this.realistic) {
-      this.rainRippleAccumulator = 0;
-      for (const ripple of this.rainRipples) {
-        ripple.life = 0;
-        ripple.group.visible = false;
-      }
-    }
   }
   update(delta, speed, boosted = false) {
     var _a, _b;
@@ -36269,59 +36433,8 @@ class Environment {
       const starsMaterial = this.stars.material;
       starsMaterial.uniforms.time.value = this.weatherElapsed;
     }
-    if (this.rain.visible) {
-      for (let index = 0; index < RAIN_STREAK_COUNT; index++) {
-        const offset = index * 6;
-        const fall = delta * (28 + speed * 0.15);
-        const travel = delta * (6 + speed * 0.68);
-        this.rainPositions[offset + 1] -= fall;
-        this.rainPositions[offset + 4] -= fall;
-        this.rainPositions[offset + 2] += travel;
-        this.rainPositions[offset + 5] += travel;
-        if (this.rainPositions[offset + 4] < -0.5 || this.rainPositions[offset + 2] > 6.5) this.resetRainStreak(index, true);
-      }
-      this.rain.geometry.getAttribute("position").needsUpdate = true;
-      if (this.splashes.visible) updateRain(this.weatherElapsed, true);
-      else this.rainRippleAccumulator += delta * RAIN_RIPPLE_RATE;
-      while (this.rainRippleAccumulator >= 1) {
-        this.spawnRainRipple();
-        this.rainRippleAccumulator -= 1;
-      }
-      for (const ripple of this.rainRipples) {
-        if (ripple.life <= 0) continue;
-        ripple.life -= delta;
-        ripple.group.position.z += speed * delta;
-        const rippleSample = this.distance - ripple.group.position.z;
-        if (this.jumpGap && rippleSample >= this.jumpGap.start && rippleSample <= this.jumpGap.end) {
-          ripple.life = 0;
-          ripple.group.visible = false;
-          continue;
-        }
-        ripple.group.position.x = this.getRoadOffset(ripple.group.position.z) + ripple.lateral;
-        ripple.group.position.y = this.getRoadElevation(ripple.group.position.z) + RAIN_RIPPLE_SURFACE_LIFT;
-        ripple.group.rotation.y = -this.getRoadHeading(ripple.group.position.z);
-        const progress = 1 - Math.max(0, ripple.life) / ripple.maxLife;
-        ripple.group.scale.setScalar(0.24 + progress * 1.38);
-        const appearance = Math.min(1, progress / 0.12);
-        const fade = Math.pow(1 - progress, 2.2);
-        ripple.material.opacity = appearance * fade * this.rainRippleOpacity;
-        if (ripple.life <= 0 || ripple.group.position.z > 9) ripple.group.visible = false;
-      }
-    }
-    if (this.snow.visible) {
-      for (let index = 0; index < SNOW_PARTICLE_COUNT; index++) {
-        const offset = index * 3;
-        const depth = THREE.MathUtils.clamp((this.snowPositions[offset + 2] + 52) / 58, 0, 1);
-        this.snowPositions[offset] += delta * (this.snowDriftSpeeds[index] + Math.sin(this.weatherElapsed * (0.8 + depth) + index) * 0.16);
-        this.snowPositions[offset + 1] -= delta * (this.snowFallSpeeds[index] + depth * 1.15 + speed * 8e-3);
-        this.snowPositions[offset + 2] += delta * (this.snowForwardSpeeds[index] + speed * 0.52);
-        this.snowRotations[index] += this.snowRotationSpeeds[index] * delta;
-        if (this.snowPositions[offset + 1] < -0.5 || this.snowPositions[offset + 2] > 6.2) this.resetSnowParticle(index, true);
-      }
-      this.snow.geometry.getAttribute("position").needsUpdate = true;
-      this.snow.geometry.getAttribute("snowRotation").needsUpdate = true;
-      this.snow.geometry.getAttribute("snowSize").needsUpdate = true;
-    }
+    this.precipitation.update(delta, this.weatherElapsed, speed);
+    if (this.splashes.visible) updateRain(this.weatherElapsed, true);
     if (this.sandstorm.visible) {
       for (let index = 0; index < SANDSTORM_PARTICLE_COUNT; index++) {
         const offset = index * 3;
@@ -36420,16 +36533,9 @@ class Environment {
     this.citySkyline.dispose();
     this.farTerrain.dispose();
     this.contactShadows.dispose();
-    this.rain.material.dispose();
-    this.snow.material.dispose();
+    this.precipitation.dispose();
     this.sandstorm.material.dispose();
-    this.disposeObject(this.rain);
-    this.disposeObject(this.snow);
     this.disposeObject(this.sandstorm);
-    for (const ripple of this.rainRipples) {
-      ripple.material.dispose();
-      this.disposeObject(ripple.group);
-    }
     this.bodyMaterial.dispose();
     this.sidewalkMaterial.dispose();
     this.darkMaterial.dispose();
@@ -36455,9 +36561,7 @@ class Environment {
     this.gapDesertMaterial.dispose();
     this.gapDesertBandMaterial.dispose();
     this.jumpGapWallTexture.dispose();
-    this.snowTexture.dispose();
     this.sandstormTexture.dispose();
-    this.rainRippleTexture.dispose();
     this.streetLightPoolTexture.dispose();
     this.factoryKit.dispose();
     this.desertKit.dispose();
@@ -36564,6 +36668,216 @@ class ImpactBlur {
   }
   clear() {
     this.blows = [];
+    this.pass.enabled = false;
+  }
+  dispose() {
+    this.pass.dispose();
+  }
+}
+const BEADS = 64;
+const RATE = 2.7;
+const COPY = {
+  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }",
+  fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main() { gl_FragColor = vec4( texture2D( tDiffuse, vUv ).rgb, 1.0 ); }"
+};
+const BEAD = {
+  vertexShader: (
+    /* glsl */
+    `
+        // Middle, radius, strength; then the way it runs, how far that draws it out, a seed.
+        attribute vec4 aBead;
+        attribute vec4 aRun;
+        uniform float aspect;
+        varying vec2 vAt;
+        varying vec2 vMiddle;
+        varying vec2 vReach;
+        varying float vStrength;
+        varying float vSeed;
+        varying vec2 vWay;
+        void main() {
+            vec2 way = aRun.xy;
+            vec2 across = vec2( - way.y, way.x );
+            vAt = position.xy * 2.4;
+            vec2 off = across * vAt.x * aBead.z * ( 1.0 - 0.16 * aRun.z ) + way * vAt.y * aBead.z * ( 1.0 + 0.7 * aRun.z );
+            vec2 at = aBead.xy + off;
+            vWay = way;
+            vMiddle = vec2( aBead.x / aspect, aBead.y ) + 0.5;
+            vReach = vec2( aBead.z / aspect, aBead.z );
+            vStrength = aBead.w;
+            vSeed = aRun.w;
+            gl_Position = vec4( at.x / aspect * 2.0, at.y * 2.0, 0.0, 1.0 );
+        }
+    `
+  ),
+  fragmentShader: (
+    /* glsl */
+    `
+        uniform sampler2D tDiffuse;
+        varying vec2 vAt;
+        varying vec2 vMiddle;
+        varying vec2 vReach;
+        varying float vStrength;
+        varying float vSeed;
+        varying vec2 vWay;
+        void main() {
+            float turn = atan( vAt.y, vAt.x + 0.00001 );
+            float edge = 0.88 + 0.075 * sin( turn * 2.0 + vSeed ) + 0.045 * sin( turn * 3.0 + vSeed * 2.7 );
+            float far = length( vAt ) / edge;
+            float inside = 1.0 - smoothstep( 0.86, 1.0, far );
+            if ( inside <= 0.0 ) discard;
+            // Upright again, whichever way it runs.
+            vec2 local = vec2( - vWay.y, vWay.x ) * vAt.x + vWay * vAt.y;
+            // A bead is a tiny wide lens: it holds the scene upside down, squeezed at its rim.
+            float bulge = 1.6 + 5.2 * far * far;
+            vec2 seen = vMiddle - local * vReach * bulge * vec2( 1.0, 1.35 );
+            vec3 color = texture2D( tDiffuse, clamp( seen, vec2( 0.004 ), vec2( 0.996 ) ) ).rgb;
+            // Light bends away from the rim, most of all on the side towards the sky.
+            float rim = smoothstep( 0.45, 1.0, far );
+            color *= 1.0 - rim * ( 0.42 + 0.24 * local.y );
+            color = color * 1.06 + 0.02;
+            vec2 spark = local - vec2( - 0.3, 0.42 );
+            color += ( vec3( 0.4 ) + 0.4 * color ) * smoothstep( 0.26, 0.05, length( spark * vec2( 1.0, 1.5 ) ) );
+            gl_FragColor = vec4( color, inside * vStrength );
+        }
+    `
+  )
+};
+class LensPass extends Pass {
+  constructor() {
+    super();
+    __publicField(this, "uniforms", { tDiffuse: { value: null }, aspect: { value: 1 } });
+    __publicField(this, "bead", new THREE.InstancedBufferAttribute(new Float32Array(BEADS * 4), 4));
+    __publicField(this, "run", new THREE.InstancedBufferAttribute(new Float32Array(BEADS * 4), 4));
+    __publicField(this, "geometry", new THREE.InstancedBufferGeometry());
+    __publicField(this, "scene", new THREE.Scene());
+    __publicField(this, "camera", new THREE.Camera());
+    __publicField(this, "copy", new THREE.ShaderMaterial({ name: "AFTERTRACELensCopy", uniforms: this.uniforms, ...COPY, depthTest: false, depthWrite: false }));
+    __publicField(this, "material", new THREE.ShaderMaterial({ name: "AFTERTRACELensBeads", uniforms: this.uniforms, ...BEAD, side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false }));
+    __publicField(this, "plane", new THREE.PlaneGeometry(2, 2));
+    this.enabled = false;
+    const picture = new THREE.Mesh(this.plane, this.copy);
+    const unit = new THREE.PlaneGeometry(1, 1);
+    this.geometry.index = unit.index;
+    this.geometry.setAttribute("position", unit.getAttribute("position"));
+    this.bead.setUsage(THREE.DynamicDrawUsage);
+    this.run.setUsage(THREE.DynamicDrawUsage);
+    this.geometry.setAttribute("aBead", this.bead);
+    this.geometry.setAttribute("aRun", this.run);
+    this.geometry.instanceCount = 1;
+    unit.dispose();
+    const beads = new THREE.Mesh(this.geometry, this.material);
+    beads.renderOrder = 1;
+    picture.frustumCulled = beads.frustumCulled = false;
+    this.scene.add(picture, beads);
+  }
+  render(renderer, writeBuffer, readBuffer) {
+    this.uniforms.tDiffuse.value = readBuffer.texture;
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
+    renderer.render(this.scene, this.camera);
+  }
+  dispose() {
+    this.plane.dispose();
+    this.geometry.dispose();
+    this.copy.dispose();
+    this.material.dispose();
+  }
+}
+class LensDrops {
+  constructor() {
+    __publicField(this, "pass", new LensPass());
+    // The player's own switch.
+    __publicField(this, "allowed", true);
+    __publicField(this, "beads", []);
+    __publicField(this, "due", 0);
+  }
+  update({ delta, raining, sheltered, speed, aspect }) {
+    if (!this.allowed) {
+      if (this.beads.length > 0) this.clear();
+      return;
+    }
+    if (raining && sheltered < 0.05) {
+      this.due += delta * RATE * (0.45 + 0.55 * Math.min(1, speed / 80));
+      while (this.due >= 1) {
+        this.due -= 0.6 + Math.random() * 0.8;
+        this.land(aspect);
+      }
+    }
+    if (this.beads.length === 0) {
+      this.pass.enabled = false;
+      return;
+    }
+    const drying = raining && sheltered < 0.05 ? 1 : 1.8;
+    const wind = Math.min(1.5, speed / 80);
+    const shed2 = [];
+    for (const bead of this.beads) {
+      bead.age += delta * drying;
+      bead.holds -= delta;
+      if (bead.holds > 0) continue;
+      const reach = Math.max(0.05, Math.hypot(bead.x, bead.y));
+      const catches = Math.max(0, Math.sin(bead.age * 5.3 + bead.seed) * 0.5 + Math.sin(bead.age * 11.7 + bead.seed * 3) * 0.32 + 0.3);
+      const pull = (0.05 + 0.24 * wind) * catches * Math.min(1.4, bead.radius / 0.02);
+      bead.vx = THREE.MathUtils.damp(bead.vx, bead.x / reach * pull, 9, delta);
+      bead.vy = THREE.MathUtils.damp(bead.vy, bead.y / reach * pull * 0.75 - pull * 0.4, 9, delta);
+      bead.x += bead.vx * delta;
+      bead.y += bead.vy * delta;
+      bead.sheds -= Math.hypot(bead.vx, bead.vy) * delta;
+      if (bead.sheds < 0) {
+        bead.sheds = 0.022 + Math.random() * 0.03;
+        const radius = bead.radius * (0.16 + Math.random() * 0.16);
+        bead.radius *= 0.985;
+        shed2.push(this.create(bead.x - bead.vx * 0.05 + (Math.random() - 0.5) * bead.radius * 0.6, bead.y - bead.vy * 0.05, radius, 1 + Math.random() * 1.4));
+      }
+    }
+    this.beads = this.beads.filter((bead) => bead.age < bead.life && Math.abs(bead.x) < aspect / 2 + 0.05 && Math.abs(bead.y) < 0.55);
+    this.beads.push(...shed2.slice(0, Math.max(0, BEADS - this.beads.length)));
+    this.write(aspect);
+  }
+  create(x, y, radius, life, holds = Infinity) {
+    return { x, y, radius, vx: 0, vy: 0, age: 0, life, holds, sheds: 0.03, seed: Math.random() * 6.28 };
+  }
+  // Round the edges, seldom further in, and never over the road ahead or the car.
+  land(aspect) {
+    if (this.beads.length >= BEADS - 8) return;
+    const half = aspect / 2;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const across = Math.random() * 2 - 1;
+      const up = Math.random() * 2 - 1;
+      const out = Math.max(Math.abs(across), Math.abs(up) * 0.96);
+      if (Math.random() > THREE.MathUtils.smoothstep(out, 0.52, 0.98)) continue;
+      if (up < 0.24 && Math.abs(across) < 0.78) continue;
+      const large = Math.random() ** 1.35 * (0.4 + 0.6 * THREE.MathUtils.smoothstep(out, 0.7, 1));
+      const scale = Math.min(1, 0.42 + 0.36 * aspect);
+      const radius = (0.01 + 0.042 * large) * scale;
+      const x = across * half;
+      const y = up * 0.5;
+      this.beads.push(this.create(x, y, radius, 2.6 + Math.random() * 2.6 + large * 2, large > 0.22 ? 0.5 + Math.random() * 2.2 : Infinity));
+      for (let speck = Math.floor(Math.random() * 3 + large * 5); speck > 0; speck--) {
+        const turn2 = Math.random() * 6.28;
+        const far = radius * (1.5 + Math.random() * 2.4);
+        this.beads.push(this.create(x + Math.cos(turn2) * far, y + Math.sin(turn2) * far, (25e-4 + Math.random() * 6e-3) * scale, 1.2 + Math.random() * 2));
+      }
+      return;
+    }
+  }
+  write(aspect) {
+    const { bead: at, run, geometry, uniforms } = this.pass;
+    for (let index = 0; index < this.beads.length; index++) {
+      const bead = this.beads[index];
+      const pace = Math.hypot(bead.vx, bead.vy);
+      const landed = Math.min(1, bead.age / 0.09);
+      const left = Math.min(1, (bead.life - bead.age) / 0.9);
+      at.setXYZW(index, bead.x, bead.y, bead.radius * (0.72 + 0.28 * landed) * (0.55 + 0.45 * left), landed * Math.min(1, left * 1.6) * 0.94);
+      const running = pace > 4e-3;
+      run.setXYZW(index, running ? bead.vx / pace : 0, running ? bead.vy / pace : -1, Math.min(1, pace * 5 + 0.12), bead.seed);
+    }
+    geometry.instanceCount = Math.max(1, this.beads.length);
+    at.needsUpdate = run.needsUpdate = true;
+    uniforms.aspect.value = aspect;
+    this.pass.enabled = this.beads.length > 0;
+  }
+  clear() {
+    this.beads = [];
+    this.due = 0;
     this.pass.enabled = false;
   }
   dispose() {
@@ -45015,6 +45329,7 @@ class Game {
     __publicField(this, "bloomPass");
     __publicField(this, "speedDistortionPass");
     __publicField(this, "impactBlur", new ImpactBlur());
+    __publicField(this, "lensDrops", new LensDrops());
     __publicField(this, "launchPoint", new THREE.Vector3());
     __publicField(this, "outputPass");
     __publicField(this, "gradePass");
@@ -45516,6 +45831,13 @@ class Game {
         this.container.clientHeight
       );
       this.impactBlur.update(rawDelta, this.currentSpeed * delta, this.camera, this.player.mesh.position);
+      this.lensDrops.update({
+        delta: rawDelta,
+        raining: this.weather === "rain" && (this.status === "running" || this.status === "clearing"),
+        sheltered: tunnelUniforms.uAtTunnel.value.w,
+        speed: this.currentSpeed,
+        aspect: this.camera.aspect
+      });
       this.sunShadow.update(this.distance, this.cameraRoadElevation);
       const car = this.player.mesh;
       const { tunnel } = this.environment;
@@ -45578,6 +45900,8 @@ class Game {
     this.gradePass = new ShaderPass(GRADE_SHADER);
     this.gradePass.enabled = false;
     this.composer.addPass(this.gradePass);
+    this.composer.addPass(this.lensDrops.pass);
+    this.lensDrops.allowed = options.lensDrops ?? true;
     this.frameCamera(container2.clientWidth, container2.clientHeight);
     this.resizeRenderer(container2.clientWidth, container2.clientHeight);
     this.resizeObserver = new ResizeObserver(this.onContainerResize);
@@ -45999,10 +46323,10 @@ class Game {
     if (isCurrent()) await compileScene(renderer, scene, camera, target2);
     if (isCurrent()) {
       const distortion = this.speedDistortionPass.enabled;
-      this.speedDistortionPass.enabled = this.impactBlur.pass.enabled = true;
+      this.speedDistortionPass.enabled = this.impactBlur.pass.enabled = this.lensDrops.pass.enabled = true;
       withEverythingVisible(scene, () => this.renderFrame());
       this.speedDistortionPass.enabled = distortion;
-      this.impactBlur.pass.enabled = false;
+      this.impactBlur.pass.enabled = this.lensDrops.pass.enabled = false;
     }
     warmup == null ? void 0 : warmup.release(isCurrent());
     window.clearTimeout(veilTimer);
@@ -46234,6 +46558,7 @@ class Game {
     this.obstacleManager.reset(false);
     this.itemBursts.clear();
     this.impactBlur.clear();
+    this.lensDrops.clear();
     this.audio.playStageMusic({
       weather: this.weather,
       biome: this.stageDefinition.biome
@@ -46291,12 +46616,16 @@ class Game {
     this.obstacleManager.reset(false);
     this.itemBursts.clear();
     this.impactBlur.clear();
+    this.lensDrops.clear();
     this.audio.hushEngine();
     this.audio.playMenuMusic();
     this.publishSnapshot();
   }
   setAudioSettings(settings) {
     this.audio.setVolumes(settings.sfxVolume, settings.bgmVolume, !platform.isAudioEnabled());
+  }
+  setLensDrops(allowed) {
+    this.lensDrops.allowed = allowed;
   }
   setUpgrades(upgrades) {
     this.upgrades = {
@@ -46525,6 +46854,7 @@ class Game {
     this.bloomPass.dispose();
     this.speedDistortionPass.dispose();
     this.impactBlur.dispose();
+    this.lensDrops.dispose();
     this.outputPass.dispose();
     this.gradePass.dispose();
     (_a = this.environmentTarget) == null ? void 0 : _a.dispose();
@@ -46595,9 +46925,10 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     }
   }), []);
   reactExports.useEffect(() => {
-    var _a;
+    var _a, _b;
     settingsRef.current = settings;
     (_a = gameRef.current) == null ? void 0 : _a.setAudioSettings(settings);
+    (_b = gameRef.current) == null ? void 0 : _b.setLensDrops(settings.lensDrops);
   }, [settings]);
   reactExports.useEffect(() => {
     if (!mountRef.current) return;
@@ -46605,6 +46936,7 @@ const GameEngine = reactExports.forwardRef(function GameEngine2({ onSnapshot, se
     gameRef.current = new Game(mountElement, onSnapshot, {
       sfxVolume: settingsRef.current.sfxVolume,
       bgmVolume: settingsRef.current.bgmVolume,
+      lensDrops: settingsRef.current.lensDrops,
       upgrades: upgradesRef.current,
       ...shipRef.current
     });
@@ -46939,7 +47271,9 @@ function normalizeAudio(value) {
   const settings = value && typeof value === "object" ? value : {};
   return {
     bgmVolume: clampVolume(settings.bgmVolume, DEFAULT_AUDIO_SETTINGS.bgmVolume),
-    sfxVolume: clampVolume(settings.sfxVolume, DEFAULT_AUDIO_SETTINGS.sfxVolume)
+    sfxVolume: clampVolume(settings.sfxVolume, DEFAULT_AUDIO_SETTINGS.sfxVolume),
+    // A save from before the switch existed has it on.
+    lensDrops: settings.lensDrops !== false
   };
 }
 function clampVolume(value, fallback) {
