@@ -12601,7 +12601,7 @@ const flickerNoise = (time, seed) => {
   return THREE.MathUtils.lerp(at(cell), at(cell + 1), blend * blend * (3 - 2 * blend)) * 2 - 1;
 };
 const ramp = (colors) => colors.map((color) => new THREE.Vector3(...color));
-const createFlameMaterial = (noise) => new THREE.ShaderMaterial({
+const createFlameMaterial$1 = (noise) => new THREE.ShaderMaterial({
   uniforms: {
     uNoise: { value: noise },
     uBoundsMin: { value: new THREE.Vector3() },
@@ -12793,7 +12793,7 @@ class JetFlame {
     __publicField(this, "flow");
     __publicField(this, "fineFlow");
     this.index = index;
-    this.mesh = new THREE.Mesh(geometry, createFlameMaterial(noise));
+    this.mesh = new THREE.Mesh(geometry, createFlameMaterial$1(noise));
     this.mesh.name = `thruster_jet_${index}`;
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 4;
@@ -12888,7 +12888,7 @@ class ThrusterJetEffect {
   reset() {
     this.heat = 0;
     this.ignitionTime = 0;
-    for (const flame of this.flames) flame.rest();
+    for (const flame2 of this.flames) flame2.rest();
   }
   update(delta, elapsedTime, visible, sockets, orientation, lateralVelocity, boosted, boostStrength, finishMode, drivePower) {
     const power = THREE.MathUtils.clamp(
@@ -12928,7 +12928,7 @@ class ThrusterJetEffect {
     }
   }
   dispose() {
-    for (const flame of this.flames) flame.dispose();
+    for (const flame2 of this.flames) flame2.dispose();
     this.geometry.dispose();
     this.noiseTexture.dispose();
   }
@@ -12945,7 +12945,7 @@ const SHIP_PAINTS = {
 };
 const PAINT_IDS = Object.keys(SHIP_PAINTS);
 const REVISION = "1.2";
-const HULL = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
+const HULL$1 = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
 const LIGHTS = /* @__PURE__ */ new Set(["emissive_cyan"]);
 const LIGHT_GAIN = 2.6;
 const NEON_GAIN = 1.7;
@@ -13038,7 +13038,7 @@ function wearPaint(root, paint, picture, keepFactory = false) {
     if (!(child instanceof THREE.Mesh)) return;
     for (const material of [child.material].flat()) {
       if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-      const hull = HULL.has(material.name) && material.map;
+      const hull = HULL$1.has(material.name) && material.map;
       const lamp = LIGHTS.has(material.name);
       const reactor = lamp && material.emissiveMap;
       const light = lamp && !reactor;
@@ -20427,7 +20427,7 @@ class UnrealBloomPass extends Pass {
 UnrealBloomPass.BlurDirectionX = new Vector2(1, 0);
 UnrealBloomPass.BlurDirectionY = new Vector2(0, 1);
 function usesRealisticLook(biome, theme) {
-  return biome === "city" && theme !== "sunset" || biome === "factory" && theme === "sunset";
+  return biome === "city" && theme !== "sunset" || biome === "factory" && theme !== "day";
 }
 const SUN_AZIMUTH = THREE.MathUtils.degToRad(146);
 const SUN_ELEVATION = THREE.MathUtils.degToRad(50);
@@ -20437,7 +20437,7 @@ const FACTORY_SUN = towards(THREE.MathUtils.degToRad(102), THREE.MathUtils.degTo
 const FACTORY_DISC = towards(THREE.MathUtils.degToRad(12), THREE.MathUtils.degToRad(9));
 const CITY_SUN = towards(SUN_AZIMUTH, SUN_ELEVATION);
 const SUN_DIRECTION = CITY_SUN.clone();
-const aimSun = (biome) => SUN_DIRECTION.copy(biome === "factory" ? FACTORY_SUN : CITY_SUN);
+const aimSun = (biome, theme) => SUN_DIRECTION.copy(biome === "factory" && theme === "sunset" ? FACTORY_SUN : CITY_SUN);
 const MOON_DIRECTION = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 17), THREE.MathUtils.degToRad(180 + 5));
 const DAY$1 = {
   clear: { sun: 6.4, sunColor: 16768952, ambient: 1.3, wetness: 0, exposure: 0.88, daylight: 1.25, sky: { color: 10274047, intensity: 0.55 } },
@@ -20460,7 +20460,14 @@ const FACTORY_SUNSET = {
   snow: { sun: 1.1, sunColor: 16764840, ambient: 1.4, wetness: 0.35, exposure: 1.06, daylight: 0.7, sky: { color: 12629708, intensity: 0.6 } },
   sandstorm: { sun: 1.4, sunColor: 16758903, ambient: 1.3, wetness: 0, exposure: 0.98, daylight: 0.66, sky: { color: 13150348, intensity: 0.6 } }
 };
-const realisticWeather = (biome, theme, weather) => (biome === "factory" ? FACTORY_SUNSET : theme === "night" ? NIGHT$1 : DAY$1)[weather];
+const FACTORY_NIGHT = {
+  clear: { sun: 0.62, sunColor: 9417944, ambient: 1.15, wetness: 0, exposure: 1.08, daylight: 0.36, sky: { color: 9071718, intensity: 0.6 } },
+  overcast: { sun: 0.2, sunColor: 10728640, ambient: 1.25, wetness: 0.25, exposure: 1.1, daylight: 0.36, sky: { color: 10122339, intensity: 0.64 } },
+  rain: { sun: 0.14, sunColor: 10728640, ambient: 1.25, wetness: 1, exposure: 1.1, daylight: 0.3, sky: { color: 9137764, intensity: 0.56 } },
+  snow: { sun: 0.26, sunColor: 11846864, ambient: 1.25, wetness: 0.45, exposure: 1.06, daylight: 0.4, sky: { color: 10519672, intensity: 0.62 } },
+  sandstorm: { sun: 0.18, sunColor: 11577496, ambient: 1.2, wetness: 0, exposure: 1.08, daylight: 0.32, sky: { color: 10517084, intensity: 0.6 } }
+};
+const realisticWeather = (biome, theme, weather) => (biome === "factory" ? theme === "night" ? FACTORY_NIGHT : FACTORY_SUNSET : theme === "night" ? NIGHT$1 : DAY$1)[weather];
 const SAMPLES = 33;
 const START_Z = 6;
 const STEP = 4;
@@ -21333,6 +21340,8 @@ const nightUniforms = {
   // Lamps shot down, a bit each, left and right (see lampBit).
   uAtLampOut: { value: new THREE.Vector2() },
   uAtLampLight: { value: new THREE.Color() },
+  // What lines the road after dark: 0 shop fronts, 1 a works at full output.
+  uAtWorks: { value: 0 },
   // Headlights: world position of the source and the tangent of the car's heading.
   uAtBeam: { value: new THREE.Vector4() },
   uAtBeamLight: { value: new THREE.Color() }
@@ -21348,9 +21357,14 @@ function setLampOut(row, side, out) {
 }
 const LAMP_COLOR = 16763800;
 const LAMP_INTENSITY = 135;
-function setNight(night) {
+const WORKS_LAMP_COLOR = 16756838;
+const WORKS_LAMP_INTENSITY = 210;
+const lampTone = { value: new THREE.Color(LAMP_COLOR) };
+function setNight(night, works = false) {
   nightUniforms.uAtNight.value = night ? 1 : 0;
-  nightUniforms.uAtLampLight.value.setHex(LAMP_COLOR).multiplyScalar(LAMP_INTENSITY);
+  nightUniforms.uAtWorks.value = night && works ? 1 : 0;
+  lampTone.value.setHex(works ? WORKS_LAMP_COLOR : LAMP_COLOR);
+  nightUniforms.uAtLampLight.value.copy(lampTone.value).multiplyScalar(works ? WORKS_LAMP_INTENSITY : LAMP_INTENSITY);
   nightUniforms.uAtBeamLight.value.setHex(15003391).multiplyScalar(4.5);
 }
 const NIGHT_HASH_GLSL = (
@@ -21382,6 +21396,7 @@ uniform float uAtNight;
 uniform float uAtLampZ;
 uniform ivec2 uAtLampOut;
 uniform vec3 uAtLampLight;
+uniform float uAtWorks;
 uniform vec4 uAtBeam;
 uniform vec3 uAtBeamLight;
 ${ROUTE_VERTEX_GLSL}
@@ -21489,8 +21504,23 @@ if ( uAtNight * uAtWet > 0.0 && atSkyIn > 0.02 ) {
     // One shop in five or so shines in a colour of its own; neighbours melt together.
     float atMelt = smoothstep( 0.2, 0.8, fract( atAlong ) );
     vec3 atTone = mix( atShopTone( vec2( atBay, atSide ) ), atShopTone( vec2( mod( atBay + 1.0, 640.0 ), atSide ) ), atMelt );
-    atGlow += ( atTone * atShop * 1.9
+    if ( uAtWorks < 0.5 ) atGlow += ( atTone * atShop * 1.9
         + vec3( 1.0, 0.76, 0.5 ) * atRoom * 0.45 ) * exp( - atAcross * 0.028 );
+    else {
+        // Work lights on tall steel stand in wet concrete as long upright streaks, each in the
+        // colour of its lamp, thinner the smoother the water.
+        for ( int i = 0; i < 2; i ++ ) {
+            float atSlot = ( atAlong + 0.5 * float( i ) ) * 1.6;
+            float atId = mod( floor( atSlot ), 1024.0 );
+            vec2 atDice = vec2( atRandom( vec2( atId, 3.0 + atSide + 7.0 * float( i ) ) ), atRandom( vec2( atId, 13.0 + atSide + 7.0 * float( i ) ) ) );
+            float atThin = 0.07 + 0.3 * atBlur;
+            float atLine = ( fract( atSlot ) - 0.3 - 0.4 * atDice.x ) / atThin;
+            float atTall = 2.5 + 15.0 * atDice.y;
+            float atReachUp = smoothstep( - atBlur, atBlur + 1.0, atHeight - 0.6 ) * ( 1.0 - smoothstep( atTall * 0.6, atTall + 3.0, atHeight ) );
+            vec3 atHue = atDice.x < 0.52 ? vec3( 1.0, 0.6, 0.24 ) : atDice.x < 0.86 ? vec3( 0.8, 1.0, 0.92 ) : vec3( 1.0, 0.22, 0.06 );
+            atGlow += atHue * step( 0.25, atDice.y ) * exp( - atLine * atLine ) * atReachUp * 1.15 * exp( - atAcross * 0.03 );
+        }
+    }
     reflectedLight.directSpecular += atGlow * atSkyIn * atMirror * ( 0.35 + 0.65 * atPuddle ) * uAtWet;
 }
 `
@@ -21558,7 +21588,7 @@ function createLampHalos() {
       ...nightUniforms,
       uAtRouteDistance: routeUniforms.uAtRouteDistance,
       uAtRoad: routeUniforms.uAtRoad,
-      uColor: { value: new THREE.Color(LAMP_COLOR) },
+      uColor: lampTone,
       // Glare, lit air, reach of the haze.
       uHalo: { value: new THREE.Vector3(1, 0.1, 90) },
       uAtGap: routeUniforms.uAtGap,
@@ -27207,9 +27237,9 @@ class FactoryEnvironmentKit {
     group.add(broken);
     destructibles.push(broken);
     if (layoutVariant === 2 && row === 20 && side === -1) {
-      const robot = this.createFallenRobot(side);
-      group.add(robot);
-      destructibles.push(robot);
+      const robot2 = this.createFallenRobot(side);
+      group.add(robot2);
+      destructibles.push(robot2);
     }
   }
   createCraneLandmark(group, side) {
@@ -27511,19 +27541,19 @@ class FactoryEnvironmentKit {
     return fence2;
   }
   createFallenRobot(side) {
-    const robot = new THREE.Group();
-    robot.name = "fallen_security_robot";
-    this.addBox(robot, 1.4, 0.48, 0.9, this.darkSteel, side * 9.1, 0.44, 1.65).rotation.z = side * 0.28;
-    this.addBox(robot, 0.72, 0.4, 0.66, this.shell, side * 8.45, 0.38, 1.35).rotation.z = side * -0.18;
+    const robot2 = new THREE.Group();
+    robot2.name = "fallen_security_robot";
+    this.addBox(robot2, 1.4, 0.48, 0.9, this.darkSteel, side * 9.1, 0.44, 1.65).rotation.z = side * 0.28;
+    this.addBox(robot2, 0.72, 0.4, 0.66, this.shell, side * 8.45, 0.38, 1.35).rotation.z = side * -0.18;
     for (const [x, z, rotation] of [[8.25, 2.05, -0.45], [9.75, 1.15, 0.52]]) {
-      const limb = this.addBox(robot, 1.25, 0.2, 0.24, this.steel, side * x, 0.24, z);
+      const limb = this.addBox(robot2, 1.25, 0.2, 0.24, this.steel, side * x, 0.24, z);
       limb.rotation.y = side * rotation;
-      this.addCylinder(robot, 0.18, 0.2, this.fadedYellow, side * (x + 0.3), 0.25, z, "y", 10);
+      this.addCylinder(robot2, 0.18, 0.2, this.fadedYellow, side * (x + 0.3), 0.25, z, "y", 10);
     }
-    this.addBox(robot, 0.3, 0.08, 0.16, this.warning, side * 8.38, 0.48, 1.02);
-    robot.userData.destructible = true;
-    robot.userData.destroyed = false;
-    return robot;
+    this.addBox(robot2, 0.3, 0.08, 0.16, this.warning, side * 8.38, 0.48, 1.02);
+    robot2.userData.destructible = true;
+    robot2.userData.destroyed = false;
+    return robot2;
   }
   addInstancedBoxes(group, transforms, material) {
     if (transforms.length === 0) return;
@@ -28902,7 +28932,19 @@ class SkyDome {
     const lookValues = resolveSkyLook(biome, theme, weather, this.look);
     if (this.realistic) {
       lookValues.clouds = 0;
-      if (weather === "clear" && lookValues.moon) {
+      if (weather === "clear" && lookValues.moon && biome === "factory") {
+        lookValues.zenith = 278610;
+        lookValues.mid = 5847590;
+        lookValues.midHeight = 7;
+        lookValues.power = 0.4;
+        lookValues.glow = 0.08;
+        lookValues.glowPower = 160;
+        lookValues.aureole = 0.02;
+        lookValues.disc = 0.92;
+        lookValues.discRadius = 1.05;
+      } else if (weather === "sandstorm" && lookValues.moon && biome === "factory") {
+        lookValues.disc = 0;
+      } else if (weather === "clear" && lookValues.moon) {
         lookValues.zenith = 662072;
         lookValues.mid = 2768738;
         lookValues.midHeight = 10;
@@ -29014,7 +29056,7 @@ class SkyDome {
     });
   }
   // Volumetric-looking cloud cover for the realistic biomes. Call before setLook.
-  setRealistic(realistic, weather, theme) {
+  setRealistic(realistic, weather, theme, biome) {
     const night = theme === "night";
     this.realistic = realistic;
     const cumulus = this.material.uniforms.uCumulus.value;
@@ -29027,6 +29069,12 @@ class SkyDome {
     uCumulusShade.value.set(...dusk ? [0.36, 0.27, 0.38] : [0.42, 0.47, 0.55]);
     uCumulusLit.value.set(...dusk ? [1.75, 0.74, 0.42] : [1.18, 1.14, 1.08]);
     uCumulusScale.value.set(...dusk ? [0.05, 0.13] : [0.085, 0.085]);
+    if (!night || biome !== "factory") return;
+    if (weather === "clear") cumulus.x = 0.34;
+    uCumulusLight.value.setRGB(1, 1, 1);
+    uCumulusShade.value.set(0.16, 0.078, 0.045);
+    uCumulusLit.value.set(0.035, 0.062, 0.085);
+    uCumulusScale.value.set(0.06, 0.1);
   }
   setClouds(amount) {
     this.material.uniforms.uCloud.value.x = amount;
@@ -29312,7 +29360,7 @@ float atMarkings( vec2 p, vec2 aa ) {
 const SHOP_SPILL_GLSL = (
   /* glsl */
   `
-if ( uAtNight > 0.0 ) {
+if ( uAtNight > 0.0 && uAtWorks < 0.5 ) {
     float atFoot = clamp( 2.0 - 2.0 * vColor.r, 0.0, 1.0 );
     float atStrip = vAtRoute.y / 3.2;
     float atEnd = abs( fract( atStrip ) - 0.5 );
@@ -29572,10 +29620,390 @@ function createLeafMaterial(map) {
   material.customProgramCacheKey = () => "aftertrace-real-leaves";
   return litByStreet(material);
 }
+const fire = { value: 1 };
+const arc = { value: 0 };
+const clock$1 = { value: 0 };
+const TONES = {
+  sodium: new THREE.Color(1, 0.56, 0.2),
+  mercury: new THREE.Color(0.74, 0.98, 0.9),
+  fire: new THREE.Color(1, 0.45, 0.16),
+  arc: new THREE.Color(0.62, 0.8, 1),
+  red: new THREE.Color(1, 0.06, 0.02),
+  green: new THREE.Color(0.1, 1, 0.45)
+};
+const KINDS$1 = ["sodium", "mercury", "fire", "arc", "red", "green"];
+const vec = (color) => `vec3( ${color.r.toFixed(3)}, ${color.g.toFixed(3)}, ${color.b.toFixed(3)} )`;
+const wave = (value) => Math.sin(value) * 0.5 + Math.sin(value * 2.17 + 1.3) * 0.3 + Math.sin(value * 4.61 + 0.4) * 0.2;
+function updateWorkLight(delta) {
+  const time = clock$1.value = (clock$1.value + delta) % 1200;
+  fire.value = 1 + wave(time * 3.1) * 0.16;
+  const strike = THREE.MathUtils.smoothstep(wave(time * 0.9), -0.12, 0.06);
+  arc.value = strike * (0.86 + 0.14 * Math.sin(time * 41));
+}
+const RANGE = 9;
+const NONE = [0, 0, 0, 1];
+function litByWorks(material) {
+  if (material.userData.litByWorks === material.uuid) return material;
+  material.userData.litByWorks = material.uuid;
+  material.defaultAttributeValues = { aLit: NONE };
+  const patch = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    patch.call(material, shader, renderer);
+    shader.uniforms.uAtFire = fire;
+    shader.uniforms.uAtArc = arc;
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aLit;\nvarying vec4 vAtLit;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvAtLit = vec4( aLit.xyz, 1.0 - aLit.w );");
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vAtLit;\nuniform float uAtFire;\nuniform float uAtArc;").replace(
+      "#include <lights_fragment_end>",
+      /* glsl */
+      `#include <lights_fragment_end>
+                if ( uAtWorks > 0.5 ) {
+                    vec4 atShine = vAtLit * vAtLit * ${RANGE.toFixed(1)};
+                    vec3 atWork = ${vec(TONES.sodium)} * atShine.x + ${vec(TONES.mercury)} * atShine.y
+                        + ${vec(TONES.fire)} * atShine.z * uAtFire + ${vec(TONES.arc)} * atShine.w * uAtArc;
+                    // The sheet's own relief still catches it.
+                    atWork *= 0.72 + 0.56 * saturate( 0.5 + dot( normal - nonPerturbedNormal, vec3( - 0.6, 1.0, 0.3 ) ) );
+                    reflectedLight.directDiffuse += atWork * material.diffuseContribution;
+                    reflectedLight.directSpecular += atWork * material.specularColor * ( 0.32 + 0.4 * ( 1.0 - material.roughness ) );
+                }`
+    );
+  };
+  material.customProgramCacheKey = () => `${key}+works`;
+  material.needsUpdate = true;
+  return material;
+}
+const SEEN$1 = 0.1;
+const lampOf = (light) => ({ x: light.x, y: light.y, z: light.z, tone: KINDS$1.indexOf(light.kind), power: light.power, square: light.reach * light.reach, aim: light.aim === "down" ? 1 : light.aim === "up" ? -1 : 0 });
+const soft = (value, from, to) => {
+  const at = value <= from ? 0 : value >= to ? 1 : (value - from) / (to - from);
+  return at * at * (3 - 2 * at);
+};
+function gather(sum, lamps, px, py, pz, nx, ny, nz) {
+  let total = 0;
+  for (let at = 0; at < lamps.length; at++) {
+    const lamp = lamps[at];
+    const dx = lamp.x - px, dy = lamp.y - py, dz = lamp.z - pz;
+    const square = dx * dx + dy * dy + dz * dz;
+    if (square > lamp.square) continue;
+    const away = Math.sqrt(square) + 1e-4;
+    const facing = ((nx * dx + ny * dy + nz * dz) / away + 0.12) / 1.12;
+    if (facing <= 0) continue;
+    const shade2 = lamp.aim > 0 ? soft(dy / away, -0.12, 0.5) : lamp.aim < 0 ? 0.03 + 0.97 * soft(-dy / away, -0.05, 0.35) : 1;
+    const far = square / lamp.square;
+    const rim = 1 - far * far;
+    const level = lamp.power * facing * shade2 * rim * rim / (square + 0.7);
+    if (sum) sum[lamp.tone] += level;
+    total += level;
+  }
+  return total;
+}
+function refine(buffer, lamps, coarse) {
+  const { position, normal } = buffer;
+  const parts = [{ array: position, size: 3 }, { array: normal, size: 3 }, { array: buffer.uv, size: 2 }, { array: buffer.color, size: 3 }, { array: buffer.finish, size: 3 }].filter(({ array }) => array.length);
+  const rooted = (total) => Math.sqrt(Math.min(1, total / RANGE));
+  const ends = [];
+  const end = (a) => ends[a] ?? (ends[a] = rooted(gather(null, lamps, position[a * 3], position[a * 3 + 1], position[a * 3 + 2], normal[a * 3], normal[a * 3 + 1], normal[a * 3 + 2])));
+  const near = [];
+  const HALVES = [0.5, 0.25, 0.75], EIGHTHS = [0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875];
+  const wants = (a, b) => {
+    const x = position[a * 3], y = position[a * 3 + 1], z = position[a * 3 + 2];
+    const dx = position[b * 3] - x, dy = position[b * 3 + 1] - y, dz = position[b * 3 + 2] - z;
+    const square = dx * dx + dy * dy + dz * dz;
+    near.length = 0;
+    for (let at = 0; at < lamps.length; at++) {
+      const lamp = lamps[at];
+      const lx = lamp.x - x, ly = lamp.y - y, lz = lamp.z - z;
+      const along = Math.max(0, Math.min(1, (lx * dx + ly * dy + lz * dz) / square));
+      const ox = lx - dx * along, oy = ly - dy * along, oz = lz - dz * along;
+      if (ox * ox + oy * oy + oz * oz < lamp.square) near.push(lamp);
+    }
+    if (!near.length) return false;
+    const from = end(a), rise = end(b) - from;
+    const nx = normal[a * 3], ny = normal[a * 3 + 1], nz = normal[a * 3 + 2];
+    const mx = normal[b * 3] - nx, my = normal[b * 3 + 1] - ny, mz = normal[b * 3 + 2] - nz;
+    for (const t of square > 25 ? EIGHTHS : HALVES) {
+      if (Math.abs(rooted(gather(null, near, x + dx * t, y + dy * t, z + dz * t, nx + mx * t, ny + my * t, nz + mz * t)) - from - rise * t) > SEEN$1) return true;
+    }
+    return false;
+  };
+  let places = Array.from({ length: buffer.index.length / 3 + 1 }, (_, at) => at * 3);
+  const middles = /* @__PURE__ */ new Map();
+  let done = [];
+  for (let pass = 0; pass < 4; pass++) {
+    const moved = [];
+    const middle = (a, b) => {
+      const dx = position[b * 3] - position[a * 3], dy = position[b * 3 + 1] - position[a * 3 + 1], dz = position[b * 3 + 2] - position[a * 3 + 2];
+      if (dx * dx + dy * dy + dz * dz < coarse * coarse) return -1;
+      const key = Math.min(a, b) * 4194304 + Math.max(a, b);
+      const known = middles.get(key);
+      if (known !== void 0) return known;
+      if (!wants(a, b)) {
+        middles.set(key, -1);
+        return -1;
+      }
+      const at = position.length / 3;
+      for (const { array, size } of parts) for (let i = 0; i < size; i++) array.push((array[a * size + i] + array[b * size + i]) / 2);
+      middles.set(key, at);
+      return at;
+    };
+    const next = [];
+    const settled = [];
+    let cut = false;
+    for (let at = 0; at < buffer.index.length; at += 3) {
+      moved.push(next.length);
+      let a = buffer.index[at], b = buffer.index[at + 1], c = buffer.index[at + 2];
+      const whole = done[at / 3];
+      let ab = whole ? -1 : middle(a, b), bc = whole ? -1 : middle(b, c), ca = whole ? -1 : middle(c, a);
+      const count2 = Number(ab >= 0) + Number(bc >= 0) + Number(ca >= 0);
+      if (!count2) {
+        settled[next.length / 3] = true;
+        next.push(a, b, c);
+        continue;
+      }
+      cut = true;
+      if (count2 === 3) {
+        next.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+        continue;
+      }
+      while (!(ab >= 0 && (count2 === 1 || bc >= 0))) [a, b, c, ab, bc, ca] = [b, c, a, bc, ca, ab];
+      if (count2 === 1) next.push(a, ab, c, ab, b, c);
+      else next.push(ab, b, bc, a, ab, bc, a, bc, c);
+    }
+    moved.push(next.length);
+    places = places.map((place) => moved[place / 3]);
+    buffer.index = next;
+    done = settled;
+    if (!cut) break;
+  }
+  buffer.places = places;
+}
+function shine(buffer, lights, coarse, ends) {
+  const [box, near] = [new THREE.Box3(), new THREE.Vector3()];
+  box.setFromArray(buffer.position);
+  const reaching = lights.filter((light) => box.distanceToPoint(near.set(light.x, light.y, light.z)) < light.reach).map(lampOf);
+  if (reaching.length && coarse > 0) refine(buffer, reaching, coarse);
+  const { position, normal } = buffer;
+  const count2 = position.length / 3;
+  const values = new Uint8Array(count2 * 4);
+  const sum = new Float64Array(KINDS$1.length);
+  const STRIDE = 1.6;
+  let [here, about] = [[NaN, NaN, NaN], reaching];
+  for (let vertex = 0; vertex < count2; vertex++) {
+    const px = position[vertex * 3], py = position[vertex * 3 + 1], pz = position[vertex * 3 + 2];
+    if (!(Math.abs(px - here[0]) < STRIDE && Math.abs(py - here[1]) < STRIDE && Math.abs(pz - here[2]) < STRIDE)) {
+      here = [px, py, pz];
+      about = reaching.filter((lamp) => Math.hypot(lamp.x - px, lamp.y - py, lamp.z - pz) < Math.sqrt(lamp.square) + STRIDE * 1.74);
+    }
+    sum.fill(0);
+    gather(sum, about, px, py, pz, normal[vertex * 3], normal[vertex * 3 + 1], normal[vertex * 3 + 2]);
+    const inside = ends ? THREE.MathUtils.smoothstep(Math.min(ends[0] - pz, pz - ends[1]), 0.1, 3.6) : 1;
+    for (let channel = 0; channel < 4; channel++) {
+      const level = Math.round(Math.sqrt(Math.min(1, sum[channel] * inside / RANGE)) * 255);
+      values[vertex * 4 + channel] = channel === 3 ? 255 - level : level;
+    }
+  }
+  return new THREE.Uint8BufferAttribute(values, 4, true);
+}
+function createGlints(glints) {
+  const position = new Float32Array(glints.length * 12);
+  const corner = new Float32Array(glints.length * 16);
+  const index = [];
+  glints.forEach((glint, order) => {
+    for (let i = 0; i < 4; i++) {
+      position.set([glint.x, glint.y, glint.z], (order * 4 + i) * 3);
+      corner.set([i === 1 || i === 2 ? 1 : -1, i > 1 ? 1 : -1, glint.size, KINDS$1.indexOf(glint.kind)], (order * 4 + i) * 4);
+    }
+    index.push(order * 4, order * 4 + 1, order * 4 + 2, order * 4, order * 4 + 2, order * 4 + 3);
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute("aCorner", new THREE.BufferAttribute(corner, 4));
+  geometry.setIndex(index);
+  return geometry;
+}
+const glintAir = { value: new THREE.Vector2(120, 1) };
+const glintPixel = { value: 22e-4 };
+function createGlintMaterial() {
+  return new THREE.ShaderMaterial({
+    name: "aftertrace_glints",
+    uniforms: { uAir: glintAir, uPixel: glintPixel, uTime: clock$1, uFire: fire, uArc: arc, uNight: nightUniforms.uAtWorks },
+    vertexShader: (
+      /* glsl */
+      `
+            #include <common>
+            attribute vec4 aCorner;
+            uniform vec2 uAir;
+            uniform float uPixel;
+            uniform float uTime;
+            uniform float uFire;
+            uniform float uArc;
+            uniform float uNight;
+            varying vec2 vAt;
+            varying vec3 vTone;
+            void main() {
+                vec4 at = modelViewMatrix * vec4( position, 1.0 );
+                float depth = max( - at.z, 0.1 );
+                float kind = aCorner.w;
+                vec3 tone = kind < 0.5 ? ${vec(TONES.sodium)} : kind < 1.5 ? ${vec(TONES.mercury)} : kind < 2.5 ? ${vec(TONES.fire)} : kind < 3.5 ? ${vec(TONES.arc)} : kind < 4.5 ? ${vec(TONES.red)} : ${vec(TONES.green)};
+                float seed = fract( dot( position, vec3( 0.37, 0.73, 0.19 ) ) );
+                float power = kind < 1.5 ? 1.0 : kind < 2.5 ? uFire : kind < 3.5 ? uArc * 2.4 : kind < 4.5 ? 0.35 + 0.65 * smoothstep( 0.1, 0.7, sin( uTime * 2.4 + seed * 6.28 ) ) : 0.8;
+                // Drawn no smaller than the screen can hold, and dimmed for it.
+                float real = aCorner.z * ( 2.6 + 0.6 * uAir.y );
+                float least = depth * uPixel * 3.4;
+                float size = max( real, least );
+                power *= mix( 1.0, real / size, 0.5 );
+                at.xy += aCorner.xy * size;
+                at.z += 0.25;
+                vAt = aCorner.xy;
+                vTone = tone * power * uNight * exp( - depth / uAir.x ) * ( 1.0 - smoothstep( ${(AIR_END - 34).toFixed(1)}, ${(AIR_END - 4).toFixed(1)}, depth ) );
+                gl_Position = projectionMatrix * at;
+                if ( uNight * power < 0.01 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+            }`
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+            varying vec2 vAt;
+            varying vec3 vTone;
+            void main() {
+                float reach = length( vAt );
+                if ( reach >= 1.0 ) discard;
+                float core = 1.0 - smoothstep( 0.06, 0.24, reach );
+                float glare = ( 1.0 - reach ) * ( 1.0 - reach );
+                gl_FragColor = vec4( vTone * ( glare * 0.42 + core * 2.6 ) + core * dot( vTone, vec3( 0.5 ) ), 1.0 );
+            }`
+    ),
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false
+  });
+}
+function createFlameMaterial(noise) {
+  return new THREE.ShaderMaterial({
+    name: "aftertrace_flame",
+    uniforms: { uNoise: { value: noise }, uTime: clock$1, uFire: fire },
+    vertexShader: (
+      /* glsl */
+      `
+            varying vec2 vUv;
+            varying float vDepth;
+            void main() {
+                vUv = uv;
+                vec4 at = modelViewMatrix * vec4( position, 1.0 );
+                vDepth = - at.z;
+                gl_Position = projectionMatrix * at;
+            }`
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+            uniform sampler2D uNoise;
+            uniform float uTime;
+            uniform float uFire;
+            varying vec2 vUv;
+            varying float vDepth;
+            void main() {
+                float across = ( fract( vUv.x ) - 0.5 ) * 2.04;
+                float seed = floor( vUv.x );
+                float up = clamp( vUv.y, 0.0, 1.0 );
+                vec2 flow = vec2( across * 0.11 + seed * 0.31, up * 0.26 - uTime * 0.42 );
+                float broad = texture2D( uNoise, flow * 0.7 ).r;
+                float lick = texture2D( uNoise, flow * vec2( 2.6, 1.5 ) + vec2( broad * 0.12, 0.0 ) ).r;
+                // Fat above the mouth, drawn out to tongues that tear off at the top.
+                float width = mix( 0.2, 0.96, smoothstep( 0.0, 0.4, up ) ) * ( 1.0 - 0.6 * up * up );
+                float sway = ( broad - 0.5 ) * 1.1 * up;
+                float body = 1.0 - abs( across + sway ) / width;
+                float torn = ( 1.0 - lick ) * ( 0.05 + 0.95 * up ) + smoothstep( 0.72, 1.0, up ) * 0.5;
+                float heat = smoothstep( 0.0, 0.62, body - torn ) * smoothstep( 0.0, 0.03, up );
+                vec3 tone = mix( vec3( 1.0, 0.13, 0.015 ), mix( vec3( 1.0, 0.36, 0.05 ), vec3( 1.0, 0.68, 0.26 ), smoothstep( 0.6, 1.0, heat ) ), smoothstep( 0.05, 0.6, heat ) );
+                gl_FragColor = vec4( tone * heat * 2.6 * uFire * exp( - vDepth / 190.0 ) * ( 1.0 - smoothstep( ${(AIR_END - 20).toFixed(1)}, ${(AIR_END - 4).toFixed(1)}, vDepth ) ), 1.0 );
+            }`
+    ),
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+}
+function createMeltMaterial(noise) {
+  return new THREE.ShaderMaterial({
+    name: "aftertrace_melt",
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uNoise: { value: noise }, uTime: clock$1, uFire: fire },
+    vertexShader: (
+      /* glsl */
+      `
+            #include <fog_pars_vertex>
+            varying vec2 vUv;
+            varying vec3 vAt;
+            void main() {
+                vUv = uv;
+                vAt = position;
+                vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+                gl_Position = projectionMatrix * mvPosition;
+                #include <fog_vertex>
+            }`
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+            #include <common>
+            #include <fog_pars_fragment>
+            uniform sampler2D uNoise;
+            uniform float uTime;
+            uniform float uFire;
+            varying vec2 vUv;
+            varying vec3 vAt;
+            vec2 cell( vec2 id ) { return fract( sin( vec2( dot( id, vec2( 127.1, 311.7 ) ), dot( id, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); }
+            void main() {
+                float sort = floor( vUv.x + 0.0001 );
+                float across = abs( vUv.x - sort - 0.5 ) * 2.0;
+                float along = vUv.y;
+                float slab = step( 19.5, sort );
+                float lumps = step( 9.5, sort ) - slab;
+                float speed = slab > 0.5 ? 1.6 : lumps > 0.5 ? 0.0 : 0.16;
+                vec2 at = vec2( vAt.z, along - uTime * speed );
+                if ( slab > 0.5 ) at = vec2( vAt.x * 1.4, vAt.z - mod( uTime * speed, 400.0 ) );
+                float broad = texture2D( uNoise, at * 0.035 ).r;
+                float fine = texture2D( uNoise, at * 0.31 + broad * 0.1 ).r;
+                // Plates of crust, and how far this point is from the crack between two.
+                vec2 grid = at * ( slab > 0.5 ? vec2( 1.1, 0.5 ) : lumps > 0.5 ? vec2( 4.2 ) : vec2( 1.5, 0.85 ) ) + ( fine - 0.5 ) * 0.7;
+                vec2 id = floor( grid );
+                vec2 best = vec2( 8.0 );
+                float own = 0.0;
+                for ( int i = - 1; i <= 1; i ++ ) for ( int j = - 1; j <= 1; j ++ ) {
+                    vec2 other = id + vec2( float( i ), float( j ) );
+                    vec2 seed = cell( other );
+                    float away = length( other + seed - grid );
+                    if ( away < best.x ) { best = vec2( away, best.x ); own = seed.x; } else if ( away < best.y ) best.y = away;
+                }
+                float crack = 1.0 - smoothstep( 0.02, 0.2, best.y - best.x );
+                float age = lumps > 0.5 ? 0.42 : slab > 0.5 ? 0.12 : clamp( along * 0.085, 0.0, 0.92 );
+                float edge = across + ( broad - 0.5 ) * 0.5 + ( fine - 0.5 ) * 0.36;
+                float cold = slab > 0.5 ? smoothstep( 0.5, 0.64, broad * 0.6 + fine * 0.55 ) * 0.72 + smoothstep( 0.86, 1.05, edge ) * 0.4
+                    : clamp( age * 0.95 + 0.16 + ( own - 0.4 ) * 0.85 + ( fine - 0.5 ) * 0.3, 0.0, 1.0 );
+                float heat = clamp( mix( 1.0 - cold, 1.0 - age * 0.45, crack * ( 1.0 - slab ) ), 0.0, 1.0 );
+                if ( slab < 0.5 && lumps < 0.5 ) heat *= 1.0 - smoothstep( 0.52, 0.98, edge );
+                vec3 tone = mix( vec3( 0.9, 0.06, 0.008 ), mix( vec3( 1.0, 0.26, 0.03 ), vec3( 1.0, 0.62, 0.2 ), smoothstep( 0.62, 1.0, heat ) ), smoothstep( 0.18, 0.66, heat ) );
+                vec3 crust = vec3( 0.032, 0.022, 0.02 ) * ( 0.5 + fine );
+                gl_FragColor = vec4( crust + tone * heat * heat * ( slab > 0.5 ? 2.6 : 1.9 ) * uFire, 1.0 );
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+                #include <fog_fragment>
+            }`
+    ),
+    fog: true
+  });
+}
 const plantGlow = { value: 1 };
 const plumeTime = { value: 0 };
 const plumeLit = { value: new THREE.Color(1.15, 0.72, 0.5) };
 const plumeShade = { value: new THREE.Color(0.3, 0.24, 0.31) };
+const plumeUnder = { value: new THREE.Color(0, 0, 0) };
+function setPlumeLight(night) {
+  plumeLit.value.fromArray(night ? [0.2, 0.17, 0.17] : [1.15, 0.72, 0.5]);
+  plumeShade.value.fromArray(night ? [0.06, 0.055, 0.07] : [0.3, 0.24, 0.31]);
+  plumeUnder.value.fromArray(night ? [0.8, 0.4, 0.19] : [0, 0, 0]);
+}
 function createPlantSheet(name) {
   const material = createSheetMaterial(`factory/${name}`);
   material.normalScale.setScalar(name === "cladding" ? 1.1 : 0.9);
@@ -29584,7 +30012,7 @@ function createPlantSheet(name) {
     shader.uniforms.uAtDamp = wetness;
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uAtDamp;").replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - 0.45 * uAtDamp;\ndiffuseColor.rgb *= 1.0 - 0.22 * uAtDamp;");
   };
-  return litByStreet(material);
+  return litByWorks(litByStreet(material));
 }
 function createLitSheet(name) {
   const material = createSheetMaterial(`factory/${name}`);
@@ -29602,7 +30030,7 @@ ${NIGHT_HASH_GLSL}`).replace(
     );
   };
   material.customProgramCacheKey = () => "aftertrace-real-lit-sheet";
-  return litByStreet(material);
+  return litByWorks(litByStreet(material));
 }
 function createPlantPaint() {
   const material = createPaintedMaterial();
@@ -29613,13 +30041,13 @@ function createPlantPaint() {
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uAtGlow;").replace("diffuseColor.rgb * atGlow * uAtNight", "diffuseColor.rgb * atGlow * uAtGlow");
   };
   material.customProgramCacheKey = () => "aftertrace-real-plant-paint";
-  return material;
+  return litByWorks(material);
 }
 let plumeNoise = null;
 function createPlumeMaterial(fixed = false) {
   const material = new THREE.ShaderMaterial({
     name: "aftertrace_plume",
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uNoise: { value: plumeNoise ?? (plumeNoise = createCumulusNoise()) }, uTime: plumeTime, uLit: plumeLit, uShade: plumeShade, uFixed: { value: fixed ? 1 : 0 } },
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uNoise: { value: plumeNoise ?? (plumeNoise = createCumulusNoise()) }, uTime: plumeTime, uLit: plumeLit, uShade: plumeShade, uUnder: plumeUnder, uFixed: { value: fixed ? 1 : 0 } },
     vertexShader: (
       /* glsl */
       `
@@ -29642,6 +30070,7 @@ function createPlumeMaterial(fixed = false) {
             uniform float uFixed;
             uniform vec3 uLit;
             uniform vec3 uShade;
+            uniform vec3 uUnder;
             varying vec2 vUv;
             void main() {
                 float across = ( fract( vUv.x ) - 0.5 ) * 2.04;
@@ -29654,7 +30083,8 @@ function createPlumeMaterial(fixed = false) {
                 float density = smoothstep( 0.02, 0.36, body - ( 1.0 - fine ) * 0.5 * ( 0.3 + along ) );
                 density *= smoothstep( 0.0, 0.03, along ) * ( 1.0 - smoothstep( 0.25, 1.0, along ) );
                 float light = clamp( 0.45 - across * 0.55 + ( fine - 0.5 ) * 1.3, 0.0, 1.0 );
-                gl_FragColor = vec4( mix( uShade, uLit, light ), density * 0.86 );
+                float under = 1.0 - along;
+                gl_FragColor = vec4( mix( uShade, uLit, light ) + uUnder * under * under * under * ( 0.35 + 0.65 * fine ) * ( 1.0 - 0.55 * uFixed ), density * 0.86 );
                 #include <tonemapping_fragment>
                 #include <colorspace_fragment>
                 #ifdef USE_FOG
@@ -29703,8 +30133,8 @@ function addScript(builder, paint, text, y, z, height, depth) {
   }
 }
 const hash$4 = (value) => {
-  const wave = Math.sin(value * 91.7 + 47.3) * 43758.5453;
-  return wave - Math.floor(wave);
+  const wave2 = Math.sin(value * 91.7 + 47.3) * 43758.5453;
+  return wave2 - Math.floor(wave2);
 };
 const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
 function sheet(builder, paint, corners, normal) {
@@ -30311,6 +30741,41 @@ class Forms {
     const n = v(facing).normalize();
     this.builder.raw(surface, corners.flat(), [n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z], (uvs ?? [[0, 0], [w, 0], [w, h], [0, h]]).flat(), [0, 1, 2, 0, 2, 3]);
   }
+  // Uneven sheet through a grid of points, `across` by `along` cells, smooth over its bumps.
+  // `facing` tells which way is out.
+  sheet(surface, across, along, at, uvAt, facing) {
+    const position = [];
+    const uv = [];
+    const index = [];
+    const points = [];
+    for (let j = 0; j <= along; j++) {
+      points.push([]);
+      for (let i = 0; i <= across; i++) {
+        const p = at(i, j);
+        points[j].push(p);
+        position.push(...p);
+        uv.push(...uvAt(i, j, p));
+      }
+    }
+    const normal = [];
+    const [a, b, n, out] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), v(facing)];
+    for (let j = 0; j <= along; j++) for (let i = 0; i <= across; i++) {
+      const [w, e] = [points[j][Math.max(i - 1, 0)], points[j][Math.min(i + 1, across)]];
+      const [s, t] = [points[Math.max(j - 1, 0)][i], points[Math.min(j + 1, along)][i]];
+      a.set(e[0] - w[0], e[1] - w[1], e[2] - w[2]);
+      b.set(t[0] - s[0], t[1] - s[1], t[2] - s[2]);
+      n.crossVectors(a, b);
+      if (n.dot(out) < 0) n.negate();
+      if (n.lengthSq() < 1e-10) n.copy(out);
+      n.normalize();
+      normal.push(n.x, n.y, n.z);
+    }
+    for (let j = 0; j < along; j++) for (let i = 0; i < across; i++) {
+      const o = j * (across + 1) + i;
+      index.push(o, o + 1, o + across + 2, o, o + across + 2, o + across + 1);
+    }
+    this.builder.raw(surface, position, normal, uv, index);
+  }
   // Lattice girder between two points: chords and zigzag web in the upright plane, doubled
   // across `width`.
   truss(surface, from, to, depth, width, bays, bar = 0.12) {
@@ -30389,8 +30854,8 @@ class Forms {
     for (const s of [-1, 1]) this.rail(rail, [[a.x + across.x * s, a.y + 0.1, a.z + across.z * s], [b.x + across.x * s, b.y + 0.1, b.z + across.z * s]], 1, 1.6);
   }
 }
-const ROW = ROADSIDE_ROW_SPACING;
-const HALF$1 = ROW / 2;
+const ROW$1 = ROADSIDE_ROW_SPACING;
+const HALF$1 = ROW$1 / 2;
 const YARD_TOP = 0.09;
 const BRIDGE = 12.4;
 class Site {
@@ -30402,6 +30867,8 @@ class Site {
     // Where the ground closes in under a frontage, and whether the verge keeps its rail.
     __publicField(this, "front", 0);
     __publicField(this, "rail", true);
+    // After dark every lamp drawn also throws its light on the plot (see workLight).
+    __publicField(this, "night", false);
     this.side = side;
     this.builder = builder;
     this.f = new Forms(builder);
@@ -30436,7 +30903,23 @@ class Site {
     const tilt = [-this.side * (y1 - y0) / run, (d1 - d0) / run, 0];
     this.f.panel(surface, [this.p(d0, y0, z0), this.p(d0, y0, z1), this.p(d1, y1, z1), this.p(d1, y1, z0)], tilt, [[0, 0], [Math.abs(z1 - z0) / tile, 0], [Math.abs(z1 - z0) / tile, run / tile], [0, run / tile]]);
   }
+  // A lamp's light and its glint, without a fitting.
+  shine(d, y, z, kind, power, reach, options = {}) {
+    if (!this.night) return;
+    const { size = 0.14, down = false, up = false } = options;
+    this.builder.lights.push({ x: this.x(d), y, z, kind, power, reach, size, aim: down ? "down" : up ? "up" : null });
+    if (size > 0) this.builder.glints.push({ x: this.x(d), y, z, kind, size });
+  }
+  glint(d, y, z, kind, size = 0.1) {
+    if (this.night) this.builder.glints.push({ x: this.x(d), y, z, kind, size });
+  }
+  // Bulkhead lamp of a gallery or a rack: only there after dark.
+  lantern(d, y, z, kind = "sodium", power = 5, reach = 6.5) {
+    if (!this.night) return;
+    this.shine(d, y, z, kind, power, reach, { down: true });
+  }
   lampHead(d, y, z, size = 0.3) {
+    this.shine(d, y - 0.14, z, "sodium", 7 + size * 14, 8 + size * 8, { size: 0.1 + size * 0.36, down: true });
     this.f.fine(() => {
       this.block(this.m.dark, d, y, z, size * 1.5, size * 0.5, size, { bevel: 0.03 });
       this.block(this.m.lamp, d, y - 0.05, z, size * 1.2, 0.06, size * 0.75, { bevel: 0.01, base: true });
@@ -30480,9 +30963,12 @@ function rack(s, d, options = {}) {
   run(m.white, d + 3.05, levels[1], 0.24, 2.4);
   if (options.high) {
     run(m.white, d + 0.8, levels[2], 0.3);
-    s.block(m.galvanised, d + 2.5, levels[2], 0, 1, 0.12, ROW, { bevel: 0.02 });
+    s.block(m.galvanised, d + 2.5, levels[2], 0, 1, 0.12, ROW$1, { bevel: 0.02 });
     run(m.green, d + 3.5, levels[2], 0.16);
   }
+  s.lantern(d - 0.45, levels[0] - 0.7, HALF$1 - 1, "sodium", 6, 7);
+  s.lantern(d + 2, levels[levels.length - 1] + 1.7, -0.6, "mercury", 4.5, 5.5);
+  s.glint(d - 0.2, levels[levels.length - 1] - 0.5, HALF$1 - 1, "sodium", 0.07);
   if (options.valve) {
     f.pipe(m.white, [s.p(d + 1.4, levels[0] + 0.17, -1.2), s.p(d - 0.55, levels[0] + 0.17, -1.2), s.p(d - 0.55, 2.5, -1.2)], 0.15, { segments: 7, steps: 3 });
     f.fine(() => f.tube(m.steel, s.p(d - 0.55, 2.46, -1.2), s.p(d - 0.55, 2.58, -1.2), 0.24, { segments: 8, caps: true }));
@@ -30522,6 +31008,9 @@ function column(s, d, z, radius, height, hex, decks) {
     const inner = y > height * 0.64 ? radius * 0.8 : radius;
     const start = facing - 1.9 + index % 2 * 0.9;
     f.gallery(m.grating, m.yellow, x, z, y, inner, radius + 1.05, start, start + 3.4, 7);
+    if (s.night) for (const [a, lift, kind] of [[start + 0.25, 1.9, "sodium"], [start + 1.75, 1.9, index % 2 ? "mercury" : "sodium"], [start + 3.15, 1.9, "sodium"], [start + 1.2, -0.4, "mercury"]]) {
+      s.lantern((x + Math.cos(a) * (radius + 1)) * s.side, y + lift, z + Math.sin(a) * (radius + 1), kind, 3.4, 5);
+    }
     f.fine(() => {
       for (const a of [start + 0.5, start + 1.7, start + 2.9]) f.bar(m.steel, [x + Math.cos(a) * inner, y - 1.1, z + Math.sin(a) * inner], [x + Math.cos(a) * (radius + 0.95), y, z + Math.sin(a) * (radius + 0.95)], 0.1);
     });
@@ -30531,6 +31020,7 @@ function column(s, d, z, radius, height, hex, decks) {
   const back = facing + 2.3;
   const [bx, bz] = [x + Math.cos(back) * (radius + 0.5), z + Math.sin(back) * (radius + 0.5)];
   f.pipe(m.white, [[x, height, z], [x, height + 1.3, z], [bx, height + 1.3, bz], [bx, 3, bz]], radius * 0.2, { segments: 8, bend: 0.9, steps: 3 });
+  s.glint(d, height + 1.95, z + 0.4, "red", 0.2);
   s.f.fine(() => s.f.tube(m.beacon, [x, height + 1.5, z + 0.4], [x, height + 1.8, z + 0.4], 0.12, { segments: 6, caps: true }));
 }
 function drum$1(s, d, y, z, radius, length, hex) {
@@ -30590,10 +31080,11 @@ function steelStack(s, d, z, y0, height, radius, hex = 12104876) {
   f.fine(() => {
     for (const y of [height - 2.6, height - 5.4]) f.turned(m.red, s.x(d), z, [[radius + 0.015, y], [radius + 0.015, y + 1.3]], { segments: 12 });
   });
+  s.glint(d - radius * 1.25, height - 2.95, z, "red", 0.24);
   f.fine(() => f.tube(m.beacon, s.p(d - radius * 1.1, height - 3.1, z), s.p(d - radius * 1.1, height - 2.8, z), 0.14, { segments: 6, caps: true }));
 }
 function scrub(s, seed, d, count2 = 4) {
-  for (let i = 0; i < count2; i++) s.m.addWeed(s, d + (seed * 7.3 + i * 3.7) % 1 * 1.4, -HALF$1 + (i + 0.5) / count2 * ROW, seed + i * 1.7, 0.6 + (seed * 3.1 + i) % 1 * 0.6);
+  for (let i = 0; i < count2; i++) s.m.addWeed(s, d + (seed * 7.3 + i * 3.7) % 1 * 1.4, -HALF$1 + (i + 0.5) / count2 * ROW$1, seed + i * 1.7, 0.6 + (seed * 3.1 + i) % 1 * 0.6);
 }
 function pipeBridge(s, foot) {
   const { f, m } = s;
@@ -30617,14 +31108,14 @@ function pipeBridge(s, foot) {
     s.block(m.hazard, 0, BRIDGE - 0.05, 1.5, 9, 0.5, 0.06, { bevel: 0.01, tile: 1.6 });
   });
 }
-const rackRow = (options = {}, extra) => (s) => {
+const rackRow$1 = (options = {}, extra) => (s) => {
   s.front = 14;
   rack(s, 9.2, options);
   extra == null ? void 0 : extra(s);
 };
 const REFINERY = {
   [-1]: [
-    [rackRow({ valve: true }, (s) => drum$1(s, 17, 2.1, 0, 1.05, 5.4, 13619916)), rackRow({}, (s) => column(s, 25, 0, 1.5, 25, 14209990, [7, 14.5, 20])), rackRow({ valve: true }, (s) => {
+    [rackRow$1({ valve: true }, (s) => drum$1(s, 17, 2.1, 0, 1.05, 5.4, 13619916)), rackRow$1({}, (s) => column(s, 25, 0, 1.5, 25, 14209990, [7, 14.5, 20])), rackRow$1({ valve: true }, (s) => {
       drum$1(s, 17, 2, 0, 0.9, 5, 11779254);
       drum$1(s, 17, 4.2, 0, 0.9, 5, 13223096);
     })],
@@ -30639,7 +31130,7 @@ const REFINERY = {
       storageTank(s, 30, 0, 6.4, 9.6, 14275264, s.m.red);
       pipeBridge(s, 8.6);
     }],
-    [rackRow({ high: true }), rackRow({ high: true, valve: true }, (s) => steelStack(s, 24, 0, 0, 27, 0.85)), rackRow({ high: true }, (s) => drum$1(s, 18, 2.4, 0, 1.2, 6, 13159878))],
+    [rackRow$1({ high: true }), rackRow$1({ high: true, valve: true }, (s) => steelStack(s, 24, 0, 0, 27, 0.85)), rackRow$1({ high: true }, (s) => drum$1(s, 18, 2.4, 0, 1.2, 6, 13159878))],
     [(s) => {
       fence(s, 7.4);
       scrub(s, 5.3, 8.6);
@@ -30686,7 +31177,7 @@ const REFINERY = {
         drum$1(s, 8.9, 1.5, -0.4, 0.62, 3.8, 12896707);
       }
     ],
-    [rackRow({ high: true, valve: true }, (s) => column(s, 18.5, 0, 1.3, 22, 13617076, [8, 15])), rackRow({ high: true }, (s) => {
+    [rackRow$1({ high: true, valve: true }, (s) => column(s, 18.5, 0, 1.3, 22, 13617076, [8, 15])), rackRow$1({ high: true }, (s) => {
       drum$1(s, 17.5, 2, 0, 1, 5.4, 12765892);
       drum$1(s, 17.5, 4.4, 0, 1, 5.4, 14012095);
     })]
@@ -30729,18 +31220,25 @@ function storageTank(s, d, z, radius, height, hex, band) {
       rail.push([x + Math.cos(a) * (radius - 0.05), height + 0.05, z + Math.sin(a) * (radius - 0.05)]);
     }
     f.rail(m.yellow, rail, 1.05, 3);
+    if (s.night) {
+      for (let i = 1; i < 14; i += 3) s.lantern(rail[i][0] * s.side, rail[i][1] + 1.3, rail[i][2], i % 2 ? "sodium" : "mercury", 3, 5);
+      for (const t of [0.12, 0.42, 0.72]) {
+        const [lx, ly, lz] = at(t, radius + 1.1, 2);
+        s.lantern(lx * s.side, ly, lz, "sodium", 4, 6);
+      }
+    }
   });
 }
 function sphereTank(s, d, z, radius) {
   const { f, m } = s;
   const x = s.x(d);
   const y = radius + 3;
-  const arc = [];
+  const arc2 = [];
   for (let i = 0; i <= 10; i++) {
     const a = -Math.PI / 2 + i / 10 * Math.PI;
-    arc.push([Math.max(0, Math.cos(a) * radius), y + Math.sin(a) * radius]);
+    arc2.push([Math.max(0, Math.cos(a) * radius), y + Math.sin(a) * radius]);
   }
-  f.tinted(15328472, () => f.turned(m.plate, x, z, arc, { segments: 22, tile: 8, crease: 60 }));
+  f.tinted(15328472, () => f.turned(m.plate, x, z, arc2, { segments: 22, tile: 8, crease: 60 }));
   f.fine(() => f.turned(m.steel, x, z, [[radius * 1.005, y - 0.09], [radius * 1.03, y], [radius * 1.005, y + 0.09]], { segments: 22 }));
   const legs = 8;
   for (let i = 0; i < legs; i++) {
@@ -30857,10 +31355,10 @@ function hall(s, row, d, options = {}) {
   const u = row * 0.75;
   s.wall(m.works, d, 0, height, HALF$1, -HALF$1, 12.8, u);
   for (let bay = 0; bay < 3; bay++) s.block(m.brick, d - 0.12, 0, HALF$1 - bay * 3.2, 0.42, height + 0.25, 0.62, { bevel: 0.05, tile: 6 });
-  s.block(m.concrete, d - 0.1, 0, 0, 0.36, 0.7, ROW, { bevel: 0.05 });
-  if (height > 7) s.block(m.concrete, d - 0.08, 6.3, 0, 0.3, 0.24, ROW, { bevel: 0.05, base: true });
-  s.block(m.concrete, d - 0.02, height, 0, 0.7, 0.34, ROW + 0.02, { bevel: 0.07, base: true });
-  const pitch = ROW / 2;
+  s.block(m.concrete, d - 0.1, 0, 0, 0.36, 0.7, ROW$1, { bevel: 0.05 });
+  if (height > 7) s.block(m.concrete, d - 0.08, 6.3, 0, 0.3, 0.24, ROW$1, { bevel: 0.05, base: true });
+  s.block(m.concrete, d - 0.02, height, 0, 0.7, 0.34, ROW$1 + 0.02, { bevel: 0.07, base: true });
+  const pitch = ROW$1 / 2;
   for (const z of [HALF$1, 0]) {
     const [y0, y1] = [height + 0.3, height + 3.5];
     s.gable(m.lights, d + 0.4, d + depth, y0 + 0.2, y1, z - 0.12, 6.4, row * 0.25);
@@ -30914,15 +31412,15 @@ function shed(s, d, hex, options = {}) {
   s.wall(m.concrete, d - 0.06, 0, 1.5, HALF$1, -HALF$1, 4);
   s.wall(m.lights, d - 0.03, 5.9, 7.3, HALF$1, -HALF$1, 6.4, 0, 0.01);
   f.fine(() => {
-    for (const y of [5.85, 7.32]) s.block(m.steel, d - 0.08, y, 0, 0.14, 0.12, ROW, { bevel: 0.02, base: true });
+    for (const y of [5.85, 7.32]) s.block(m.steel, d - 0.08, y, 0, 0.14, 0.12, ROW$1, { bevel: 0.02, base: true });
   });
-  s.block(m.galvanised, d - 0.42, eaves - 0.16, 0, 0.3, 0.26, ROW + 0.02, { bevel: 0.05, base: true });
+  s.block(m.galvanised, d - 0.42, eaves - 0.16, 0, 0.3, 0.26, ROW$1 + 0.02, { bevel: 0.05, base: true });
   for (const z of [HALF$1, 0]) s.block(m.steel, d - 0.06, 0, z, 0.24, eaves, 0.34, { bevel: 0.04 });
   f.turned(m.galvanised, s.x(d + 5.4), 0, [[0.55, 9.6], [0.55, 10.9], [0.95, 11], [0.95, 11.3], [0, 11.75]], { segments: 10 });
   f.fine(() => f.tube(m.galvanised, s.p(d - 0.2, 0.2, 0.42), s.p(d - 0.2, eaves - 0.1, 0.42), 0.09, { segments: 6 }));
   if (!options.docks) return;
-  s.block(m.concrete, d - 1.3, 0, 0, 2.6, 1.15, ROW, { bevel: 0.05 });
-  f.fine(() => s.block(m.hazard, d - 2.62, 0.86, 0, 0.05, 0.28, ROW, { bevel: 0.01, tile: 1.6 }));
+  s.block(m.concrete, d - 1.3, 0, 0, 2.6, 1.15, ROW$1, { bevel: 0.05 });
+  f.fine(() => s.block(m.hazard, d - 2.62, 0.86, 0, 0.05, 0.28, ROW$1, { bevel: 0.01, tile: 1.6 }));
   for (const z of [-2.4, 2.4]) {
     s.block(m.dark, d - 0.1, 1.15, z, 0.36, 3.3, 3.3, { bevel: 0.05 });
     f.tinted(14209730, () => s.block(m.cladding, d - 0.2, 1.15, z, 0.24, 2.95, 2.7, { bevel: 0.02, tile: 8 }));
@@ -30931,7 +31429,7 @@ function shed(s, d, hex, options = {}) {
       s.lampHead(d - 0.7, 4.75, z, 0.32);
     });
   }
-  canopy(s, d, 5.05, 0, ROW - 0.2, 3);
+  canopy(s, d, 5.05, 0, ROW$1 - 0.2, 3);
   if (options.trailer !== void 0) trailer(s, d - 2.75, options.trailer === 1 ? 2.4 : -2.4);
 }
 function trailer(s, back, z) {
@@ -31068,6 +31566,12 @@ function blastFurnace(s, d) {
     }
   });
   for (const y of [11.5, 16.5, 23]) f.gallery(m.grating, m.yellow, x, 0, y, y > 20 ? 3.1 : 3.6, y > 20 ? 4.8 : 6.2, 0, Math.PI * 2, 12);
+  if (s.night) {
+    const out = s.side === 1 ? Math.PI : 0;
+    for (const y of [11.5, 16.5, 23]) for (const a of [-1.5, -0.75, 0, 0.75, 1.5]) s.lantern(d + Math.cos(out + a) * (y > 20 ? 4.6 : 6) * s.side, y + 2, Math.sin(out + a) * (y > 20 ? 4.6 : 6), a % 1.5 ? "sodium" : "mercury", 5, 6.5);
+    for (const a of [-1, 0, 1]) s.shine(d + Math.cos(out + a) * 6 * s.side, 4.6, Math.sin(out + a) * 6, "fire", 16, 10, { size: 0.12 });
+    s.shine(d, 29.5, 0, "fire", 20, 11, { size: 0.16 });
+  }
   for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) f.beam(m.steel, [x + a * 6.6, 0, b * 6.6], [x + a * 4.6, 28, b * 4.6], 0.5, 0.5, 0.08);
   for (const y of [9, 16.4, 23]) {
     const r = 6.6 - y * 0.0714;
@@ -31087,13 +31591,17 @@ function castHouse(s, d) {
     s.wall(m.cladding, d - 0.1, 5.4, 8.4, HALF$1, -HALF$1, 8);
     s.roof(m.cladding, d - 0.5, 8.4, d + 5, 10, HALF$1, -HALF$1);
   });
-  s.block(m.concrete, d + 2.6, 0, 0, 5, 1.6, ROW, { bevel: 0.08 });
+  s.block(m.concrete, d + 2.6, 0, 0, 5, 1.6, ROW$1, { bevel: 0.08 });
   f.fine(() => {
-    s.block(m.molten, d + 1.2, 1.58, 0, 0.7, 0.1, ROW, { bevel: 0.02 });
+    s.block(m.molten, d + 1.2, 1.58, 0, 0.7, 0.1, ROW$1, { bevel: 0.02 });
     s.block(m.molten, d + 0.4, 1.58, -1.4, 1.6, 0.1, 0.5, { bevel: 0.02 });
-    for (const o of [0.65, 1.75]) s.block(m.rust, d + o, 1.55, 0, 0.3, 0.34, ROW, { bevel: 0.05 });
+    for (const o of [0.65, 1.75]) s.block(m.rust, d + o, 1.55, 0, 0.3, 0.34, ROW$1, { bevel: 0.05 });
     f.rail(m.yellow, [s.p(d + 0.15, 1.6, HALF$1), s.p(d + 0.15, 1.6, -HALF$1)]);
   });
+  if (s.night) {
+    for (const z of [-3.2, 0, 3.2]) s.shine(d + 1.2, 2.1, z, "fire", 8, 9, { size: 0 });
+    s.shine(d - 0.6, 7.9, 2.4, "mercury", 7, 8, { down: true, size: 0.2 });
+  }
   s.wall(m.rust, d + 5, 0, 8.4, HALF$1, -HALF$1, 4);
 }
 function hotStoves(s, d, zs) {
@@ -31103,6 +31611,8 @@ function hotStoves(s, d, zs) {
     f.gallery(m.grating, m.yellow, s.x(d), z, 16.6, 2.35, 3.3, s.side === 1 ? 1.4 : -1.7, s.side === 1 ? 4.9 : 1.8, 7);
     f.ladder(m.yellow, s.x(d - 2.6), z + 0.3, 0.4, 16.6, [-s.side, 0]);
     f.pipe(m.rust, [s.p(d - 1.6, 5.4, z), s.p(d - 4, 5.4, z), s.p(d - 4, 5.4, z - 2)], 0.5, { segments: 9 });
+    for (const [o, y] of [[-2.2, 18.4], [0, 18.6], [2.2, 18.4]]) s.lantern(d - 3.2 + Math.abs(o) * 0.35, y, z + o, o ? "sodium" : "mercury", 4.5, 6.5);
+    for (const y of [3.2, 9]) s.lantern(d - 3, y, z + 0.9, "sodium", 5, 6.5);
   }
   f.tube(m.rust, s.p(d - 4, 5.4, HALF$1), s.p(d - 4, 5.4, -HALF$1), 0.75, { segments: 12 });
   pipeSupport(s, d - 4.9, d - 3.1, [4.75], 0);
@@ -31139,9 +31649,9 @@ function mill(s, d) {
   s.wall(m.lights, d - 0.24, 7, 8.4, HALF$1, -HALF$1, 6.4, 0, 0.01);
   f.beam(m.yellow, s.p(d + 0.6, 4.9, HALF$1), s.p(d + 0.6, 4.9, -HALF$1), 0.4, 0.7, 0.07);
   s.wall(m.dark, d + 7, 0, 9.2, HALF$1, -HALF$1, 4);
-  s.block(m.concrete, d + 2.6, 0, 0, 3.4, 1, ROW, { bevel: 0.06 });
+  s.block(m.concrete, d + 2.6, 0, 0, 3.4, 1, ROW$1, { bevel: 0.06 });
   f.fine(() => {
-    s.block(m.molten, d + 2.4, 1.22, 0, 1.5, 0.12, ROW, { bevel: 0.03 });
+    s.block(m.molten, d + 2.4, 1.22, 0, 1.5, 0.12, ROW$1, { bevel: 0.03 });
     for (let z = -HALF$1 + 0.6; z < HALF$1; z += 1.2) f.tube(m.steel, s.p(d + 1.4, 1.08, z), s.p(d + 3.5, 1.08, z), 0.15, { segments: 7 });
     f.rail(m.yellow, [s.p(d + 0.3, 0.1, HALF$1 - 0.5), s.p(d + 0.3, 0.1, 0.5)]);
     f.rail(m.yellow, [s.p(d + 0.3, 0.1, -0.5), s.p(d + 0.3, 0.1, -HALF$1 + 0.5)]);
@@ -31316,6 +31826,13 @@ function lightMast(s, d, z, height = 22) {
   f.tube(m.galvanised, s.p(d, 0.7, z), s.p(d, height, z), 0.3, { end: 0.14, segments: 9 });
   f.fine(() => {
     f.turned(m.galvanised, s.x(d), z, [[0.8, height], [1.05, height], [1.05, height + 0.14], [0.8, height + 0.14]], { segments: 10 });
+    if (s.night) {
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2;
+        s.glint(d + Math.cos(a) * 1.5 * s.side, height - 0.05, z + Math.sin(a) * 1.5, "mercury", 0.3);
+      }
+      s.shine(d, height - 1, z, "mercury", 200, 34, { size: 0, down: true });
+    }
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2;
       f.block(m.dark, s.x(d) + Math.cos(a) * 1.25, height - 0.25, z + Math.sin(a) * 1.25, 0.6, 0.5, 0.35, { bevel: 0.04, yaw: -a + Math.PI / 2 });
@@ -31712,6 +32229,10 @@ class MeshBuilder {
     // The ground the feet stand on; the first strip laid sets it, a block without its own
     // names it.
     __publicField(this, "floor", null);
+    // Lamps standing in the block, for a works at night (see workLight), and where their
+    // glints are drawn.
+    __publicField(this, "lights", []);
+    __publicField(this, "glints", []);
     this.painted = painted;
     this.uncast = uncast;
     this.ground = ground;
@@ -31974,18 +32495,32 @@ class MeshBuilder {
     }
     this.mark(null, this.shadow.length / 3 - 30, this.shadow.length / 3);
   }
+  // Triangles cut finer for the lamps' light take up more of the index than they did.
+  follow(material, places) {
+    for (const { spans } of this.things) for (const span of spans) {
+      if (span.material !== material) continue;
+      const [start, end] = [places[span.start / 3], places[(span.start + span.count) / 3]];
+      [span.start, span.count] = [start, end - start];
+    }
+  }
   // One mesh per material, plus one position-only proxy that carries the block's shadow.
-  build(target2, shadowMaterial) {
+  // `lights` are all the lamps near enough to matter, those of neighbouring rows included;
+  // `ends`, near and far, are where their plot stops and its ground must be dark again.
+  build(target2, shadowMaterial, lights, ends) {
     this.addContacts();
     const places = /* @__PURE__ */ new Map();
     for (const [material, buffer] of this.buffers) {
+      const floor = material === this.floor;
+      const lit = lights && material instanceof THREE.MeshStandardMaterial && shine(buffer, lights, floor ? 1.5 : material.alphaTest > 0 ? 0 : 1.15, floor ? ends : void 0);
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(buffer.position, 3));
       geometry.setAttribute("normal", new THREE.Float32BufferAttribute(buffer.normal, 3));
       geometry.setAttribute("uv", new THREE.Float32BufferAttribute(buffer.uv, 2));
       if (material.vertexColors) geometry.setAttribute("color", new THREE.Float32BufferAttribute(buffer.color, 3));
       if (material === this.painted) geometry.setAttribute("atFinish", new THREE.Float32BufferAttribute(buffer.finish, 3));
+      if (lit) geometry.setAttribute("aLit", lit);
       geometry.setIndex(buffer.index);
+      if (buffer.places) this.follow(material, buffer.places);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.receiveShadow = true;
       mesh.castShadow = material.alphaTest > 0;
@@ -32006,6 +32541,1097 @@ class MeshBuilder {
     }));
   }
 }
+const ROW = ROADSIDE_ROW_SPACING;
+function cards(s, surface, d, y, z, width, height, seed, lean = 0) {
+  for (let i = 0; i < 2; i++) {
+    const [w, h, back] = [width * (1 - i * 0.22), height * (1 - i * 0.12), -0.3 - i * width * 0.16];
+    const at = (across, up) => [s.x(d) + across * w * (0.45 + 0.55 * up) + lean * up * h, y + up * h, z + back];
+    s.f.panel(surface, [at(-0.5, 0), at(0.5, 0), at(0.5, 1), at(-0.5, 1)], [0, 0, 1], [[seed + i * 3 + 0.01, 0], [seed + i * 3 + 0.99, 0], [seed + i * 3 + 0.99, 1], [seed + i * 3 + 0.01, 1]]);
+  }
+}
+const steam = (s, d, y, z, width, height, seed, lean = 0.12) => cards(s, s.m.plume, d, y, z, width, height, seed, lean);
+function flame(s, d, y, z, width, height, seed, lean = 0.1) {
+  for (const [i, turn] of [0.12, 1.15].entries()) {
+    const [w, h] = [width * (1 - i * 0.2), height * (1 - i * 0.16)];
+    const at = (across, up) => [s.x(d) + across * w * Math.cos(turn) + lean * up * h, y + up * h, z + across * w * Math.sin(turn)];
+    s.f.panel(s.m.flame, [at(-0.5, 0), at(0.5, 0), at(0.5, 1), at(-0.5, 1)], [0, 0, 1], [[seed + i * 3 + 0.01, 0], [seed + i * 3 + 0.99, 0], [seed + i * 3 + 0.99, 1], [seed + i * 3 + 0.01, 1]]);
+  }
+}
+function frameTower(s, d0, d1, levels, seed) {
+  const { f, m } = s;
+  const top = levels[levels.length - 1];
+  const zs = [-4.2, 0, 4.2];
+  for (const d of [d0, (d0 + d1) / 2, d1]) for (const z of zs) {
+    s.block(m.concrete, d, YARD_TOP - 0.02, z, 0.8, 0.5, 0.8, { bevel: 0.06 });
+    f.beam(m.steel, s.p(d, 0.4, z), s.p(d, top + 0.1, z), 0.36, 0.36, 0.05);
+  }
+  levels.forEach((y, level) => {
+    for (const z of zs) f.beam(m.steel, s.p(d0 - 0.3, y - 0.22, z), s.p(d1 + 0.3, y - 0.22, z), 0.26, 0.4, 0.05);
+    for (const d of [d0, d1]) f.beam(m.steel, s.p(d, y - 0.22, -HALF$1 + 0.3), s.p(d, y - 0.22, HALF$1 - 0.3), 0.26, 0.4, 0.05);
+    s.block(m.grating, (d0 + d1) / 2, y, 0, d1 - d0 + 1.6, 0.09, 9.3, { bevel: 0.02, base: true });
+    f.fine(() => {
+      f.rail(m.yellow, [s.p(d0 - 0.75, y + 0.05, HALF$1 - 0.2), s.p(d0 - 0.75, y + 0.05, -HALF$1 + 0.2)], 1.05, 2.3);
+      f.rail(m.yellow, [s.p(d0 - 0.75, y + 0.05, HALF$1 - 0.2), s.p(d1 + 0.75, y + 0.05, HALF$1 - 0.2)], 1.05, 2.4);
+    });
+    const low = level ? levels[level - 1] : 0;
+    const kind = (level + seed) % 2 ? "mercury" : "sodium";
+    for (const [d, z] of [[d0 + 0.3, 2.4], [d0 + 0.3, -2.4], [(d0 + d1) / 2 + 0.5, 0.4]]) s.shine(d, y - 0.75, z, kind, 11, 8);
+    const mid = low + (y - low) * 0.5;
+    const what = (seed * 3 + level * 2) % 5;
+    if (what === 0) f.tinted(13223094, () => f.tube(m.plate, s.p(d0 + 1.6, mid - 0.1, 3), s.p(d0 + 1.6, mid - 0.1, -3), 0.95, { segments: 14, caps: true, tile: 8 }));
+    else if (what === 1) for (const z of [-2.1, 2.1]) f.tinted(13946816, () => f.turned(m.plate, s.x(d0 + 1.7), z, [[0.5, low + 0.3], [1.15, low + 0.9], [1.15, y - 1.2], [0.6, y - 0.7], [0, y - 0.6]], { segments: 14, tile: 8, crease: 32 }));
+    else if (what === 2) {
+      for (const o of [0, 0.8, 1.6]) f.tube(o === 0.8 ? m.green : m.white, s.p(d0 + 0.8 + o, low + 1.1 + o * 0.5, HALF$1 - 0.1), s.p(d0 + 0.8 + o, low + 1.1 + o * 0.5, -HALF$1 + 0.1), 0.26, { segments: 9 });
+    } else if (what === 3) for (const z of [-2.9, -0.9, 1.1, 3]) {
+      s.block(m.white, d0 + 1.4, low + 0.12, z, 1.5, 1.5, 1.2, { bevel: 0.09 });
+      f.fine(() => f.tube(m.steel, s.p(d0 + 1.4, low + 1.6, z), s.p(d0 + 1.4, y - 0.4, z), 0.14, { segments: 7 }));
+    }
+    else {
+      f.tinted(11845047, () => f.tube(m.plate, s.p(d0 + 1.5, low + 1.2, 3.4), s.p(d0 + 1.5, low + 1.2, -3.4), 0.7, { segments: 12, caps: true, tile: 8 }));
+      f.tinted(13024944, () => f.tube(m.plate, s.p(d0 + 3.4, low + 1.5, 3), s.p(d0 + 3.4, low + 1.5, -3), 0.8, { segments: 12, caps: true, tile: 8 }));
+    }
+    for (let i = 0; i < 5; i++) f.fine(() => f.tube(i % 3 ? m.white : m.rust, s.p(d1 - 0.3, low + 0.2, -4 + i * 2), s.p(d1 - 0.3, y - 0.4, -4 + i * 2), 0.16 + i % 2 * 0.09, { segments: 7 }));
+  });
+  for (let i = 0; i < levels.length; i++) {
+    const [a, b] = [i ? levels[i - 1] : 0.1, levels[i]];
+    f.stair(m.galvanised, m.yellow, s.p(d0 - 1.35, a + 0.08, i % 2 ? -3.4 : 3.4), s.p(d0 - 1.35, b, i % 2 ? 1.4 : -1.4), 0.8);
+    f.bar(m.steel, s.p(d0, a, i % 2 ? -4.2 : 0), s.p(d0, b - 0.3, i % 2 ? 0 : -4.2), 0.14);
+  }
+}
+function flareStack(s, d, height) {
+  const { f, m } = s;
+  const legs = [0, 1, 2].map((i) => i / 3 * Math.PI * 2 + 0.5);
+  const x = s.x(d);
+  const foot = (i, y) => {
+    const r = 2.6 - y / height * 1.8;
+    return [x + Math.cos(legs[i % 3]) * r, y, Math.sin(legs[i % 3]) * r];
+  };
+  for (let i = 0; i < 3; i++) {
+    f.beam(m.white, foot(i, 0), foot(i, height - 3), 0.24, 0.24, 0.05);
+    for (let y = 0; y < height - 6; y += 6) {
+      f.bar(m.white, foot(i, y), foot(i + 1, y + 6), 0.11);
+      f.bar(m.white, foot(i, y + 6), foot(i + 1, y + 6), 0.12);
+    }
+  }
+  f.tube(m.rust, [x, 0, 0], [x, height, 0], 0.42, { segments: 10 });
+  f.turned(m.steel, x, 0, [[0.42, height - 1.4], [0.8, height - 0.9], [0.8, height + 0.5], [0.5, height + 0.6]], { segments: 10 });
+  f.gallery(m.grating, m.yellow, x, 0, height - 4, 0.5, 1.9, 0, Math.PI * 2, 8);
+  flame(s, d, height + 0.2, 0, 6.4, 11, 5, 0.22);
+  s.shine(d + 1, height + 3.5, 1, "fire", 420, 40, { size: 0 });
+  for (const y of [height * 0.35, height * 0.7]) for (const a of [0.5, 2.6]) s.glint(d + Math.cos(a) * 1.9 * s.side, y, Math.sin(a) * 1.9, "red", 0.2);
+  drum$1(s, d - 6, 1.7, 1, 0.9, 5, 13025716);
+}
+const rackRow = (at, options = {}, extra) => (s) => {
+  s.front = at + 4.6;
+  rack(s, at, options);
+  extra == null ? void 0 : extra(s);
+};
+const FOREST = {
+  [-1]: [
+    [
+      rackRow(9.2, { high: true, valve: true }, (s) => {
+        column(s, 18, 1.5, 1.35, 23, 14736334, [6, 12, 18]);
+        column(s, 24, -2.4, 1.6, 33, 14209990, [9, 17, 25, 30]);
+      }),
+      rackRow(9.2, { high: true }, (s) => {
+        column(s, 19, 0, 1, 17, 13094342, [5.5, 11]);
+        column(s, 28, 1, 1.3, 27, 13946816, [8, 15, 22]);
+      }),
+      rackRow(9.2, { high: true, valve: true }, (s) => {
+        frameTower(s, 17, 24, [5, 10, 15, 20], 1);
+      })
+    ],
+    [(s) => {
+      s.front = 9;
+      fence(s, 7.6);
+      frameTower(s, 13, 20, [4.6, 9.4, 14.2], 2);
+      steelStack(s, 26, 0, 0, 31, 0.9);
+    }, (s) => {
+      s.front = 9;
+      fence(s, 7.6);
+      drum$1(s, 12, 1.9, 0, 0.95, 5.6, 14078146);
+      drum$1(s, 12, 4.1, 0, 0.95, 5.6, 12896705);
+      s.lantern(10.8, 3.4, 0, "sodium", 8, 7);
+      column(s, 19, -1, 1.4, 25, 14472904, [7, 14, 20]);
+      steam(s, 24, 9, 1, 5, 13, 2);
+    }],
+    [(s) => {
+      fence(s, 7.6);
+      scrub(s, 5.3, 8.8);
+      flareStack(s, 27, 38);
+    }, rackRow(10, { valve: true }, (s) => {
+      pipeBridge(s, 8.6);
+      column(s, 21, 0, 1.2, 19, 13617594, [6, 12]);
+    })],
+    [(s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      s.f.pipe(s.m.white, [s.p(15, 0.6, 2), s.p(9.8, 0.6, 2), s.p(9.8, 0.6, -4.8)], 0.22, { segments: 8 });
+      s.lantern(9.2, 2.6, 2, "sodium", 7, 7);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      sphereTank(s, 17, 0, 5);
+      nightSphere(s, 17, 5);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      storageTank(s, 21, 0, 7.2, 10.5, 15525592, s.m.red);
+    }]
+  ],
+  [1]: [
+    [
+      (s) => {
+        s.front = 12;
+        fence(s, 7.6);
+        column(s, 14.6, 0, 1.6, 29, 14867661, [6.5, 13, 19.5, 25]);
+        drum$1(s, 10.4, 1.7, 0.6, 0.75, 4.6, 11450545);
+        s.lantern(9.4, 2.9, 0.6, "mercury", 7, 6.5);
+      },
+      (s) => {
+        s.front = 12;
+        fence(s, 7.6);
+        column(s, 14, 2, 1.1, 18, 12043710, [5.6, 11.5]);
+        column(s, 18.6, -2.2, 1.5, 34, 14274491, [9, 17, 25, 31]);
+        steam(s, 23, 7, -1, 4.5, 12, 7, 0.16);
+      },
+      (s) => {
+        s.front = 12;
+        frameTower(s, 13, 19.6, [4.8, 9.6, 14.4, 19.2, 24], 3);
+      }
+    ],
+    [rackRow(9.4, { high: true, valve: true }, (s) => {
+      frameTower(s, 17, 23, [5.2, 10.4, 15.6], 4);
+    }), rackRow(9.4, { high: true }, (s) => {
+      column(s, 17.6, 1, 1.2, 21, 13617076, [7, 14]);
+      column(s, 22.4, -2, 1.5, 30, 14472904, [10, 18, 26]);
+    }), rackRow(9.4, { high: true }, (s) => {
+      drum$1(s, 17.5, 2, 0, 1, 5.4, 12765892);
+      drum$1(s, 17.5, 4.4, 0, 1, 5.4, 14012095);
+      s.lantern(16, 3.4, 0, "sodium", 8, 7);
+      steelStack(s, 24, 0, 0, 33, 1);
+    })],
+    [(s) => {
+      s.front = 30;
+      bund(s, 7.8);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      storageTank(s, 20, 0, 8.4, 12, 15196886, s.m.green);
+    }, (s) => {
+      s.front = 30;
+      bund(s, 7.8);
+      sphereTank(s, 18, 0, 5.4);
+      nightSphere(s, 18, 5.4);
+    }]
+  ]
+};
+function nightSphere(s, d, radius) {
+  const y = radius + 3;
+  for (const [a, h] of [[-0.8, 1], [0.8, 1], [0, 1]]) s.lantern(d - Math.cos(a) * (radius + 1.6), h + 1.2, Math.sin(a) * (radius + 1.6), "sodium", 14, 9);
+  for (const z of [-3.4, 3.4]) s.shine(d - radius - 0.8, 1.2, z, "mercury", 22, 11, { up: true, size: 0.16 });
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    s.lantern(d + Math.cos(a) * radius * 0.45, y + radius * 0.93 + 1.1, Math.sin(a) * radius * 0.45, "sodium", 2.4, 4.5);
+  }
+}
+function cokeBattery(s, d, options = {}) {
+  const { f, m } = s;
+  s.front = d - 3;
+  s.block(m.brick, d + 3, 0, 0, 6, 7.4, ROW, { bevel: 0.06, tile: 6 });
+  s.block(m.concrete, d - 1.3, 0, 0, 2.6, 1.7, ROW, { bevel: 0.06 });
+  s.block(m.concrete, d + 2.9, 7.4, 0, 6.6, 0.4, ROW + 0.02, { bevel: 0.06, base: true });
+  for (let i = 0; i < 6; i++) {
+    const z = HALF$1 - 0.8 - i * 1.6;
+    s.f.tinted(7167832, () => s.block(m.plate, d - 0.12, 1.9, z, 0.3, 4.9, 0.86, { bevel: 0.04, tile: 3 }));
+    f.fine(() => {
+      for (const e of [-0.5, 0.5]) s.block(m.hot, d - 0.03, 1.9, z + e, 0.05, 4.9, 0.05, { bevel: 5e-3 });
+      for (const y of [2.7, 4.2, 5.7]) f.bar(m.dark, s.p(d - 0.34, y, z - 0.5), s.p(d - 0.34, y, z + 0.5), 0.12);
+      s.block(m.steel, d - 0.06, 0, z + 0.8, 0.3, 7.4, 0.24, { bevel: 0.03 });
+      f.turned(m.dark, s.x(d + 1.6), z, [[0.3, 7.8], [0.3, 8.1], [0, 8.12]], { segments: 8 });
+    });
+    if (i % 2 === 0) s.shine(d - 0.9, 3.2, z - 0.8, "fire", 4, 5, { size: 0 });
+  }
+  f.tube(m.rust, s.p(d + 5, 10.4, HALF$1 + 0.01), s.p(d + 5, 10.4, -HALF$1 - 0.01), 0.75, { segments: 12 });
+  f.fine(() => {
+    for (let i = 0; i < 6; i++) f.pipe(m.dark, [s.p(d + 4.4, 7.8, HALF$1 - 0.8 - i * 1.6), s.p(d + 4.4, 9.6, HALF$1 - 0.8 - i * 1.6), s.p(d + 5, 9.9, HALF$1 - 0.8 - i * 1.6)], 0.2, { segments: 7, bend: 0.4, steps: 2 });
+  });
+  f.fine(() => f.rail(m.yellow, [s.p(d - 0.2, 7.8, HALF$1), s.p(d - 0.2, 7.8, -HALF$1)]));
+  for (const z of [-3.2, 1.6]) s.lantern(d - 0.6, 8.7, z, "sodium", 5, 6.5);
+  railBed(s, d - 5);
+  if (!options.push) return;
+  s.block(m.dark, d - 5, 1, 0, 2.6, 0.5, 8.4, { bevel: 0.05, base: true });
+  f.tinted(5918023, () => f.extruded(m.plate, [[s.x(d - 6.3), 1.5], [s.x(d - 6.5), 3.2], [s.x(d - 6.3), 3.2], [s.x(d - 6.1), 1.7], [s.x(d - 3.6), 2.6], [s.x(d - 3.6), 1.5]], -4, 4, { ends: true }));
+  const lump = (a, b) => Math.sin(a * 2.3 + b * 1.7) * 0.5 + Math.sin(a * 5.1 - b * 3.7) * 0.32 + Math.sin(b * 7.3 + a) * 0.18;
+  f.sheet(m.melt, 5, 14, (i, j) => {
+    const [o, l] = [i / 5, j / 14];
+    return s.p(d - 6.2 + o * 2.7, 1.7 + Math.sin(o * Math.PI) * 0.75 * Math.sin(l * Math.PI) ** 0.4 + o * 0.7 + lump(i, j) * 0.14, 3.9 - l * 7.8);
+  }, (i, j) => [10.02 + i / 5 * 0.96, j * 0.55], [0, 1, 0]);
+  f.sheet(m.melt, 5, 9, (i, j) => {
+    const [o, l] = [i / 5 - 0.5, j / 9];
+    const out = l < 0.35 ? l * 3 : 1.05 + (l - 0.35) * 5;
+    const drop = l < 0.35 ? 0 : ((l - 0.35) / 0.65) ** 1.7 * 3.4;
+    const bulge = (0.25 - o * o) * 1.6;
+    return s.p(d + 0.1 - out * 0.9 - bulge + lump(i + 3, j) * 0.13 * l, 6.3 - drop - bulge * 0.2 + lump(i, j + 5) * 0.16 * l, o * (0.95 + l * 1.7));
+  }, (i, j) => [10.02 + i / 5 * 0.96, j * 0.6 + 4], [-s.side * 0.7, 0.7, 0]);
+  for (const e of [-1, 1]) f.sheet(m.melt, 2, 6, (i, j) => s.p(d - 0.3 - j / 6 * 0.9 - i * 0.05, 6.2 - i * 2.1 - (j / 6) ** 2 * 0.4, e * (0.5 + j / 6 * 0.12)), (i, j) => [10.1 + i * 0.3, j * 0.4], [0, 0, e]);
+  s.shine(d - 2.6, 4.8, 0.2, "fire", 34, 19, { size: 0 });
+  s.shine(d - 5, 3.9, 2.6, "fire", 8, 11, { size: 0 });
+  s.shine(d - 5, 3.9, -2.6, "fire", 8, 11, { size: 0 });
+  steam(s, d - 3, 4, -1, 8, 20, 4, 0.1);
+}
+function slagBank(s, d, seed) {
+  const { f, m } = s;
+  const [low, high] = [d, d + 7.5];
+  const rough = (o, z) => {
+    const edge = Math.min(1, (HALF$1 - Math.abs(z)) / 1.2);
+    return (Math.sin(z * 1.3 + seed * 2 + o * 0.6) * 0.34 + Math.sin(z * 3.1 - o * 1.9 + seed) * 0.2 + Math.sin(z * 5.7 + o * 3.3) * 0.12) * edge * Math.min(1, o * 0.5) * Math.min(1, (7.5 - o) * 0.6);
+  };
+  const slope = [[0, 0], [0.9, 0.5], [2, 1.5], [3.3, 2.7], [4.6, 3.9], [5.8, 4.9], [6.7, 5.7], [7.5, 6]];
+  const rise = (o) => {
+    for (let i = 1; i < slope.length; i++) if (o <= slope[i][0]) return slope[i - 1][1] + (o - slope[i - 1][0]) / (slope[i][0] - slope[i - 1][0]) * (slope[i][1] - slope[i - 1][1]);
+    return 6;
+  };
+  const ground = (o, z, lift = 0) => {
+    const r = rough(o, z);
+    return s.p(low + o - r * 0.75 - lift * 0.6, rise(o) + r * 0.7 + lift, z);
+  };
+  f.sheet(m.slag, 14, 11, (i, j) => ground(j / 11 * 7.5, HALF$1 - i / 14 * ROW), (i, j) => [i * 0.17, j * 0.2], [-s.side * 0.6, 0.8, 0]);
+  s.block(m.slag, high + 4.4, 0, 0, 9, 6, ROW, { bevel: 0.02, tile: 5 });
+  for (const [z, wide, to] of [[2.2, 1.3, 0.97], [-1.2 + seed * 0.4, 1.9, 0.84], [-3.3, 0.95, 0.66]]) {
+    const middle = (l) => z + Math.sin(z * 3 + l * 5) * 0.3 * l;
+    f.sheet(m.melt, 6, 16, (i, j) => {
+      const [o, l] = [i / 6 - 0.5, j / 16];
+      const half = wide * (0.55 + 0.75 * l * l - 0.5 * Math.max(0, l - 0.85) * 4);
+      return ground(7.35 - l * to * 7.1, Math.max(-HALF$1 + 0.05, Math.min(HALF$1 - 0.05, middle(l) + o * half * 2)), 0.05 + (0.25 - o * o) * 0.9 * (0.4 + 0.6 * l));
+    }, (i, j) => [0.01 + i / 6 * 0.98, j / 16 * to * 9], [-s.side * 0.6, 0.8, 0]);
+    s.shine(d + 3.6, 5, z, "fire", 13 * wide, 11, { size: 0 });
+    s.shine(d - 0.6, 2.4, z, "fire", 5 * wide * to, 8, { size: 0 });
+  }
+  s.block(m.dark, high + 1.4, 6, 0, 2.4, 0.6, 8.6, { bevel: 0.06 });
+  for (const z of [-2.4, 2]) {
+    f.turned(m.rust, s.x(high + 1), z, [[0.5, 6.7], [1.3, 7.3], [1.55, 8.9], [1.7, 9], [1.4, 9], [1.2, 8.4]], { segments: 14, crease: 32 });
+    f.fine(() => f.sheet(m.melt, 1, 8, (i, j) => {
+      const a = j / 8 * Math.PI * 2;
+      return [s.x(high + 1) + Math.cos(a) * 1.36 * i, 8.76, z + Math.sin(a) * 1.36 * i];
+    }, (i) => [0.5 + i * 0.1, 0.5], [0, 1, 0]));
+    f.sheet(m.melt, 2, 5, (i, j) => {
+      const l = j / 5;
+      return s.p(high - 0.35 - l * 0.5 - l * l * 0.5, 9 - l * l * 3.1, z + (i / 2 - 0.5) * (0.7 - l * 0.35));
+    }, (i, j) => [0.3 + i * 0.2, j * 0.4], [-s.side, 0.4, 0]);
+    s.shine(high - 0.6, 9.4, z, "fire", 12, 10, { size: 0 });
+  }
+  steam(s, high + 2, 8.6, 0, 7, 14, 9, 0.14);
+}
+function quenchTower(s, d) {
+  const { f, m } = s;
+  for (const o of [-2.6, 2.6]) for (const z of [-3, 3]) s.block(m.concrete, d + o, 0, z, 0.9, 6.4, 0.9, { bevel: 0.08 });
+  f.turned(m.brick, s.x(d), 0, [[5.1, 6], [3.9, 17], [4.15, 17.2], [4.15, 17.9], [3.6, 17.9], [3.6, 16]], { segments: 4, tile: 6, from: Math.PI / 4, to: Math.PI * 2.25, crease: 10 });
+  s.block(m.rust, d, 1, 0, 3, 1.6, 7, { bevel: 0.1 });
+  s.shine(d - 3.4, 3, 1.6, "fire", 26, 13, { size: 0.12 });
+  s.shine(d, 4.4, 4.6, "fire", 22, 11, { size: 0 });
+  steam(s, d, 17.2, 0, 9, 24, 12, 0.16);
+  for (const z of [-2.8, 2.8]) s.lantern(d - 4.6, 7.5, z, "mercury", 8, 7.5);
+}
+function torpedoCar(s, d) {
+  const { f, m } = s;
+  railBed(s, d);
+  for (const z of [-3.6, 3.6]) {
+    for (const e of [-0.7, 0.7]) for (const o of [-1, 1]) f.tube(m.dark, s.p(d + o * 0.68, 1.02, z + e), s.p(d + o * 0.84, 1.02, z + e), 0.44, { segments: 12, caps: true });
+    s.block(m.dark, d, 1.3, z, 2.2, 0.5, 2.3, { bevel: 0.06, base: true });
+  }
+  for (const [a, b, r, q] of [[-4.2, -1.8, 0.75, 1.75], [-1.8, 1.8, 1.75, 1.75], [1.8, 4.2, 1.75, 0.75]]) f.tinted(5984330, () => f.tube(m.paint, s.p(d, 2.6, a), s.p(d, 2.6, b), r, { end: q, segments: 16, caps: a !== -1.8 }));
+  f.turned(m.steel, s.x(d), 0, [[0.75, 4.2], [0.7, 4.75], [0.5, 4.75]], { segments: 12 });
+  f.turned(m.molten, s.x(d), 0, [[0.52, 4.62], [0, 4.64]], { segments: 12 });
+  s.shine(d, 5.6, 0, "fire", 14, 10, { size: 0.16 });
+}
+function nightMill(s, d, row, near = false) {
+  const { f, m } = s;
+  s.front = d;
+  const [eaves, back] = [10, d + 9.5];
+  for (const z of [HALF$1, 0]) {
+    f.beam(m.steel, s.p(d, 0, z), s.p(d, eaves, z), 0.5, 0.5, 0.07);
+    s.block(m.concrete, d, 0, z, 0.9, 0.6, 0.9, { bevel: 0.07 });
+  }
+  f.tinted(8228748, () => {
+    s.wall(m.cladding, d - 0.2, 6.2, eaves, HALF$1, -HALF$1, 8);
+    s.roof(m.cladding, d - 0.5, eaves, d + 6, eaves + 2.2, HALF$1, -HALF$1);
+  });
+  f.tinted(10326660, () => s.wall(m.cladding, back, 0, eaves + 2, HALF$1, -HALF$1, 8));
+  s.wall(m.concrete, back - 0.1, 0, 2.2, HALF$1, -HALF$1, 4);
+  f.fine(() => {
+    for (const z of [HALF$1, 0]) f.truss(m.steel, s.p(d, eaves - 0.5, z), s.p(back, eaves + 1.4, z), 1.2, 0.2, 5, 0.12);
+  });
+  s.block(m.yellow, d + 0.6, 5.4, 0, 0.45, 0.7, ROW, { bevel: 0.05, base: true });
+  s.wall(m.hot, d + 6.1, eaves + 2.3, eaves + 3.2, HALF$1, -HALF$1, 6);
+  f.fine(() => {
+    for (let z = -HALF$1 + 0.3; z < HALF$1; z += 0.6) s.block(m.dark, d + 6, eaves + 2.2, z, 0.16, 1.1, 0.34, { bevel: 0.01 });
+  });
+  s.block(m.steel, d + 7.4, eaves + 3.2, 0, 3.6, 0.22, ROW, { bevel: 0.05, base: true });
+  s.block(m.concrete, d + 3.4, 0, 0, 3.8, 1, ROW, { bevel: 0.06 });
+  f.fine(() => {
+    for (let z = -HALF$1 + 0.6; z < HALF$1; z += 1.2) f.tube(m.rail, s.p(d + 1.8, 1.1, z), s.p(d + 5, 1.1, z), 0.17, { segments: 7 });
+  });
+  f.extruded(m.melt, [[s.x(d + 2.3), 1.28], [s.x(d + 2.24), 1.42], [s.x(d + 2.3), 1.56], [s.x(d + 4.5), 1.56], [s.x(d + 4.56), 1.42], [s.x(d + 4.5), 1.28]], -HALF$1, HALF$1, { u: 20.05, tile: 11 });
+  if (row === 1) {
+    for (const o of [1.7, 5.1]) f.tinted(4160099, () => {
+      s.block(m.paint, d + o, 0.6, 0, 0.9, 5.4, 2.6, { bevel: 0.14, tile: 6 });
+    });
+    s.block(m.green, d + 3.4, 5.4, 0, 4.4, 1, 2.2, { bevel: 0.14, base: true });
+    f.fine(() => {
+      for (const y of [0.9, 2.02]) f.tube(m.rail, s.p(d + 2.1, y, 0), s.p(d + 4.7, y, 0), 0.42, { segments: 12, caps: true });
+      for (const o of [2.4, 4.4]) f.tube(m.steel, s.p(d + o, 6.4, 0), s.p(d + o, 7.6, 0), 0.24, { segments: 8, caps: true });
+    });
+    s.block(m.hazard, d + 1.18, 0.7, 0, 0.06, 0.5, 2.6, { bevel: 0.01, tile: 1.6 });
+    steam(s, d + 3.4, 2, 0.6, 3.6, 7, 15 + row, 0.1);
+    s.glint(d + 1.1, 4.6, 0.7, "green", 0.08);
+  } else f.rail(m.yellow, [s.p(d + 0.3, 0.1, HALF$1 - 0.5), s.p(d + 0.3, 0.1, -HALF$1 + 0.5)], 1.05, 1.5);
+  for (const z of [-3.2, 0, 3.2]) s.shine(d + 3.4, 2.6, z, "fire", 14, 11, { size: 0 });
+  for (const z of [-2.4, 2.4]) s.shine(d + 3, eaves - 1.1, z, "mercury", 13, 12, { size: 0.13 });
+  for (const z of [-2.4, 2.4]) s.shine(d - 0.8, 5.8, z, "sodium", 8, 8, { down: true });
+  if (!near) return;
+  f.tinted(8228748, () => {
+    s.gable(m.cladding, d - 0.2, d + 1.2, 0.4, eaves + 0.6, HALF$1, 8);
+    s.gable(m.cladding, d + 5.8, back, 0.4, eaves + 1.8, HALF$1, 8);
+    s.gable(m.cladding, d + 1.2, d + 5.8, 5.6, eaves + 1.4, HALF$1, 8);
+  });
+  s.block(m.hazard, d + 3.5, 5.3, HALF$1, 4.6, 0.34, 0.16, { bevel: 0.02, tile: 1.6, base: true });
+  s.lantern(d + 3.4, 7.6, HALF$1 + 0.9, "sodium", 9, 8);
+}
+const IRON = {
+  [-1]: [
+    [(s) => {
+      s.front = 13;
+      castHouse(s, 13);
+      torpedoCar(s, 9.2);
+      s.rail = true;
+    }, (s) => {
+      castHouse(s, 13);
+      railBed(s, 9.2);
+      blastFurnace(s, 27);
+      steam(s, 21, 11, 1, 6, 16, 1);
+    }, (s) => {
+      castHouse(s, 13);
+      torpedoCar(s, 9.2);
+    }],
+    [(s) => nightMill(s, 11.6, 0, true), (s) => {
+      nightMill(s, 11.6, 1);
+      bollards(s, 9.4, [-3, -1, 1, 3]);
+    }, (s) => {
+      nightMill(s, 11.6, 2);
+      steelStack(s, 24, 0, 0, 32, 1.2, 11049612);
+    }],
+    [(s) => slagBank(s, 9.4, 0), (s) => slagBank(s, 9.4, 1), (s) => {
+      fence(s, 7.6);
+      quenchTower(s, 17);
+      passage(s, 8.8, 9202264);
+    }]
+  ],
+  [1]: [
+    [(s) => cokeBattery(s, 15), (s) => cokeBattery(s, 15, { push: true }), (s) => cokeBattery(s, 15), (s) => {
+      fence(s, 7.6);
+      quenchTower(s, 17.5);
+    }],
+    [(s) => {
+      s.front = 14;
+      hotStoves(s, 18.5, [0]);
+      fence(s, 8);
+    }, (s) => {
+      castHouse(s, 12.6);
+      blastFurnace(s, 26.5);
+    }, (s) => {
+      castHouse(s, 12.6);
+      bollards(s, 9.4, [-3, 0, 3]);
+      steam(s, 20, 10, 0, 6, 15, 3);
+    }],
+    [(s) => nightMill(s, 11.4, 1, true), (s) => nightMill(s, 11.4, 0), (s) => {
+      fence(s, 7.6);
+      heap(s, 15, -1, 5, 4, s.m.slag);
+      s.lantern(9, 4, 0, "sodium", 10, 9);
+      lightMast(s, 11, 3.2, 20);
+    }]
+  ]
+};
+function turbineHall(s, d, row) {
+  const { f, m } = s;
+  s.front = d;
+  const [sill, head, eaves] = [1.6, 10.6, 13.4];
+  f.tinted(13222574, () => s.wall(m.plate, d + 7, 3.2, eaves, HALF$1, -HALF$1, 6));
+  s.wall(m.green, d + 6.98, 0, 3.2, HALF$1, -HALF$1, 4);
+  f.fine(() => {
+    for (const z of [HALF$1, 0]) s.block(m.steel, d + 6.8, 0, z, 0.4, eaves, 0.36, { bevel: 0.04 });
+    for (const y of [6.4, 7.1]) f.tube(m.white, s.p(d + 6.5, y, HALF$1), s.p(d + 6.5, y, -HALF$1), 0.2, { segments: 7 });
+  });
+  s.block(m.concrete, d + 3.5, 0.02, 0, 7, 0.5, ROW, { bevel: 0.02 });
+  f.panel(m.white, [s.p(d + 0.3, eaves - 0.1, HALF$1), s.p(d + 0.3, eaves - 0.1, -HALF$1), s.p(d + 7, eaves - 0.1, -HALF$1), s.p(d + 7, eaves - 0.1, HALF$1)], [0, -1, 0]);
+  if (row % 2 === 0) {
+    for (const [a, b, r, q, hex] of [[-4.4, -2.6, 0.9, 1.7, 4160099], [-2.6, -0.4, 1.7, 2.2, 4160099], [-0.4, 1, 2.2, 1.5, 4160099], [1.2, 4.2, 1.5, 1.5, 13094342]]) f.tinted(hex, () => f.tube(m.plate, s.p(d + 3.4, 3, a), s.p(d + 3.4, 3, b), r, { end: q, segments: 16, caps: true, tile: 8 }));
+    s.block(m.concrete, d + 3.4, 0.4, 0, 3.4, 1.4, 8.8, { bevel: 0.08 });
+    f.fine(() => {
+      f.pipe(m.white, [s.p(d + 5.8, 0.5, -2), s.p(d + 5.8, 7, -2), s.p(d + 3.4, 7, -2), s.p(d + 3.4, 4.8, -2)], 0.42, { segments: 9, bend: 1 });
+      f.rail(m.yellow, [s.p(d + 1.1, 0.55, HALF$1), s.p(d + 1.1, 0.55, -HALF$1)]);
+    });
+  } else {
+    for (const z of [-2.8, 0.2, 3.2]) {
+      s.block(m.green, d + 4.8, 0.5, z, 1.4, 3, 2.2, { bevel: 0.05 });
+      s.glint(d + 4, 2.6, z + 0.4, "green", 0.05);
+      s.glint(d + 4, 2.6, z - 0.4, "red", 0.04);
+    }
+    f.beam(m.yellow, s.p(d + 1, 10, 0), s.p(d + 6.8, 10, 0), 0.6, 0.9, 0.08);
+  }
+  f.beam(m.yellow, s.p(d + 0.9, 9.3, HALF$1), s.p(d + 0.9, 9.3, -HALF$1), 0.35, 0.6, 0.06);
+  for (const z of [-3.2, 0, 3.2]) {
+    s.shine(d + 3.4, eaves - 1.4, z, "mercury", 9.5, 14, { size: 0.16 });
+  }
+  s.block(m.concrete, d - 0.05, 0, 0, 0.7, sill, ROW, { bevel: 0.05 });
+  s.block(m.brick, d, head, 0, 0.6, eaves - head, ROW, { bevel: 0.05, base: true, tile: 6 });
+  s.block(m.concrete, d - 0.1, eaves, 0, 1.2, 0.5, ROW + 0.02, { bevel: 0.1, base: true });
+  for (const z of [HALF$1, 1.6, -1.6]) s.block(m.brick, d - 0.12, 0, z, 0.85, eaves, 0.75, { bevel: 0.06, tile: 6 });
+  f.fine(() => {
+    for (const bay of [3.2, 0, -3.2]) {
+      for (const o of [-0.62, 0, 0.62]) f.bar(m.dark, s.p(d, sill, bay + o), s.p(d, head, bay + o), 0.07);
+      for (let y = sill + 1.5; y < head; y += 1.5) f.bar(m.dark, s.p(d, y, bay - 1.25), s.p(d, y, bay + 1.25), 0.07);
+    }
+    for (const z of [1.6, -1.6]) {
+      f.bar(m.dark, s.p(d - 0.4, 4.6, z), s.p(d - 1.1, 4.9, z), 0.07);
+      s.lampHead(d - 1.2, 4.75, z, 0.3);
+    }
+  });
+  f.tinted(6187625, () => {
+    s.roof(m.cladding, d - 0.4, eaves + 0.5, d + 6, eaves + 3.4, HALF$1, -HALF$1);
+  });
+  if (row === 0) {
+    s.gable(m.brick, d - 0.3, d + 7.2, head, eaves + 0.5, HALF$1, 6);
+    s.gable(m.brick, d - 0.3, d + 7.2, 0, sill, HALF$1, 6);
+    for (const o of [0.1, 2.35, 4.65, 6.9]) s.block(m.brick, d + o, 0, HALF$1 - 0.1, 0.8, eaves + 0.4, 0.5, { bevel: 0.05, tile: 6 });
+    f.fine(() => {
+      for (const o of [1.22, 3.5, 5.78]) {
+        for (const e of [-0.4, 0.4]) f.bar(m.dark, s.p(d + o + e, sill, HALF$1 - 0.1), s.p(d + o + e, head, HALF$1 - 0.1), 0.07);
+        for (let y = sill + 1.5; y < head; y += 1.5) f.bar(m.dark, s.p(d + o - 0.8, y, HALF$1 - 0.1), s.p(d + o + 0.8, y, HALF$1 - 0.1), 0.07);
+      }
+    });
+    f.extruded(m.brick, [[s.x(d - 0.4), eaves + 0.5], [s.x(d + 6), eaves + 3.4], [s.x(d + 7.2), eaves + 3.4], [s.x(d + 7.2), eaves + 0.5]], HALF$1 - 0.4, HALF$1, { ends: true, tile: 6 });
+    s.lantern(d + 3.5, 11.6, HALF$1 + 0.8, "sodium", 9, 9);
+  }
+  s.wall(m.lights, d + 3.4, eaves + 2.2, eaves + 4.4, HALF$1, -HALF$1, 6.4, row * 0.3, 0.01);
+  s.block(m.steel, d + 4.8, eaves + 4.4, 0, 3.4, 0.2, ROW, { bevel: 0.04, base: true });
+}
+function boilerHouse(s, d, hex, chimney, near = false) {
+  const { f, m } = s;
+  const height = 31;
+  s.front = d - 0.5;
+  f.tinted(hex, () => s.block(m.cladding, d + 6, 0, 0, 12, height, ROW, { bevel: 0.08, tile: 8 }));
+  s.block(m.concrete, d + 6, height, 0, 12.4, 0.5, ROW, { bevel: 0.08, base: true });
+  for (const z of [HALF$1 - 0.3, 1.4, -1.8, -HALF$1 + 0.3]) s.block(m.steel, d - 0.08, 0, z, 0.3, height, 0.3, { bevel: 0.04 });
+  for (const y of [6, 11, 16, 21, 26]) {
+    s.block(m.steel, d - 0.08, y - 0.4, 0, 0.26, 0.4, ROW, { bevel: 0.04, base: true });
+    s.block(m.grating, d - 1.1, y, 0, 2, 0.1, ROW - 0.4, { bevel: 0.02, base: true });
+    f.fine(() => f.rail(m.yellow, [s.p(d - 2, y + 0.05, HALF$1 - 0.25), s.p(d - 2, y + 0.05, -HALF$1 + 0.25)], 1.05, 2.3));
+    const kind = y % 2 ? "mercury" : "sodium";
+    for (const z of [-3.2, 0, 3.2]) s.lantern(d - 0.9, y + 2.3, z, kind, 7, 7);
+  }
+  for (const [i, y] of [0, 6, 11, 16, 21].entries()) f.stair(m.galvanised, m.yellow, s.p(d - 1.5, y + 0.1, i % 2 ? -3.6 : 3.6), s.p(d - 1.5, i ? y + 5 : 6, i % 2 ? 2.4 : -2.4), 0.8);
+  s.wall(m.lights, d - 0.04, 2.2, 5, HALF$1 - 0.6, 1.8, 6.4, 0, 0.02);
+  if (near) {
+    s.gable(m.lights, d + 2, d + 3.5, 2.4, height - 2, HALF$1 + 0.06, 6.4, 0.1, 0.03);
+    for (const o of [1.9, 3.6]) s.block(m.steel, d + o, 0, HALF$1 + 0.05, 0.2, height, 0.2, { bevel: 0.03 });
+    for (const y of [8, 17, 26]) {
+      s.lantern(d + 7, y + 1.4, HALF$1 + 1.2, "mercury", 15, 11);
+      s.block(m.steel, d + 6, y - 1.4, HALF$1, 12, 0.3, 0.24, { bevel: 0.04, base: true });
+    }
+    s.shine(d + 9, 1, HALF$1 + 3, "sodium", 60, 24, { up: true, size: 0.14 });
+  }
+  if (chimney) steelStack(s, d + 7, 0, height, 52, 1.9, 13223096);
+}
+function transformer(s, d, z) {
+  const { f, m } = s;
+  s.block(m.concrete, d, 0, z, 4.4, 0.5, 5.4, { bevel: 0.06 });
+  f.tinted(8292998, () => s.block(m.plate, d, 0.5, z, 2.4, 3, 3.8, { bevel: 0.1, tile: 8 }));
+  const fins = (o, i) => f.fine(() => s.block(m.galvanised, d + o, 0.8, z - 1.7 + i * 0.42, 0.7, 2.3, 0.1, { bevel: 0.015 }));
+  for (let i = 0; i < 9; i++) fins(1.62, i);
+  s.builder.item({ colours: [10988713, 8292998], weight: 1.3, steam: true }, () => {
+    for (let i = 0; i < 9; i++) fins(-1.62, i);
+  });
+  f.tube(m.white, s.p(d + 0.6, 4.4, z - 1.6), s.p(d + 0.6, 4.4, z + 1.6), 0.42, { segments: 12, caps: true });
+  for (const o of [-1.2, 0, 1.2]) insulator(s, d - 0.5, 3.5, z + o, 1.7);
+  s.lantern(d - 2.6, 4.6, z, "mercury", 14, 9);
+}
+function insulator(s, d, y, z, height) {
+  const { f, m } = s;
+  const rings = [];
+  const sheds = Math.round(height / 0.24);
+  for (let i = 0; i < sheds; i++) rings.push([0.1, y + i / sheds * height], [0.2, y + (i + 0.45) / sheds * height], [0.1, y + (i + 0.6) / sheds * height]);
+  f.fine(() => {
+    f.turned(m.sleeper, s.x(d), z, [...rings, [0.1, y + height]], { segments: 7, crease: 20 });
+    f.turned(m.galvanised, s.x(d), z, [[0.14, y + height], [0.14, y + height + 0.16], [0, y + height + 0.18]], { segments: 7 });
+  });
+}
+function switchyard(s, d, lights) {
+  const { f, m } = s;
+  s.front = 34;
+  fence(s, 7.8);
+  s.block(m.ballast, d + 7, 0, 0, 16, 0.14, ROW, { bevel: 0.02, tile: 3 });
+  const [a, b, top] = [d, d + 14, 11.4];
+  for (const at of [a, (a + b) / 2, b]) {
+    for (const [i, k] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) f.bar(m.galvanised, s.p(at + i * 0.55, 0, k * 0.55), s.p(at + i * 0.22, top + (at === (a + b) / 2 ? 0 : 2.6), k * 0.22), 0.13);
+    f.fine(() => {
+      for (let y = 0; y < top - 1; y += 1.5) {
+        const r = 0.55 - y / top * 0.3;
+        f.bar(m.galvanised, s.p(at - r, y, r), s.p(at + r, y + 1.5, r), 0.06);
+        f.bar(m.galvanised, s.p(at + r, y, r), s.p(at - r, y + 1.5, r), 0.06);
+        f.bar(m.galvanised, s.p(at - r, y, -r), s.p(at - r, y + 1.5, r), 0.06);
+      }
+    });
+  }
+  f.truss(m.galvanised, s.p(a, top - 0.6, 0), s.p(b, top - 0.6, 0), 0.8, 0.7, 12, 0.07);
+  for (const o of [1.8, 4.2, 9, 11.4]) {
+    insulator(s, d + o, 3, 2.4, 1.9);
+    insulator(s, d + o, 3, -2.4, 1.9);
+    for (const z of [2.4, -2.4]) {
+      f.beam(m.galvanised, s.p(d + o, 0.1, z), s.p(d + o, 3, z), 0.22, 0.22);
+    }
+    f.tube(m.galvanised, s.p(d + o, 5.06, HALF$1), s.p(d + o, 5.06, -HALF$1), 0.075, { segments: 6 });
+    f.fine(() => {
+      insulator(s, d + o, top - 2.4, 0, 1.5);
+      f.bar(m.dark, s.p(d + o, top - 2.5, 0), s.p(d + o, top - 3.2, HALF$1), 0.04);
+      f.bar(m.dark, s.p(d + o, top - 2.5, 0), s.p(d + o, top - 3.2, -HALF$1), 0.04);
+    });
+  }
+  if (lights) {
+    lightMast(s, d - 1.6, 3.4, 17);
+    s.shine(d + 1, 15.4, 2.4, "mercury", 150, 26, { down: true, size: 0 });
+  } else {
+    s.shine(d - 0.6, 7.4, 1, "mercury", 42, 15, { down: true });
+    s.shine(d + 6.4, 0.9, 1.5, "sodium", 34, 14, { up: true, size: 0.1 });
+    s.shine(d + 9.4, 7.4, -2, "mercury", 36, 14, { down: true });
+  }
+  for (const at of [a, b]) s.glint(at, top + 2.8, 0, "red", 0.16);
+}
+function litCoolingTower(s, d, height, radius, seed) {
+  const { f, m } = s;
+  coolingTower(s, d, height, radius);
+  f.turned(m.concrete, s.x(d), 0, [[radius + 2.4, 0], [radius + 2.4, 1.1], [radius + 2, 1.1], [radius + 2, 0.4]], { segments: 24 });
+  const out = s.side === 1 ? Math.PI : 0;
+  for (const [i, a] of [-1.2, -0.6, 0, 0.6, 1.2].entries()) s.shine(d + Math.cos(out + a) * (radius + 3) * s.side, 1.3, Math.sin(out + a) * (radius + 3), i % 2 ? "mercury" : "sodium", 44, 34, { up: true, size: 0.14 });
+  for (const a of [-0.8, 0, 0.8]) s.shine(d + Math.cos(out + a) * (radius - 1.5) * s.side, 1.8, Math.sin(out + a) * (radius - 1.5), "mercury", 6, 9, { size: 0 });
+  for (const a of [-1.1, 0, 1.1]) s.glint(d + Math.cos(out + a) * radius * 0.66 * s.side, height + 0.6, Math.sin(out + a) * radius * 0.66, "red", 0.3);
+  steam(s, d, height - 1, 0, radius * 1.5, 26, seed, 0.2);
+}
+function coalConveyor(s, d) {
+  const { f, m } = s;
+  const at = (z) => 8 + (HALF$1 - z) * 0.42;
+  f.tinted(9082513, () => f.panel(m.cladding, [s.p(d, at(HALF$1), HALF$1), s.p(d, at(-HALF$1), -HALF$1), s.p(d, at(-HALF$1) + 3, -HALF$1), s.p(d, at(HALF$1) + 3, HALF$1)], [-s.side, 0, 0], void 0, 8));
+  f.tinted(9082513, () => f.panel(m.cladding, [s.p(d, at(HALF$1), HALF$1), s.p(d + 3, at(HALF$1), HALF$1), s.p(d + 3, at(HALF$1) + 3, HALF$1), s.p(d, at(HALF$1) + 3, HALF$1)], [0, 0, 1], void 0, 8));
+  f.panel(m.lights, [s.p(d - 0.04, at(HALF$1) + 1.3, HALF$1), s.p(d - 0.04, at(-HALF$1) + 1.3, -HALF$1), s.p(d - 0.04, at(-HALF$1) + 2.4, -HALF$1), s.p(d - 0.04, at(HALF$1) + 2.4, HALF$1)], [-s.side, 0, 0], [[0, 0.02], [1.5, 0.02], [1.5, 0.19], [0, 0.19]]);
+  for (const o of [0, 3]) {
+    f.beam(m.steel, s.p(d + o, 0, 0), s.p(d + o, at(0), 0), 0.4, 0.4, 0.06);
+    f.bar(m.steel, s.p(d, 1 + o, 0), s.p(d + 3, 4 + o, 0), 0.16);
+  }
+  s.lantern(d - 0.5, 7.4, 0, "sodium", 9, 9);
+}
+const POWER = {
+  [-1]: [
+    [0, 1, 2, 3].map((row) => (s) => {
+      turbineHall(s, 12, row);
+      if (row === 1) transformer(s, 8.6, 0);
+    }),
+    [(s) => switchyard(s, 11, false), (s) => switchyard(s, 11, true), (s) => switchyard(s, 11, false)],
+    [(s) => {
+      s.front = 14;
+      fence(s, 7.8);
+      litCoolingTower(s, 31, 36, 13.5, 5);
+    }, (s) => {
+      s.front = 14;
+      fence(s, 7.8);
+      scrub(s, 3.3, 8.8);
+      s.m.addTree(s, 11, 2, 5);
+    }, (s) => {
+      boilerHouse(s, 14.5, 7308672, true, true);
+    }]
+  ],
+  [1]: [
+    [(s) => boilerHouse(s, 13.6, 9270374, false, true), (s) => boilerHouse(s, 13.6, 9270374, true), (s) => {
+      fence(s, 7.8);
+      s.front = 13;
+      coalConveyor(s, 13);
+      heap(s, 21, 0, 6, 4.6, s.m.slag);
+      passage(s, 8.8, 5996410);
+    }],
+    [(s) => {
+      s.front = 13;
+      fence(s, 7.8);
+      transformer(s, 12, 1.6);
+      transformer(s, 18, -1);
+    }, (s) => {
+      s.front = 14;
+      fence(s, 7.8);
+      litCoolingTower(s, 29, 33, 12, 8);
+    }, (s) => switchyard(s, 11, true)],
+    [0, 1, 2].map((row) => (s) => {
+      turbineHall(s, 11.4, row);
+    })
+  ]
+};
+const HULL = 10107692;
+const TOPSIDE = 3561578;
+function shipSide(s, d, row, rows, weld) {
+  const { f, m } = s;
+  s.front = d - 2.6;
+  const bow = row === rows - 1;
+  const sheer = (z) => 16.5 + (bow ? ((HALF$1 - z) / ROW) ** 2 * 3.4 : 0);
+  const inwards = (z) => bow ? ((HALF$1 - z) / ROW) ** 1.7 * 5.5 : 0;
+  const steps = bow ? 8 : 1;
+  for (let i = 0; i < steps; i++) {
+    const [za, zb] = [HALF$1 - i / steps * ROW, HALF$1 - (i + 1) / steps * ROW];
+    const slope = (inwards(zb) - inwards(za)) / (za - zb);
+    const face = [-s.side, 0, -slope];
+    const strip = (surface, y0, y1, o0, o1, tone, up = 0) => f.tinted(tone, () => f.panel(surface, [
+      s.p(d + o0 + inwards(za), y0, za),
+      s.p(d + o0 + inwards(zb), y0, zb),
+      s.p(d + o1 + inwards(zb), y1 === 99 ? sheer(zb) : y1, zb),
+      s.p(d + o1 + inwards(za), y1 === 99 ? sheer(za) : y1, za)
+    ], [face[0], up, face[2]], [[za / 8, y0 / 8], [zb / 8, y0 / 8], [zb / 8, (y1 === 99 ? sheer(zb) : y1) / 8], [za / 8, (y1 === 99 ? sheer(za) : y1) / 8]]));
+    strip(m.plate, 1.6, 3.4, 2.2, 0.35, HULL, -0.7);
+    strip(m.plate, 3.4, 8.2, 0.35, 0, HULL);
+    strip(m.plate, 8.2, 8.5, 0, 0, 15131350);
+    strip(m.plate, 8.5, 99, 0, 0, TOPSIDE);
+    f.fine(() => f.bar(m.white, s.p(d - 0.04 + inwards(za), sheer(za) + 0.1, za), s.p(d - 0.04 + inwards(zb), sheer(zb) + 0.1, zb), 0.24));
+    f.rail(m.white, [s.p(d + 0.4 + inwards(za), sheer(za), za), s.p(d + 0.4 + inwards(zb), sheer(zb), zb)], 1.1, 1.3);
+  }
+  f.fine(() => {
+    if (!bow) for (const y of [5.4, 10.8, 13.4]) f.bar(m.dark, s.p(d - 0.01, y, HALF$1), s.p(d - 0.01, y, -HALF$1), 0.05);
+  });
+  for (const z of [-3.6, -1.2, 1.2, 3.6]) {
+    if (bow && z < -1) continue;
+    s.block(m.wood, d + 2.4, 0, z, 1.6, 1.6, 0.8, { bevel: 0.05 });
+    f.fine(() => f.beam(m.wood, s.p(d - 2, 0.1, z), s.p(d + 0.3, 3.2, z), 0.22, 0.22));
+  }
+  if (bow) {
+    f.fine(() => {
+      for (let i = 0; i < 7; i++) s.block(m.white, d - 0.02 + inwards(-0.6), 4 + i * 0.6, -0.6, 0.03, 0.26, 0.34, { bevel: 5e-3 });
+    });
+  } else scaffold(s, d - 0.5, weld ? 5 : 4, weld);
+  for (const z of [-3.2, 3.2]) s.shine(d - 5.2, 1, z, "mercury", 48, 20, { up: true, size: 0.13 });
+  if (weld) {
+    s.shine(d - 0.7, 7.2, 1.1, "arc", 34, 14, { size: 0.3 });
+    s.shine(d - 0.7, 12.6, -2.6, "arc", 26, 12, { size: 0.26 });
+    flame(s, d - 0.8, 6.1, 1.4, 0.7, -2.4, 14, 0.05);
+  }
+  if (row === 0) {
+    const beam = 11;
+    f.tinted(9071194, () => s.gable(m.plate, d + 3, d + beam, 1.7, 16.2, HALF$1 - 1.6, 8));
+    f.tinted(11569778, () => {
+      for (const y of [1.7, 3.4, 6.2, 9, 11.8, 14.6, 16.3]) s.block(m.plate, d + (y < 3 ? 1.9 : 0) + (beam - (y < 3 ? 1.9 : 0)) / 2, y, HALF$1 - 0.9, beam - (y < 3 ? 1.9 : 0), 0.18, 1.9, { bevel: 0.02, base: true, tile: 8 });
+    });
+    for (const o of [0.12, 3, 5.7, 8.4, beam]) s.block(m.rust, d + o, 3.4, HALF$1 - 0.5, 0.2, 13, 0.9, { bevel: 0.03 });
+    f.fine(() => {
+      for (const y of [1.7, 3.4, 6.2, 9, 11.8, 14.6]) for (let o = 0.7; o < beam; o += 0.9) if (y > 3 || o > 2) s.block(m.rust, d + o, y - 0.26, HALF$1 - 0.8, 0.07, 0.26, 1.6, { bevel: 0.01 });
+    });
+    for (const [o, y, kind] of [[1.6, 5.3, "sodium"], [4.4, 8.1, "mercury"], [7, 5.3, "sodium"], [1.6, 10.9, "sodium"], [7, 10.9, "mercury"], [4.4, 13.7, "sodium"]]) s.shine(d + o, y, HALF$1 - 0.5, kind, 6, 6, { size: 0.09 });
+    s.shine(d + 4, 1, HALF$1 + 4, "mercury", 46, 20, { up: true, size: 0.12 });
+  }
+  s.lantern(d - 0.4, sheer(2) + 1.6, 2, "sodium", 6, 7);
+  s.lantern(d - 0.4 + inwards(-2.8), sheer(-2.8) + 1.6, -2.8, "sodium", 6, 7);
+}
+function scaffold(s, d, storeys, netted) {
+  const { f, m } = s;
+  const [out, step2] = [1.3, 2.5];
+  for (const z of [-4.4, -1.5, 1.5, 4.4]) for (const o of [0, out]) f.fine(() => f.tube(m.galvanised, s.p(d - o, 0, z), s.p(d - o, storeys * step2 + 1, z), 0.05, { segments: 5 }));
+  for (let level = 1; level <= storeys; level++) {
+    const y = level * step2;
+    s.block(m.wood, d - out / 2, y, 0, out, 0.07, 9.2, { bevel: 0.01, base: true });
+    f.fine(() => {
+      for (const lift of [0.5, 1.05]) f.bar(m.galvanised, s.p(d - out, y + lift, 4.6), s.p(d - out, y + lift, -4.6), 0.05);
+      f.bar(m.galvanised, s.p(d - out, y - step2, level % 2 ? -1.5 : 1.5), s.p(d - out, y, level % 2 ? 1.5 : -1.5), 0.05);
+    });
+    if (level % 2) s.lantern(d - out - 0.1, y + 1.9, level % 4 === 1 ? 3 : -3, "sodium", 6, 6.5);
+    else s.lantern(d - out - 0.1, y + 1.9, 0, "mercury", 5, 6);
+  }
+  if (netted) f.tinted(5212778, () => s.wall(m.fence, d - out - 0.06, step2 * 2, step2 * 3.4, 4.6, -1.5, 1));
+}
+function hullBlock(s, d, tone, seed) {
+  const { f, m } = s;
+  const [w, h, l] = [6.4, 7.6, 6.6];
+  for (const z of [-2.4, 2.4]) for (const e of [2.3, w - 0.8]) s.block(m.concrete, d + e, 0, z, 0.9, 1.2, 0.9, { bevel: 0.06 });
+  const shell = [[w, 1.2], [2.6, 1.2]];
+  for (let i = 1; i <= 5; i++) {
+    const a = i / 5 * (Math.PI / 2);
+    shell.push([2.6 - Math.sin(a) * 2.3, 1.2 + (1 - Math.cos(a)) * 2.3]);
+  }
+  shell.push([0.12, 6.2], [-0.35, 1.2 + h]);
+  const girth = [0];
+  for (let i = 1; i < shell.length; i++) girth.push(girth[i - 1] + Math.hypot(shell[i][0] - shell[i - 1][0], shell[i][1] - shell[i - 1][1]));
+  const skin = (tint, from, to) => f.tinted(tint, () => f.sheet(m.plate, 1, to - from, (i, j) => s.p(d + shell[from + j][0], shell[from + j][1], l / 2 - i * l), (i, j) => [i * l / 8, girth[from + j] / 8], [-s.side, -0.4, 0]));
+  skin(HULL, 0, shell.length - 2);
+  skin(tone, shell.length - 2, shell.length - 1);
+  f.tinted(tone, () => {
+    for (const [y, inset] of [[2.7, 0.62], [5.4, 0.2], [1.2 + h, -0.35]]) s.block(m.plate, d + (w + inset) / 2, y, 0, w - inset, 0.14, l, { bevel: 0.02, base: true, tile: 8 });
+    s.block(m.plate, d + w - 0.08, 1.2, 0, 0.16, h, l, { bevel: 0.02, tile: 8 });
+    s.wall(m.plate, d + w * 0.6, 2.8, 1.2 + h, l / 2 - 1.4, -l / 2, 8);
+    s.gable(m.plate, d + 0.4, d + w, 2.6, 1.2 + h, -l / 2 + 0.6, 8);
+  });
+  f.fine(() => {
+    for (let i = 1; i < shell.length; i++) f.bar(m.rust, s.p(d + shell[i - 1][0] + 0.06, shell[i - 1][1] + 0.08, l / 2), s.p(d + shell[i][0] + 0.06, shell[i][1] + 0.06, l / 2), 0.2, 0.1);
+    for (let i = 0; i < 5; i++) s.block(m.rust, d + 1.9 + i * 0.95, 1.3, 0, 0.1, 1.4, l - 0.1, { bevel: 0.01 });
+    for (const y of [3.6, 4.5, 6.3, 7.3, 8.1]) for (const o of [0.36, w - 0.26]) s.block(m.rust, d + o, y, 0, 0.26, 0.08, l - 0.1, { bevel: 0.01, base: true });
+    for (let z = -l / 2 + 1; z < l / 2; z += 1.4) s.block(m.rust, d + w - 0.34, 2.8, z, 0.4, 5.8, 0.08, { bevel: 0.01 });
+    for (const z of [-1.4, 1.2]) f.bar(m.dark, s.p(d + 0.08, 3.9, z), s.p(d - 0.36, 1.2 + h, z), 0.05);
+    for (const o of [0.9, w - 0.9]) for (const z of [-2.2, 2.2]) f.turned(m.yellow, s.x(d + o), z, [[0.26, 8.86], [0.3, 9.3], [0.12, 9.34]], { segments: 8 });
+    f.rail(m.yellow, [s.p(d - 0.2, 8.86, l / 2), s.p(d - 0.2, 8.86, -l / 2)], 1.05, 1.6);
+    s.block(m.white, d - 0.16, 6.9, 0.5, 0.04, 0.9, 0.16, { bevel: 5e-3 });
+    s.block(m.white, d - 0.16, 6.9, -0.2, 0.04, 0.9, 0.16, { bevel: 5e-3 });
+    s.block(m.white, d - 0.16, 7.28, 0.15, 0.04, 0.16, 0.7, { bevel: 5e-3 });
+  });
+  if (seed % 2) {
+    for (const z of [-1.9, 1.9]) for (const o of [0.9, 2]) f.fine(() => f.tube(m.galvanised, s.p(d - o, 0, z), s.p(d - o, 7.4, z), 0.05, { segments: 5 }));
+    for (const y of [2.4, 4.8]) {
+      s.block(m.wood, d - 1.45, y, 0, 1.1, 0.07, 4, { bevel: 0.01, base: true });
+      f.fine(() => {
+        for (const lift of [0.5, 1.05]) f.bar(m.galvanised, s.p(d - 2, y + lift, 2), s.p(d - 2, y + lift, -2), 0.05);
+        f.bar(m.galvanised, s.p(d - 2, y - 2.4, -1.9), s.p(d - 2, y, 1.9), 0.05);
+      });
+    }
+    s.lantern(d - 2.1, 6.9, 0, "sodium", 9, 8);
+  }
+  s.shine(d + 1.7, 5, 1.6, "sodium", 12, 7.5, { size: 0.12 });
+  s.shine(d + 4.6, 8.2, 1.4, "sodium", 12, 7.5, { size: 0.12 });
+  s.shine(d + 4.4, 4.8, 1.8, "mercury", 9, 7, { size: 0.12 });
+  if (seed % 2) {
+    s.shine(d + 1.6, 6.3, 2.2, "arc", 22, 11, { size: 0.24 });
+    flame(s, d + 1.6, 6.1, 2.4, 0.5, -0.9, 21, 0);
+  }
+  s.shine(d - 2.4, 1.2, 2.8, "mercury", 34, 15, { up: true, size: 0.12 });
+}
+function dockCrane(s, near, far) {
+  const { f, m } = s;
+  const height = BRIDGE + 8;
+  const tone = 12108994;
+  f.tinted(tone, () => {
+    for (const t2 of [near, -8.4]) {
+      for (const e of [-1, 1]) f.bar(m.plate, s.p(t2, 1.4, e * 4), s.p(t2, height, e * 1.5), 1.1, 0.8);
+      s.block(m.plate, t2, 0.9, 0, 1.2, 0.9, 9.2, { bevel: 0.1, base: true, tile: 8 });
+      s.block(m.plate, t2, height * 0.55, 0, 0.8, 0.8, 5, { bevel: 0.08, base: true, tile: 8 });
+    }
+    for (const z of [-1.4, 1.4]) f.bar(m.plate, s.p(-8.4 - 6, height + 1.2, z), s.p(near + 8, height + 1.2, z), 0.9, 2.4);
+  });
+  f.fine(() => {
+    f.rail(m.yellow, [s.p(-8.4 - 6, height + 2.4, 1.95), s.p(near + 8, height + 2.4, 1.95)], 1.05, 3);
+    for (const t2 of [near, -8.4]) for (const e of [-3, 3]) s.block(m.hazard, t2, 0.3, e, 1, 0.8, 2.4, { bevel: 0.05, tile: 1.6 });
+  });
+  const t = near + 3.5;
+  s.block(m.red, t, height + 2.4, 0, 3.6, 1.8, 4, { bevel: 0.12, base: true });
+  f.fine(() => {
+    for (const o of [-0.8, 0.8]) f.bar(m.dark, s.p(t + o, height, 0), s.p(t + o, 13.2, 0), 0.06);
+    s.block(m.yellow, t, 12.6, 0, 2, 0.7, 0.8, { bevel: 0.08, base: true });
+  });
+  for (const d of [-8.4 + 2, -3, 3, near - 2, near + 6]) {
+    s.block(m.dark, d, height - 0.35, 1.7, 0.9, 0.36, 0.5, { bevel: 0.04, base: true });
+    s.shine(d, height - 0.5, 1.8, "mercury", 110, 26, { size: 0.34, down: true });
+  }
+  for (const d of [-8.4 - 6, near + 8]) s.glint(d, height + 3, 0, "red", 0.26);
+}
+function propeller(s, d) {
+  const { f, m } = s;
+  const [y, radius] = [4.7, 3.7];
+  s.block(m.concrete, d, 0, 0, 3.4, 0.5, 4.6, { bevel: 0.08 });
+  for (const z of [-0.9, 0.9]) f.beam(m.yellow, s.p(d + 0.6, 0.4, z * 2), s.p(d + 0.2, y - 0.6, z * 0.6), 0.4, 0.4);
+  {
+    f.tube(m.bronze, s.p(d - 1, y, 0), s.p(d + 0.9, y, 0), 0.55, { end: 0.86, segments: 14, caps: true });
+    f.tube(m.bronze, s.p(d - 1.7, y, 0), s.p(d - 1, y, 0), 0.12, { end: 0.55, segments: 14, caps: true });
+    for (let blade = 0; blade < 5; blade++) {
+      const root = blade / 5 * Math.PI * 2 + 0.3;
+      for (const face of [-1, 1]) f.sheet(m.bronze, 5, 7, (i, j) => {
+        const [c, r] = [i / 5 - 0.5, 0.16 + j / 7 * 0.84];
+        const chord = 0.62 * Math.sin(Math.min(1, r * 0.98) * 2.9) ** 0.6 + 0.05 + 0.12 * (1 - r);
+        const a = root + (c * chord * 1.5 + r * r * 0.62);
+        const pitch = c * chord * (2.6 - r * 1.4);
+        return s.p(d + pitch * 1.2 + face * 0.07 * (1 - 4 * c * c) * (1.2 - r), y + Math.sin(a) * r * radius, Math.cos(a) * r * radius);
+      }, (i, j) => [i * 0.06, j * 0.08], [face * s.side, 0, 0]);
+    }
+  }
+  f.fine(() => {
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      f.bar(m.dark, s.p(d - 1.02, y + Math.sin(a) * 0.4, Math.cos(a) * 0.4), s.p(d - 1.12, y + Math.sin(a) * 0.4, Math.cos(a) * 0.4), 0.1);
+    }
+  });
+  for (const z of [-3.2, 3.2]) s.shine(d - 4.4, 0.9, z, "mercury", 44, 17, { up: true, size: 0.1 });
+  s.shine(d - 2.6, 9.4, 0, "sodium", 26, 12, { down: true });
+}
+function plateRacks(s, d) {
+  const { f, m } = s;
+  const plates = (o, n) => {
+    for (let i = 0; i < n; i++) f.tinted(i % 2 ? 9146252 : 10252120, () => s.block(m.plate, d + o, 0.12 + i * 0.22, 0, 2.6, 0.16, 8, { bevel: 0.015, tile: 8 }));
+  };
+  s.builder.item({ colours: [9146252, 10252120], weight: 1.3 }, () => plates(0, 5));
+  plates(3.4, 3);
+  f.fine(() => {
+    for (const z of [-3, 3]) for (const o of [-1.45, 1.45, 4.85]) f.beam(m.yellow, s.p(d + o, 0, z), s.p(d + o, 1.9, z), 0.16, 0.16);
+  });
+  s.lantern(d - 1.4, 3.6, 0, "sodium", 10, 9);
+}
+const DOCK = {
+  [-1]: [
+    [0, 1, 2, 3].map((row) => (s) => {
+      shipSide(s, 13.6, row, 4, row === 1);
+      if (row === 2) pallets(s, 8.6, 1, 5);
+    }),
+    [(s) => {
+      s.front = 30;
+      hullBlock(s, 9.6, 9280152, 1);
+    }, (s) => {
+      s.front = 30;
+      hullBlock(s, 9.6, HULL, 2);
+      dockCrane(s, 18.4);
+    }, (s) => {
+      s.front = 30;
+      plateRacks(s, 9.4);
+      hullBlock(s, 17, 7767690, 3);
+    }],
+    [(s) => {
+      s.front = 30;
+      propeller(s, 15);
+      lightMast(s, 20, 3.6, 21);
+      container(s, 24, YARD_TOP, 0, 9.1, 2);
+      container(s, 24, YARD_TOP + 2.6, -1, 6.1, 5);
+    }, (s) => {
+      s.front = 30;
+      fence(s, 7.6);
+      cabin(s, 10.6, 1);
+      drums(s, 8.6, -4);
+      plateRacks(s, 15);
+      container(s, 23, YARD_TOP, 0, 9.1, 3);
+    }]
+  ],
+  [1]: [
+    [(s) => {
+      s.front = 30;
+      plateRacks(s, 9.4);
+      hullBlock(s, 17.4, 9280152, 2);
+    }, (s) => {
+      s.front = 30;
+      hullBlock(s, 9.8, TOPSIDE, 1);
+    }, (s) => {
+      s.front = 30;
+      hullBlock(s, 9.8, 11116686, 3);
+      hullBlock(s, 18.6, HULL, 2);
+    }],
+    [0, 1, 2].map((row) => (s) => {
+      shipSide(s, 13, row, 3, row === 0);
+    }),
+    [(s) => {
+      s.front = 9.8;
+      lightMast(s, 9.4, 3.4, 21);
+      stack(s, 13.7, [2, 3], 3);
+    }, (s) => {
+      s.front = 9.8;
+      stack(s, 11.4, [3, 2, 4], 5);
+      s.lantern(9.4, 5, 0, "sodium", 12, 10);
+    }]
+  ]
+};
+function robot(s, d, y, z, turn, reach) {
+  const { f, m } = s;
+  const x = s.x(d);
+  const [cx2, cz] = [Math.cos(turn), Math.sin(turn)];
+  const at = (out, up) => [x + cx2 * out, y + up, z + cz * out];
+  f.turned(m.dark, x, z, [[0.55, y], [0.55, y + 0.3], [0.4, y + 0.36], [0, y + 0.36]], { segments: 10 });
+  f.tinted(15763996, () => {
+    f.turned(m.paint, x, z, [[0.36, y + 0.36], [0.34, y + 0.9], [0.2, y + 1.05], [0, y + 1.05]], { segments: 10 });
+    f.tube(m.paint, at(0, 0.9), at(-0.35, 2.3), 0.24, { end: 0.18, segments: 9, caps: true });
+    f.tube(m.paint, at(-0.35, 2.35), at(reach, 2.1), 0.17, { end: 0.11, segments: 9, caps: true });
+  });
+  f.fine(() => {
+    f.tube(m.dark, at(-0.5, 2.3), at(-0.18, 2.34), 0.3, { segments: 10, caps: true });
+    f.tube(m.dark, at(reach, 2.1), at(reach + 0.2, 1.6), 0.08, { segments: 6, caps: true });
+  });
+}
+function glassHall(s, d, row, options = {}) {
+  const { f, m } = s;
+  const [height, depth] = [9.6, 10];
+  s.front = d;
+  s.block(m.white, d + depth / 2, 0.02, 0, depth, 0.32, ROW, { bevel: 0.02 });
+  f.tinted(13621462, () => s.wall(m.cladding, d + depth, 0.3, height, HALF$1, -HALF$1, 8));
+  s.builder.casting = false;
+  f.tinted(8358794, () => f.panel(m.cladding, [s.p(d, height - 0.05, HALF$1), s.p(d, height - 0.05, -HALF$1), s.p(d + depth, height - 0.05, -HALF$1), s.p(d + depth, height - 0.05, HALF$1)], [0, -1, 0]));
+  s.builder.casting = true;
+  s.block(m.dark, d + 3.6, 0.34, 0, 2.4, 0.36, ROW, { bevel: 0.03 });
+  f.fine(() => {
+    for (const o of [2.36, 4.84]) s.block(m.hazard, d + o, 0.34, 0, 0.12, 0.05, ROW, { bevel: 5e-3, tile: 1.6 });
+  });
+  for (const z of [-2.4, 2.4]) {
+    const tone = row % 2 ? 10466491 : 12103842;
+    f.tinted(tone, () => {
+      s.block(m.paint, d + 3.6, 1, z, 1.75, 0.5, 3.7, { bevel: 0.16, base: true });
+      f.extruded(m.paint, [[s.x(d + 2.95), 1.5], [s.x(d + 3.15), 2.05], [s.x(d + 4.05), 2.05], [s.x(d + 4.25), 1.5]], z - 1.2, z + 0.9, { ends: true });
+    });
+    f.fine(() => {
+      for (const o of [-1.2, 1.2]) for (const e of [2.75, 4.45]) f.tube(m.dark, s.p(d + e - 0.1, 1.05, z + o), s.p(d + e + 0.1, 1.05, z + o), 0.34, { segments: 10, caps: true });
+    });
+  }
+  robot(s, d + 1.5, 0.34, 0.1, s.side === 1 ? 0.5 : Math.PI - 0.5, 1.1);
+  robot(s, d + 6, 0.34, -0.4, s.side === 1 ? Math.PI - 0.4 : 0.4, 1.3);
+  robot(s, d + 6, 0.34, 3.4, s.side === 1 ? Math.PI + 0.5 : -0.5, 1.2);
+  if (row % 2 === 0) {
+    s.shine(d + 2.9, 2.2, 0.9, "arc", 16, 9, { size: 0.2 });
+    flame(s, d + 2.9, 1.9, 1, 0.5, -1.2, 33, 0);
+  }
+  for (const z of [-3.2, 0, 3.2]) {
+    s.shine(d + 3.6, height - 1.4, z, "mercury", 11, 13, { size: 0 });
+    s.shine(d + 7.2, height - 2.4, z, z ? "mercury" : "sodium", 6, 11, { size: 0 });
+  }
+  f.fine(() => {
+    for (const o of [2.2, 5, 7.8]) s.block(m.tube, d + o, height - 0.5, 0, 0.22, 0.1, ROW - 0.6, { bevel: 0.01, base: true });
+  });
+  f.tube(m.galvanised, s.p(d + 6.4, height - 1, HALF$1), s.p(d + 6.4, height - 1, -HALF$1), 0.42, { segments: 10 });
+  f.fine(() => {
+    for (const o of [1.2, 3.6]) s.block(m.grating, d + o, height - 0.9, 0, 0.5, 0.12, ROW, { bevel: 0.01, base: true });
+  });
+  s.block(m.grating, d + depth - 0.8, 3.9, 0, 1.5, 0.12, ROW, { bevel: 0.02, base: true });
+  f.fine(() => {
+    f.rail(m.yellow, [s.p(d + depth - 1.5, 4, HALF$1), s.p(d + depth - 1.5, 4, -HALF$1)], 1.05, 2.4);
+    for (const z of [-3, 0.2, 3.2]) {
+      s.block(m.dark, d + depth - 0.5, 0.34, z, 0.7, 2.2, 1.5, { bevel: 0.05 });
+      s.glint(d + depth - 0.95, 2, z + 0.3, z > 3 ? "red" : "green", 0.04);
+    }
+  });
+  if (row === 0) {
+    for (const o of [0.1, 2.5, 5, 7.5, depth]) s.block(m.steel, d + o, 0.3, HALF$1 - 0.05, 0.16, height - 0.4, 0.3, { bevel: 0.02 });
+    f.fine(() => {
+      for (const y of [3.6, 6.6]) f.bar(m.steel, s.p(d, y, HALF$1 - 0.05), s.p(d + depth, y, HALF$1 - 0.05), 0.1);
+    });
+    s.block(m.dark, d + depth / 2, height - 0.2, HALF$1 - 0.1, depth + 0.4, 0.9, 0.5, { bevel: 0.05, base: true });
+    s.block(m.tube, d + depth / 2, height + 0.02, HALF$1 + 0.17, depth, 0.12, 0.05, { bevel: 0.01, base: true });
+    s.gable(m.pane, d, d + depth, 0.5, height - 0.2, HALF$1 - 0.02, 4);
+    s.block(m.concrete, d + depth / 2, 0, HALF$1 - 0.1, depth, 0.55, 0.5, { bevel: 0.05 });
+    for (const o of [2.5, 7]) s.shine(d + o, 2.8, HALF$1 + 0.6, "mercury", 4, 8, { size: 0 });
+  }
+  s.block(m.concrete, d - 0.05, 0, 0, 0.5, 0.55, ROW, { bevel: 0.05 });
+  s.block(m.dark, d - 0.1, height - 0.2, 0, 0.8, 0.9, ROW + 0.02, { bevel: 0.05, base: true });
+  f.fine(() => {
+    for (let i = 0; i < 4; i++) s.block(m.steel, d - 0.12, 0.5, HALF$1 - i * 2.4, 0.5, height - 0.6, 0.12, { bevel: 0.02 });
+    for (const y of [3.6, 6.6]) f.bar(m.steel, s.p(d, y, HALF$1), s.p(d, y, -HALF$1), 0.1);
+  });
+  s.wall(m.pane, d + 0.06, 0.55, height - 0.2, HALF$1, -HALF$1, 4);
+  s.block(m.tube, d - 0.52, height + 0.02, 0, 0.05, 0.12, ROW, { bevel: 0.01, base: true });
+  for (const z of [-3, 0, 3]) s.shine(d - 1, height - 0.4, z, "mercury", 7, 8, { size: 0, down: true });
+  for (const z of [-3.2, 0, 3.2]) s.shine(d - 0.9, 3.4, z, "mercury", 6, 8, { size: 0 });
+  f.tinted(5859435, () => {
+    s.block(m.cladding, d + depth / 2, height + 0.7, 0, depth + 0.4, 0.3, ROW, { bevel: 0.03, base: true, tile: 8 });
+  });
+  if (row % 3 === 1) for (const o of [3, 6.4]) {
+    s.block(m.galvanised, d + o, height + 1, 0.6, 2.4, 1.5, 3, { bevel: 0.08 });
+    f.fine(() => f.turned(m.dark, s.x(d + o), 0.6, [[0.9, height + 2.5], [0.9, height + 2.7], [0.7, height + 2.7]], { segments: 14 }));
+    s.lantern(d + o - 1.8, height + 3.2, 0.6, "sodium", 5, 6);
+  }
+  if (options.door) {
+    s.block(m.dark, d - 0.3, 0.1, -1.2, 0.6, 3.6, 2.6, { bevel: 0.05 });
+    s.block(m.tube, d - 0.64, 3.5, -1.2, 0.06, 0.1, 2.4, { bevel: 0.01, base: true });
+    s.shine(d - 1.2, 3.2, -1.2, "mercury", 10, 7, { down: true, size: 0.12 });
+  }
+}
+function highBay(s, d, tone, options = {}) {
+  const { f, m } = s;
+  const height = 21;
+  s.front = d;
+  f.tinted(tone, () => {
+    s.wall(m.cladding, d, 0.8, height, HALF$1, -HALF$1, 8);
+    if (options.end) s.gable(m.cladding, d, d + 16, 0.8, height, HALF$1, 8);
+    s.block(m.cladding, d + 8, height - 0.3, 0, 16.2, 0.4, ROW, { bevel: 0.04, base: true, tile: 8 });
+  });
+  s.builder.shadowBox(s.x(d + 8), 0, 0, 16, height, ROW);
+  s.wall(m.concrete, d - 0.08, 0, 0.9, HALF$1, -HALF$1, 4);
+  for (const z of [HALF$1, 1.6, -1.6]) s.block(m.steel, d - 0.1, 0, z, 0.26, height, 0.3, { bevel: 0.04 });
+  s.block(m.tube, d - 0.12, height - 1.1, 0, 0.06, 0.16, ROW, { bevel: 0.01, base: true });
+  if (options.end) s.block(m.tube, d - 0.1, 1, HALF$1 + 0.08, 0.12, height - 2, 0.06, { bevel: 0.01 });
+  for (const z of [-3.2, 0, 3.2]) s.shine(d - 1.3, 7.6, z, z ? "sodium" : "mercury", 14, 11, { size: 0.16, down: true });
+  for (const z of [-2.4, 2.4]) s.shine(d - 1.1, height - 1.4, z, "mercury", 13, 10, { size: 0, down: true });
+  f.fine(() => {
+    for (const z of [3.2, 0, -3.2]) s.wall(m.lights, d - 0.05, 11, 18.4, z + 0.4, z - 0.4, 6.4, z * 0.3, 0.02);
+  });
+  if (options.end) {
+    s.gable(m.lights, d + 7.2, d + 8.8, 3, height - 2.4, HALF$1 + 0.05, 6.4, 0.2, 0.02);
+    f.fine(() => {
+      for (const o of [4, 12]) s.block(m.steel, d + o, 0.8, HALF$1 + 0.06, 0.26, height - 1.2, 0.2, { bevel: 0.03 });
+    });
+    for (const o of [3, 7.6, 12.4]) s.lantern(d + o, 9.4, HALF$1 + 1.1, o === 7.6 ? "mercury" : "sodium", 16, 12);
+    for (const o of [4, 11]) s.shine(d + o, 0.9, HALF$1 + 2.6, "sodium", 30, 18, { up: true, size: 0.1 });
+    s.block(m.tube, d + 8, height - 1.1, HALF$1 + 0.08, 16, 0.16, 0.06, { bevel: 0.01, base: true });
+  }
+  if (!options.docks) return;
+  s.block(m.concrete, d - 1.3, 0, 0, 2.6, 1.15, ROW, { bevel: 0.05 });
+  f.fine(() => s.block(m.hazard, d - 2.62, 0.86, 0, 0.05, 0.28, ROW, { bevel: 0.01, tile: 1.6 }));
+  for (const z of [-2.4, 2.4]) {
+    s.block(m.dark, d - 0.1, 1.15, z, 0.4, 3.5, 3.5, { bevel: 0.05 });
+    s.block(m.tube, d - 0.34, 4.5, z, 0.06, 0.1, 3, { bevel: 0.01, base: true });
+    if (z > 0) {
+      f.tinted(12169370, () => s.block(m.cladding, d - 0.18, 1.2, z, 0.3, 3.1, 2.8, { bevel: 0.02, tile: 8 }));
+      for (const y of [1.25, 2.6]) s.block(m.wood, d - 0.6, y, z, 0.5, 1.1, 1.6, { bevel: 0.03 });
+      s.shine(d - 1.5, 3.4, z, "mercury", 3.4, 7, { size: 0 });
+    } else f.tinted(14209730, () => s.block(m.cladding, d - 0.2, 1.15, z, 0.24, 3.1, 2.8, { bevel: 0.02, tile: 8 }));
+    s.glint(d - 0.5, 4.9, z + 1.6, z > 0 ? "green" : "red", 0.09);
+  }
+  trailer(s, d - 2.75, -2.4);
+}
+function chillers(s, d) {
+  const { f, m } = s;
+  s.front = 26;
+  fence(s, 7.8);
+  for (const o of [0, 4.4]) for (const z of [-3, 0.2, 3.4]) {
+    const draw = () => {
+      for (const [y, h] of [[0.1, 0.9], [1, 0.8], [1.8, 0.9]]) s.block(m.white, d + o, y, z, 2.8, h, 2.3, { bevel: 0.1 });
+      f.fine(() => {
+        s.builder.piece(() => f.turned(m.dark, s.x(d + o), z, [[0.95, 2.7], [0.95, 2.95], [0.8, 2.95], [0.8, 2.8]], { segments: 14 }));
+        for (const y of [0.55, 1.4, 2.2]) s.block(m.dark, d + o - 1.41, y, z, 0.04, 0.16, 1.6, { bevel: 5e-3 });
+      });
+    };
+    if (o) {
+      draw();
+      s.glint(d + o - 1.45, 2.2, z + 0.7, "green", 0.06);
+    } else s.builder.item({ colours: [14210248, 2500906], weight: 1.4, steam: true }, draw);
+  }
+  f.tube(m.white, s.p(d + 2.2, 3.7, HALF$1), s.p(d + 2.2, 3.7, -HALF$1), 0.3, { segments: 10 });
+  pipeSupport(s, d + 1.6, d + 2.8, [3.4], 1.8);
+  s.lantern(d + 2.2, 5, 0, "mercury", 15, 10);
+  s.lantern(d - 1.8, 3.8, 3, "sodium", 8, 8);
+  steam(s, d + 4.4, 3, 1, 3.4, 7, 6, 0.2);
+}
+const ASSEMBLY = {
+  [-1]: [
+    [0, 1, 2, 3].map((row) => (s) => {
+      glassHall(s, 11.4, row, { door: row === 2 });
+    }),
+    [(s) => highBay(s, 14.4, 4020834, { docks: true, end: true }), (s) => highBay(s, 14.4, 4020834, { docks: true }), (s) => {
+      highBay(s, 14.4, 4020834);
+      s.m.addTree(s, 10.4, 0, 5);
+    }],
+    [(s) => {
+      chillers(s, 11);
+    }, (s) => {
+      fence(s, 7.8);
+      brickStack(s, 18, 0, 27, 1.7);
+      s.m.addTree(s, 11, 2.6, 5);
+      passage(s, 8.6, 4877170);
+      s.shine(15, 1, 2.8, "sodium", 40, 18, { up: true, size: 0.2 });
+    }]
+  ],
+  [1]: [
+    [(s) => highBay(s, 13.8, 9062968, { docks: true, end: true }), (s) => highBay(s, 13.8, 9062968, { docks: true })],
+    [0, 1, 2, 3, 4].map((row) => (s) => {
+      glassHall(s, 11, row, { door: row === 1 });
+    }),
+    [(s) => {
+      chillers(s, 11.4);
+    }, (s) => {
+      s.front = 13;
+      railBed(s, 10);
+      tankWagon(s, 10, 13222836);
+      s.lantern(8.2, 4.4, 0, "sodium", 12, 9);
+      stack(s, 15.6, [2, 3], 4);
+    }]
+  ]
+};
+const NIGHT_SECTIONS = { forest: FOREST, iron: IRON, power: POWER, dock: DOCK, assembly: ASSEMBLY };
 const SPECIES = [
   // Zelkova: a vase that opens over the pavement.
   { trunk: 2.35, radius: 0.15, limbs: 6, reach: 1.7, rise: 2.75, lift: 0.75, leader: 0.55, mass: 0.98, cards: 7, tint: [0.86, 1, 0.72], accent: [1.12, 1.08, 0.62] },
@@ -32198,6 +33824,7 @@ function createShrubModels() {
 const KERB$1 = ROAD_WIDTH / 2 + 0.47;
 const SECTION_ROWS = 46;
 const ORDER = ["refinery", "halls", "yard", "steel", "tanks"];
+const NIGHT_ORDER = ["forest", "iron", "power", "dock", "assembly"];
 const HALF = ROADSIDE_ROW_SPACING / 2;
 const hash$3 = (seed) => {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
@@ -32224,7 +33851,13 @@ function chainLink() {
   texture.anisotropy = 4;
   return texture;
 }
+function createSlagMaterial() {
+  const { map, normal: normalMap } = loadTextureSet("asphalt");
+  const material = new THREE.MeshStandardMaterial({ map, normalMap, normalScale: new THREE.Vector2(2.4, 2.4), color: 10129288, vertexColors: true, roughness: 0.94 });
+  return litByWorks(litByStreet(material));
+}
 function createSurfaces() {
+  const noise = createCumulusNoise();
   return {
     // Sheets.
     cladding: createPlantSheet("cladding"),
@@ -32258,7 +33891,15 @@ function createSurfaces() {
     lamp: new Paint(16763274, 0.4, 0, 0, 9),
     beacon: new Paint(16722450, 0.4, 0, 0, 8),
     hot: new Paint(16742948, 0.6, 0, 0, 7),
-    molten: new Paint(16738844, 0.6, 0, 0.6, 6)
+    molten: new Paint(16738844, 0.6, 0, 0.6, 6),
+    // Only after dark: fluorescent strip, steam, flame, and the glass of a lit hall.
+    tube: new Paint(14483442, 0.4, 0, 0, 7),
+    plume: createPlumeMaterial(),
+    flame: createFlameMaterial(noise),
+    melt: createMeltMaterial(noise),
+    slag: createSlagMaterial(),
+    bronze: new Paint(11039804, 0.34, 0.55, 0.25),
+    pane: new THREE.MeshStandardMaterial({ color: 10467512, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.12, depthWrite: false })
   };
 }
 class RealFactoryKit {
@@ -32274,14 +33915,19 @@ class RealFactoryKit {
     __publicField(this, "shadowProxy", shadowProxyMaterial());
     __publicField(this, "trees", createTreeModels());
     __publicField(this, "shrubs", createShrubModels());
-    __publicField(this, "uncast", /* @__PURE__ */ new Set([this.yard, this.leaves, this.surfaces.fence]));
+    __publicField(this, "uncast", /* @__PURE__ */ new Set([this.yard, this.leaves, this.surfaces.fence, this.surfaces.pane, this.surfaces.plume, this.surfaces.flame, this.surfaces.melt]));
+    __publicField(this, "glints", createGlintMaterial());
+    // Which of the two plants is built: the evening's, or the night shift's.
+    __publicField(this, "night", false);
     __publicField(this, "blocks", /* @__PURE__ */ new Map());
     __publicField(this, "idle", /* @__PURE__ */ new Map());
     __publicField(this, "copies", []);
     __publicField(this, "route", { [-1]: [], [1]: [] });
     // Holds one of each block, out of sight, so that the stage's first draw uploads them.
     __publicField(this, "library", new THREE.Group());
-    litByStreet(this.surfaces.fence);
+    litByWorks(litByStreet(this.surfaces.fence));
+    litByStreet(this.surfaces.pane);
+    for (const material of [this.yard, this.leaves]) litByWorks(material);
     this.library.name = "factory_library";
     this.library.visible = false;
   }
@@ -32296,14 +33942,18 @@ class RealFactoryKit {
   }
   // Lays out the road of a stage. The same number of rows on either side make a section,
   // filled with its plots in a shuffled order and evened out with open ground.
-  lay(stage) {
+  lay(stage, night = false) {
+    if (this.night !== night) this.clear();
+    this.night = night;
     if (!this.ready) this.buildAll();
-    const shift = (stage - 1) % ORDER.length;
+    const order = night ? NIGHT_ORDER : ORDER;
+    const sections = night ? NIGHT_SECTIONS : SECTIONS;
+    const shift = (stage - 1) % order.length;
     for (const side of [-1, 1]) {
       const rows = [];
-      ORDER.forEach((_, leg) => {
-        const name = ORDER[(leg + shift) % ORDER.length];
-        const plots = SECTIONS[name][side];
+      order.forEach((_, leg) => {
+        const name = order[(leg + shift) % order.length];
+        const plots = sections[name][side];
         const end = (leg + 1) * SECTION_ROWS;
         let last = -1;
         for (let turn = 0; rows.length < end; turn++) {
@@ -32314,7 +33964,7 @@ class RealFactoryKit {
             const candidate = (Math.floor(hash$3(seed) * plots.length) + tries) % plots.length;
             if (plots[candidate].length <= room - 1 && (candidate !== last || plots.length === 1)) pick = candidate;
           }
-          if (pick < 0) rows.push(`open/${side}/${rows.length % 2}`);
+          if (pick < 0) rows.push(`open/${side}/${rows.length % 2}/0`);
           else plots[pick].forEach((_2, row) => rows.push(`${name}/${side}/${pick}/${row}`));
           last = pick;
         }
@@ -32328,7 +33978,7 @@ class RealFactoryKit {
     for (const side of [-1, 1]) {
       const rows = this.route[side];
       const key = rows[(index % rows.length + rows.length) % rows.length];
-      const lamp = index % 4 === (side === 1 ? 0 : 2);
+      const lamp = this.night ? index % 2 === (side === 1 ? 1 : 0) : index % 4 === (side === 1 ? 0 : 2);
       for (const id of lamp ? [key, `lamp/${side}`] : [key]) row.add(this.take(id));
     }
   }
@@ -32355,61 +34005,86 @@ class RealFactoryKit {
     return copy;
   }
   buildAll() {
-    for (const name of ORDER) for (const side of [-1, 1]) {
-      SECTIONS[name][side].forEach((plot, index) => plot.forEach((draw, row) => this.build(`${name}/${side}/${index}/${row}`, side, draw)));
+    if (this.night) for (const name of NIGHT_ORDER) for (const side of [-1, 1]) {
+      NIGHT_SECTIONS[name][side].forEach((plot, index) => this.build(`${name}/${side}/${index}`, side, plot));
+    }
+    else for (const name of ORDER) for (const side of [-1, 1]) {
+      SECTIONS[name][side].forEach((plot, index) => this.build(`${name}/${side}/${index}`, side, plot));
     }
     for (const side of [-1, 1]) {
-      for (const kind of [0, 1]) this.build(`open/${side}/${kind}`, side, (site) => {
+      for (const kind of [0, 1]) this.build(`open/${side}/${kind}`, side, [(site) => {
         site.front = 34;
         this.addTree(site, 9.4 + kind, kind ? 1.6 : -2, 3 + kind * 4);
         this.addTree(site, 13 + kind * 2, kind ? -3 : 2.6, 8 + kind);
         for (let i = 0; i < 6; i++) this.addWeed(site, 7.4 + hash$3(i + kind * 9) * 4, -HALF + i * 1.6 + 0.8, i + kind * 7, 0.7 + hash$3(i * 3) * 0.5);
-      });
-      this.build(`lamp/${side}`, side, (site) => this.addLamp(site), false);
+        site.shine(11.4, 0.5, kind ? 0.4 : 0.8, "mercury", 16, 10, { up: true, size: 0.06 });
+        site.lantern(16, 4.4, 0, "sodium", 16, 11);
+      }]);
+      this.build(`lamp/${side}`, side, [(site) => this.night ? this.addRoadLamp(site) : this.addLamp(site)], false);
     }
   }
-  build(id, side, draw, ground = true) {
-    const builder = new MeshBuilder(this.painted, this.uncast, YARD_TOP);
+  // Builds a plot, one block a row: `id/0`, `id/1` and so on (a lone lamp is just `id`).
+  build(id, side, plot, ground = true) {
+    const rows = plot.map((draw) => {
+      const builder = new MeshBuilder(this.painted, this.uncast, YARD_TOP);
+      const site = this.site(side, builder);
+      builder.floor = this.yard;
+      draw(site);
+      if (ground) {
+        const inner = KERB$1 - ROADSIDE_GROUND_UNDERCUT;
+        const front = site.front || 30;
+        builder.strip(this.yard, side * inner, side * Math.max(front - 2.4, inner + 0.5), YARD_TOP, ROADSIDE_GROUND_LENGTH, 1, 1);
+        builder.strip(this.yard, side * Math.max(front - 2.4, inner + 0.5), side * front, YARD_TOP, ROADSIDE_GROUND_LENGTH, 1, 0.72);
+        builder.strip(this.yard, side * front, side * (inner + 40), YARD_TOP, ROADSIDE_GROUND_LENGTH, 0.66, 0.6);
+        if (site.rail) this.addGuardRail(site);
+      }
+      return builder;
+    });
+    rows.forEach((builder, row) => {
+      const block = new THREE.Group();
+      block.name = ground ? `${id}/${row}` : id;
+      block.userData.block = block.name;
+      const lights = this.night ? rows.flatMap((other, at) => other.lights.map((light) => ({ ...light, z: light.z + (row - at) * ROADSIDE_ROW_SPACING }))) : void 0;
+      builder.build(block, this.shadowProxy, lights, [HALF + row * ROADSIDE_ROW_SPACING, HALF - (rows.length - row) * ROADSIDE_ROW_SPACING]);
+      this.addGlints(block, builder);
+      this.blocks.set(block.name, block);
+      this.library.add(block);
+    });
+  }
+  site(side, builder) {
     const site = new Site(side, builder, Object.assign(Object.create(this.surfaces), {
       addTree: this.addTree.bind(this),
       addWeed: this.addWeed.bind(this)
     }));
-    builder.floor = this.yard;
-    draw(site);
-    if (ground) {
-      const inner = KERB$1 - ROADSIDE_GROUND_UNDERCUT;
-      const front = site.front || 30;
-      builder.strip(this.yard, side * inner, side * Math.max(front - 2.4, inner + 0.5), YARD_TOP, ROADSIDE_GROUND_LENGTH, 1, 1);
-      builder.strip(this.yard, side * Math.max(front - 2.4, inner + 0.5), side * front, YARD_TOP, ROADSIDE_GROUND_LENGTH, 1, 0.72);
-      builder.strip(this.yard, side * front, side * (inner + 40), YARD_TOP, ROADSIDE_GROUND_LENGTH, 0.66, 0.6);
-      if (site.rail) this.addGuardRail(site);
-    }
-    const block = new THREE.Group();
-    block.name = id;
-    block.userData.block = id;
-    builder.build(block, this.shadowProxy);
-    this.blocks.set(id, block);
-    this.library.add(block);
+    site.night = this.night;
+    return site;
+  }
+  addGlints(target2, builder) {
+    if (!builder.glints.length) return;
+    const mesh = new THREE.Mesh(createGlints(builder.glints), this.glints);
+    mesh.name = "glints";
+    mesh.renderOrder = 3;
+    target2.add(mesh);
   }
   // The front of the hall a tunnel goes in under (see factoryPortal).
-  createTunnelPortal() {
+  createTunnelPortal(night = false) {
     const group = new THREE.Group();
     group.name = "tunnel_portal_works";
     const builder = new MeshBuilder(this.painted, this.uncast, 0);
-    buildWorksPortal(new Site(1, builder, Object.assign(Object.create(this.surfaces), {
-      addTree: this.addTree.bind(this),
-      addWeed: this.addWeed.bind(this)
-    })));
-    builder.build(group, this.shadowProxy);
+    const site = this.site(1, builder);
+    site.night = night;
+    buildWorksPortal(site);
+    builder.build(group, this.shadowProxy, night ? builder.lights : void 0);
+    this.addGlints(group, builder);
     return group;
   }
   // Rolled W-beam rail along the kerb.
   addGuardRail(site) {
     const { f, m } = site;
     const d = KERB$1 + 0.42;
-    const wave = [[0.04, 0.46], [-0.05, 0.54], [0.03, 0.62], [-0.05, 0.7], [0.04, 0.78]].map(([o, y]) => [site.x(d + o), y]);
-    for (let i = 0; i < wave.length - 1; i++) {
-      const [a, b] = [wave[i], wave[i + 1]];
+    const wave2 = [[0.04, 0.46], [-0.05, 0.54], [0.03, 0.62], [-0.05, 0.7], [0.04, 0.78]].map(([o, y]) => [site.x(d + o), y]);
+    for (let i = 0; i < wave2.length - 1; i++) {
+      const [a, b] = [wave2[i], wave2[i + 1]];
       const n = [-(b[1] - a[1]) * site.side, (b[0] - a[0]) * site.side * -1];
       const facing = [n[0], n[1], 0];
       for (const back of [1, -1]) f.panel(m.galvanised, [[a[0], a[1], HALF], [a[0], a[1], -HALF], [b[0], b[1], -HALF], [b[0], b[1], HALF]], [facing[0] * back, facing[1] * back, 0], [[0, 0], [2.4, 0], [2.4, 0.1], [0, 0.1]]);
@@ -32428,6 +34103,24 @@ class RealFactoryKit {
       });
     });
   }
+  // Road lamp of the works: a tapered column behind the guard rail, its arm carrying the
+  // lens to exactly where the road's light comes from.
+  addRoadLamp(site) {
+    const { f, m } = site;
+    const [d, z] = [KERB$1 + 1.05, LAMP.z];
+    site.block(m.concrete, d, 0, z, 0.62, 0.5, 0.62, { bevel: 0.05 });
+    site.builder.item({ falls: { outward: 0.22, ahead: 1, twist: 2.6, pace: 0.95 }, lamp: true, colours: [10988713, 14262305, 2500906], weight: 1.3 }, () => {
+      f.tube(m.galvanised, site.p(d, 0.4, z), site.p(d, 6.6, z), 0.12, { end: 0.085, segments: 8 });
+      f.pipe(m.galvanised, [site.p(d, 6.4, z), site.p(d, LAMP.height + 0.12, z), site.p(LAMP.lateral + 0.3, LAMP.height + 0.26, z)], 0.07, { segments: 7, bend: 0.9, steps: 4 });
+      f.fine(() => {
+        f.bar(m.galvanised, site.p(d, 6, z), site.p(d - 1.5, LAMP.height + 0.12, z), 0.05);
+        site.block(m.dark, d - 0.16, 1.1, z, 0.16, 0.7, 0.34, { bevel: 0.02 });
+        for (const y of [2.2, 2.5]) site.block(m.hazard, d, y, z, 0.27, 0.14, 0.27, { bevel: 0.02, tile: 0.6 });
+      });
+      site.block(m.dark, LAMP.lateral, LAMP.height + 0.06, z, 1.05, 0.2, 0.42, { bevel: 0.07 });
+      site.block(m.lamp, LAMP.lateral - 0.04, LAMP.height, z, 0.8, 0.07, 0.3, { bevel: 0.02, base: true });
+    });
+  }
   addTree(site, d, z, seed) {
     const species = this.trees[Math.floor(hash$3(seed * 11) * (this.trees.length - 1))];
     const { wood, twigs, leaves } = species[Math.floor(hash$3(seed * 13) * 2)];
@@ -32438,12 +34131,13 @@ class RealFactoryKit {
     builder.casting = false;
     builder.geometry(this.bark, twigs, pose);
     builder.casting = true;
-    builder.tint = new THREE.Color(1.02, 0.96, 0.8);
+    const dry = hash$3(seed * 23);
+    builder.tint = site.night ? new THREE.Color(0.62 + dry * 0.14, 0.52, 0.42 - dry * 0.1) : new THREE.Color(1.02, 0.96, 0.8);
     builder.geometry(this.leaves, leaves, pose);
     builder.tint = { r: 1, g: 1, b: 1 };
   }
   addWeed(site, d, z, seed, scale) {
-    site.builder.tint = new THREE.Color(1.15, 1, 0.62);
+    site.builder.tint = site.night ? new THREE.Color(0.72, 0.52, 0.32) : new THREE.Color(1.15, 1, 0.62);
     site.builder.geometry(this.leaves, this.shrubs[Math.floor(hash$3(seed * 6.1) * 2)], new THREE.Matrix4().compose(
       new THREE.Vector3(site.x(d), YARD_TOP - 0.04, z),
       new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash$3(seed * 8.3) * 6.28),
@@ -32451,12 +34145,19 @@ class RealFactoryKit {
     ));
     site.builder.tint = { r: 1, g: 1, b: 1 };
   }
+  clear() {
+    for (const block of [...this.copies, ...this.blocks.values()]) disposeThings(block);
+    this.copies.length = 0;
+    for (const block of this.blocks.values()) for (const mesh of block.children) mesh.geometry.dispose();
+    this.blocks.clear();
+    this.idle.clear();
+    this.library.clear();
+  }
   dispose() {
     var _a;
-    for (const block of [...this.copies, ...this.blocks.values()]) disposeThings(block);
-    for (const block of this.blocks.values()) for (const mesh of block.children) mesh.geometry.dispose();
+    this.clear();
     const sheets = Object.values(this.surfaces).filter((surface) => surface instanceof THREE.Material);
-    for (const material of [this.road, this.kerb, this.edge, this.yard, this.painted, this.leaves, this.shadowProxy, ...sheets]) material.dispose();
+    for (const material of [this.road, this.kerb, this.edge, this.yard, this.painted, this.leaves, this.shadowProxy, this.glints, ...sheets]) material.dispose();
     (_a = this.surfaces.fence.alphaMap) == null ? void 0 : _a.dispose();
     for (const geometry of [...this.trees.flat().flatMap((tree) => [tree.wood, tree.twigs, tree.leaves]), ...this.shrubs]) geometry.dispose();
   }
@@ -32915,7 +34616,7 @@ const CITY = {
     ]
   ]
 };
-const WORKS$1 = {
+const WORKS = {
   across: ROAD_WIDTH / 2 + 0.47 + 0.95,
   along: 1.6,
   ground: 0.09,
@@ -32947,7 +34648,7 @@ class KerbGoods {
   }
   // `edge` is where along the road one row has its middle, and `pitch` how far on the next is.
   lay(look2, paint, distance, edge, pitch, seed) {
-    this.dress = look2 === "city" ? CITY : WORKS$1;
+    this.dress = look2 === "city" ? CITY : WORKS;
     let kinds = this.dresses.get(this.dress);
     if (!kinds) this.dresses.set(this.dress, kinds = this.dress.models.map((model) => this.build(model, paint)));
     this.kinds = kinds;
@@ -33091,8 +34792,8 @@ const finish = (hex, roughness, metalness = 0, grain = 0.3, pattern = 0, glow = 
 const onArc = (angle, radius) => [Math.sin(angle) * radius, TUBE.centre + Math.cos(angle) * radius];
 const deg = THREE.MathUtils.degToRad;
 const hash = (value) => {
-  const wave = Math.sin(value * 127.1 + 311.7) * 43758.5453;
-  return wave - Math.floor(wave);
+  const wave2 = Math.sin(value * 127.1 + 311.7) * 43758.5453;
+  return wave2 - Math.floor(wave2);
 };
 class Lining {
   constructor() {
@@ -33535,18 +35236,18 @@ const NIGHT = {
   }
 };
 const PLATE = deg(36);
-const WORKS = {
+const worksDress = (night) => ({
   look: {
-    line: { angle: deg(31), pitch: BAY, share: 0.27, color: 16756838, light: 11 },
+    line: { angle: deg(31), pitch: BAY, share: 0.27, color: night ? 12907234 : 16756838, light: night ? 8.5 : 11 },
     ring: { pitch: BAY * 2, half: 0.1, reach: 0, color: 0, light: 0 },
-    fill: { color: 15254688, light: 0.85 },
-    haze: { color: 12087610, light: 0.36, metres: 120 },
+    fill: night ? { color: 11128774, light: 0.7 } : { color: 15254688, light: 0.85 },
+    haze: night ? { color: 4160112, light: 0.3, metres: 130 } : { color: 12087610, light: 0.36, metres: 120 },
     exposure: 1.2
   },
   build: (lining, variant) => {
     const plates = [finish(6844524, 0.52, 0.45, 0.75, 5), finish(8022620, 0.66, 0.3, 0.9, 5), finish(5858143, 0.5, 0.5, 0.75, 5), finish(8148546, 0.8, 0.2, 0.95, 5)];
     const strap = finish(6120031, 0.5, 0.5, 0.7, 5);
-    const lead = finish(8667178, 0.55, 0.2, 0.6);
+    const lead = finish(night ? 2905426 : 8667178, 0.55, 0.2, 0.6);
     const steel = finish(7107184, 0.42, 0.7, 0.5);
     const dark = finish(2500906, 0.55, 0.5, 0.3);
     const black = finish(1052946, 0.9, 0, 0.2);
@@ -33557,11 +35258,11 @@ const WORKS = {
     const rust = finish(8210995, 0.85, 0.15, 0.95);
     const red = finish(11546652, 0.4, 0.1, 0.25);
     const hazard = finish(14722078, 0.5, 0.05, 0.4, 6);
-    const lens = finish(16758118, 0.3, 0, 0, 0, 10);
-    const fire = finish(16742954, 0.6, 0, 0, 7, 5);
+    const lens = finish(night ? 13630442 : 16758118, 0.3, 0, 0, 0, 10);
+    const fire2 = finish(16742954, 0.6, 0, 0, 7, 5);
     const vault = TUBE.radius;
-    const slots = variant === 1 ? [-7.2, -12] : [];
-    const slotSide = 1;
+    const slots = variant === 1 ? [-7.2, -12] : night ? [-12, -16.8] : [];
+    const slotSide = variant === 1 ? 1 : -1;
     for (let bay = 0; bay < 8; bay++) for (let plate = -3; plate <= 3; plate++) {
       const from = Math.max(-FOOT - 0.02, (plate - 0.5) * PLATE), to = Math.min(FOOT + 0.02, (plate + 0.5) * PLATE);
       const pick = hash(bay * 5.3 + plate * 17.1 + variant * 3.7);
@@ -33626,7 +35327,7 @@ const WORKS = {
       const x = slotSide * 6.06;
       const box = (paint, x0, x1, y0, y1, z0, z1) => lining.bar(paint, [[x + slotSide * x0, y0], [x + slotSide * x0, y1], [x + slotSide * x1, y1], [x + slotSide * x1, y0]], z0, z1);
       box(dark, 0.7, 0.05, 0.5, 2.7, z + 1.5, z - 1.5);
-      box(fire, 0.05, -0.05, 0.8, 2.4, z + 1.3, z - 1.3);
+      box(fire2, 0.05, -0.05, 0.8, 2.4, z + 1.3, z - 1.3);
       for (const [y0, y1] of [[0.44, 0.8], [2.4, 2.76]]) box(lead, 0.06, -0.16, y0, y1, z + 1.5, z - 1.5);
       for (const edge of [1.4, -1.4]) box(hazard, 0.06, -0.12, 0.44, 2.76, z + edge + 0.1, z + edge - 0.1);
       for (const y of [1.16, 1.56, 1.96]) box(dark, -0.05, -0.12, y, y + 0.06, z + 1.3, z - 1.3);
@@ -33650,14 +35351,14 @@ const WORKS = {
   },
   rim: (lining) => {
     const steel = finish(7107184, 0.42, 0.7, 0.5);
-    const lead = finish(8667178, 0.55, 0.2, 0.6);
+    const lead = finish(night ? 2905426 : 8667178, 0.55, 0.2, 0.6);
     const hazard = finish(14722078, 0.5, 0.05, 0.4, 6);
     lining.hoop(lead, [[1.7, TUBE.radius], [1.66, 6.05], [1.1, 6.05], [1.1, TUBE.radius]], -FOOT, FOOT, 34);
     lining.hoop(steel, [[1.1, TUBE.radius], [1.1, 6.2], [0.6, 6.2], [0.6, TUBE.radius]], -FOOT, FOOT, 34);
     lining.hoop(hazard, [[0.62, TUBE.radius], [0.58, 6.04], [0.52, 5.98], [0.1, 5.98], [0.04, 6.04], [0.04, TUBE.radius + 0.4]], -FOOT, FOOT, 34);
   }
-};
-const TUNNEL_DRESS = { day: DAY, night: NIGHT, works: WORKS };
+});
+const TUNNEL_DRESS = { day: DAY, night: NIGHT, works: worksDress(false), worksNight: worksDress(true) };
 const BEND_GLSL = (
   /* glsl */
   `
@@ -33977,6 +35678,7 @@ const LOOKS = {
   day: { low: 9412011, high: 12895942, glass: 5533836, light: 0.55, windows: 0, clear: 0.6, air: 10467791 },
   night: { low: 1712168, high: 3159357, glass: 1053982, light: 0.5, windows: 1, clear: 0.8, air: 2766151 }
 };
+const NIGHT_PLANT = { low: 1381915, high: 2434090, glass: 1053982, light: 0.3, windows: 1, clear: 0.9, air: 5059881 };
 const WEATHER_CLEARNESS = { clear: 1, overcast: 0.55, rain: 0.34, snow: 0.3, sandstorm: 0.25 };
 function createRandom(seed) {
   let state = seed * 2654435761 >>> 0 || 1;
@@ -33993,6 +35695,8 @@ class SkylineBuilder {
     __publicField(this, "cells", []);
     // seed, depth clearness, part
     __publicField(this, "styles", []);
+    // place, size, kind, clearness
+    __publicField(this, "lamps", []);
     __publicField(this, "oneSided");
     __publicField(this, "x", 0);
     __publicField(this, "z", 0);
@@ -34081,6 +35785,12 @@ class SkylineBuilder {
     const [radius, y] = profile[profile.length - 1];
     this.prism(radius * 1.6, radius * 1.6, y - 0.4, y, part, 0.5, x, z);
   }
+  // A work lamp hung on what is being placed. kind: 0 sodium, 1 mercury, 2 beacon, 3 furnace.
+  lamp(x, y, z, size, kind = 0) {
+    const [wx, wz] = this.spot(x, z);
+    const pull = 1 - 1.5 / Math.hypot(wx, wz);
+    this.lamps.push(wx * pull, y, wz * pull, size, kind, this.clear);
+  }
   // Where a point of the thing being placed ends up.
   spot(x, z) {
     const [cos, sin] = [Math.cos(this.yaw), Math.sin(this.yaw)];
@@ -34154,6 +35864,7 @@ function buildSkyline(stage) {
 }
 function buildPlant(stage) {
   const random2 = createRandom(stage * 211 + 5);
+  const spark = createRandom(stage * 97 + 41);
   const builder = new SkylineBuilder(true);
   const plumes = [];
   const smoke = (azimuth, x, y, z, rise, spread) => {
@@ -34162,13 +35873,19 @@ function buildPlant(stage) {
   };
   const stack2 = (x, z, height, radius) => {
     builder.turned([[radius * 1.5, -2], [radius * 1.1, height * 0.4], [radius * 0.85, height - 1.6], [radius * 1.05, height - 1.4], [radius * 1.05, height]], ROOF, x, z);
+    for (const level of [0.62, 1]) builder.lamp(x, height * level - 0.3, z + radius * 1.3, 1.5, 2);
     for (const level of [0.62, 1]) builder.prism(radius * 2.5, 0.5, height * level - 0.6, height * level - 0.1, BEACON, 0, x, z + radius);
+  };
+  const deck = (x, z, radius, y, count2 = 3) => {
+    for (let i = 0; i < count2; i++) builder.lamp(x + ((i + 0.5) / count2 - 0.5) * radius * 2, y, z + radius, 0.7 + spark() * 0.6, spark() < 0.7 ? 0 : 1);
   };
   const pieces = [
     // A row of stacks over a boiler house.
     (azimuth, scale, open) => {
       const count2 = 2 + Math.floor(random2() * 3);
-      builder.prism(count2 * 6 * scale, 8 * scale, -2, (9 + random2() * 5) * scale);
+      const eaves = (9 + random2() * 5) * scale;
+      builder.prism(count2 * 6 * scale, 8 * scale, -2, eaves);
+      for (const share of [0.45, 0.95]) deck(0, 1.2 * scale, count2 * 2.9 * scale, eaves * share, count2 * 2);
       for (let i = 0; i < count2; i++) {
         const x = (i - (count2 - 1) / 2) * 5.6 * scale;
         const height = (30 + random2() * 18) * scale * open;
@@ -34183,6 +35900,8 @@ function buildPlant(stage) {
         const r = 7.4 * scale;
         builder.turned([[r, -2], [r * 0.8, h * 0.36], [r * 0.62, h * 0.7], [r * 0.6, h * 0.82], [r * 0.66, h]], ROOF, x * scale, 0);
         smoke(azimuth, x * scale, h, 0, 30 * scale, 20 * scale);
+        deck(x * scale, 0, r * 0.95, 1.5, 5);
+        for (const e of [-1, 1]) builder.lamp(x * scale + e * r * 0.6, h, r * 0.4, 1.3, 2);
       }
     },
     // Blast furnace: bell-shaped body in a lattice of floors, downcomer, stoves.
@@ -34190,6 +35909,9 @@ function buildPlant(stage) {
       const h = 30 * scale * open;
       builder.turned([[4.4 * scale, -2], [4.8 * scale, h * 0.35], [3 * scale, h * 0.72], [1.8 * scale, h * 0.86], [1.8 * scale, h]]);
       for (const level of [0.3, 0.5, 0.7, 0.88]) builder.prism(12 * scale * (1.1 - level * 0.55), 9 * scale * (1.1 - level * 0.5), h * level, h * level + 0.7 * scale, ROOF);
+      for (const level of [0.12, 0.3, 0.5, 0.7, 0.88]) deck(0, 2 * scale, 5.4 * scale * (1.1 - level * 0.5), h * level + 1, 4);
+      builder.lamp(-1 * scale, 3.5 * scale, 6 * scale, 5, 3);
+      builder.lamp(2.4 * scale, h + 1, 0, 3, 3);
       for (const x of [-1, 1]) for (const z of [-1, 1]) builder.prism(0.8, 0.8, -2, h * 0.9, ROOF, 0, x * 5 * scale, z * 4 * scale);
       for (let i = 0; i < 3; i++) builder.turned([[2.2 * scale, -2], [2.2 * scale, h * 0.52], [1.2 * scale, h * 0.6], [0.2, h * 0.64]], ROOF, (10 + i * 5) * scale, 1);
       stack2(-9 * scale, 0, h * 1.35, 1.1 * scale);
@@ -34207,6 +35929,8 @@ function buildPlant(stage) {
         const h = (17 + random2() * 17) * scale * open;
         const x = (random2() - 0.5) * 34 * scale;
         builder.turned([[1.1 * scale, -2], [1.1 * scale, h * 0.6], [0.8 * scale, h * 0.64], [0.8 * scale, h]], ROOF, x, -5);
+        for (const level of [0.12, 0.35, 0.6, 0.8, 0.95]) deck(x, -5, 1.7 * scale, h * level + 0.8, 2);
+        if (spark() < 0.3) builder.lamp(x, h + 1.5, -5, 4.5, 3);
         for (const level of [0.35, 0.6, 0.95]) builder.prism(3.4 * scale, 3.4 * scale, h * level, h * level + 0.4, ROOF, 0.5, x, -5);
       }
     },
@@ -34215,6 +35939,7 @@ function buildPlant(stage) {
       const width = (26 + random2() * 16) * scale;
       const h = (10 + random2() * 5) * scale;
       builder.prism(width, 12 * scale, -2, h);
+      deck(0, 0.4 * scale, width * 0.48, h * 0.8, Math.round(width / 5));
       const teeth = Math.round(width / (5.5 * scale));
       for (let i = 0; i < teeth; i++) builder.prism(width / teeth * 0.96, 11 * scale, h, h + 2.6 * scale, ROOF, 0, ((i + 0.5) / teeth - 0.5) * width, 0, 0.35);
     }
@@ -34234,7 +35959,61 @@ function buildPlant(stage) {
   ring(7, 176, 1, 0.5, -10);
   ring(12, 162, 1.1, 0.74, 3);
   ring(21, 148, 1.2, 0.95, 9);
-  return { buildings: builder.build(), smoke: plumeCards(plumes) };
+  return { buildings: builder.build(), smoke: plumeCards(plumes), lamps: lampPoints(builder.lamps) };
+}
+function lampPoints(lamps) {
+  const buffer = new THREE.InterleavedBuffer(new Float32Array(lamps), 6);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.InterleavedBufferAttribute(buffer, 3, 0));
+  geometry.setAttribute("lamp", new THREE.InterleavedBufferAttribute(buffer, 3, 3));
+  return geometry;
+}
+function createLampPoints() {
+  const material = new THREE.ShaderMaterial({
+    name: "aftertrace_skyline_lamps",
+    uniforms: { uScale: { value: 400 }, uClear: { value: 1 } },
+    vertexShader: (
+      /* glsl */
+      `
+            attribute vec3 lamp;
+            uniform float uScale;
+            uniform float uClear;
+            varying vec3 vTone;
+            void main() {
+                vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+                gl_Position = projectionMatrix * mvPosition;
+                float size = lamp.x * 1.7 * uScale * projectionMatrix[ 1 ][ 1 ] / max( 1.0, - mvPosition.z );
+                gl_PointSize = max( size, 2.0 );
+                vec3 tone = lamp.y < 0.5 ? vec3( 1.0, 0.58, 0.22 ) : lamp.y < 1.5 ? vec3( 0.74, 0.98, 0.9 ) : lamp.y < 2.5 ? vec3( 1.0, 0.07, 0.03 ) : vec3( 1.0, 0.36, 0.09 );
+                // Below the haze's top they are half drowned in it.
+                vTone = tone * uClear * lamp.z * ( 0.35 + 0.65 * smoothstep( 2.0, 16.0, position.y ) ) * min( 1.0, size * size * 0.25 + 0.3 );
+            }`
+    ),
+    fragmentShader: (
+      /* glsl */
+      `
+            varying vec3 vTone;
+            void main() {
+                float away = length( gl_PointCoord - 0.5 ) * 2.0;
+                float halo = max( 0.0, 1.0 - away );
+                gl_FragColor = vec4( vTone * ( 2.2 * smoothstep( 0.42, 0.12, away ) + 0.5 * halo * halo ), 1.0 );
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+            }`
+    ),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const points = new THREE.Points(new THREE.BufferGeometry(), material);
+  const viewport2 = new THREE.Vector4();
+  points.onBeforeRender = (renderer) => {
+    material.uniforms.uScale.value = renderer.getCurrentViewport(viewport2).w / 2;
+  };
+  points.name = "aftertrace_skyline_lamps";
+  points.frustumCulled = false;
+  points.renderOrder = -88;
+  return points;
 }
 function plumeCards(plumes) {
   const position = [];
@@ -34270,6 +36049,7 @@ class CitySkyline {
     __publicField(this, "mesh");
     __publicField(this, "material");
     __publicField(this, "smoke");
+    __publicField(this, "lamps", createLampPoints());
     __publicField(this, "built", "");
     __publicField(this, "elevation", 0);
     this.material = new THREE.ShaderMaterial({
@@ -34392,7 +36172,7 @@ class CitySkyline {
     this.smoke.name = "aftertrace_skyline_smoke";
     this.smoke.frustumCulled = false;
     this.smoke.renderOrder = -89;
-    this.mesh.add(this.smoke);
+    this.mesh.add(this.smoke, this.lamps);
   }
   build(biome, stage) {
     const wanted = `${biome}/${stage}`;
@@ -34402,7 +36182,9 @@ class CitySkyline {
     this.smoke.geometry.dispose();
     this.smoke.visible = biome === "factory";
     if (biome === "factory") {
-      const { buildings, smoke } = buildPlant(stage);
+      const { buildings, smoke, lamps } = buildPlant(stage);
+      this.lamps.geometry.dispose();
+      this.lamps.geometry = lamps;
       this.mesh.geometry = buildings;
       this.smoke.geometry = smoke;
     } else {
@@ -34410,8 +36192,11 @@ class CitySkyline {
       this.smoke.geometry = new THREE.BufferGeometry();
     }
   }
-  setLook(theme, weather, fog) {
-    const look2 = LOOKS[theme];
+  setLook(theme, weather, fog, biome) {
+    const works = biome === "factory" && theme === "night";
+    const look2 = works ? NIGHT_PLANT : LOOKS[theme];
+    this.lamps.visible = works;
+    this.lamps.material.uniforms.uClear.value = WEATHER_CLEARNESS[weather] ** 0.6;
     const uniforms = this.material.uniforms;
     uniforms.uLight.value.copy(SUN_DIRECTION);
     uniforms.uLow.value.setHex(look2.low);
@@ -34775,12 +36560,26 @@ const REALISTIC_FACTORY_FOG = {
   snow: { background: 12891056, fogNear: 18, fogFar: 82 },
   sandstorm: { background: 12555375, fogNear: 20, fogFar: 86 }
 };
+const REALISTIC_FACTORY_NIGHT_FOG = {
+  clear: { background: 3352876, fogNear: 34, fogFar: 180 },
+  overcast: { background: 4404015, fogNear: 20, fogFar: 94 },
+  rain: { background: 3747374, fogNear: 14, fogFar: 80 },
+  snow: { background: 5589322, fogNear: 16, fogFar: 80 },
+  sandstorm: { background: 7031856, fogNear: 10, fogFar: 74 }
+};
 const LAMP_AIR = {
   clear: [0.8, 0.05, 90],
   overcast: [0.95, 0.1, 60],
   rain: [1.1, 0.17, 45],
   snow: [1.1, 0.16, 45],
   sandstorm: [1, 0.16, 45]
+};
+const GLINT_AIR = {
+  clear: [150, 0.6],
+  overcast: [85, 1],
+  rain: [62, 1.5],
+  snow: [62, 1.5],
+  sandstorm: [62, 1.3]
 };
 const ROAD_DECK_SURFACE_Y = -0.018;
 const ROAD_DECK_CURB_INNER = ROAD_WIDTH / 2 + 0.11;
@@ -35218,7 +37017,7 @@ class Environment {
     scene.add(...this.lampLights);
     this.jumpGapVisual = this.createJumpGapVisual();
     scene.add(this.jumpGapVisual.root);
-    this.tunnel = new RoadTunnel((name) => name === "works" ? this.realFactory.createTunnelPortal() : this.realCity.createTunnelPortal(name), this.realCity.shadowProxy);
+    this.tunnel = new RoadTunnel((name) => name === "works" || name === "worksNight" ? this.realFactory.createTunnelPortal(name === "worksNight") : this.realCity.createTunnelPortal(name), this.realCity.shadowProxy);
     scene.add(this.tunnel.root);
     scene.add(this.kerbGoods.root);
     groundWeatherUniforms.uAtShelter.value = tunnelUniforms.uAtTunnel.value;
@@ -35503,10 +37302,12 @@ class Environment {
   get propScore() {
     return this.realistic ? 50 : 100;
   }
-  // City blocks come in pairs, left and right, row by row.
+  // City blocks come in pairs, left and right, row by row. A row of the works holds both of
+  // its sides and one lamp, left and right by turns, a row farther on than in the city.
   switchLamp(block, out) {
-    const index = this.roadsideProps.findIndex(({ group }) => group === block);
-    if (index >= 0) setLampOut(Math.floor(index / 2), index % 2 ? 1 : -1, out);
+    const index = this.roadsideProps.findIndex(({ group }) => group === block || group === block.parent);
+    if (index < 0) return;
+    setLampOut(this.roadsideProps[index].routeRow === void 0 ? Math.floor(index / 2) : index - 1, index % 2 ? 1 : -1, out);
   }
   createRoadDeckBand(material, profiles) {
     const faces = [];
@@ -35990,6 +37791,22 @@ class Environment {
     face.lips.material = this.biome === "desert" ? this.gapDesertBandMaterial : this.biome === "factory" ? this.gapCliffMaterial : this.gapConcreteMaterial;
     face.rebar.visible = apron && this.biome !== "desert";
   }
+  // The works cross a slag channel by night: molten light climbs the walls from below,
+  // and the lamps along the rim wash the top of them.
+  lightWorksChasm(lit) {
+    if (lit) this.gapHazeColor.value.setRGB(0.46, 0.14, 0.032);
+    for (const [material, glow] of [
+      [this.gapMetalMaterial, 7032115],
+      [this.gapCliffMaterial, 3022613],
+      [this.gapApronMaterial, 4864039]
+    ]) {
+      const map = lit ? material.map : null;
+      material.emissive.setHex(lit ? glow : 0);
+      if (material.emissiveMap === map) continue;
+      material.emissiveMap = map;
+      material.needsUpdate = true;
+    }
+  }
   updateJumpGapVisual() {
     const visual = this.jumpGapVisual;
     if (!this.jumpGap) {
@@ -36077,7 +37894,7 @@ class Environment {
   }
   // One group a row, both sides in it; its contents change every time the row comes round.
   createRealFactoryRoadsideField() {
-    this.realFactory.lay(this.stage);
+    this.realFactory.lay(this.stage, this.litStreet);
     this.scene.add(this.realFactory.library);
     for (let row = 0; row < this.roadsideRowCount; row++) {
       const group = new THREE.Group();
@@ -36392,8 +38209,8 @@ class Environment {
     this.realistic = realistic;
     this.litStreet = litStreet;
     this.lampHalos.visible = litStreet;
-    setNight(litStreet);
-    aimSun(biome);
+    setNight(litStreet, biome === "factory");
+    aimSun(biome, theme);
     this.biome = biome;
     this.stage = stage;
     this.factoryLayoutIndex = nextFactoryLayout;
@@ -36405,7 +38222,7 @@ class Environment {
     this.styleJumpGapFace(this.jumpGapVisual.nearFace);
     this.styleJumpGapFace(this.jumpGapVisual.farFace);
     this.farSilhouettes.build(biome, stage, this.getCoastSeaSide());
-    this.tunnel.dress(!realistic ? null : biome === "factory" ? "works" : litStreet ? "night" : "day");
+    this.tunnel.dress(!realistic ? null : biome === "factory" ? litStreet ? "worksNight" : "works" : litStreet ? "night" : "day");
     if (!rebuild) {
       for (const { group } of this.roadsideProps) mendThings(group);
       this.breakables.clear();
@@ -37238,9 +39055,11 @@ class Environment {
       snow: { background: 14081246, fogNear: 24, fogFar: 84 },
       sandstorm: { background: 12174280, fogNear: 27, fogFar: 88 }
     };
-    const profile = this.realistic ? (factory ? REALISTIC_FACTORY_FOG : this.litStreet ? REALISTIC_NIGHT_FOG : REALISTIC_FOG)[weather] : profiles[weather];
+    const profile = this.realistic ? (factory ? this.litStreet ? REALISTIC_FACTORY_NIGHT_FOG : REALISTIC_FACTORY_FOG : this.litStreet ? REALISTIC_NIGHT_FOG : REALISTIC_FOG)[weather] : profiles[weather];
     (this.realistic && factory ? this.realFactory : this.realCity).setWetness(this.realistic ? realisticWeather(this.biome, this.theme, weather).wetness : 0);
     this.lampHalos.material.uniforms.uHalo.value.set(...LAMP_AIR[weather]);
+    glintAir.value.set(...GLINT_AIR[weather]);
+    if (this.realistic && factory) setPlumeLight(this.litStreet);
     this.scene.background = new THREE.Color(profile.background);
     this.scene.fog = new THREE.Fog(
       profile.background,
@@ -37250,6 +39069,7 @@ class Environment {
     this.fogFar = profile.fogFar * FORWARD_VISIBILITY_SCALE;
     this.tunnel.setAir(this.scene.background, profile.fogNear, this.fogFar);
     this.gapHazeColor.value.set(profile.background).multiplyScalar(this.theme === "night" ? 0.72 : 0.42);
+    this.lightWorksChasm(this.realistic && factory && this.theme === "night");
     this.gapVoidMaterial.color.copy(this.gapHazeColor.value);
     this.coastKit.setSkyHorizon(profile.background);
     const night = this.theme === "night";
@@ -37263,15 +39083,15 @@ class Environment {
     this.sandstorm.visible = weather === "sandstorm";
     if (this.biome === "coast") this.coastKit.getSunDirection(this.skyBodyDirection);
     else getSkyBodyDirection(this.biome, this.theme, this.skyBodyDirection);
-    if (this.realistic) this.skyBodyDirection.copy(factory ? FACTORY_DISC : this.litStreet ? MOON_DIRECTION : SUN_DIRECTION);
-    this.skyDome.setRealistic(this.realistic, weather, this.theme);
+    if (this.realistic) this.skyBodyDirection.copy(this.litStreet ? MOON_DIRECTION : factory ? FACTORY_DISC : SUN_DIRECTION);
+    this.skyDome.setRealistic(this.realistic, weather, this.theme, this.biome);
     this.skyDome.setLook(this.biome, this.theme, weather, profile.background, this.skyBodyDirection);
     this.farSilhouettes.setLook(this.biome, this.theme, weather, this.skyBodyDirection);
     this.farSilhouettes.mesh.visible = !this.realistic;
     this.citySkyline.mesh.visible = this.realistic;
     if (this.realistic) {
       this.citySkyline.build(this.biome, this.stage);
-      this.citySkyline.setLook(this.theme, weather, profile.background);
+      this.citySkyline.setLook(this.theme, weather, profile.background, this.biome);
     }
     this.farTerrain.setLook(this.biome, this.theme, weather);
     this.contactShadows.setLook(this.biome, this.theme, weather);
@@ -37293,6 +39113,7 @@ class Environment {
     );
     this.skyDome.update(delta);
     plumeTime.value += delta;
+    if (this.litStreet) updateWorkLight(delta);
     this.skyYaw = THREE.MathUtils.damp(
       this.skyYaw,
       -this.getRoadHeading(FAR_YAW_SAMPLE_Z) * FAR_YAW_FOLLOW,
@@ -37834,16 +39655,16 @@ const MAGNET_TIPS = [-0.92, 0.36].map((x) => [[x, 0.5], [x + 0.56, 0.5], [x + 0.
 function horseshoe(outer, inner, top) {
   const steps = 10;
   const middle = 0.04;
-  const arc = (radius, step2) => [
+  const arc2 = (radius, step2) => [
     -Math.cos(step2 / steps * Math.PI) * radius,
     middle - Math.sin(step2 / steps * Math.PI) * radius
   ];
   return [
     [-outer, top],
-    ...Array.from({ length: steps + 1 }, (_, step2) => arc(outer, step2)),
+    ...Array.from({ length: steps + 1 }, (_, step2) => arc2(outer, step2)),
     [outer, top],
     [inner, top],
-    ...Array.from({ length: steps + 1 }, (_, step2) => arc(inner, steps - step2)),
+    ...Array.from({ length: steps + 1 }, (_, step2) => arc2(inner, steps - step2)),
     [-inner, top]
   ];
 }
@@ -37993,8 +39814,8 @@ function createSlivers() {
 function createFloorMark() {
   const positions = [];
   const steps = 8;
-  for (let arc = 0; arc < 3; arc++) {
-    const start = arc * Math.PI * 2 / 3;
+  for (let arc2 = 0; arc2 < 3; arc2++) {
+    const start = arc2 * Math.PI * 2 / 3;
     const point = (step2, outer) => {
       const angle = start + step2 / steps * 1.5 + (outer ? 0.2 : 0);
       const radius = outer ? 1.16 : 0.94;
@@ -38719,9 +40540,9 @@ class BlastEffects {
   // Something gives way: fireball first, then smoke or dust rolling off the spot.
   destroy(position, spread, carry, strength, dusty) {
     const far = THREE.MathUtils.clamp((8 - position.z) / 34, 1, 1.7);
-    const fire = Math.round((dusty ? 4 : 8) * strength);
+    const fire2 = Math.round((dusty ? 4 : 8) * strength);
     const smoke = Math.round((dusty ? 13 : 10) * strength);
-    for (let index = 0; index < fire; index++) {
+    for (let index = 0; index < fire2; index++) {
       this.puff(position, 1, {
         size: [0.7 * far, (2 + Math.random() * 1.1) * far],
         heat: 1,
@@ -38955,7 +40776,12 @@ const FRAGMENT_EMIT = (
   /* glsl */
   `
 totalEmissiveRadiance += atEmber( clamp( atHot, 0.0, 1.0 ) );
-if ( vAtRole > 1.5 ) {
+if ( vAtRole > 2.5 ) {
+    // Metal still white hot under a skin that cools in scabs, stirring slowly.
+    float atSkin = atGrain( vAtHome * 9.0 + vec3( 0.0, uAtClock * 0.12, 0.0 ) ) * 0.65 + atGrain( vAtHome * 27.0 ) * 0.35;
+    float atGlow = 1.0 - smoothstep( 0.42, 0.72, atSkin );
+    totalEmissiveRadiance += mix( vec3( 0.5, 0.045, 0.004 ), vec3( 2.8, 0.95, 0.17 ), atGlow * atGlow );
+} else if ( vAtRole > 1.5 ) {
     float atAmber = step( diffuseColor.b, diffuseColor.r );
     totalEmissiveRadiance += diffuseColor.rgb * mix( 1.7, 0.25 + 3.4 * smoothstep( -0.1, 0.35, sin( uAtClock * 8.5 + vAtHome.x * 4.0 ) ), atAmber );
 }
@@ -39061,6 +40887,16 @@ const SETS = {
       { name: "caged_tank", part: "tank", loose: 5, dusty: false, colours: [15722968, 14264418, 11843766, 15620628, 11569756] },
       { name: "robot_arm", part: "robot", loose: 2, dusty: false, colours: [15620628, 2830388, 4541262, 15772696], rotor: { part: "arm", loose: 3, pivot: 0 } }
     ]
+  },
+  factoryNight: {
+    file: "factory_night.glb?v=1",
+    things: [
+      { name: "turbine_rotor", part: "turbine", loose: 9, dusty: false, colours: [13225938, 15970844, 12159557, 10331304] },
+      { name: "steel_crucible", part: "crucible", loose: 10, dusty: false, colours: [8287601, 16747056, 15970844, 16756832] },
+      { name: "transformer", part: "transformer", loose: 9, dusty: false, colours: [12042941, 13661756, 9062960, 15970844] },
+      { name: "gas_cylinders", part: "cylinders", loose: 9, dusty: false, colours: [15754268, 5214326, 9318200, 15970844] },
+      { name: "searchlight", part: "searchlight", loose: 6, dusty: false, colours: [15970844, 3488576, 13576732, 15134207], rotor: { part: "beam", loose: 5, pivot: 0 } }
+    ]
   }
 };
 function hasObstacleSet(style) {
@@ -39138,7 +40974,7 @@ function joinPiece(meshes, order) {
     const geometry = unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld);
     const count2 = geometry.getAttribute("position").count;
     const name = mesh.material.name;
-    const role = name.endsWith("_core") ? 1 : name.endsWith("_lamp") ? 2 : 0;
+    const role = name.endsWith("_core") ? 1 : name.endsWith("_lamp") ? 2 : name.endsWith("_hot") ? 3 : 0;
     const part = new Float32Array(count2 * 2);
     for (let index = 0; index < count2; index++) part.set([role, order], index * 2);
     geometry.setAttribute("atPart", new THREE.BufferAttribute(part, 2));
@@ -40882,7 +42718,8 @@ class ObstacleManager {
   // The realistic looks have obstacle sets of their own; every other stage goes by its biome.
   obstacleStyle(biome = this.stageDefinition.biome) {
     if (!usesRealisticLook(biome, this.stageDefinition.theme)) return biome;
-    return biome === "city" ? "cityDay" : biome === "factory" ? "factorySunset" : biome;
+    if (biome === "factory") return this.stageDefinition.theme === "night" ? "factoryNight" : "factorySunset";
+    return biome === "city" ? "cityDay" : biome;
   }
   loadStyleModels() {
     const style = this.obstacleStyle();
@@ -42602,7 +44439,7 @@ class ObstacleManager {
   }
   // A bench, a lamp or a fence of the street itself. It stands beside the road and falls there:
   // its parts are thrown away from the lanes and only a little way along.
-  wreck({ matrix, bounds, colours, pieces, weight, steam }) {
+  wreck({ matrix, bounds, colours, pieces, weight, steam: steam2 }) {
     const centre2 = bounds.getCenter(new THREE.Vector3());
     const across = centre2.x - this.roadOffset(centre2.z);
     const out = Math.sign(across);
@@ -42624,7 +44461,7 @@ class ObstacleManager {
       size: THREE.MathUtils.clamp(0.9 - centre2.z / 70, 1, 1.8) * 0.5,
       seconds: 1.4
     });
-    if (steam) this.blasts.destroy(centre2, UNIT_SIZE, pace * 0.15, 0.6, true);
+    if (steam2) this.blasts.destroy(centre2, UNIT_SIZE, pace * 0.15, 0.6, true);
     const facing = new THREE.Quaternion().setFromRotationMatrix(matrix);
     for (const { geometry, material, centre: place, size } of pieces) {
       const mesh = new THREE.Mesh(geometry, material);
@@ -44231,10 +46068,10 @@ class Player {
       this.settleVehicle();
     });
   }
-  setFlame(flame) {
-    this.flame = flame;
-    this.thrusterJet.setLook(flame);
-    for (const glow of this.thrusterGlows) glow.material.color.set(flame.haze);
+  setFlame(flame2) {
+    this.flame = flame2;
+    this.thrusterJet.setLook(flame2);
+    for (const glow of this.thrusterGlows) glow.material.color.set(flame2.haze);
   }
   // Sparks as bright as `fade`, from their everyday colour to the boost's with the flame's heat.
   colorSpark(colors, offset, heat, fade) {
@@ -45075,9 +46912,9 @@ class EngineSound {
     glide(this.echo.gain, tunnel * ECHO_LEVEL, 0.09);
     if (state.active && state.level > 0 && tunnel > 0.5 !== this.lastTunnel > 0.5) this.passMouth(tunnel > 0.5, state.level * clamp(state.speed / 90, 0.4, 1.4));
     this.lastTunnel = tunnel;
-    const flame = boost * FLAME_LEVEL + surge * FLAME_BURST;
-    glide(this.flameGain.gain, flame, 0.04);
-    glide(this.flameFlutter.gain, flame * 0.3, 0.04);
+    const flame2 = boost * FLAME_LEVEL + surge * FLAME_BURST;
+    glide(this.flameGain.gain, flame2, 0.04);
+    glide(this.flameFlutter.gain, flame2 * 0.3, 0.04);
     glide(this.flameTone.frequency, 1400 + boost * 500 + surge * 900, 0.05);
     const swell = (0.62 + 0.3 * smoothstep(state.speed, 8, 75)) * (1 + boost * 0.28 + surge * 0.5 + slam * 0.25 + turn * 0.06 - airborne * 0.12);
     const receding = lerp(1, 0.13, smoothstep(state.exit, 0.3, 1)) * clamp(state.tail, 0, 1);
@@ -45256,7 +47093,7 @@ function renderTake(context, take) {
   let modulator = 0;
   let punch = 0;
   let hiss = 0;
-  let soft = 0;
+  let soft2 = 0;
   let softer = 0;
   for (let index = 0; index < length; index++) {
     let sum = 0;
@@ -45275,8 +47112,8 @@ function renderTake(context, take) {
       const crack = (white - hiss) * Math.exp(-t / 45e-4);
       const low = Math.sin(punch) * Math.exp(-t / 0.03);
       const mixed = attack * (0.62 * body + 0.32 * crack + 0.42 * low);
-      soft += (mixed - soft) * smooth;
-      softer += (soft - softer) * smooth;
+      soft2 += (mixed - soft2) * smooth;
+      softer += (soft2 - softer) * smooth;
       sum += softer;
     }
     const fade = Math.min(1, (length - 1 - index) / (rate * 0.03));
