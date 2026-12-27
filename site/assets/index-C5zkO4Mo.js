@@ -17645,7 +17645,7 @@ function useCount(value) {
   return shown;
 }
 const SHIP_MOMENTS = { bought: 1700, revealed: 1500, painted: 1100, chosen: 520 };
-const NAME_DELAYS = { flipped: 0.08, bought: 0.4, revealed: 0.76 };
+const NAME_DELAYS = { flipped: 0.08, revealed: 0.76 };
 const REVEAL_DELAY_MS = 520;
 const SWIPE_PX$1 = 36;
 const BAY_NOTES = { driving: "DRIVING", owned: "OWNED" };
@@ -17763,7 +17763,6 @@ function ShipPanel({ profile, stage, driving, paint, initialShip = driving, onBu
       setMoment({ kind: "chosen", ship: selected });
     } else if (status === "forsale" && onBuy(selected)) {
       onSound("purchase");
-      onName(text.name, NAME_DELAYS.bought);
       setMoment({ kind: "bought", ship: selected });
     }
   };
@@ -46024,8 +46023,12 @@ class GameAudio {
     const context = this.context;
     if (!context || context.state !== "running" || this.muted || this.volume <= 0) return;
     const mixVolume = this.volume * this.sfxMixBoost;
-    if (kind === "purchase" || kind === "reveal") {
-      this.playShipMoment(context, kind, mixVolume);
+    if (kind === "purchase") {
+      this.playCashRegister(context, mixVolume);
+      return;
+    }
+    if (kind === "reveal") {
+      this.playReveal(context, mixVolume);
       return;
     }
     const notes = kind === "move" ? [1180] : kind === "confirm" ? [660, 1320] : [760, 430];
@@ -46044,11 +46047,60 @@ class GameAudio {
     });
     if (kind === "confirm") this.playResultStamp(0, 0.55);
   }
-  // A vehicle bought, or one stepping out of the shadow: thrust that climbs, then the blow that the
-  // picture lands on. SHIP_MOMENTS in ShipPanel.tsx and the animations in ui.css keep the same time.
-  playShipMoment(context, kind, mixVolume) {
+  // Cha-ching: the lever goes down, the drawer runs out, and two bells and the coins ring as the picture
+  // lands. SHIP_MOMENTS in ShipPanel.tsx and the animations in ui.css keep the same time.
+  playCashRegister(context, mixVolume) {
     const start = context.currentTime;
-    const climb = kind === "purchase" ? 0.4 : 0.76;
+    const land = start + 0.4;
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * 0.2), context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+    const scrape = (at, length, from, to, level, attack) => {
+      const noise = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      noise.buffer = buffer;
+      filter.type = "bandpass";
+      filter.Q.value = 1.4;
+      filter.frequency.setValueAtTime(from, at);
+      filter.frequency.exponentialRampToValueAtTime(to, at + length);
+      gain.gain.setValueAtTime(1e-3, at);
+      gain.gain.exponentialRampToValueAtTime(level * mixVolume, at + attack);
+      gain.gain.exponentialRampToValueAtTime(1e-3, at + length);
+      noise.connect(filter).connect(gain).connect(context.destination);
+      noise.start(at);
+      noise.stop(at + length);
+    };
+    scrape(start, 0.05, 2400, 1500, 0.8, 2e-3);
+    scrape(start + 0.075, 0.045, 3100, 1900, 0.65, 2e-3);
+    scrape(start + 0.2, 0.19, 1500, 4600, 0.75, 0.13);
+    const ring = (at, frequency, level, length) => {
+      const tone = context.createOscillator();
+      const gain = context.createGain();
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(frequency, at);
+      gain.gain.setValueAtTime(1e-4, at);
+      gain.gain.exponentialRampToValueAtTime(level * mixVolume, at + 3e-3);
+      gain.gain.exponentialRampToValueAtTime(8e-4, at + length);
+      tone.connect(gain).connect(context.destination);
+      tone.start(at);
+      tone.stop(at + length + 0.01);
+    };
+    for (const [delay, pitch, level] of [[0, 1976, 0.8], [0.085, 2637, 1]]) {
+      for (const [ratio, share, length] of [[1, 0.1, 1.05], [1.004, 0.05, 0.95], [2.01, 0.055, 0.6], [2.76, 0.04, 0.34]]) {
+        ring(land + delay, pitch * ratio, share * level, length);
+      }
+    }
+    for (const [delay, pitch] of [[0.2, 4100], [0.27, 5200], [0.33, 4500], [0.42, 5900], [0.53, 4800]]) {
+      ring(land + delay, pitch * (0.97 + Math.random() * 0.06), 0.035, 0.09);
+    }
+    this.playResultStamp(0.4, 1);
+  }
+  // A vehicle stepping out of the shadow: thrust that climbs, then the blow that the picture lands on, in
+  // time with SHIP_MOMENTS and ui.css as well.
+  playReveal(context, mixVolume) {
+    const start = context.currentTime;
+    const climb = 0.76;
     const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * (climb + 0.1)), context.sampleRate);
     const samples = buffer.getChannelData(0);
     for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
@@ -46080,9 +46132,8 @@ class GameAudio {
     engine.connect(engineFilter).connect(engineGain).connect(context.destination);
     engine.start(start);
     engine.stop(start + climb + 0.13);
-    if (kind === "purchase") this.playResultStamp(0, 1.1);
     this.playNewRecordStamp(climb);
-    for (const [index, frequency] of (kind === "purchase" ? [440, 660, 880] : [330, 495]).entries()) {
+    for (const [index, frequency] of [330, 495].entries()) {
       const at = start + climb + 0.05 + index * 0.06;
       const tone = context.createOscillator();
       const gain = context.createGain();
@@ -47608,12 +47659,16 @@ class Game {
       }
     }
   }
+  // On the screen and from the announcer alike.
+  getCrashWord() {
+    return this.hp === 1 ? "UH-OH" : "OUCH";
+  }
   handleEvent(event) {
     if (event === "hit") {
       this.impacts++;
       if (this.invulnerableTime > 0) {
         this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.1);
-        this.message = "OUCH";
+        this.message = this.getCrashWord();
         this.messageTime = 0.7;
         this.audio.playHit();
         return;
@@ -47629,12 +47684,12 @@ class Game {
       this.player.crash(this.obstacleManager.impactSide);
       this.speedRecoveryTime = 3;
       this.deductScore(IMPACT_SCORE_PENALTY);
-      this.message = "OUCH";
+      this.message = this.getCrashWord();
       this.messageTime = 0.8;
       this.player.setInvulnerable(true);
       this.audio.playHit();
       if (this.hp <= 0) this.finish("gameover");
-      else this.audio.callOut(this.hp === 1 ? "UH-OH" : "OUCH");
+      else this.audio.callOut(this.message);
       return;
     }
     if (event === "smash") {
@@ -47932,7 +47987,7 @@ class Game {
     this.player.setGuard(0);
     this.player.beginGapFall();
     this.obstacleManager.setSpawning(false);
-    this.message = "FALLING";
+    this.message = "UH-OH";
     this.messageTime = Number.POSITIVE_INFINITY;
     this.cameraShakeTime = Math.max(this.cameraShakeTime, 0.12);
   }
