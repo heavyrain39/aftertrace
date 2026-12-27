@@ -1299,6 +1299,42 @@ button:disabled {
   align-self: flex-start;
 }
 
+@container (max-aspect-ratio: 99 / 100) {
+  .setup {
+    padding-bottom: min(calc(var(--u) * 5), calc(var(--u) * 3.5 + var(--spare) * .047));
+  }
+
+  .setup-title {
+    margin: min(calc(var(--u) * 3), calc(var(--u) * 1 + var(--spare) * .062)) 0 min(calc(var(--u) * 4), calc(var(--u) * 2.5 + var(--spare) * .047));
+    font-size: min(calc(var(--u) * 26), calc(var(--u) * 19 + var(--spare) * .219));
+  }
+
+  .setup .fader-head {
+    margin-bottom: min(calc(var(--u) * 3), calc(var(--u) * 1.5 + var(--spare) * .047));
+  }
+
+  .setup .fader-head b {
+    font-size: min(calc(var(--u) * 12), calc(var(--u) * 10 + var(--spare) * .062));
+  }
+
+  .setup .fader-track {
+    height: min(calc(var(--u) * 12), calc(var(--u) * 8.5 + var(--spare) * .109));
+  }
+
+  .setup-steer {
+    margin-bottom: min(calc(var(--u) * 4), calc(var(--u) * 3 + var(--spare) * .031));
+    padding-block: min(calc(var(--u) * 4), calc(var(--u) * 3 + var(--spare) * .031));
+  }
+
+  .setup-steer h2 {
+    margin-bottom: min(calc(var(--u) * 3), calc(var(--u) * 1.5 + var(--spare) * .047));
+  }
+
+  .switch, .setup-credit {
+    margin-bottom: min(calc(var(--u) * 4), calc(var(--u) * 3 + var(--spare) * .031));
+  }
+}
+
 .alert {
   background: linear-gradient(172deg, var(--flood) 0 21%, var(--ink) 21.1%);
   color: var(--paper);
