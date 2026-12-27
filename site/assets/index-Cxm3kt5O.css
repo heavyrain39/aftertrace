@@ -4418,7 +4418,7 @@ body:has(.stage-veil--shown) :is(.hud-action, .hud-speed) {
   .setup {
     column-gap: calc(var(--u) * 12);
     width: min(100%, calc(var(--u) * 220));
-    padding: 0 calc(var(--u) * 8) calc(var(--u) * 5);
+    padding: 0 calc(var(--u) * 8) calc(var(--u) * 3);
     flex: 1;
     grid-template-rows: auto auto auto auto 1fr;
     grid-template-columns: 1fr 1fr;
@@ -4427,7 +4427,7 @@ body:has(.stage-veil--shown) :is(.hud-action, .hud-speed) {
   }
 
   .setup-title {
-    margin: calc(var(--u) * 2) 0 calc(var(--u) * 3);
+    margin: var(--u) 0 calc(var(--u) * 2);
     font-size: calc(var(--u) * 18);
     grid-area: 1 / 1;
   }
@@ -4452,7 +4452,7 @@ body:has(.stage-veil--shown) :is(.hud-action, .hud-speed) {
   }
 
   .setup-steer {
-    padding: calc(var(--u) * 5);
+    padding: calc(var(--u) * 4) calc(var(--u) * 5);
     grid-area: 1 / 2 / 3 / 3;
     align-self: start;
     margin: 0;
@@ -4460,7 +4460,7 @@ body:has(.stage-veil--shown) :is(.hud-action, .hud-speed) {
 
   .setup-credit {
     padding-top: calc(var(--u) * 3);
-    grid-area: 4 / 2;
+    grid-area: 4 / 2 / 6 / 3;
     align-self: start;
     margin: 0;
   }
