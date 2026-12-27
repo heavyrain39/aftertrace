@@ -12944,7 +12944,7 @@ const SHIP_PAINTS = {
   beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#C8861F"], price: 7e3, glow: 3538864, plated: true, whiteHot: true }
 };
 const PAINT_IDS = Object.keys(SHIP_PAINTS);
-const REVISION = "1.3";
+const REVISION = "1.4";
 const HULL$1 = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
 const LIGHTS = /* @__PURE__ */ new Set(["emissive_cyan"]);
 const LIGHT_GAIN = 2.6;
@@ -17057,14 +17057,14 @@ const SHIPS = {
     scan: { y: 0.12, step: 0.11, front: -1.95, rear: 1.55 }
   },
   "AT-03": {
-    file: "models/catamaran_evo.glb?v=1.2",
+    file: "models/catamaran_evo.glb?v=1.3",
     root: "catamaran_evo",
     liftPools: [[-0.6, 0.48, -1.75, -0.25], [0.6, 0.48, -1.75, -0.25], [-0.42, 0.4, 0, 0.95], [0.42, 0.4, 0, 0.95]],
     boostLight: [0.56, 0.24, 0.35],
     scan: { y: 0.1, step: 0.11, front: -1.9, rear: 1.6 }
   },
   "AT-X": {
-    file: "models/interceptor_fang.glb?v=1.1",
+    file: "models/interceptor_fang.glb?v=1.2",
     root: "interceptor_fang",
     liftPools: [[-0.64, 0.4, -1.5, -0.7], [0.64, 0.4, -1.5, -0.7], [-0.55, 0.44, 0.38, 1.22], [0.55, 0.44, 0.38, 1.22]],
     boostLight: [0.58, 0.24, 0.35],
