@@ -12944,7 +12944,7 @@ const SHIP_PAINTS = {
   beetle: { name: "GOLD BEETLE", swatch: ["#F2B43C", "#FFE9A8", "#C8861F"], price: 7e3, glow: 3538864, plated: true, whiteHot: true }
 };
 const PAINT_IDS = Object.keys(SHIP_PAINTS);
-const REVISION = "1.2";
+const REVISION = "1.3";
 const HULL$1 = /* @__PURE__ */ new Set(["body_white", "body_seam", "edge_charcoal"]);
 const LIGHTS = /* @__PURE__ */ new Set(["emissive_cyan"]);
 const LIGHT_GAIN = 2.6;
@@ -17050,7 +17050,7 @@ const SHIPS = {
     scan: { y: 0.18, step: 0.085, front: -1.55, rear: 1.55 }
   },
   "AT-02": {
-    file: "models/apex_wedge.glb?v=1.4",
+    file: "models/apex_wedge.glb?v=1.5",
     root: "apex_wedge",
     liftPools: [[-0.66, 0.52, -1.58, -0.5], [0.66, 0.52, -1.58, -0.5], [-0.66, 0.52, 0.24, 1.32], [0.66, 0.52, 0.24, 1.32]],
     boostLight: [0.74, 0.24, 0.05],
