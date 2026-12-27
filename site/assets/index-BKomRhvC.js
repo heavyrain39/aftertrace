@@ -31953,7 +31953,6 @@ class Block {
     __publicField(this, "root");
     __publicField(this, "things");
     __publicField(this, "gone", /* @__PURE__ */ new Set());
-    __publicField(this, "scenery");
     // Copies made for a block that shares its geometry with others of its kind.
     __publicField(this, "shared");
     __publicField(this, "own", /* @__PURE__ */ new Map());
@@ -31962,22 +31961,6 @@ class Block {
     this.root = root;
     this.things = things;
     this.shared = shared;
-    this.scenery = things.map((thing) => {
-      const { min, max } = thing.box;
-      const aim = new THREE.Vector3((min.x + max.x) / 2, min.y + Math.min((max.y - min.y) / 2, 1.2), (min.z + max.z) / 2);
-      return {
-        side: Math.sign(aim.x),
-        at: (place) => {
-          if (this.gone.has(thing) || !this.shown) return null;
-          root.updateWorldMatrix(true, false);
-          return place.copy(aim).applyMatrix4(root.matrixWorld);
-        }
-      };
-    });
-  }
-  get shown() {
-    const { parent } = this.root;
-    return parent !== null && this.root.visible && parent.visible;
   }
   index(mesh) {
     if (!this.shared) return mesh.geometry.index;
@@ -32100,9 +32083,6 @@ class Breakables {
         if (inner) yield inner;
       }
     }
-  }
-  consider(grade) {
-    for (const block of this.near(-150, -8)) for (const scenery of block.scenery) grade(scenery);
   }
   hit(ray, reach) {
     const end = ray.origin.z + ray.direction.z * reach;
@@ -34690,9 +34670,6 @@ class KerbGoods {
       mesh.rotation.y = heading + slot.side * (hash$1(slot.index * 3.7 + slot.side) - 0.5) * 0.5;
     }
   }
-  get standing() {
-    return this.root.visible ? this.slots : [];
-  }
   /** Breaks the first of them on the way from `start` to `end`. */
   hit(ray, reach) {
     if (!this.root.visible) return null;
@@ -34726,15 +34703,7 @@ class KerbGoods {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     this.root.add(mesh);
-    const slot = {
-      index: 0,
-      side,
-      kind: 0,
-      standing: false,
-      mesh,
-      at: (place) => slot.standing && slot.mesh.visible ? place.copy(slot.mesh.position).setY(slot.mesh.position.y + this.kinds[slot.kind].size.y * 0.5) : null
-    };
-    return slot;
+    return { index: 0, side, kind: 0, standing: false, mesh };
   }
   fill(slot, index) {
     const seed = index * 2.3 + slot.side * 7.1 + this.seed * 13.7;
@@ -36719,7 +36688,6 @@ class Environment {
       hidden: (sample) => this.tunnel.covers(sample, 3) || this.jumpGap !== null && sample > this.jumpGap.start - JUMP_GAP_ROADSIDE_MARGIN_WITH_APRON && sample < this.jumpGap.end + JUMP_GAP_ROADSIDE_MARGIN_WITH_APRON
     }));
     __publicField(this, "breakables", new Breakables(() => this.roadsideProps));
-    __publicField(this, "scenery", /* @__PURE__ */ new WeakMap());
     __publicField(this, "wallPoint", new THREE.Vector3());
     // The lamps that actually shine. Lamp posts only mark where; a fixed set keeps the light
     // count, and with it every compiled shader, constant while posts scroll and hide.
@@ -36929,25 +36897,6 @@ class Environment {
       const halfStep = 0.5;
       const derivative = (this.getRoadElevation(z - halfStep) - this.getRoadElevation(z + halfStep)) / (halfStep * 2);
       return THREE.MathUtils.clamp(Math.atan(derivative), -0.065, 0.065);
-    });
-    // The best roadside thing to shoot at, by the grade a caller gives each: the lower the better.
-    __publicField(this, "pickScenery", (grade) => {
-      let best = null;
-      let bestGrade = Infinity;
-      const consider = (scenery) => {
-        const value = grade(scenery);
-        if (value < bestGrade) [best, bestGrade] = [scenery, value];
-      };
-      for (const scenery of this.kerbGoods.standing) consider(scenery);
-      if (this.realistic) this.breakables.consider(consider);
-      for (const prop of this.destructibleProps) {
-        const z = prop.matrixWorld.elements[14];
-        if (z > -8 || z < -150) continue;
-        let scenery = this.scenery.get(prop);
-        if (!scenery) this.scenery.set(prop, scenery = this.createScenery(prop));
-        consider(scenery);
-      }
-      return best;
     });
     // Where a shot has run into the wall of a tunnel or the fronts of the buildings.
     __publicField(this, "hitWall", (place) => {
@@ -37280,20 +37229,6 @@ class Environment {
     const bounds = this.roadsideLocalBounds.clone();
     prop.userData.roadsideLocalBounds = bounds;
     return bounds;
-  }
-  createScenery(prop) {
-    const bounds = new THREE.Box3();
-    const at = (place) => {
-      if (this.isPropGone(prop)) return null;
-      prop.updateWorldMatrix(true, false);
-      bounds.copy(this.getRoadsideLocalBounds(prop)).applyMatrix4(prop.matrixWorld);
-      bounds.getCenter(place);
-      place.y = Math.min(place.y, bounds.min.y + 1.4);
-      return place;
-    };
-    return { at, get side() {
-      return prop.getWorldPosition(new THREE.Vector3()).x < 0 ? -1 : 1;
-    } };
   }
   isPropGone(prop) {
     return prop.userData.destroyed || prop.userData.hiddenByJumpGap || prop.userData.hiddenByLap;
@@ -41218,8 +41153,14 @@ void main() {
         }
     }
 
-    float ink = clamp( 0.5 - gNear, 0.0, 1.0 );
-    float fall = clamp( 1.0 - gNear / ( 3.4 * uDot ), 0.0, 1.0 );
+    // A small cross where the shots go. An odd line needs its middle on a pixel, not between
+    // two. Its shade is the tighter one, since it lies on the obstacle itself.
+    vec2 c = abs( vAt + 0.5 * mod( line, 2.0 ) );
+    float arm = px( clamp( small * 0.12, 2.0, 3.5 ) ) + line * 0.5;
+    float plus = max( max( c.x, c.y ) - arm, min( c.x, c.y ) - line * 0.5 );
+
+    float ink = clamp( 0.5 - min( gNear, plus ), 0.0, 1.0 );
+    float fall = clamp( 1.0 - min( gNear / 3.4, plus / 2.0 ) / uDot, 0.0, 1.0 );
     float shade = 0.46 * fall * fall * ( 1.0 - ink );
     float alpha = ink + shade;
     if ( alpha < 0.004 ) discard;
@@ -41503,16 +41444,12 @@ const TURN_LIMIT = THREE.MathUtils.degToRad(6.5);
 const TAKE_LIMIT = THREE.MathUtils.degToRad(5.8);
 const TRIM = THREE.MathUtils.degToRad(3.5);
 const NEAREST = 5;
-const NEAREST_SCENERY = 12;
 const SEEN = 0.45;
 const OBSTACLE_HEART = 0.1;
 class LockOn {
   constructor(roadOffset) {
     // The obstacle under the crosshair.
     __publicField(this, "quarry", null);
-    __publicField(this, "scenery", null);
-    // Side of the road last shot at: the nose stays over there while there is more of it.
-    __publicField(this, "side", 0);
     __publicField(this, "roadOffset");
     __publicField(this, "place", new THREE.Vector3());
     __publicField(this, "meeting", new THREE.Vector3());
@@ -41521,26 +41458,12 @@ class LockOn {
     this.roadOffset = roadOffset;
   }
   /** World yaw the car should turn to, or null to fire straight ahead. */
-  aim(gunner, quarries, pickScenery) {
-    var _a;
+  aim(gunner, quarries) {
     this.quarry = this.pick(gunner, quarries);
-    if (this.quarry) {
-      this.scenery = null;
-      this.side = 0;
-      return this.commit(this.lead(gunner, this.heart(this.quarry)));
-    }
-    const held = this.scenery && this.gradeScenery(gunner, this.scenery, TURN_LIMIT) < Infinity;
-    if (!held) {
-      this.scenery = pickScenery((scenery) => this.gradeScenery(gunner, scenery, TAKE_LIMIT));
-      if (this.scenery) this.side = this.scenery.side;
-    }
-    const place = (_a = this.scenery) == null ? void 0 : _a.at(this.place);
-    return this.commit(place ? this.lead(gunner, place) : null);
+    return this.commit(this.quarry && this.lead(gunner, this.heart(this.quarry)));
   }
   release() {
     this.quarry = null;
-    this.scenery = null;
-    this.side = 0;
     this.aiming = false;
   }
   /** Direction for a shot leaving `origin`, or null when the nose has not come round yet. */
@@ -41562,22 +41485,15 @@ class LockOn {
       if (quarry.kind !== "obstacle" || quarry.collided || quarry.spawnAppearance < SEEN) continue;
       const kept = quarry === this.quarry;
       const solution = this.lead(gunner, this.heart(quarry));
-      if (!this.fits(gunner, solution, kept ? TURN_LIMIT : TAKE_LIMIT, NEAREST)) continue;
+      if (!this.fits(gunner, solution, kept ? TURN_LIMIT : TAKE_LIMIT)) continue;
       const own = quarry.lane === gunner.lane;
       const rank = solution.ahead + (own ? 0 : kept ? 500 : 1e3);
       if (rank < bestRank) [best, bestRank] = [quarry, rank];
     }
     return best;
   }
-  gradeScenery(gunner, scenery, limit) {
-    const place = scenery.at(this.place);
-    if (!place) return Infinity;
-    const solution = this.lead(gunner, place);
-    if (!this.fits(gunner, solution, limit, NEAREST_SCENERY)) return Infinity;
-    return solution.ahead + (this.side !== 0 && scenery.side !== this.side ? 40 : 0);
-  }
-  fits(gunner, { yaw, ahead }, limit, nearest) {
-    return ahead > nearest && ahead * gunner.beamSpeed / (gunner.beamSpeed + gunner.speed) < gunner.beamRange - 1 && Math.abs(yaw - gunner.roadYaw) < limit;
+  fits(gunner, { yaw, ahead }, limit) {
+    return ahead > NEAREST && ahead * gunner.beamSpeed / (gunner.beamSpeed + gunner.speed) < gunner.beamRange - 1 && Math.abs(yaw - gunner.roadYaw) < limit;
   }
   heart({ object }) {
     return this.place.copy(object.position).setY(object.position.y + OBSTACLE_HEART);
@@ -42617,7 +42533,7 @@ function getShardColour(mesh) {
   return "color" in material ? material.color.getHex() : 3422012;
 }
 class ObstacleManager {
-  constructor(scene, roadOffset = () => 0, roadHeading = () => 0, hitRoadside = () => null, roadElevation = () => 0, scheduleJumpGap = () => void 0, scheduleTunnel = () => void 0, surroundings = { pick: () => null, wall: () => null }) {
+  constructor(scene, roadOffset = () => 0, roadHeading = () => 0, hitRoadside = () => null, roadElevation = () => 0, scheduleJumpGap = () => void 0, scheduleTunnel = () => void 0, hitWall = () => null) {
     __publicField(this, "entities", []);
     __publicField(this, "projectiles", []);
     __publicField(this, "shards", []);
@@ -42693,7 +42609,8 @@ class ObstacleManager {
     __publicField(this, "hitRoadside");
     __publicField(this, "scheduleJumpGap");
     __publicField(this, "scheduleTunnel");
-    __publicField(this, "surroundings");
+    // Where a stray shot meets a wall, if it does.
+    __publicField(this, "hitWall");
     __publicField(this, "lockOn");
     __publicField(this, "crosshair", new Crosshair());
     this.scene = scene;
@@ -42708,7 +42625,7 @@ class ObstacleManager {
     this.roadElevation = roadElevation;
     this.scheduleJumpGap = scheduleJumpGap;
     this.scheduleTunnel = scheduleTunnel;
-    this.surroundings = surroundings;
+    this.hitWall = hitWall;
     this.lockOn = new LockOn(roadOffset);
     this.signs = new RoadSigns(scene, { offset: roadOffset, heading: roadHeading, elevation: roadElevation });
     this.contacts = new RoadContacts(scene, { offset: roadOffset, heading: roadHeading, elevation: roadElevation });
@@ -43194,7 +43111,7 @@ class ObstacleManager {
   // Yaw for the car to turn to while its guns are armed, null when there is nothing to turn
   // to. Called before the car moves, so nose and shots of this frame agree.
   takeAim(gunner) {
-    return this.lockOn.aim(gunner, this.entities, this.surroundings.pick);
+    return this.lockOn.aim(gunner, this.entities);
   }
   dropAim() {
     this.lockOn.release();
@@ -43289,7 +43206,7 @@ class ObstacleManager {
         }
       }
       if (!hit) {
-        const wall = this.surroundings.wall(projectile.object.position);
+        const wall = this.hitWall(projectile.object.position);
         if (wall) {
           this.flashes.hit(wall, wall.x - this.roadOffset(wall.z), 0.2);
           this.sparks.emit(wall, this.speed * 0.35, 7, wall.x < this.roadOffset(wall.z) ? 0.8 : -0.8, 0.7);
@@ -49413,7 +49330,7 @@ class Game {
       this.environment.getRoadElevation,
       this.environment.scheduleJumpGap,
       this.environment.scheduleTunnel,
-      { pick: this.environment.pickScenery, wall: this.environment.hitWall }
+      this.environment.hitWall
     );
     this.obstacleManager.configureStage(this.stageDefinition);
     this.obstacleManager.setSpawning(false);
