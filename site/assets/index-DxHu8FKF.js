@@ -2925,8 +2925,7 @@ if ( vAtRole > 2.5 ) {
     reflectedLight.directDiffuse *= atTone;
     reflectedLight.indirectDiffuse *= atTone;
     totalEmissiveRadiance += vec3( 0.86, 0.95, 1.0 ) * ( 0.25 + diffuseColor.rgb ) * 0.14 * atRim * ( 1.0 - atDark );
-    totalEmissiveRadiance += vec3( 0.84, 0.94, 1.0 ) * ( 0.06 + diffuseColor.rgb ) * 0.15 * ( 0.35 + 0.65 * atFacing ) * smoothstep( 22.0, 58.0, - geometryPosition.z ) * atDark
-        * mix( 1.0 - smoothstep( 44.0, 70.0, - geometryPosition.z ), 1.0, uAtNight );
+    totalEmissiveRadiance += vec3( 0.84, 0.94, 1.0 ) * ( 0.06 + diffuseColor.rgb ) * mix( 0.32, 0.15, uAtNight ) * ( 0.35 + 0.65 * atFacing ) * smoothstep( 22.0, 58.0, - geometryPosition.z ) * atDark;
 }
 `,sA=`
 vec3 atClear = gl_FragColor.rgb;
