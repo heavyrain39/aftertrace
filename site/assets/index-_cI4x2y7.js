@@ -2366,7 +2366,10 @@ ${Ag}
                 void main() {
                     float seed = vStyle.x;
                     vec3 wall = mix( uLow, uHigh, fract( seed * 7.3 ) );
-                    float lit = max( dot( normalize( vNormalFixed ), uLight ), 0.0 );
+                    // Across a sharp fold the normal can pass through nothing, which a real card
+                    // turns into an invalid colour and the bloom spreads over the frame.
+                    vec3 n = vNormalFixed / max( length( vNormalFixed ), 1e-3 );
+                    float lit = max( dot( n, uLight ), 0.0 );
                     float shade = 0.72 + uLook.x * ( vStyle.z > 4.5 ? mix( 0.42, lit, 0.55 ) : lit );
                     vec3 color = wall * shade;
                     vec3 light = vec3( 0.0 );
@@ -2412,11 +2415,11 @@ ${Ag}
                         vec2 face = vec2( vCell.x * 1.2 + 0.1 * vHeight + seed * 90.0, vHeight + 0.9 * drift( vec2( vCell.x * 0.2, seed * 9.0 ) ) );
                         vec2 broad = face * vec2( 0.021, 0.034 ) + seed;
                         vec2 close = face * vec2( 0.058, 0.074 );
-                        vec3 n = normalize( vNormalFixed );
                         vec3 along = normalize( vec3( n.z, 0.0, - n.x ) + 1e-4 );
                         vec2 lean = ( texture2D( uFace, broad ).xy - 0.5 ) * 2.2 + ( texture2D( uFace, close ).xy - 0.5 ) * 1.5;
                         lean *= 1.0 - 0.7 * rubble;
-                        n = normalize( n + along * lean.x + cross( n, along ) * lean.y );
+                        n += along * lean.x + cross( n, along ) * lean.y;
+                        n /= max( length( n ), 1e-3 );
                         lit = max( dot( n, uLight ), 0.0 );
                         float grain = ( texture2D( uStone, broad ).g * 0.55 + texture2D( uStone, close ).g * 0.45 ) / 0.19;
                         grain = mix( grain, 0.8 + 0.4 * drift( vec2( vCell.x * 1.9, vHeight * 1.1 ) ), rubble );
