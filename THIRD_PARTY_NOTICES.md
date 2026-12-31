@@ -16,4 +16,6 @@ Music by Soularflair (Ephemera (In-Silico Remix))
 - License: https://creativecommons.org/licenses/by/4.0/
 - Changes: converted to AAC and adjusted in volume.
 
+Some coastal plants, ground textures and roadside rocks are derived from Quixel Megascans assets by Epic Games, used under the Fab license. They ship only in reduced and combined form as part of the game. They are not covered by `LICENSE.txt`, and may not be extracted, reused or redistributed on their own.
+
 These licenses apply only to their respective third-party components. AFTERTRACE's original code, game design, 3D models, visual assets, other music, sound and documentation remain subject to `LICENSE.txt`.
