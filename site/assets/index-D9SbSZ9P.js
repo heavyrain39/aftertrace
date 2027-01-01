@@ -160,8 +160,8 @@ var AA=Object.defineProperty;var vA=(s,t,e)=>t in s?AA(s,t,{enumerable:!0,config
     float glint = reflect( -platedEye, normal ).y;
     totalEmissiveRadiance += diffuseColor.rgb * mark * ( 0.10 + 0.34 * smoothstep( 0.40, 0.56, glint ) * ( 1.0 - smoothstep( 0.66, 0.90, glint ) ) );`,lift:`#ifdef USE_EMISSIVEMAP
     float pink = smoothstep( 0.16, 0.34, sampledDiffuseColor.r - sampledDiffuseColor.g ) * step( sampledDiffuseColor.g, sampledDiffuseColor.b );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 1.77, 1.42 ), pink );
-    totalEmissiveRadiance += diffuseColor.rgb * pink * 0.08;
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.40, 2.35, 1.95 ), pink );
+    totalEmissiveRadiance += diffuseColor.rgb * pink * 0.14;
     #endif`},xv=`#ifdef USE_EMISSIVEMAP
     totalEmissiveRadiance = emissive * ( emissiveColor.rgb + 0.18 );
     #endif`,Mv="reflectedLight.directSpecular = mix( reflectedLight.directSpecular, min( reflectedLight.directSpecular, 1.5 * diffuseColor.rgb ), mark );",Sv=`#include <emissivemap_fragment>
