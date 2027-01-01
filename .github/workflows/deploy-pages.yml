@@ -1,4 +1,4 @@
-name: Deploy AFTERTRACE to GitHub Pages
+name: Deploy TWINBURN to GitHub Pages
 
 on:
   push:

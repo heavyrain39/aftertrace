@@ -1,6 +1,6 @@
 # Third-party notices
 
-AFTERTRACE includes the following third-party components under their own licenses.
+TWINBURN includes the following third-party components under their own licenses.
 
 - Three.js — MIT License
 - React and React DOM — MIT License
@@ -18,4 +18,4 @@ Music by Soularflair (Ephemera (In-Silico Remix))
 
 Some coastal plants, ground textures and roadside rocks are derived from Quixel Megascans assets by Epic Games, used under the Fab license. They ship only in reduced and combined form as part of the game. They are not covered by `LICENSE.txt`, and may not be extracted, reused or redistributed on their own.
 
-These licenses apply only to their respective third-party components. AFTERTRACE's original code, game design, 3D models, visual assets, other music, sound and documentation remain subject to `LICENSE.txt`.
+These licenses apply only to their respective third-party components. TWINBURN's original code, game design, 3D models, visual assets, other music, sound and documentation remain subject to `LICENSE.txt`.
